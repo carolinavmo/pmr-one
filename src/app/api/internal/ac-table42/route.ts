@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
       [diseaseId, head[0].position]
     );
     const [anchor, next] = after;
-    if (!anchor || anchor.block_type !== "paragraph" || !/two subgroups/.test(anchor.t)) throw new Error(`unexpected anchor: ${JSON.stringify(anchor)}`);
+    if (!anchor || anchor.block_type !== "paragraph" || !/heterogeneous/.test(anchor.t)) throw new Error(`unexpected anchor: ${JSON.stringify(anchor)}`);
     const gap = next ? next.position - anchor.position : 10;
     const info = { heading: head[0].position, anchor, next, gap };
     if (dryRun) {
