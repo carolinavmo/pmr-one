@@ -940,6 +940,93 @@ body {
   }
 }
 
+/* Library tree motion (design/sidebar-h1-animated.html). Branches stay
+   mounted and open/close by animating grid rows 0fr <-> 1fr, so the
+   height eases without measuring. Children fade + slide in staggered
+   (--i is the child index); a single "glider" highlight slides to the
+   current page. All of it is off under prefers-reduced-motion. */
+.tree-branch {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tree-branch[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.tree-branch > * {
+  min-height: 0;
+  overflow: hidden;
+}
+/* Clip only while it moves: once open, stop clipping so the rows'
+   focus rings aren't cut off at the edges. */
+@keyframes tree-unclip {
+  to {
+    overflow: visible;
+  }
+}
+.tree-branch[data-open="true"] > * {
+  animation: tree-unclip 0s 240ms forwards;
+}
+/* The glider takes over the current row's highlight once it's placed. */
+.tree-glide-on [aria-current="page"] {
+  background-color: transparent;
+}
+.tree-branch > * > * {
+  opacity: 0;
+  transform: translateX(-6px);
+  transition:
+    opacity 160ms ease,
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tree-branch[data-open="true"] > * > * {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(min(var(--i, 0), 12) * 28ms + 40ms);
+}
+.tree-chevron {
+  display: inline-block;
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tree-chevron[data-open="true"] {
+  transform: rotate(90deg);
+}
+.tree-glider {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 0.12);
+  transition:
+    top 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 160ms ease;
+}
+@keyframes tree-dot-pulse {
+  from {
+    box-shadow: 0 0 0 0 rgb(127 203 209 / 0.55);
+  }
+  to {
+    box-shadow: 0 0 0 7px rgb(127 203 209 / 0);
+  }
+}
+.tree-dot-pulse {
+  animation: tree-dot-pulse 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tree-branch,
+  .tree-branch > * > *,
+  .tree-chevron,
+  .tree-glider {
+    transition: none !important;
+  }
+  .tree-dot-pulse {
+    animation: none;
+  }
+  .tree-branch[data-open="true"] > * {
+    animation-delay: 0s;
+  }
+}
+
 /* Print / Save as PDF (the admin "Download PDF" button on a disease page).
    Strips the site chrome, keeps the page content with its own colours, and
    lets the page flow across sheets instead of being one viewport tall. The

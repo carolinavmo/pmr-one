@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
@@ -269,7 +270,7 @@ const FULL_STRIP_PX = 40;
 // ---- Tree row styling (LIBRARY-FINAL-SPEC.md §1) --------------------
 const GROUP_LABEL_CLASS = "px-2 pt-2.5 pb-1 font-ui text-[9.5px] font-black tracking-[1.4px] text-[#8FA6CB] first:pt-0";
 const TREE_ROW_CLASS =
-  "flex w-full items-start gap-[9px] rounded-lg px-2 py-1.5 text-left font-ui text-[13px] font-normal leading-[1.3] text-[#E8EEF7] transition-colors duration-base hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FCBD1] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1b3054]";
+  "flex w-full items-start gap-[9px] rounded-lg px-2 py-1.5 text-left font-ui text-[13px] font-normal leading-[1.3] text-[#E8EEF7] transition-[color,background-color,transform] duration-base motion-safe:active:scale-[0.985] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FCBD1] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1b3054]";
 const TREE_TILE_CLASS = "-mt-px flex size-[19px] shrink-0 items-center justify-center rounded-[6px]";
 // Background/icon color kept out of TREE_TILE_CLASS and chosen one-or-
 // the-other below (an admin-picked CardColor via CARD_COLOR_CHIP, or
@@ -285,7 +286,7 @@ const TREE_TILE_FOLDER_DEFAULT_CLASS = "border border-[#F2C46D]/35 bg-[#F2C46D]/
 // state this always-one-open-path tree ever shows.
 const GUIDE_LINE_CLASS = "ml-[17px] border-l-[1.5px] border-white/15 pl-1";
 const PAGE_ROW_CLASS =
-  "flex items-start gap-[9px] rounded-lg px-2 py-1.5 font-ui text-[12.5px] leading-[1.3] transition-colors duration-base hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FCBD1] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1b3054]";
+  "flex items-start gap-[9px] rounded-lg px-2 py-1.5 font-ui text-[12.5px] leading-[1.3] transition-[color,background-color,transform] duration-base motion-safe:active:scale-[0.985] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FCBD1] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1b3054]";
 // font-weight and text-color kept out of PAGE_ROW_CLASS and chosen
 // one-or-the-other below, never both at once — two same-specificity
 // utilities for the same property present together race on generated
@@ -1002,8 +1003,66 @@ function ExploreTree({
   onPageClick: (slug: string) => void;
   onNavigate?: () => void;
 }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const gliderRef = useRef<HTMLDivElement>(null);
+  const [glideOn, setGlideOn] = useState(false);
+  const placeRef = useRef<((animate: boolean) => void) | null>(null);
+
+  // The current page's highlight is one absolutely-positioned element
+  // that slides to whichever row is current. Clicking a page animates
+  // it; branches easing open/closed re-place it every frame (via the
+  // ResizeObserver) without its own transition, so it stays attached.
+  useEffect(() => {
+    const container = containerRef.current;
+    const glider = gliderRef.current;
+    if (!container || !glider) return;
+    const place = (animate: boolean) => {
+      const row = container.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!row || row.closest("[inert]")) {
+        glider.style.opacity = "0";
+        return;
+      }
+      if (!animate) glider.style.transition = "none";
+      // Layout position, not getBoundingClientRect, so a row still
+      // mid-slide from the stagger doesn't skew it. Summed up the
+      // offsetParent chain because a sliding (transformed) wrapper
+      // briefly becomes the row's offsetParent.
+      let top = 0;
+      let left = 0;
+      for (let node: HTMLElement | null = row; node && node !== container; ) {
+        top += node.offsetTop;
+        left += node.offsetLeft;
+        const parent = node.offsetParent as HTMLElement | null;
+        if (parent && parent !== container) {
+          top += parent.clientTop;
+          left += parent.clientLeft;
+        }
+        node = parent;
+      }
+      glider.style.top = `${top}px`;
+      glider.style.left = `${left}px`;
+      glider.style.height = `${row.offsetHeight}px`;
+      glider.style.width = `${row.offsetWidth}px`;
+      glider.style.opacity = "1";
+      if (!animate) {
+        void glider.offsetHeight;
+        glider.style.transition = "";
+      }
+      setGlideOn(true);
+    };
+    placeRef.current = place;
+    place(false);
+    const observer = new ResizeObserver(() => place(false));
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    placeRef.current?.(true);
+  }, [currentSlug, openRegionId, openFolderId]);
+
   return (
-    <div className="flex flex-col px-1 pb-2">
+    <div ref={containerRef} className={`relative isolate flex flex-col px-1 pb-2 ${glideOn ? "tree-glide-on" : ""}`}>
+      <div ref={gliderRef} className="tree-glider" style={{ opacity: 0 }} aria-hidden="true" />
       {subjects.map((subject) => (
         <div key={subject.id}>
           <div className={GROUP_LABEL_CLASS}>{subject.name}</div>
@@ -1059,37 +1118,57 @@ function RegionNode({
           {RegionIcon && <RegionIcon className="size-3" />}
         </span>
         <span className={`min-w-0 flex-1 ${isOpen ? "text-white" : ""}`}>{region.name}</span>
-        <span className={`ml-auto shrink-0 pl-1.5 font-ui text-[11px] font-black ${isOpen ? "text-white" : "text-[#8FA6CB]"}`} aria-hidden="true">
-          {isOpen ? "⌄" : "›"}
-        </span>
+        <TreeChevron isOpen={isOpen} />
       </button>
-      {isOpen && (
-        <div className={GUIDE_LINE_CLASS}>
-          {region.folders.map((folder) => (
+      <TreeBranch isOpen={isOpen}>
+        {region.folders.map((folder, index) => (
+          <div key={folder.id} style={{ "--i": index } as CSSProperties}>
             <FolderNode
-              key={folder.id}
               folder={folder}
-              isOpen={folder.id === openFolderId}
+              isOpen={isOpen && folder.id === openFolderId}
               currentSlug={currentSlug}
               currentPercent={currentPercent}
               onToggleFolder={onToggleFolder}
               onPageClick={onPageClick}
               onNavigate={onNavigate}
             />
-          ))}
-          {region.loosePages.map((page) => (
+          </div>
+        ))}
+        {region.loosePages.map((page, index) => (
+          <div key={page.slug} style={{ "--i": region.folders.length + index } as CSSProperties}>
             <PageRow
-              key={page.slug}
               page={page}
               isCurrent={page.slug === currentSlug}
               percent={page.slug === currentSlug ? currentPercent : null}
               onClick={() => onPageClick(page.slug)}
               onNavigate={onNavigate}
             />
-          ))}
-        </div>
-      )}
+          </div>
+        ))}
+      </TreeBranch>
     </>
+  );
+}
+
+// The disclosure arrow: one "›" that turns to point down when open.
+function TreeChevron({ isOpen }: { isOpen: boolean }) {
+  return (
+    <span className={`ml-auto shrink-0 pl-1.5 font-ui text-[11px] font-black ${isOpen ? "text-white" : "text-[#8FA6CB]"}`} aria-hidden="true">
+      <span className="tree-chevron" data-open={isOpen}>
+        ›
+      </span>
+    </span>
+  );
+}
+
+// A branch stays mounted so it can ease open and shut (globals.css
+// .tree-branch). While shut it's `inert`: out of the tab order and
+// hidden from assistive tech, exactly like the unmounted branch was.
+function TreeBranch({ isOpen, children }: { isOpen: boolean; children: ReactNode }) {
+  return (
+    <div className="tree-branch" data-open={isOpen} inert={!isOpen}>
+      <div className={GUIDE_LINE_CLASS}>{children}</div>
+    </div>
   );
 }
 
@@ -1128,25 +1207,22 @@ function FolderNode({
           {FolderIcon && <FolderIcon className="size-3" />}
         </span>
         <span className={`min-w-0 flex-1 ${isOpen ? "text-white" : ""}`}>{folder.name}</span>
-        {hasPages && (
-          <span className={`ml-auto shrink-0 pl-1.5 font-ui text-[11px] font-black ${isOpen ? "text-white" : "text-[#8FA6CB]"}`} aria-hidden="true">
-            {isOpen ? "⌄" : "›"}
-          </span>
-        )}
+        {hasPages && <TreeChevron isOpen={isOpen} />}
       </button>
-      {isOpen && hasPages && (
-        <div className={GUIDE_LINE_CLASS}>
-          {folder.pages.map((page) => (
-            <PageRow
-              key={page.slug}
-              page={page}
-              isCurrent={page.slug === currentSlug}
-              percent={page.slug === currentSlug ? currentPercent : null}
-              onClick={() => onPageClick(page.slug)}
-              onNavigate={onNavigate}
-            />
+      {hasPages && (
+        <TreeBranch isOpen={isOpen}>
+          {folder.pages.map((page, index) => (
+            <div key={page.slug} style={{ "--i": index } as CSSProperties}>
+              <PageRow
+                page={page}
+                isCurrent={page.slug === currentSlug}
+                percent={page.slug === currentSlug ? currentPercent : null}
+                onClick={() => onPageClick(page.slug)}
+                onNavigate={onNavigate}
+              />
+            </div>
           ))}
-        </div>
+        </TreeBranch>
       )}
     </>
   );
@@ -1175,7 +1251,12 @@ function PageRow({
       }}
       className={`${PAGE_ROW_CLASS} ${isCurrent ? PAGE_ROW_CURRENT_CLASS : PAGE_ROW_DEFAULT_CLASS}`}
     >
-      <span className={`mt-1.5 mr-[5px] ml-1.5 size-[5px] shrink-0 rounded-full ${isCurrent ? "bg-[#7FCBD1]" : "bg-[#5C7399]"}`} aria-hidden="true" />
+      {/* Keyed on isCurrent so the dot remounts — and pulses once — when this becomes the current page. */}
+      <span
+        key={isCurrent ? "current" : "other"}
+        className={`mt-1.5 mr-[5px] ml-1.5 size-[5px] shrink-0 rounded-full ${isCurrent ? "tree-dot-pulse bg-[#7FCBD1]" : "bg-[#5C7399]"}`}
+        aria-hidden="true"
+      />
       <span className="min-w-0 flex-1">{page.canonicalName}</span>
       {percent != null && <span className="shrink-0 pl-1.5 font-ui text-[10px] font-extrabold text-[#7FCBD1]">{percent}%</span>}
     </Link>
