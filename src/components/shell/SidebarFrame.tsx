@@ -150,6 +150,12 @@ export function SidebarFrame({
   if (isQuestionBankSession) {
     return null;
   }
+  // The Clinical Tools index carries its own category pane
+  // (ClinicalToolsPanes.tsx), so the tools sidebar would only repeat
+  // it there. Each calculator's own page still gets it.
+  if (pathname === "/clinical-tools") {
+    return null;
+  }
 
   if (collapsed) {
     return (

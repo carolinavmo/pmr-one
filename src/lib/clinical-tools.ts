@@ -273,3 +273,49 @@ export async function getCalculatorBySlug(
     definition,
   };
 }
+
+// Just enough of each definition for the /clinical-tools index's
+// preview pane (score range + interpretation bands) — kept separate
+// from getAllCalculators, which every route's sidebar also reads, so
+// the full item lists and this extra payload never ride along there.
+export interface CalculatorPreview {
+  scoreMin: number;
+  scoreMax: number;
+  bands: Pick<CalculatorInterpretationBand, "min" | "max" | "label" | "severity">[];
+  resultNote: Pick<CalculatorResultNote, "lowLabel" | "highLabel"> | null;
+  descendingGood: boolean;
+}
+
+function previewFromDefinition(definition: CalculatorDefinition): CalculatorPreview {
+  const items = definition.items ?? [];
+  const optionValues = (item: CalculatorItem) => item.options.map((o) => o.value);
+  return {
+    scoreMin: definition.minScore ?? items.reduce((sum, item) => sum + Math.min(...optionValues(item)), 0),
+    scoreMax: definition.maxScore ?? items.reduce((sum, item) => sum + Math.max(...optionValues(item)), 0),
+    bands: (definition.interpretation ?? []).map(({ min, max, label, severity }) => ({ min, max, label, severity })),
+    resultNote: definition.resultNote
+      ? { lowLabel: definition.resultNote.lowLabel, highLabel: definition.resultNote.highLabel }
+      : null,
+    descendingGood: Boolean(definition.descendingGood),
+  };
+}
+
+const getCalculatorPreviewsCached = unstable_cache(
+  async (locale: string): Promise<Record<string, CalculatorPreview>> => {
+    const { rows } = await pool.query(
+      `SELECT c.id, COALESCE(t.definition, c.definition) AS definition
+       FROM clinical_calculator c
+       LEFT JOIN clinical_calculator_translation t
+         ON t.calculator_id = c.id AND t.locale = $1
+       WHERE c.status = 'published'`,
+      [locale]
+    );
+    const previews: Record<string, CalculatorPreview> = {};
+    for (const r of rows) previews[r.id] = previewFromDefinition(r.definition as CalculatorDefinition);
+    return previews;
+  },
+  ["clinical-tools-previews"],
+  { revalidate: 300 }
+);
+
+export const getCalculatorPreviews = cache(getCalculatorPreviewsCached);

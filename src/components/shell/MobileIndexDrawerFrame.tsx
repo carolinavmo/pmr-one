@@ -56,6 +56,9 @@ export function MobileIndexDrawerFrame({
   // handbook's own rail lives inline in the page content (not behind a
   // drawer trigger) — nothing for this button to open here.
   if (isMyHandbook) return null;
+  // The Clinical Tools index has its own category picker in the page
+  // (ClinicalToolsPanes.tsx) — same reason SidebarFrame skips it there.
+  if (pathname === "/clinical-tools") return null;
 
   return (
     <>
