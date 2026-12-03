@@ -1012,6 +1012,77 @@ body {
 .tree-dot-pulse {
   animation: tree-dot-pulse 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+/* Clinical Tools index motion (ClinicalToolsPanes.tsx) — same easing
+   and timings as the library tree above, so the two read as one system.
+   ct-glider slides the category highlight between rows; ct-rise staggers
+   rows and preview sections in (each sets --i); ct-grow draws the
+   interpretation bar's segments left to right. */
+@keyframes ct-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ct-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ct-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.ct-rise {
+  animation: ct-rise 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(min(var(--i, 0), 10) * 35ms);
+}
+.ct-slide {
+  animation: ct-slide 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(min(var(--i, 0), 12) * 28ms + 20ms);
+}
+.ct-grow {
+  transform-origin: left;
+  animation: ct-grow 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 60ms + 120ms);
+}
+.ct-glider {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 9px;
+  border-left: 3px solid var(--c, var(--color-accent));
+  background: var(--tint, var(--color-surface));
+  transition:
+    top 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 300ms ease,
+    border-color 300ms ease,
+    opacity 160ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-rise,
+  .ct-slide,
+  .ct-grow {
+    animation: none;
+  }
+  .ct-glider {
+    transition: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tree-branch,
   .tree-branch > * > *,

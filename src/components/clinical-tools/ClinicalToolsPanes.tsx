@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRight, Lock, Star } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -116,6 +116,34 @@ export function ClinicalToolsPanes({
   const showFavourites = isSignedIn && favoritedIds.size > 0;
   const options: Selection[] = ["all", ...(showFavourites ? ["favourites"] : []), ...categories.map((c) => c.slug)];
 
+  // The active category's highlight is one absolutely-placed element
+  // that slides between rows (like the library tree's glider) instead of
+  // each row painting its own. Until it's placed (first paint, or below
+  // lg where this pane is hidden) the active row keeps its own fill.
+  const navRef = useRef<HTMLElement>(null);
+  const gliderRef = useRef<HTMLDivElement>(null);
+  const [glideOn, setGlideOn] = useState(false);
+  const glidePlaced = useRef(false);
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const glider = gliderRef.current;
+    if (!nav || !glider) return;
+    const row = nav.querySelector<HTMLElement>(`[data-option="${category}"]`);
+    if (!row || row.offsetParent !== nav) return;
+    if (!glidePlaced.current) glider.style.transition = "none";
+    glider.style.top = `${row.offsetTop}px`;
+    glider.style.left = `${row.offsetLeft}px`;
+    glider.style.width = `${row.offsetWidth}px`;
+    glider.style.height = `${row.offsetHeight}px`;
+    glider.style.opacity = "1";
+    if (!glidePlaced.current) {
+      void glider.offsetHeight;
+      glider.style.transition = "";
+      glidePlaced.current = true;
+      setGlideOn(true);
+    }
+  }, [category, headerHeight, options.length]);
+
   function chooseCategory(selection: Selection) {
     setChosenCategory(selection);
     setChosenId(null);
@@ -165,6 +193,7 @@ export function ClinicalToolsPanes({
 
       {/* Pane 1 — title + categories */}
       <nav
+        ref={navRef}
         aria-label={t("categoriesGroup")}
         className="sticky hidden flex-col gap-0.5 self-start overflow-y-auto border-r border-border bg-surface-sunken px-2 py-5 lg:flex"
         style={{ top: headerHeight, height: headerHeight ? `calc(100vh - ${headerHeight}px)` : undefined }}
@@ -176,6 +205,13 @@ export function ClinicalToolsPanes({
         <span className="px-2.5 pt-1 pb-2 font-ui text-[10.5px] font-black tracking-[1px] text-secondary uppercase">
           {t("categoriesGroup")}
         </span>
+        <div
+          ref={gliderRef}
+          className="ct-glider"
+          data-category={category !== "all" && category !== "favourites" ? category : undefined}
+          style={{ opacity: 0 }}
+          aria-hidden="true"
+        />
           {options.map((option) => {
             const count = countFor(option);
             const isActive = option === category;
@@ -184,14 +220,15 @@ export function ClinicalToolsPanes({
               <button
                 key={option}
                 type="button"
+                data-option={option}
                 data-category={isRealCategory ? option : undefined}
                 onClick={() => chooseCategory(option)}
                 disabled={count === 0}
                 aria-pressed={isActive}
-                className={`flex items-center gap-2.5 rounded-[9px] border-l-[3px] py-2 pr-2.5 pl-2 text-left font-ui text-[13px] font-bold transition-colors duration-base disabled:opacity-40 ${
-                  isActive ? "text-navy" : "border-transparent text-primary hover:bg-surface"
+                className={`relative z-[1] flex items-center gap-2.5 rounded-[9px] border-l-[3px] py-2 pr-2.5 pl-2 text-left font-ui text-[13px] font-bold transition-[color,background-color,transform] duration-base motion-safe:active:scale-[0.985] disabled:opacity-40 ${
+                  isActive ? "border-transparent text-navy" : "border-transparent text-primary hover:bg-surface"
                 }`}
-                style={isActive ? { background: isRealCategory ? "var(--tint)" : "var(--color-surface)", borderColor: isRealCategory ? "var(--c)" : "var(--color-accent)" } : undefined}
+                style={isActive && !glideOn ? { background: isRealCategory ? "var(--tint)" : "var(--color-surface)", borderColor: isRealCategory ? "var(--c)" : "var(--color-accent)" } : undefined}
               >
                 {isRealCategory ? (
                   <span className="size-2 shrink-0 rounded-full" style={{ background: "var(--c)" }} aria-hidden="true" />
@@ -208,7 +245,9 @@ export function ClinicalToolsPanes({
       {renderList ? (
         <div className="flex min-w-0 flex-col gap-4 p-4 lg:p-6">
           {toolbar}
-          {renderList(visible)}
+          <div key={category} className="ct-rise">
+            {renderList(visible)}
+          </div>
         </div>
       ) : (
         <div
@@ -219,11 +258,12 @@ export function ClinicalToolsPanes({
           <div className="flex min-h-0 min-w-0 flex-col border-border md:border-r">
             <div className="border-b border-border p-3.5">{toolbar}</div>
             {listHeader}
-            <div ref={listRef} onKeyDown={onListKeyDown} className="min-h-0 flex-1 overflow-y-auto">
+            {/* Keyed on the category so switching re-runs the row stagger; typing in search doesn't. */}
+            <div key={category} ref={listRef} onKeyDown={onListKeyDown} className="min-h-0 flex-1 overflow-y-auto">
               {visible.length === 0 && (
                 <p className="px-4 py-6 font-ui text-sm text-secondary">{t("noResults")}</p>
               )}
-              {visible.map((calculator) => {
+              {visible.map((calculator, index) => {
                 const isSelected = calculator.id === selected?.id;
                 const rowBody = (
                   <>
@@ -257,9 +297,9 @@ export function ClinicalToolsPanes({
                     )}
                   </>
                 );
-                const rowClass = "flex w-full items-center gap-2.5 border-b border-l-[3px] border-b-border/60 px-3.5 py-3 text-left transition-colors duration-base";
+                const rowClass = "flex w-full items-center gap-2.5 border-b border-l-[3px] border-b-border/60 px-3.5 py-3 text-left transition-[background-color,border-color] duration-base";
                 return (
-                  <div key={calculator.id} data-category={calculator.categorySlug}>
+                  <div key={calculator.id} data-category={calculator.categorySlug} className="ct-slide" style={{ "--i": index } as CSSProperties}>
                     {/* md+: select into the preview pane */}
                     <button
                       type="button"
@@ -338,8 +378,8 @@ function PreviewPane({
   ];
 
   return (
-    <article data-category={calculator.categorySlug} className="flex flex-col gap-5 p-6 motion-safe:animate-[rail-fade-in_180ms_ease-out] lg:p-7">
-      <div className="flex items-start justify-between gap-3">
+    <article data-category={calculator.categorySlug} className="flex flex-col gap-5 p-6 lg:p-7">
+      <div className="ct-rise flex items-start justify-between gap-3" style={{ "--i": 0 } as CSSProperties}>
         {calculator.abbreviation ? (
           <span
             className="rounded-[7px] px-2.5 py-1 font-ui text-[11px] font-black tracking-[0.6px] text-white"
@@ -353,14 +393,14 @@ function PreviewPane({
         {isSignedIn && !isLocked && <CalculatorFavoriteStar calculatorId={calculator.id} isFavorited={isFavorited} />}
       </div>
 
-      <div className="-mt-2 flex flex-col gap-2">
+      <div className="ct-rise -mt-2 flex flex-col gap-2" style={{ "--i": 1 } as CSSProperties}>
         <h2 className="font-heading text-[26px] leading-tight font-black tracking-[-0.4px] text-balance text-navy">
           {calculator.name}
         </h2>
         <p className="max-w-[62ch] font-ui text-[14px] leading-relaxed text-secondary">{calculator.description}</p>
       </div>
 
-      <dl className="grid grid-cols-[repeat(auto-fit,minmax(110px,1fr))] gap-2.5">
+      <dl className="ct-rise grid grid-cols-[repeat(auto-fit,minmax(110px,1fr))] gap-2.5" style={{ "--i": 2 } as CSSProperties}>
         {facts.map(([label, value]) => (
           <div key={label} className="rounded-xl bg-surface-sunken px-3.5 py-2.5">
             <dt className="font-ui text-[10.5px] font-black tracking-[0.8px] text-secondary uppercase">{label}</dt>
@@ -370,18 +410,18 @@ function PreviewPane({
       </dl>
 
       {preview && (preview.bands.length > 0 || preview.resultNote) && (
-        <section className="flex flex-col gap-2">
+        <section className="ct-rise flex flex-col gap-2" style={{ "--i": 3 } as CSSProperties}>
           <h3 className="font-ui text-[10.5px] font-black tracking-[1px] text-secondary uppercase">
             {t("interpretationHeading")}
           </h3>
           {preview.bands.length > 0 ? (
             <>
               <div className="flex h-2.5 gap-[2px] overflow-hidden rounded-full">
-                {preview.bands.map((band) => (
+                {preview.bands.map((band, bandIndex) => (
                   <div
                     key={`${band.min}-${band.max}-${band.label}`}
-                    style={{ flexGrow: Math.max(band.max - band.min + 1, 3) }}
-                    className={SEVERITY_FILL_CLASS[band.severity ?? ""] ?? DEFAULT_SEVERITY_FILL_CLASS}
+                    style={{ flexGrow: Math.max(band.max - band.min + 1, 3), "--i": bandIndex } as CSSProperties}
+                    className={`ct-grow ${SEVERITY_FILL_CLASS[band.severity ?? ""] ?? DEFAULT_SEVERITY_FILL_CLASS}`}
                   />
                 ))}
               </div>
@@ -424,14 +464,14 @@ function PreviewPane({
       )}
 
       {calculator.population && (
-        <section className="flex flex-col gap-1">
+        <section className="ct-rise flex flex-col gap-1" style={{ "--i": 4 } as CSSProperties}>
           <h3 className="font-ui text-[10.5px] font-black tracking-[1px] text-secondary uppercase">{t("previewPopulation")}</h3>
           <p className="font-ui text-[14px] text-primary">{calculator.population}</p>
         </section>
       )}
 
       {siblings.length > 0 && (
-        <section className="flex flex-col gap-2">
+        <section className="ct-rise flex flex-col gap-2" style={{ "--i": 5 } as CSSProperties}>
           <h3 className="font-ui text-[10.5px] font-black tracking-[1px] text-secondary uppercase">
             {t("alsoInCategory", { category: calculator.categoryName })}
           </h3>
@@ -441,7 +481,7 @@ function PreviewPane({
                 key={sibling.id}
                 type="button"
                 onClick={() => onSelect(sibling.id)}
-                className="flex items-center gap-2 rounded-full border border-border px-3 py-1.5 font-ui text-[12.5px] font-bold text-navy transition-colors duration-base hover:bg-surface-sunken"
+                className="flex items-center gap-2 rounded-full border border-border px-3 py-1.5 font-ui text-[12.5px] font-bold text-navy transition-[background-color,transform] duration-base hover:bg-surface-sunken motion-safe:hover:-translate-y-px"
               >
                 {sibling.abbreviation && (
                   <span className="font-black" style={{ color: "var(--c)" }}>
@@ -455,13 +495,13 @@ function PreviewPane({
         </section>
       )}
 
-      <div className="flex flex-wrap items-center gap-3 pt-1">
+      <div className="ct-rise flex flex-wrap items-center gap-3 pt-1" style={{ "--i": 6 } as CSSProperties}>
         <Link
           href={`/clinical-tools/${calculator.slug}`}
-          className="inline-flex items-center gap-2 rounded-[11px] bg-navy-fill px-5 py-3 font-ui text-sm font-black text-white transition-opacity duration-base hover:opacity-90"
+          className="group inline-flex items-center gap-2 rounded-[11px] bg-navy-fill px-5 py-3 font-ui text-sm font-black text-white transition-opacity duration-base hover:opacity-90"
         >
           {t("openCalculator")}
-          <ArrowRight className="size-4" aria-hidden="true" />
+          <ArrowRight className="size-4 transition-transform duration-base group-hover:translate-x-0.5" aria-hidden="true" />
         </Link>
         {isLocked && (
           <span className="flex items-center gap-1.5 font-ui text-[12.5px] text-secondary">
