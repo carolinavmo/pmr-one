@@ -658,6 +658,8 @@ const SCH = {
   recap:{label:'Recap', hint:'Flip cards to self-test', f:[['title','Title'],['cards','Cards','list',[['front','Question'],['back','Answer','area']],{front:'',back:''}]], d:{title:'Test yourself',cards:[{front:'',back:''}]}},
   note:{label:'Text', hint:'Short free text', f:[['title','Title'],['body','Text','area']], d:{title:'Note',body:''}}
 };
+// Every default block carries its own type, so clone(SCH.x.d) is a ready slide.
+for (const k in SCH) SCH[k].d = { type:k, ...SCH[k].d };
 
 const BUILTIN = [
 { id:'ac-joint', title:'Acromioclavicular joint injury', area:'MSK › Shoulder', sample:true, blocks:[
@@ -2047,9 +2049,12 @@ document.addEventListener('click', (e) => {
   if (el.id === 'toStudy'){ S.mode = 'study'; S.done = false; render(); return; }
   if (el.id === 'copyIO'){ const io = $('io'); navigator.clipboard?.writeText(io.value).then(()=>{$('ioMsg').textContent='Copied.';}, ()=>{ io.select(); $('ioMsg').textContent='Press Ctrl/Cmd+C to copy.'; }); return; }
   if (el.id === 'importIO'){ let t; try { t = JSON.parse($('io').value); } catch(err){ $('ioMsg').textContent = 'That is not a valid topic file.'; return; }
-    if (!t || !t.title || !Array.isArray(t.blocks)){ $('ioMsg').textContent = 'A topic needs a title and a list of blocks.'; return; }
-    t.blocks = t.blocks.filter(b => SCH[b?.type]); t.blocks.forEach(b => { if (b.svg && b.svg !== 'ac') delete b.svg; if (b.img && !/^data:image\//.test(b.img)) delete b.img; });
-    t.id = slug(t.title) + '-' + Date.now().toString(36).slice(-4); delete t.sample; TOPICS.push(t); save(); pickTopic(TOPICS.length-1); return; }
+    const list = t && Array.isArray(t.modules) ? t.modules : [t];
+    if (!list.length || list.some(m => !m || !m.title || !Array.isArray(m.blocks))){ $('ioMsg').textContent = 'A topic needs a title and a list of blocks.'; return; }
+    const first = TOPICS.length;
+    list.forEach((m, k) => { m.blocks = m.blocks.filter(b => SCH[b?.type]); m.blocks.forEach(b => { if (b.svg && b.svg !== 'ac') delete b.svg; if (b.img && !/^data:image\//.test(b.img)) delete b.img; });
+      m.id = slug(m.title) + '-' + Date.now().toString(36).slice(-4) + k; delete m.sample; TOPICS.push(m); });
+    save(); if (typeof sitePathRender === 'function') sitePathRender(); pickTopic(first); return; }
   if (el.id === 'delTopic'){ if (el.dataset.sure){ TOPICS.splice(S.t,1); if (!TOPICS.length) TOPICS = SITE ? [siteNewTopic()] : clone(BUILTIN); save(); S.mode = SITE ? 'edit' : 'present'; pickTopic(0); } else { el.dataset.sure = '1'; el.textContent = 'Press again to delete'; } return; }
   if (el.id === 'resetAll'){ if (el.dataset.sure){ const ids = new Set(BUILTIN.map(b=>b.id)); const mine = TOPICS.filter(x=>!ids.has(x.id)); TOPICS = clone(BUILTIN).concat(mine); save(); pickTopic(0); } else { el.dataset.sure = '1'; el.textContent = 'Press again: built-in topics reset, yours kept'; } return; }
 });
