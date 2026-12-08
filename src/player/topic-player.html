@@ -696,13 +696,14 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 .frame>.blk .fitc{gap:18px;position:relative}
 .frame>.blk h2,.frame>.blk h3,.frame>.blk .q,.frame>.blk .fc .f,.frame>.blk .cd .ic,.frame>.blk .lg .g{font-family:Roboto,system-ui,sans-serif}
 .tpl{position:absolute;inset:0;pointer-events:none}
-/* header B (design/slide-header-options.html): slim navy bar, the module number as a teal chip */
-.tpl-hd{position:absolute;left:0;right:0;top:0;height:46px;background:var(--tn);display:flex;align-items:center;gap:14px;padding:0 36px;overflow:hidden}
-.tpl-n{flex:none;font:700 13px/1 Roboto,sans-serif;color:var(--tn);background:var(--tl);border-radius:6px;padding:5px 8px;letter-spacing:.04em}
+/* header J (design/slide-header-options.html): navy bar, the module number as a teal outline, a divider, the module title */
+.tpl-hd{position:absolute;left:0;right:0;top:0;height:72px;background:var(--tn);border-bottom:3px solid var(--tc);display:flex;align-items:center;gap:22px;padding:0 40px;overflow:hidden}
+.tpl-vr{flex:none;width:1px;height:30px;background:#34507C}
+.tpl-n{flex:none;font:800 44px/1 Roboto,sans-serif;color:transparent;-webkit-text-stroke:1.5px var(--tl);letter-spacing:-.01em}
 .tpl-ttl{display:flex;flex-direction:column;gap:2px;min-width:0}
 .tpl-ttl small{font:700 10px Roboto,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--tl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tpl-ttl b{font:700 17px Roboto,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tpl-br{margin-left:auto;padding-left:20px;font:700 16px Roboto,sans-serif;color:#fff;white-space:nowrap}.tpl-br em{font-style:normal;color:var(--tl);margin-left:4px}
+.tpl-ttl b{font:700 19px Roboto,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpl-br{margin-left:auto;padding-left:20px;font:700 19px Roboto,sans-serif;color:#fff;white-space:nowrap}.tpl-br em{font-style:normal;color:var(--tl);margin-left:4px}
 .tpl-pg{position:absolute;right:40px;bottom:22px;font:400 11px Roboto,sans-serif;color:var(--tf)}
 .frame>.blk .kind{display:none}
 .frame>.blk h2{font-size:24px!important;font-weight:700;color:var(--tt);border-left:3.5px solid var(--tc);padding-left:11px;line-height:1.15}
@@ -1342,7 +1343,7 @@ function tplChrome(b, k){
   if (b.type === 'opening') return `<div class="tpl tpl-dark tpl-open" aria-hidden="true"><span class="tpl-amp">&amp;</span></div>`;
   if (b.type === 'lecture') return `<div class="tpl tpl-dark tpl-ttlc" aria-hidden="true"><span class="tpl-amp2">&amp;</span></div>`;
   if (b.type === 'section') return `<div class="tpl tpl-dark" aria-hidden="true"><span class="tpl-big">${(S.t || 0) + 1}</span></div>`;
-  return `<div class="tpl" aria-hidden="true"><div class="tpl-hd"><span class="tpl-n">${tplNum()}</span><div class="tpl-ttl"><b>${esc(t?.title || '')}</b></div><span class="tpl-br">PM&amp;R<em>Explained</em></span></div>${Number.isInteger(+k) && n ? `<span class="tpl-pg">${+k + 1} / ${n}</span>` : ''}</div>`;
+  return `<div class="tpl" aria-hidden="true"><div class="tpl-hd"><span class="tpl-n">${tplNum()}</span><span class="tpl-vr"></span><div class="tpl-ttl"><b>${esc(t?.title || '')}</b></div><span class="tpl-br">PM&amp;R<em>Explained</em></span></div>${Number.isInteger(+k) && n ? `<span class="tpl-pg">${+k + 1} / ${n}</span>` : ''}</div>`;
 }
 /* "Add a slide" picker: each layout previewed in the template with sample content. */
 const LAYOUT_SAMPLES = {
