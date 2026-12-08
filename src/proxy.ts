@@ -15,5 +15,7 @@ export const config = {
   // handlers, no [locale] segment), Next's own internals, and any
   // request for a file with an extension (images, fonts, etc. served
   // from /public) — none of those should ever get a locale prefix.
-  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
+  // /player serves the Topic Player as a standalone HTML document
+  // (src/app/player), embedded in course lessons via an iframe.
+  matcher: ["/((?!api|player|_next|_vercel|.*\\..*).*)"],
 };

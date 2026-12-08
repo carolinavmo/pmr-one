@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -23,6 +23,8 @@ export function LessonPlayer({
   courseId,
   lessonId,
   videoUrl,
+  interactive = false,
+  lessonTitle,
   initialPositionSeconds,
   isCompleted,
   isSignedIn,
@@ -32,7 +34,12 @@ export function LessonPlayer({
   courseSlug: string;
   courseId: string;
   lessonId: string;
-  videoUrl: string;
+  videoUrl: string | null;
+  // Interactive (Topic Player) lesson: the player runs in an iframe
+  // from /player/[lessonId] and posts "tp-lesson-done" when the learner
+  // reaches the end, which counts as completing the lesson.
+  interactive?: boolean;
+  lessonTitle: string;
   initialPositionSeconds: number | null;
   isCompleted: boolean;
   isSignedIn: boolean;
@@ -41,6 +48,14 @@ export function LessonPlayer({
 }) {
   const t = useTranslations("courses");
   const lastSavedAt = useRef(0);
+  // The player reports its content height ("tp-height") so the frame
+  // grows to fit its controls instead of scrolling inside the iframe.
+  const [frameHeight, setFrameHeight] = useState<number | null>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  // Ask the player to (re)send its height: it may have loaded before
+  // this listener was attached.
+  const requestHeight = () =>
+    frameRef.current?.contentWindow?.postMessage({ type: "tp-measure" }, window.location.origin);
 
   function saveProgress(seconds: number) {
     if (!isSignedIn) return;
@@ -50,8 +65,38 @@ export function LessonPlayer({
     saveLessonPositionAction(courseId, lessonId, seconds);
   }
 
+  useEffect(() => {
+    if (!interactive) return;
+    function onMessage(e: MessageEvent) {
+      if (e.origin !== window.location.origin) return;
+      const data = e.data as { type?: string; lessonId?: string; height?: unknown } | null;
+      if (data?.lessonId !== lessonId) return;
+      if (data.type === "tp-height" && typeof data.height === "number" && data.height > 0) {
+        setFrameHeight(Math.min(4000, Math.ceil(data.height) + 2)); // + the 1px border top and bottom
+      } else if (data.type === "tp-lesson-done" && isSignedIn && !isCompleted) {
+        markLessonCompleteAction(lessonId);
+      }
+    }
+    window.addEventListener("message", onMessage);
+    frameRef.current?.contentWindow?.postMessage({ type: "tp-measure" }, window.location.origin);
+    return () => window.removeEventListener("message", onMessage);
+  }, [interactive, isSignedIn, isCompleted, lessonId]);
+
   return (
     <div className="flex flex-col gap-4">
+      {interactive ? (
+        <iframe
+          key={lessonId}
+          ref={frameRef}
+          onLoad={requestHeight}
+          src={`/player/${lessonId}?mode=narrate`}
+          title={t("interactiveLessonFrame", { title: lessonTitle })}
+          allow="fullscreen; autoplay"
+          allowFullScreen
+          style={frameHeight ? { height: frameHeight } : undefined}
+          className={`w-full rounded-xl border border-border bg-navy-fill ${frameHeight ? "" : "h-[560px]"}`}
+        />
+      ) : videoUrl ? (
       <video
         key={lessonId}
         controls
@@ -68,6 +113,7 @@ export function LessonPlayer({
           markLessonCompleteAction(lessonId);
         }}
       />
+      ) : null}
 
       {isSignedIn && (
         <button

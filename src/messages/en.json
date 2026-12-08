@@ -892,7 +892,11 @@
     "uploading": "Uploading… {percent}%",
     "uploadFailed": "Couldn't upload video. Try again.",
     "markComplete": "Mark complete",
-    "lessonCompleted": "Completed"
+    "lessonCompleted": "Completed",
+    "interactiveLesson": "Interactive",
+    "createInteractive": "Create interactive lesson",
+    "editInteractive": "Edit interactive lesson",
+    "interactiveLessonFrame": "{title}: narrated lesson"
   },
   "questionBank": {
     "pageTitle": "Question Bank",

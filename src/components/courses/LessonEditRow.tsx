@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { GripVertical, Pencil, PlayCircle, Trash2 } from "lucide-react";
+import { ExternalLink, GripVertical, MonitorPlay, Pencil, PlayCircle, Trash2 } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import type { CourseLesson } from "@/lib/courses";
 import { updateLessonAction, deleteLessonAction } from "@/lib/actions/courses";
 import { LessonVideoUploader } from "./LessonVideoUploader";
@@ -15,6 +16,8 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 // a video uploader.
 export function LessonEditRow({
   lesson,
+  courseSlug,
+  isAdmin,
   registerRow,
   startDrag,
   dragClass,
@@ -22,6 +25,8 @@ export function LessonEditRow({
   onDelete,
 }: {
   lesson: CourseLesson;
+  courseSlug: string;
+  isAdmin: boolean;
   registerRow: (el: HTMLElement | null) => void;
   startDrag: (e: React.PointerEvent) => void;
   dragClass: string | undefined;
@@ -63,6 +68,18 @@ export function LessonEditRow({
             currentVideoUrl={lesson.videoUrl}
             onUploaded={(videoUrl) => onChange({ ...lesson, videoUrl })}
           />
+          {isAdmin && (
+            <a
+              href={`/player/${lesson.id}/edit`}
+              target="_blank"
+              rel="noopener"
+              className="flex w-fit items-center gap-1.5 rounded-md border border-border px-3 py-1.5 font-ui text-sm text-primary hover:border-accent hover:text-accent"
+            >
+              <MonitorPlay className="size-4" aria-hidden="true" />
+              {lesson.hasInteractive ? t("editInteractive") : t("createInteractive")}
+              <ExternalLink className="size-3.5 text-secondary" aria-hidden="true" />
+            </a>
+          )}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setEditing(false)}>
               {t("cancel")}
@@ -82,12 +99,21 @@ export function LessonEditRow({
           >
             <GripVertical className="size-4" aria-hidden="true" />
           </button>
-          <PlayCircle
-            className={`size-4 shrink-0 ${lesson.videoUrl ? "text-accent" : "text-secondary/40"}`}
-            aria-hidden="true"
-          />
-          <span className="min-w-0 flex-1 truncate font-ui text-sm text-primary">{lesson.title}</span>
-          {!lesson.videoUrl && (
+          {lesson.hasInteractive ? (
+            <MonitorPlay className="size-4 shrink-0 text-accent" aria-label={t("interactiveLesson")} />
+          ) : (
+            <PlayCircle
+              className={`size-4 shrink-0 ${lesson.videoUrl ? "text-accent" : "text-secondary/40"}`}
+              aria-hidden="true"
+            />
+          )}
+          <Link
+            href={`/courses/${courseSlug}/${lesson.id}`}
+            className="min-w-0 flex-1 truncate font-ui text-sm text-primary hover:text-accent"
+          >
+            {lesson.title}
+          </Link>
+          {!lesson.videoUrl && !lesson.hasInteractive && (
             <span className="shrink-0 font-ui text-xs text-secondary">{t("noVideoYet")}</span>
           )}
           <button

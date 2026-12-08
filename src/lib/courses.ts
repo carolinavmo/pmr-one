@@ -25,6 +25,10 @@ export interface CourseLesson {
   description: string;
   videoUrl: string | null;
   videoDurationSeconds: number | null;
+  // True when the lesson carries an interactive Topic Player topic
+  // (course_lesson.player_topic) — the topic itself is only loaded by
+  // the /player/[lessonId] route, never with the course tree.
+  hasInteractive: boolean;
   position: number;
   completedAt: string | null; // null when signed out or not yet completed
   lastPositionSeconds: number | null; // null when signed out
@@ -129,6 +133,7 @@ export async function getCourseBySlug(
   const { rows: lessonRows } = await pool.query(
     userId
       ? `SELECT cl.id, cl.module_id, cl.title, cl.description, cl.video_url, cl.video_duration_seconds, cl.position,
+           (cl.player_topic IS NOT NULL) AS has_interactive,
            p.completed_at, p.last_position_seconds
          FROM course_lesson cl
          JOIN course_module cm ON cm.id = cl.module_id
@@ -136,6 +141,7 @@ export async function getCourseBySlug(
          WHERE cm.course_id = $1
          ORDER BY cl.position, cl.created_at`
       : `SELECT cl.id, cl.module_id, cl.title, cl.description, cl.video_url, cl.video_duration_seconds, cl.position,
+           (cl.player_topic IS NOT NULL) AS has_interactive,
            NULL::timestamptz AS completed_at, NULL::int AS last_position_seconds
          FROM course_lesson cl
          JOIN course_module cm ON cm.id = cl.module_id
@@ -152,6 +158,7 @@ export async function getCourseBySlug(
       description: r.description,
       videoUrl: r.video_url,
       videoDurationSeconds: r.video_duration_seconds,
+      hasInteractive: Boolean(r.has_interactive),
       position: r.position,
       completedAt: r.completed_at,
       lastPositionSeconds: r.last_position_seconds === null ? null : Number(r.last_position_seconds),
@@ -286,6 +293,7 @@ export async function createLesson(moduleId: string, title: string): Promise<Cou
     description: row.description,
     videoUrl: row.video_url,
     videoDurationSeconds: row.video_duration_seconds,
+    hasInteractive: false,
     position: row.position,
     completedAt: null,
     lastPositionSeconds: null,
@@ -348,4 +356,34 @@ export async function markLessonComplete(userId: string, lessonId: string): Prom
      ON CONFLICT (user_id, lesson_id) DO UPDATE SET completed_at = now(), updated_at = now()`,
     [userId, lessonId]
   );
+}
+
+// Interactive (Topic Player) lessons. The lesson is visible to a
+// visitor only when its course is published — same rule as the course
+// page itself; editors/admins can preview drafts.
+export async function getLessonPlayerTopic(
+  lessonId: string,
+  canSeeUnpublished: boolean
+): Promise<{ title: string; courseSlug: string; topic: unknown | null } | null> {
+  const { rows } = await pool.query(
+    `SELECT cl.title, cl.player_topic, c.slug AS course_slug, c.status
+     FROM course_lesson cl
+     JOIN course_module cm ON cm.id = cl.module_id
+     JOIN course c ON c.id = cm.course_id
+     WHERE cl.id = $1`,
+    [lessonId]
+  );
+  const r = rows[0];
+  if (!r || (r.status !== "published" && !canSeeUnpublished)) return null;
+  return { title: r.title, courseSlug: r.course_slug, topic: r.player_topic };
+}
+
+export async function setLessonPlayerTopic(lessonId: string, topic: unknown | null): Promise<boolean> {
+  const { rowCount } = await pool.query(
+    `UPDATE course_lesson
+     SET player_topic = $1::jsonb, player_published_at = CASE WHEN $1::jsonb IS NULL THEN NULL ELSE now() END
+     WHERE id = $2`,
+    [topic === null ? null : JSON.stringify(topic), lessonId]
+  );
+  return (rowCount ?? 0) > 0;
 }

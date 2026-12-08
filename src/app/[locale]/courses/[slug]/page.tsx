@@ -50,7 +50,12 @@ export default async function CoursePage({ params }: CoursePageProps) {
       )}
 
       {isEditor ? (
-        <CourseWorkspace courseId={course.id} initialModules={course.modules} />
+        <CourseWorkspace
+          courseId={course.id}
+          courseSlug={course.slug}
+          initialModules={course.modules}
+          isAdmin={session?.user.role === "admin"}
+        />
       ) : (
         <CourseOutline
           courseSlug={course.slug}

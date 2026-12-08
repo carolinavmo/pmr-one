@@ -25,10 +25,15 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 // reason CardManager keeps cards local to itself.
 export function CourseWorkspace({
   courseId,
+  courseSlug,
   initialModules,
+  isAdmin,
 }: {
   courseId: string;
+  courseSlug: string;
   initialModules: CourseModule[];
+  // Interactive (Topic Player) lessons are authored by admins only.
+  isAdmin: boolean;
 }) {
   const t = useTranslations("courses");
   const [modules, setModules] = useState(initialModules);
@@ -59,6 +64,8 @@ export function CourseWorkspace({
         >
           <ModuleEditor
             module={module}
+            courseSlug={courseSlug}
+            isAdmin={isAdmin}
             startModuleDrag={startDrag(module.id)}
             onModuleChange={(updated) =>
               setModules((prev) => prev.map((m) => (m.id === updated.id ? updated : m)))
@@ -101,11 +108,15 @@ export function CourseWorkspace({
 
 function ModuleEditor({
   module,
+  courseSlug,
+  isAdmin,
   startModuleDrag,
   onModuleChange,
   onModuleDelete,
 }: {
   module: CourseModule;
+  courseSlug: string;
+  isAdmin: boolean;
   startModuleDrag: (e: React.PointerEvent) => void;
   onModuleChange: (module: CourseModule) => void;
   onModuleDelete: () => void;
@@ -208,6 +219,8 @@ function ModuleEditor({
           <LessonEditRow
             key={lesson.id}
             lesson={lesson}
+            courseSlug={courseSlug}
+            isAdmin={isAdmin}
             registerRow={registerRow(lesson.id)}
             startDrag={startDrag(lesson.id)}
             dragClass={dragRowClass(lesson.id, draggedId, overId)}

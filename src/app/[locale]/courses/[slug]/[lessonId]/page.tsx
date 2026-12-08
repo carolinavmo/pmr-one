@@ -23,26 +23,44 @@ export default async function LessonPage({ params }: LessonPageProps) {
   const index = flatLessons.findIndex((l) => l.id === lessonId);
   const lesson = flatLessons[index];
   if (!lesson) notFound();
-  if (!lesson.videoUrl && !isEditor) notFound();
+  if (!lesson.videoUrl && !lesson.hasInteractive && !isEditor) notFound();
+  const isAdmin = session?.user.role === "admin";
 
   const t = await getTranslations("courses");
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 py-16">
+    <main
+      className={`mx-auto flex w-full flex-col gap-6 px-6 py-16 ${lesson.hasInteractive ? "max-w-6xl" : "max-w-3xl"}`}
+    >
       <Link href={`/courses/${course.slug}`} className="font-ui text-sm text-secondary hover:text-accent">
         {t("backToCourse", { title: course.title })}
       </Link>
 
-      <div>
-        <h1 className="font-heading text-2xl text-primary">{lesson.title}</h1>
-        {lesson.description && <p className="mt-1 font-ui text-sm text-secondary">{lesson.description}</p>}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="font-heading text-2xl text-primary">{lesson.title}</h1>
+          {lesson.description && <p className="mt-1 font-ui text-sm text-secondary">{lesson.description}</p>}
+        </div>
+        {isAdmin && (
+          // Plain <a>: /player is a standalone document outside the [locale] app.
+          <a
+            href={`/player/${lesson.id}/edit`}
+            target="_blank"
+            rel="noopener"
+            className="shrink-0 rounded-md border border-border px-3 py-1.5 font-ui text-sm text-primary hover:border-accent hover:text-accent"
+          >
+            {lesson.hasInteractive ? t("editInteractive") : t("createInteractive")} ↗
+          </a>
+        )}
       </div>
 
-      {lesson.videoUrl ? (
+      {lesson.videoUrl || lesson.hasInteractive ? (
         <LessonPlayer
           courseSlug={course.slug}
           courseId={course.id}
           lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          interactive={lesson.hasInteractive}
           videoUrl={lesson.videoUrl}
           initialPositionSeconds={lesson.lastPositionSeconds}
           isCompleted={Boolean(lesson.completedAt)}

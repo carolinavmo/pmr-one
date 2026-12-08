@@ -1,4 +1,4 @@
-import { CheckCircle2, Circle, PlayCircle } from "lucide-react";
+import { CheckCircle2, Circle, MonitorPlay, PlayCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { CourseModule } from "@/lib/courses";
@@ -52,12 +52,16 @@ export function CourseOutline({
                   ) : (
                     <Circle className="size-4 shrink-0 text-secondary/50" aria-hidden="true" />
                   )
+                ) : lesson.hasInteractive ? (
+                  <MonitorPlay className="size-4 shrink-0 text-secondary/50" aria-hidden="true" />
                 ) : (
                   <PlayCircle className="size-4 shrink-0 text-secondary/50" aria-hidden="true" />
                 )}
                 <span className="min-w-0 flex-1 truncate font-ui text-sm text-primary">{lesson.title}</span>
-                {!lesson.videoUrl && (
-                  <span className="shrink-0 font-ui text-xs text-secondary">{t("noVideoYet")}</span>
+                {lesson.hasInteractive ? (
+                  <span className="shrink-0 font-ui text-xs text-secondary">{t("interactiveLesson")}</span>
+                ) : (
+                  !lesson.videoUrl && <span className="shrink-0 font-ui text-xs text-secondary">{t("noVideoYet")}</span>
                 )}
               </Link>
             ))}

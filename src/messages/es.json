@@ -892,7 +892,11 @@
     "uploading": "Subiendo… {percent}%",
     "uploadFailed": "No se pudo subir el vídeo. Inténtalo de nuevo.",
     "markComplete": "Marcar como completada",
-    "lessonCompleted": "Completada"
+    "lessonCompleted": "Completada",
+    "interactiveLesson": "Interactiva",
+    "createInteractive": "Crear lección interactiva",
+    "editInteractive": "Editar lección interactiva",
+    "interactiveLessonFrame": "{title}: lección narrada"
   },
   "questionBank": {
     "pageTitle": "Banco de Preguntas",
