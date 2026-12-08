@@ -482,6 +482,7 @@ button.tp-lk{background:transparent;font-family:inherit;cursor:pointer;min-width
 .tp-vr{width:1px;height:26px;background:#3A4E74;margin-left:4px}
 .edx .genbox{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--kr);border-radius:8px;background:var(--k1);margin-bottom:10px}.edx .genbox.ok{border-color:color-mix(in srgb,var(--ka) 55%,transparent)}
 .edx .gnh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.edx .gnh b{font:600 12.5px Roboto,sans-serif;color:var(--kt)}.edx .gnh span{font-size:11.5px;color:var(--kd)}
+.edx .gncr{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--kd)}.edx .gnct{display:flex;align-items:baseline;gap:5px}.edx .gnct b{font:600 13px Roboto,sans-serif;color:var(--kt);font-variant-numeric:tabular-nums}.edx .gnct span{font-variant-numeric:tabular-nums}.edx .gnct .lnk{margin-left:auto;background:none;border:0;color:var(--kd);cursor:pointer;font-size:13px;padding:0 2px}.edx .gnbar{height:4px;border-radius:2px;background:var(--kr);overflow:hidden}.edx .gnbar i{display:block;height:100%;background:var(--ka)}.edx .gncr.low .gnbar i{background:#d97757}.edx .gnw{color:#d97757}
 .edx .gnr{display:flex;gap:6px;flex-wrap:wrap}.edx .gnr button{min-height:30px}.edx .gnr button:disabled{opacity:.6;cursor:default}.edx .genbox .pnote{font-size:11.5px;color:var(--kd)}
 .drafttag{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9000;background:#F0A83C;color:#1B2A47;font:600 12.5px Roboto,system-ui,sans-serif;padding:6px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
 .edx .sfm{display:flex;flex-direction:column;gap:10px;flex:1 1 100%;min-width:0;padding-bottom:10px;border-bottom:1px solid var(--kr);margin-bottom:4px}
@@ -2183,16 +2184,31 @@ async function genVoice(idxs){
     }
     msg = todo.length === 1 ? 'Voice generated and synced.' : todo.length + ' slides generated and synced.';
   } catch (e){ msg = e.message || 'Generation failed.'; }
-  finally { ED.gen = null; render(); if (msg) flash(msg); }
+  finally { ED.gen = null; genCredits(true); render(); if (msg) flash(msg); }
+}
+function genCredits(force){
+  if (!genReady() || !SITE.voiceGenUrl) return;
+  if (!force && (ED.cred === 'loading' || (ED.cred && Date.now() - ED.cred.at < 120000))) return;
+  ED.cred = 'loading';
+  fetch(SITE.voiceGenUrl, { cache:'no-store' }).then(r => r.json().then(j => ({ ok: r.ok, j }))).then(({ ok, j }) => { ED.cred = ok ? { ...j, at: Date.now() } : { err: j.error || 'Could not read the credits.', at: Date.now() }; }).catch(() => { ED.cred = { err: 'Could not read the credits.', at: Date.now() }; }).finally(() => { if (ED.tab === 'voice') render(); });
+}
+function credHTML(need){
+  const c = ED.cred; if (!c || c === 'loading') return '<div class="gncr"><span>Checking credits…</span></div>';
+  if (c.err) return '<div class="gncr"><span>' + esc(c.err) + '</span></div>';
+  const pct = c.limit ? Math.min(100, c.used / c.limit * 100) : 0; const low = c.limit && c.left < Math.max(need, c.limit * 0.1);
+  const reset = c.resetAt ? new Date(c.resetAt * 1000).toLocaleDateString('en-GB', { day:'numeric', month:'short' }) : '';
+  return '<div class="gncr' + (low ? ' low' : '') + '"><div class="gnct"><b>' + c.left.toLocaleString() + '</b> credits left <span>of ' + c.limit.toLocaleString() + (reset ? ' · resets ' + reset : '') + '</span><button class="lnk" data-ed-act="genCred" title="Refresh">↻</button></div><div class="gnbar"><i style="width:' + pct.toFixed(1) + '%"></i></div>' + (need && c.left < need ? '<span class="gnw">Not enough credits for this generation.</span>' : '') + '</div>';
 }
 function genBoxHTML(b){
   if (!genReady() || b.voice == null) return '';
+  genCredits();
   const g = genText(b), fresh = genFresh(b), busy = ED.gen; const B = T().blocks || [];
   const stale = B.filter(x => x.voice != null && genText(x).text && !genFresh(x)); const staleChars = stale.reduce((n, x) => n + genText(x).text.length, 0);
   const state = busy ? `Generating ${busy.n} of ${busy.of}…` : fresh ? 'Up to date with the script' : b.genHash ? 'Script changed since the voice was generated' : 'Not generated yet';
   return `<div class="genbox${fresh ? ' ok' : ''}"><div class="gnh"><b>ElevenLabs voice</b><span>${state}</span></div>
     <div class="gnr"><button class="btn-p sm2" data-ed-act="genVoice" ${busy || fresh || !g.text ? 'disabled' : ''}>${fresh ? '✓ Generated' : b.genHash ? '↻ Regenerate' : '✦ Generate voice'} · ${g.text.length.toLocaleString()} chars</button>
     ${stale.length > 1 || (stale.length === 1 && stale[0] !== b) ? `<button class="sm" data-ed-act="genVoiceAll" ${busy ? 'disabled' : ''}>All ${stale.length} slides that need it · ${staleChars.toLocaleString()} chars</button>` : ''}</div>
+    ${SITE.voiceGenReady === false ? '' : credHTML(fresh ? 0 : g.text.length)}
     ${SITE.voiceGenReady === false ? '<p class="pnote">Not set up yet: add ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID to the server variables.</p>' : '<p class="pnote">Uses credits only when you press Generate. Cues are timed automatically.</p>'}</div>`;
 }
 function panelVoice(b){
@@ -2745,6 +2761,7 @@ function edClick(e){
   if (act === 'transAll'){ pushHist(); T().blocks.forEach(bb => { if (b.trans) bb.trans = b.trans; else delete bb.trans; }); save(); flash('Transition applied to every slide.'); return true; }
   if (act === 'undo') undo(); else if (act === 'redo') redoIt();
   else if (act === 'genVoice'){ genVoice([S.i]); }
+  else if (act === 'genCred'){ genCredits(true); render(); }
   else if (act === 'genVoiceAll'){ genVoice((T().blocks || []).map((_, j) => j)); }
   else if (act === 'advanced'){ ED.advanced = true; render(); }
   else if (act === 'play'){ S.mode = 'narrate'; NAR.line = 0; NAR.lastBlock = -1; render(); narPlay(); }

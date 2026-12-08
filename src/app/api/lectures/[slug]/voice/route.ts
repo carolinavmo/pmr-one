@@ -64,3 +64,23 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   const url = await saveAudioBuffer(Buffer.from(out.audio_base64, "base64"), "lecture-audio", `${page.diseaseId}-tts`, ".mp3");
   return NextResponse.json({ url, model: modelId, characters: text.length, alignment: out.alignment ?? null });
 }
+
+// Credits left on the ElevenLabs plan (admin only), shown in the editor's voice box.
+// Read-only call: it costs no credits.
+export async function GET() {
+  if (!(await isAdmin())) return NextResponse.json({ error: "Not allowed." }, { status: 403 });
+  const apiKey = process.env.ELEVENLABS_API_KEY;
+  if (!apiKey) return NextResponse.json({ error: "Not set up." }, { status: 503 });
+  const res = await fetch("https://api.elevenlabs.io/v1/user/subscription", { headers: { "xi-api-key": apiKey }, cache: "no-store" });
+  if (!res.ok) {
+    const detail = (await res.text().catch(() => "")).slice(0, 300);
+    console.error(`ElevenLabs subscription ${res.status}: ${detail}`);
+    return NextResponse.json(
+      { error: res.status === 401 ? "The API key can't read the plan's usage (give it the User: Read permission in ElevenLabs)." : `ElevenLabs answered ${res.status}.` },
+      { status: 502 }
+    );
+  }
+  const s = (await res.json()) as { character_count?: number; character_limit?: number; next_character_count_reset_unix?: number; tier?: string };
+  const used = Number(s.character_count) || 0, limit = Number(s.character_limit) || 0;
+  return NextResponse.json({ used, limit, left: Math.max(0, limit - used), resetAt: s.next_character_count_reset_unix ?? null, tier: s.tier ?? null });
+}
