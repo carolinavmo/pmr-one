@@ -504,6 +504,7 @@ button.tp-lk{background:transparent;font-family:inherit;cursor:pointer;min-width
 .edx .sfsw.none{background:linear-gradient(135deg,#fff 45%,#E5484D 45% 55%,#fff 55%)}
 .edx .sfsw.pick{background:conic-gradient(#E5484D,#F0A83C,#0E9AA6,#5B4A9E,#E5484D);overflow:hidden}.edx .sfsw.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
 .edx .sfr{display:grid;grid-template-columns:78px 1fr 40px;align-items:center;gap:8px;font-size:11.5px;color:var(--kd)}.edx .sfr input[type=range]{width:100%;accent-color:var(--ka);min-height:0}.edx .sfr output{text-align:right;font-variant-numeric:tabular-nums;color:var(--kt)}.edx .sfr select{grid-column:2/4;min-height:28px}
+.edx .vtog{display:flex;align-items:center;gap:8px;width:100%;min-height:34px;margin-top:10px;padding:0 10px;border:1px solid var(--kr);border-radius:8px;background:transparent;color:var(--kt);font:500 13px Roboto,sans-serif;cursor:pointer;text-align:left}.edx .vtog:hover{background:var(--k4)}.edx .vtog em{font-style:normal;color:var(--kd);font-size:12px;margin-left:auto}.edx .vtog i{font-style:normal;color:var(--kd);width:12px;text-align:center}
 .tp-edtools{display:flex;align-items:center;gap:5px;flex:none}body:not(.edmode) .tp-edtools{display:none}
 .tp-ib{min-width:32px;min-height:32px;padding:0;border:1px solid #3A4E74;border-radius:8px;background:transparent;color:#E1E8F2;font-size:16px;line-height:1;cursor:pointer}.tp-ib:hover:not(:disabled){background:#24365A;color:#fff}.tp-ib:disabled{opacity:.4;cursor:default}
 .tp-play{min-height:32px;padding:0 12px;border:0;border-radius:8px;background:#5FB7BE;color:#0F1F38;font:600 13px Roboto,system-ui,sans-serif;white-space:nowrap;cursor:pointer}.tp-play:hover{background:#7FCBD1}
@@ -695,12 +696,13 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 .frame>.blk .fitc{gap:18px;position:relative}
 .frame>.blk h2,.frame>.blk h3,.frame>.blk .q,.frame>.blk .fc .f,.frame>.blk .cd .ic,.frame>.blk .lg .g{font-family:Roboto,system-ui,sans-serif}
 .tpl{position:absolute;inset:0;pointer-events:none}
-.tpl-hd{position:absolute;left:0;right:0;top:0;height:64px;background:var(--tn);border-bottom:3px solid var(--tc);display:flex;align-items:center;padding:0 40px 0 124px;overflow:hidden}
-.tpl-n{position:absolute;left:30px;top:-4px;font:700 61px/1 Roboto,sans-serif;color:var(--tn2);letter-spacing:-.02em}
+/* header B (design/slide-header-options.html): slim navy bar, the module number as a teal chip */
+.tpl-hd{position:absolute;left:0;right:0;top:0;height:46px;background:var(--tn);display:flex;align-items:center;gap:14px;padding:0 36px;overflow:hidden}
+.tpl-n{flex:none;font:700 13px/1 Roboto,sans-serif;color:var(--tn);background:var(--tl);border-radius:6px;padding:5px 8px;letter-spacing:.04em}
 .tpl-ttl{display:flex;flex-direction:column;gap:2px;min-width:0}
 .tpl-ttl small{font:700 10px Roboto,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--tl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tpl-ttl b{font:700 18px Roboto,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tpl-br{margin-left:auto;padding-left:20px;font:700 19px Roboto,sans-serif;color:#fff;white-space:nowrap}.tpl-br em{font-style:normal;color:var(--tl);margin-left:4px}
+.tpl-ttl b{font:700 17px Roboto,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpl-br{margin-left:auto;padding-left:20px;font:700 16px Roboto,sans-serif;color:#fff;white-space:nowrap}.tpl-br em{font-style:normal;color:var(--tl);margin-left:4px}
 .tpl-pg{position:absolute;right:40px;bottom:22px;font:400 11px Roboto,sans-serif;color:var(--tf)}
 .frame>.blk .kind{display:none}
 .frame>.blk h2{font-size:24px!important;font-weight:700;color:var(--tt);border-left:3.5px solid var(--tc);padding-left:11px;line-height:1.15}
@@ -2334,8 +2336,8 @@ function panelVoice(b){
   ${has && audioFullOf(b) && !tapping ? (splitting ? splitBoxHTML(b) : trimRowHTML(b)) : ''}
   ${tapping ? `<div class="tapbox"><b>Tap when each item should appear</b><span>Next: ${ED.tap.n < order.length ? `<b>${ED.tap.n+1} · ${esc(itemLabel(b, order[ED.tap.n]))}</b>` : 'done'}</span><button class="btn-p big" data-ed-act="tapNow">Tap (Space)</button><button class="sm" data-ed-act="tapStop">Stop</button></div>`
    : `<div class="prow wrapr"><button class="sm" data-ed-act="playSlide">▶ Play with slide</button>${has ? `<button class="sm" data-ed-act="tapStart">Tap to sync</button>` : ''}${setN ? `<button class="sm" data-ed-act="clearTimes">Clear timings</button>` : ''}</div>`}
-  <div class="vlist">${rows || '<p class="pnote">Add cues in the Script tab to time them here.</p>'}</div>` : ''}
-  <p class="pnote">Timing is estimated from where each cue sits in your script. Use <b>Tap to sync</b> while the recording plays for exact timing.</p>`;
+  ${order.length ? `<button class="vtog" data-ed-act="voiceTimes" aria-expanded="${ED.vtimes || tapping ? 'true' : 'false'}"><span>Cue timings</span><em>${setN}/${order.length} set</em><i aria-hidden="true">${ED.vtimes || tapping ? '▾' : '▸'}</i></button>` : ''}
+  ${ED.vtimes || tapping || !order.length ? `<div class="vlist">${rows || '<p class="pnote">Add cues in the Script tab to time them here.</p>'}</div>${order.length ? `<p class="pnote">Timing is estimated from where each cue sits in your script. Use <b>Tap to sync</b> while the recording plays for exact timing.</p>` : ''}` : ''}` : ''}`;
 }
 // Narrow slide column beside the toolbar: shown with every panel except Slides (which has the big list).
 function slideColHTML(){ const was = ED.thumbing; ED.thumbing = true;
@@ -2884,6 +2886,7 @@ function edClick(e){
   if (d.edGo){ const [j, tab] = d.edGo.split(':'); S.i = +j; ED.tab = tab; render(); return true; }
   const act = d.edAct;
   if (!act) return false;
+  if (act === 'voiceTimes'){ ED.vtimes = !ED.vtimes; edRefreshPanel(); return true; }
   if (act === 'preview'){ ED.preview ? stopPreview() : startPreview(); return true; }
   if (act === 'transAll'){ pushHist(); T().blocks.forEach(bb => { if (b.trans) bb.trans = b.trans; else delete bb.trans; }); save(); flash('Transition applied to every slide.'); return true; }
   if (act === 'undo') undo(); else if (act === 'redo') redoIt();
