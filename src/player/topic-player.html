@@ -712,6 +712,23 @@ body.narlight{background:#E9EEF3}
 body.dark{background:#0A111E}
 .wrap.full{grid-template-columns:minmax(0,1fr);max-width:1180px}
 .nar{display:flex;flex-direction:column;gap:14px;color:#fff}
+.narx{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start}
+.nmods{background:#131C2C;border:1px solid #24324A;border-radius:12px;padding:12px;color:#fff;position:sticky;top:12px}
+.nmods h3{margin:0;padding:4px 8px 10px;font:700 11.5px Roboto,Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#A7B4C6}
+.nmods ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.nmods button{display:flex;align-items:flex-start;gap:11px;width:100%;text-align:left;background:transparent;border:0;border-radius:9px;padding:9px 8px;color:inherit;font:inherit;cursor:pointer;min-height:0}
+.nmods button:hover{background:#1B2639}.nmods button:focus-visible{outline:2px solid #7FCBD1;outline-offset:1px}
+.nmods button.on{background:rgba(127,203,209,.12)}
+.nmods .mn{width:26px;height:26px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font:700 12px Roboto,Inter,sans-serif;background:#24324A;color:#A7B4C6;margin-top:1px}
+.nmods .on .mn{background:#7FCBD1;color:#0E1726}.nmods .done .mn{background:rgba(127,203,209,.18);color:#7FCBD1}
+.nmods .mt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nmods .mt b{font-size:14.5px;font-weight:500;line-height:1.3}.nmods .on .mt b{font-weight:700}
+.nmods small{font-size:12px;color:#8C9AB0}.nmods small em{font-style:normal;font-weight:700;color:#7FCBD1}
+.narx.light .nmods{background:#fff;border-color:#DCE3EA;color:#1B2A47}.narx.light .nmods h3{color:#526276}
+.narx.light .nmods button:hover{background:#F1F4F7}.narx.light .nmods button.on{background:#E2F3F4}
+.narx.light .nmods .mn{background:#EEF1F5;color:#526276}.narx.light .nmods .on .mn{background:#0B7A83;color:#fff}.narx.light .nmods .done .mn{background:#E2F3F4;color:#0B7A83}
+.narx.light .nmods small{color:#5F6979}.narx.light .nmods small em{color:#0B7A83}
+@media(max-width:900px){.narx{grid-template-columns:minmax(0,1fr)}.nmods{position:static}}
 .ntop{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;color:#A7B4C6}.ntop b{color:#fff;font-weight:600}.ntop .sp{flex:1}
 .slide{position:relative}.slide .blk{color:var(--ink);min-height:min(60vh,540px);box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .badge{position:absolute;right:16px;top:16px;display:flex;align-items:center;gap:8px;background:#1B2A47;color:#fff;border-radius:24px;padding:6px 14px 6px 6px;font-size:12px;font-weight:600;z-index:2}
@@ -1236,7 +1253,18 @@ function capHTML(){
   return line.split(' ').map(w => { const st = pos; pos += w.length + 1; const on = NAR.char < 0 || b.audio || st <= NAR.char; const now = NAR.char >= 0 && !b.audio && st <= NAR.char && pos > NAR.char; return `<span class="w${on ? ' on' : ''}${now ? ' now' : ''}">${esc(w)}</span>`; }).join(' ');
 }
 function renderCap(){ const c = $('cap'); if (c) c.innerHTML = capHTML(); }
-function narHTML(){
+/* Visitor module list beside the narrated player. On the site page the modules are
+   listed by the page itself, so this shows only when the player has the whole
+   window: opened on its own, or in full screen. */
+const DONE_MODS = new Set();
+const sideMods = () => !!(SITE && SITE.viewer && MULTI && TOPICS.length > 1 && (window.parent === window || document.fullscreenElement));
+function modsHTML(){
+  if (S.done) DONE_MODS.add(S.t);
+  return `<nav class="nmods" aria-label="Modules"><h3>Modules</h3><ol>${TOPICS.map((x,j) => { const on = j === S.t, dn = DONE_MODS.has(j) && !on, n = (x.blocks||[]).length;
+    return `<li><button data-nmod="${j}" class="${on ? 'on' : ''}${dn ? ' done' : ''}" ${on ? 'aria-current="step"' : ''}><span class="mn" aria-hidden="true">${dn ? '✓' : j + 1}</span><span class="mt"><b>${esc(x.title)}</b><small>${on ? '<em>▶ Now playing</em> · ' : dn ? '<em>Done</em> · ' : ''}${n} slide${n === 1 ? '' : 's'}</small></span></button></li>`; }).join('')}</ol></nav>`;
+}
+function narHTML(){ const h = narHTML0(); return sideMods() ? `<div class="narx${NAR.theme === 'light' ? ' light' : ''}">${h}${modsHTML()}</div>` : h; }
+function narHTML0(){
   const t = T(), B = t.blocks || [], b = B[S.i] || {}; const m = metaOf(b); const lt = NAR.theme === 'light';
   const same = NAR.lastBlock === S.i && !S.done; NAR.lastBlock = S.done ? -1 : S.i; if (!same) NAR.trAt = performance.now(); const since = performance.now() - (NAR.trAt || 0); const keep = same && since < 1000; const trStyle = keep ? `style="animation-delay:-${Math.round(since)}ms"` : same ? 'style="animation:none"' : '';
   const off = lt ? '#C9D3DD' : '#2A3954', onc = lt ? '#2A6F75' : '#7CC4C8';
@@ -2345,6 +2373,7 @@ document.addEventListener('click', (e) => {
   if (d.nprev != null){ narJump(S.i - 1); return; }
   if (d.nnext != null){ narJump(S.i + 1); return; }
   if (d.seg != null){ narJump(+d.seg); return; }
+  if (d.nmod != null){ const play = NAR.playing; pickTopic(+d.nmod); if (play) narPlay(); return; }
   if (d.ncc != null){ NAR.cc = !NAR.cc; savePrefs(); render(); return; }
   if (d.nspot != null){ NAR.spotOn = !NAR.spotOn; savePrefs(); render(); return; }
   if (d.ntheme != null){ NAR.theme = NAR.theme === 'light' ? 'dark' : 'light'; savePrefs(); render(); return; }
@@ -2440,6 +2469,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (S.mode === 'narrate' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){ if (e.key === ' '){ e.preventDefault(); NAR.playing ? narPause() : narPlay(); } if (e.key === 'ArrowRight') narJump(S.i + 1); if (e.key === 'ArrowLeft') narJump(S.i - 1); return; } if (S.mode !== 'present' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowRight' || e.key === ' ' && e.target === document.body){ e.preventDefault(); go(1); } if (e.key === 'ArrowLeft') go(-1); });
 $('topicSel').onchange = (e) => pickTopic(+e.target.value);
+document.addEventListener('fullscreenchange', () => { if (S.mode === 'narrate') { render(); fitFrames(); } });
 function newDialog(){
   let dlg = $('newDlg'); if (!dlg){ dlg = document.createElement('div'); dlg.id = 'newDlg'; dlg.className = 'ndlg'; document.body.appendChild(dlg); }
   let pick = '16:9';
@@ -2558,7 +2588,8 @@ if (SITE && SITE.viewer){
   document.body.classList.add('tp-viewer');
   $('newTopic')?.remove();
   // Embedded on the site, the page lists the modules beside the player, so the player's own module menu goes.
-  if (MULTI && TOPICS.length > 1 && window.parent === window){ document.querySelector('label[for="topicSel"]').textContent = 'Module'; } else $('topicSel').hidden = true;
+  // In the narrated view the module list beside the player replaces it.
+  if (MULTI && TOPICS.length > 1 && window.parent === window){ document.querySelector('label[for="topicSel"]').textContent = 'Module'; $('topicSel').hidden = S.mode === 'narrate' && sideMods(); } else $('topicSel').hidden = true;
   document.querySelector('[data-mode="edit"]')?.remove();
   document.querySelector('.top h1')?.remove();
 } else if (SITE){
