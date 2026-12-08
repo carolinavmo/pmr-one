@@ -309,7 +309,7 @@ body.edmode .wrap{max-width:none!important;padding:0}.wrap.full{max-width:1640px
   .edx .emain>.hsplit{grid-column:1/-1;grid-row:2}.edx #edTl{grid-column:1/-1;grid-row:3}
   .edx #edTools .rib{max-height:100%;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;scrollbar-width:thin}
   .edx #edTools .rtabs{flex-wrap:wrap;padding:6px 6px 0;gap:0;position:sticky;top:0;background:var(--kpop);z-index:2}
-  .edx #edTools .rt{flex:1;padding:0 2px;font-size:12px;white-space:nowrap}
+  .edx #edTools .rt{flex:1 1 auto;padding:0 6px;font-size:12px;white-space:nowrap}
   .edx #edTools .rtabs .sp,.edx #edTools .rtabs [data-ed-act="undo"],.edx #edTools .rtabs [data-ed-act="redo"]{display:none}
   .edx #edTools .rrow{flex-direction:column;align-items:stretch;min-height:0;overflow:visible;padding:2px 0}
   .edx #edTools .rg{border-right:0;border-bottom:1px solid var(--kr);padding:10px 12px 24px}.edx #edTools .rg:last-child{border-bottom:0}
@@ -472,6 +472,12 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .tp-lk{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 11px;border:1px solid #3A4E74;border-radius:8px;color:#E1E8F2;text-decoration:none;font-size:13px;font-weight:500;white-space:nowrap}.tp-lk:hover{background:#24365A;color:#fff}
 button.tp-lk{background:transparent;font-family:inherit;cursor:pointer;min-width:0;line-height:1}.tp-nav[aria-pressed="true"]{background:#24365A;border-color:#5FB7BE}
 .tp-vr{width:1px;height:26px;background:#3A4E74;margin-left:4px}
+.tp-edtools{display:flex;align-items:center;gap:6px;flex:none}body:not(.edmode) .tp-edtools{display:none}
+.tp-ib{min-width:32px;min-height:32px;padding:0;border:1px solid #3A4E74;border-radius:8px;background:transparent;color:#E1E8F2;font-size:16px;line-height:1;cursor:pointer}.tp-ib:hover:not(:disabled){background:#24365A;color:#fff}.tp-ib:disabled{opacity:.4;cursor:default}
+.tp-play{min-height:32px;padding:0 12px;border:0;border-radius:8px;background:#5FB7BE;color:#0F1F38;font:600 13px Roboto,system-ui,sans-serif;white-space:nowrap;cursor:pointer}.tp-play:hover{background:#7FCBD1}
+.edtoast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:500;background:#14284A;color:#fff;font:500 13px Roboto,system-ui,sans-serif;padding:9px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.3);pointer-events:none;max-width:min(560px,90vw)}.edtoast:empty{display:none}
+.edx .dsn{flex-direction:column;align-items:stretch;gap:10px}.edx .dfl{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--kd)}.edx .dfl>span:first-child{letter-spacing:.06em;text-transform:uppercase;font-size:10.5px}
+.edx .dfl .rin{min-height:32px;border:1px solid var(--kr);background:var(--kin);color:var(--kt);border-radius:6px;padding:0 9px;font:500 13px Roboto,sans-serif}.edx .dfl .thsw{display:flex;gap:6px;flex-wrap:wrap}
 .tp-lecbar #tpPath{background:#1E3458;padding:5px 14px}
 @media (max-width:1100px){.tp-chip{display:none}.tp-lk{padding:0 8px}}
 #tpPath ol{list-style:none;margin:0;padding:2px 0;display:flex;align-items:center}
@@ -1046,7 +1052,7 @@ body.edmode{background:#E9EEF3}
 .xl{position:absolute;inset:0;pointer-events:none;z-index:3}
 .drawov{position:absolute;inset:0;z-index:300;cursor:crosshair;touch-action:none;background:rgba(14,154,166,.05);outline:3px dashed rgba(14,154,166,.7);outline-offset:-3px;border-radius:inherit}
 .drawsv{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.drawsv path{fill:none;stroke:#0E9AA6;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-.drawtip{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:#14284A;color:#fff;font:500 22px Roboto,sans-serif;padding:10px 20px;border-radius:999px;pointer-events:none;white-space:nowrap;transition:opacity .2s}.drawov.on .drawtip{opacity:0}
+.drawtip{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:#14284A;color:#fff;font:500 22px Roboto,sans-serif;padding:10px 20px;border-radius:999px;pointer-events:none;white-space:nowrap;transition:opacity .2s}.drawov.on .drawtip{opacity:0}.drawsv .dvx circle{fill:#fff;stroke:#0E9AA6;stroke-width:2.5}.drawsv .dvx circle.first{fill:#0E9AA6}.drawov.closing .dvx circle.first{fill:#F0A83C;stroke:#F0A83C;r:10}
 .xe{position:absolute;pointer-events:auto;box-sizing:border-box}
 .edmode .xe{cursor:move}
 .xcard{width:100%;height:100%;border-radius:14px;padding:.7em .8em;display:flex;flex-direction:column;gap:.3em;overflow:hidden;box-sizing:border-box;font-size:1em}
@@ -1223,7 +1229,7 @@ const load = () => {
 };
 let TOPICS = load();
 let saveOk = true;
-const save = () => { if (SITE && SITE.viewer) return; try { localStorage.setItem(KEY, JSON.stringify(TOPICS)); saveOk = true; } catch(e){ saveOk = false; } if (SITE) sitePublishState(false); const m = $('saveMsg'); if (m) m.textContent = saveOk ? (SITE ? 'Draft saved in this browser. Publish to update the ' + (SITE.noun || 'lesson') + '.' : 'Saved in this browser') : 'Could not save: browser storage is full (pictures take space). Export to keep a copy.'; };
+const save = () => { setTimeout(() => typeof syncUndo === 'function' && syncUndo()); if (SITE && SITE.viewer) return; try { localStorage.setItem(KEY, JSON.stringify(TOPICS)); saveOk = true; } catch(e){ saveOk = false; } if (SITE) sitePublishState(false); const m = $('saveMsg'); if (m) m.textContent = saveOk ? '' : 'Could not save: browser storage is full (pictures take space). Export to keep a copy.'; };
 const slug = (t) => (String(t).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'topic').slice(0,40);
 
 let S = { t:0, i:0, mode:'present', seen:new Set(), ui:{}, rev:{}, done:false };
@@ -1736,7 +1742,7 @@ function libCards(){
 }
 function libShapes(){
   const fin = FINISHES.map(([f, n]) => `<button class="${ED.shapeFin === f ? 'on' : ''}" data-ed-sfin="${f}">${n}</button>`).join('');
-  const tiles = `<button class="itile lib" data-ed-act="drawShape"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c3-6 6 2 9-3s4-8 8-6M16 4l4 4"/></svg><span>Draw freeform</span></button>` + Object.entries(SHAPES).filter(([k]) => k !== 'highlight').map(([k, [n]]) => `<button class="itile lib" data-ed-add="shape:${k}">${PV(shapeV3({ kind:'shape', shape:k, finish:ED.shapeFin, color:ED.cardColor }, -1, 'p.'), 'shape')}<span>${n}</span></button>`).join('');
+  const tiles = `<button class="itile lib" data-ed-act="drawCurve"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18C6 6 10 4 12 10s6 6 9-4"/></svg><span>Curve</span></button><button class="itile lib" data-ed-act="drawPoly"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19L5 8l6 3 3-6 6 9-5 5z"/></svg><span>Freeform: shape</span></button><button class="itile lib" data-ed-act="drawShape"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c3-6 6 2 9-3s4-8 8-6M16 4l4 4"/></svg><span>Freeform: scribble</span></button>` + Object.entries(SHAPES).filter(([k]) => k !== 'highlight').map(([k, [n]]) => `<button class="itile lib" data-ed-add="shape:${k}">${PV(shapeV3({ kind:'shape', shape:k, finish:ED.shapeFin, color:ED.cardColor }, -1, 'p.'), 'shape')}<span>${n}</span></button>`).join('');
   return `<div class="ptitle">Shapes</div><div class="segwrap"><span class="seg4 wide">${fin}</span></div><div class="igrid s6">${tiles}</div>`;
 }
 const libCallouts = () => `<div class="ptitle">Callouts</div><div class="igrid lg">${CALLOUTS.map(([t, n]) => `<button class="itile lib" data-ed-add="callout:${t}">${PV(calloutHTML(Object.assign({ kind:'callout', ctype:t, color: t === 'speech' ? 'navy' : t === 'hotspot' ? 'amber' : 'teal' }, CALLOUT_DEF[t]), -1, 'p.'), 'co')}<span>${n}</span></button>`).join('')}</div>`;
@@ -1939,7 +1945,7 @@ window.addEventListener('resize', () => drawArrows());
 /* Freeform shape (like PowerPoint's Scribble): drag on the slide to draw. Ending near
    the start closes it into a fillable shape, otherwise it stays a curvy line. The stroke is
    simplified and smoothed into curves, stored in a 0–100 box so it stretches when resized. */
-function endDraw(){ document.getElementById('drawOv')?.remove(); }
+function endDraw(){ document.getElementById('drawOv')?.remove(); DRAW = null; }
 function simplifyPts(P, eps){
   if (P.length < 3) return P.slice();
   const dist = (p, a, b) => { const dx = b[0]-a[0], dy = b[1]-a[1], L = dx*dx + dy*dy; if (!L) return Math.hypot(p[0]-a[0], p[1]-a[1]); const t = Math.max(0, Math.min(1, ((p[0]-a[0])*dx + (p[1]-a[1])*dy) / L)); return Math.hypot(p[0]-a[0]-t*dx, p[1]-a[1]-t*dy); };
@@ -1955,30 +1961,67 @@ function smoothPath(P, closed){
     d += 'C' + f(p1[0] + (p2[0]-p0[0])/6) + ' ' + f(p1[1] + (p2[1]-p0[1])/6) + ' ' + f(p2[0] - (p3[0]-p1[0])/6) + ' ' + f(p2[1] - (p3[1]-p1[1])/6) + ' ' + f(p2[0]) + ' ' + f(p2[1]); }
   return d + (closed ? 'Z' : '');
 }
-function startDraw(){
+let DRAW = null;
+// mode: 'scribble' (drag freehand), 'curve' (click points, smooth curve through them),
+// 'poly' (Freeform: Shape: click for straight sides, drag for freehand parts).
+// Click points: double-click or Enter finishes, clicking the first point closes the shape,
+// Backspace removes the last point, Esc cancels.
+function startDraw(mode = 'scribble'){
   endDraw(); const blk = document.querySelector('#edSlide .frame>.blk'); if (!blk) return;
+  const tips = { scribble:'Drag to draw. End where you started to close the shape. Esc cancels.', curve:'Click to add points. Double-click or Enter to finish, click the first point to close. Esc cancels.', poly:'Click for corners, drag for freehand. Double-click or Enter to finish, click the first point to close. Esc cancels.' };
   const ov = document.createElement('div'); ov.id = 'drawOv'; ov.className = 'drawov';
-  ov.innerHTML = '<svg class="drawsv" aria-hidden="true"><path/></svg><div class="drawtip" role="status">Drag to draw. End where you started to close the shape. Esc cancels.</div>';
-  blk.appendChild(ov); const path = ov.querySelector('path'); let pts = null, r = null;
-  ov.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); ov.setPointerCapture(e.pointerId); r = blk.getBoundingClientRect(); pts = [[e.clientX - r.left, e.clientY - r.top]]; ov.classList.add('on'); ov.querySelector('svg').setAttribute('viewBox', '0 0 ' + r.width + ' ' + r.height); });
-  ov.addEventListener('pointermove', (e) => { if (!pts) return; e.preventDefault(); const p = [e.clientX - r.left, e.clientY - r.top], l = pts[pts.length-1]; if (Math.hypot(p[0]-l[0], p[1]-l[1]) < 2) return; pts.push(p); path.setAttribute('d', 'M' + pts.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L')); });
-  const done = (e) => { if (!pts) return; e.stopPropagation(); const P = pts; pts = null; finishDraw(P, r); };
-  ov.addEventListener('pointerup', done); ov.addEventListener('pointercancel', () => endDraw());
+  ov.innerHTML = '<svg class="drawsv" aria-hidden="true"><path/><g class="dvx"></g></svg><div class="drawtip" role="status">' + tips[mode] + '</div>';
+  blk.appendChild(ov); const svg = ov.querySelector('svg'), path = ov.querySelector('path'), vx = ov.querySelector('.dvx');
+  let r = blk.getBoundingClientRect(); svg.setAttribute('viewBox', '0 0 ' + r.width + ' ' + r.height);
+  const P = (e) => [e.clientX - r.left, e.clientY - r.top];
+  const stop = (e) => { e.preventDefault(); e.stopPropagation(); };
   ov.addEventListener('click', (e) => e.stopPropagation()); ov.addEventListener('mousedown', (e) => e.stopPropagation());
+  if (mode === 'scribble'){
+    let pts = null;
+    ov.addEventListener('pointerdown', (e) => { stop(e); ov.setPointerCapture(e.pointerId); pts = [P(e)]; ov.classList.add('on'); });
+    ov.addEventListener('pointermove', (e) => { if (!pts) return; e.preventDefault(); const p = P(e), l = pts[pts.length-1]; if (Math.hypot(p[0]-l[0], p[1]-l[1]) < 2) return; pts.push(p); path.setAttribute('d', 'M' + pts.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L')); });
+    ov.addEventListener('pointerup', (e) => { if (!pts) return; e.stopPropagation(); const raw = pts; pts = null; finishScribble(raw, r); });
+    ov.addEventListener('pointercancel', () => endDraw());
+    return;
+  }
+  let pts = [], hover = null, drag = false;
+  const near0 = (p) => pts.length >= 3 && Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]) < 12;
+  const line = (a) => a.length ? 'M' + a.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') : '';
+  const paint = () => { const all = hover && !drag ? pts.concat([hover]) : pts; path.setAttribute('d', mode === 'curve' ? smoothPath(all, false) : line(all));
+    vx.innerHTML = pts.filter((q, i) => mode === 'curve' || q.v || i === 0).map((q, i) => '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + (i === 0 ? 7 : 5) + '"' + (i === 0 ? ' class="first"' : '') + '/>').join(''); };
+  const finish = (closed) => { let a = pts.filter((q, i) => i === 0 || Math.hypot(q[0] - pts[i-1][0], q[1] - pts[i-1][1]) > 3); if (a.length < 2){ endDraw(); return; } makeFree(a, r, closed, mode === 'poly'); };
+  DRAW = { finish, back: () => { pts.pop(); paint(); } };
+  ov.addEventListener('pointerdown', (e) => { stop(e); if (e.button) return; const p = P(e); if (near0(p)){ finish(true); return; } ov.classList.add('on');
+    if (e.detail >= 2){ finish(false); return; }
+    const q = p.slice(); q.v = 1; pts.push(q); if (mode === 'poly'){ drag = true; ov.setPointerCapture(e.pointerId); } paint(); });
+  ov.addEventListener('pointermove', (e) => { const p = P(e); if (drag){ const l = pts[pts.length-1]; if (Math.hypot(p[0]-l[0], p[1]-l[1]) >= 3) pts.push(p); } hover = p; ov.classList.toggle('closing', near0(p)); paint(); });
+  ov.addEventListener('pointerup', () => { drag = false; });
+  ov.addEventListener('pointerleave', () => { if (!drag){ hover = null; paint(); } });
 }
-function finishDraw(raw, r){
-  endDraw(); const b = curB(); if (!b || raw.length < 3) return;
-  const xs = raw.map(p => p[0]), ys = raw.map(p => p[1]); let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  if (x1 - x0 < 6 && y1 - y0 < 6) return;
-  const diag = Math.hypot(x1 - x0, y1 - y0); const gap = Math.hypot(raw[0][0] - raw[raw.length-1][0], raw[0][1] - raw[raw.length-1][1]);
-  const closed = raw.length > 6 && gap < Math.max(14, diag * 0.14);
-  let P = simplifyPts(raw, Math.max(1.2, diag / 160)); if (closed && P.length > 3 && Math.hypot(P[0][0] - P[P.length-1][0], P[0][1] - P[P.length-1][1]) < Math.max(14, diag * 0.14)) P = P.slice(0, -1);
+function finishScribble(raw, r){
+  endDraw(); if (raw.length < 3) return;
+  const xs = raw.map(p => p[0]), ys = raw.map(p => p[1]); const diag = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)); if (diag < 8) return;
+  const gap = Math.hypot(raw[0][0] - raw[raw.length-1][0], raw[0][1] - raw[raw.length-1][1]); const lim = Math.max(14, diag * 0.14);
+  const closed = raw.length > 6 && gap < lim;
+  let P = simplifyPts(raw, Math.max(1.2, diag / 160)); if (closed && P.length > 3 && Math.hypot(P[0][0] - P[P.length-1][0], P[0][1] - P[P.length-1][1]) < lim) P = P.slice(0, -1);
+  makeFree(P, r, closed, false);
+}
+// Store a drawn outline as a freeform shape: points normalised to a 0–100 box at the outline's bounds.
+function makeFree(P, r, closed, poly){
+  endDraw(); const b = curB(); if (!b) return;
+  if (poly) P = simplifyPts(P, 0.8);
+  const xs = P.map(p => p[0]), ys = P.map(p => p[1]); let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   if (x1 - x0 < 4){ x0 -= 2; x1 += 2; } if (y1 - y0 < 4){ y0 -= 2; y1 += 2; }
   const W = x1 - x0, H = y1 - y0; const N = P.map(p => [(p[0] - x0) / W * 100, (p[1] - y0) / H * 100]);
+  const f1 = (v) => Math.round(v * 10) / 10;
+  const d = poly ? 'M' + N.map(q => f1(q[0]) + ' ' + f1(q[1])).join('L') + (closed ? 'Z' : '') : smoothPath(N, closed);
   pushHist(); b.extras = b.extras || [];
-  const x = { id: uid('x'), kind:'shape', shape:'free', d: smoothPath(N, closed), closed, finish: ED.shapeFin, color: ED.cardColor, fill:'soft', text:'', x: x0 / r.width * 100, y: y0 / r.height * 100, w: W / r.width * 100, h: H / r.height * 100 };
+  const x = { id: uid('x'), kind:'shape', shape:'free', d, closed, finish: ED.shapeFin, color: ED.cardColor, fill:'soft', text:'', x: x0 / r.width * 100, y: y0 / r.height * 100, w: W / r.width * 100, h: H / r.height * 100 };
   b.extras.push(x); ED.sel = x.id; save(); edRefreshSlide();
 }
+window.addEventListener('keydown', (e) => { if (!DRAW || !document.getElementById('drawOv')) return;
+  if (e.key === 'Enter'){ e.preventDefault(); e.stopImmediatePropagation(); DRAW.finish(false); }
+  else if (e.key === 'Backspace' || e.key === 'Delete'){ e.preventDefault(); e.stopImmediatePropagation(); DRAW.back(); } }, true);
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('drawOv')){ e.preventDefault(); e.stopImmediatePropagation(); endDraw(); } }, true);
 
 /* adding things */
@@ -2097,7 +2140,7 @@ function toolsHTMLOld(b, menusOnly){
   const x = selExtra(); const selId = ED.sel; const isItem = selId && selId.startsWith('i');
   const menus = {
     card: CARD_TYPES.map(([t,n,g]) => `<button data-ed-add="card:${t}"><i>${g}</i>${n}</button>`).join(''),
-    shape: `<button data-ed-act="drawShape"><i>✎</i>Draw freeform</button>` + Object.entries(SHAPES).map(([k,[n]]) => `<button data-ed-add="shape:${k}"><i>◆</i>${n}</button>`).join(''),
+    shape: `<button data-ed-act="drawCurve"><i>∿</i>Curve</button><button data-ed-act="drawPoly"><i>⬠</i>Freeform: shape</button><button data-ed-act="drawShape"><i>✎</i>Freeform: scribble</button>` + Object.entries(SHAPES).map(([k,[n]]) => `<button data-ed-add="shape:${k}"><i>◆</i>${n}</button>`).join(''),
     arrow: ARROWS.map(([k,n,g]) => `<button data-ed-add="arrow:${k}"><i>${g}</i>${n}</button>`).join(''),
     icon: Object.entries(ICONS).map(([k,[n,d]]) => `<button data-ed-add="icon:${k}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#2A6F75" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join(''),
     animate: FX.map(([k,n]) => k === '#' ? `<div class="mh">${n}</div>` : `<button data-ed-fx="${k}" class="${fxOf(b, selId) === k ? 'on' : ''}"><i class="fxi fxi-${k}" aria-hidden="true"></i>${n}</button>`).join('') + `<div class="mh">Speed</div>` + SPEEDS.map(([k,n]) => `<button data-ed-sp="${k}" class="${((b.fxs||{})[selId] || 'normal') === k ? 'on' : ''}"><i>◷</i>${n}</button>`).join(''),
@@ -2246,10 +2289,17 @@ function ribbonHTML(b){
     <div class="rg grow"><div class="rr gal">${FX.map(([k, n]) => k === '#' ? `<span class="galh">${n}</span>` : `<button class="gal1${fxOf(b, selId) === k ? ' on' : ''}" data-ed-fx="${k}" title="${n}"><i class="fxi fxi-${k}" aria-hidden="true"></i><span>${n.replace(/ \(.*\)/,'')}</span></button>`).join('')}</div><span class="rl">Entrance effect · ${esc(itemLabel(b, selId))}</span></div>
     <div class="rg"><div class="rr">${SPEEDS.map(([k, n]) => `<button class="rb${((b.fxs||{})[selId] || 'normal') === k ? ' on' : ''}" data-ed-sp="${k}">${n}</button>`).join('')}</div><div class="rr">${b.voice != null ? (cued ? `<button class="rb" data-cuex="${esc(selId)}">Remove cue ${pinNo(b, selId)}</button>` : `<button class="rb" data-ed-cuehere="${esc(selId)}">+ Cue at cursor</button>`) : ''}<button class="rb" data-ed-act="preview">${ED.preview ? '■ Stop' : '▶ Preview'}</button></div><span class="rl">Timing</span></div>`
     : `<div class="rg grow"><div class="rr"><span class="rhint">Select something on the slide to choose how it appears.</span><button class="rb" data-ed-act="preview">${ED.preview ? '■ Stop' : '▶ Preview slide'}</button></div><span class="rl">Animations</span></div>`;
+  else if (tab === 'design') row = `
+    <div class="rg grow"><div class="rr dsn">
+      <label class="dfl"><span>Title</span><input class="rin" id="edTitle" data-path="title" value="${esc(T().title)}"></label>
+      <label class="dfl"><span>Slide size</span><select class="rsel" data-ed-size="1">${Object.entries(SIZES).map(([k2,[w,h,n]]) => `<option value="${k2}"${sizeKey() === k2 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+      <div class="dfl"><span>Editor theme</span><span class="thsw" role="group" aria-label="Editor theme">${THEMES.map(([id,n,bg,ac]) => `<button class="sw${ED.theme === id ? ' on' : ''}" data-ed-theme="${id}" title="${n} theme" aria-label="${n} theme" style="background:linear-gradient(135deg,${bg} 50%,${ac} 50%)"></button>`).join('')}</span></div>
+      <button class="rb" data-ed-act="advanced">Advanced form</button>
+    </div><span class="rl">Design</span></div>`;
   else if (tab === 'trans') row = `
     <div class="rg grow"><div class="rr gal">${TRANS.map(([k, n]) => k === '#' ? `<span class="galh">${n}</span>` : `<button class="gal1${(b.trans || '') === k ? ' on' : ''}" data-ed-tr="${k}" title="${n}"><i class="tri tri-${k || 'rise'}" aria-hidden="true"></i><span>${n}</span></button>`).join('')}</div><span class="rl">Transition into this slide</span></div>
     <div class="rg"><div class="rr"><button class="rb" data-ed-act="transAll">Apply to all slides</button></div><div class="rr"><button class="rb" data-ed-act="preview">▶ Preview</button></div><span class="rl">Timing</span></div>`;
-  return `<div class="rib" role="toolbar" aria-label="Slide editing ribbon"><div class="rtabs">${T2('home','Home')}${T2('insert','Insert')}${T2('animate','Animations')}${T2('trans','Transitions')}<span class="sp"></span><button class="rt" data-ed-act="undo" title="Undo (Ctrl+Z)" ${ED.hist.length ? '' : 'disabled'}>↶</button><button class="rt" data-ed-act="redo" title="Redo" ${ED.redo.length ? '' : 'disabled'}>↷</button></div><div class="rrow">${row}</div>${drawerHTML()}</div>`;
+  return `<div class="rib" role="toolbar" aria-label="Slide editing ribbon"><div class="rtabs">${T2('home','Home')}${T2('insert','Insert')}${T2('animate','Animations')}${T2('trans','Transitions')}${T2('design','Design')}<span class="sp"></span><button class="rt" data-ed-act="undo" title="Undo (Ctrl+Z)" ${ED.hist.length ? '' : 'disabled'}>↶</button><button class="rt" data-ed-act="redo" title="Redo" ${ED.redo.length ? '' : 'disabled'}>↷</button></div><div class="rrow">${row}</div>${drawerHTML()}</div>`;
 }
 function ribbonMenus(b){
   const s = (b.st || {})[ED.sel] || {}; const selId = ED.sel;
@@ -2302,7 +2352,7 @@ function drawerHTML(){
     ctrl = `<label class="dctl">Type <select class="rsel" data-dtype="1">${CARD_TYPES.map(([t, n]) => `<option value="${t}"${t === ty ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`;
     tiles = CSTYLES.map(([st, n]) => tile(`data-ed-addcard="${st}"`, cardV3({ kind:'card', ctype:ty, style:st, color: ty === 'redflag' ? 'red' : ED.cardColor, title:d[0], text:d[1] }, -1, 'p.') || '', n, ED.cardStyle === st)).join(''); }
   else if (k === 'shape'){ label = 'Shapes'; ctrl = `<label class="dctl">Finish <select class="rsel" data-dfin="1">${FINISHES.map(([f, n]) => `<option value="${f}"${ED.shapeFin === f ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`;
-    tiles = tile('data-ed-act="drawShape"', `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c3-6 6 2 9-3s4-8 8-6M16 4l4 4"/></svg>`, 'Draw freeform') + Object.entries(SHAPES).filter(([s2]) => s2 !== 'highlight').map(([s2, [n]]) => tile(`data-ed-add="shape:${s2}"`, shapeV3({ kind:'shape', shape:s2, finish:ED.shapeFin, color:ED.cardColor }, -1, 'p.'), n)).join(''); }
+    tiles = tile('data-ed-act="drawCurve"', `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18C6 6 10 4 12 10s6 6 9-4"/></svg>`, 'Curve') + tile('data-ed-act="drawPoly"', `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19L5 8l6 3 3-6 6 9-5 5z"/></svg>`, 'Freeform: shape') + tile('data-ed-act="drawShape"', `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c3-6 6 2 9-3s4-8 8-6M16 4l4 4"/></svg>`, 'Freeform: scribble') + Object.entries(SHAPES).filter(([s2]) => s2 !== 'highlight').map(([s2, [n]]) => tile(`data-ed-add="shape:${s2}"`, shapeV3({ kind:'shape', shape:s2, finish:ED.shapeFin, color:ED.cardColor }, -1, 'p.'), n)).join(''); }
   else if (k === 'arrow'){ label = 'Arrows'; tiles = ARROWS.map(([a, n, g]) => tile(`data-ed-add="arrow:${a}"`, `<b class="dglyph">${g}</b>`, n)).join(''); }
   else if (k === 'icon'){ label = 'Icons'; tiles = Object.entries(ICONS).map(([a, [n, d]]) => tile(`data-ed-add="icon:${a}"`, `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="${COL[ED.cardColor][0]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`, n)).join(''); }
   else if (k === 'callout'){ label = 'Callouts'; tiles = CALLOUTS.map(([t, n]) => tile(`data-ed-add="callout:${t}"`, calloutHTML(Object.assign({ kind:'callout', ctype:t, color: t === 'speech' ? 'navy' : t === 'hotspot' ? 'amber' : ED.cardColor }, CALLOUT_DEF[t]), -1, 'p.'), n)).join(''); }
@@ -2367,7 +2417,7 @@ function edHTML(){
   if (!B.length) return `<div class="edx"><div class="edtop"><b>${esc(t.title)}</b></div><div class="blk"><h2>This topic has no slides</h2><div><button class="btn-p addbtn" data-ed-act="addOpen" aria-haspopup="dialog">+ Add new slide</button></div></div>${addDialog()}</div>`;
   const b = B[S.i]; const titles = { script:'Script', voice:'Voiceover', slides:'Slides', insert:'Insert', media:'Images', generate:'Generate from text', check:'Ready to publish?' };
   return `<div class="edx">
-  <div class="edtop"><label class="vh" for="edTitle">Topic title</label><input id="edTitle" class="ttl" data-path="title" value="${esc(t.title)}"><button class="mini" data-ed-act="undo" aria-label="Undo" ${ED.hist.length ? '' : 'disabled'}>↶</button><button class="mini" data-ed-act="redo" aria-label="Redo" ${ED.redo.length ? '' : 'disabled'}>↷</button><label class="szsel">Slide size <select data-ed-size="1">${Object.entries(SIZES).map(([k2,[w,h,n]]) => `<option value="${k2}"${sizeKey() === k2 ? ' selected' : ''}>${n}</option>`).join('')}</select></label><span class="thsw" role="group" aria-label="Editor theme">${THEMES.map(([id,n,bg,ac]) => `<button class="sw${ED.theme === id ? ' on' : ''}" data-ed-theme="${id}" title="${n} theme" aria-label="${n} theme" style="background:linear-gradient(135deg,${bg} 50%,${ac} 50%)"></button>`).join('')}</span><span class="sp"></span><span class="msg" id="saveMsg" role="status">${saveOk ? 'Saved in this browser' : ''}</span><button class="sm" data-ed-act="advanced">Advanced form</button><button class="btn-p" data-ed-act="play">▶ Play from here</button></div>
+  <span class="edtoast" id="saveMsg" role="status" aria-live="polite"></span>
   <div class="edbody" style="--pw:${ED.pw}px">
     <nav class="rail" aria-label="Editor panels">${TABS.map(([id,l,ic]) => `<button class="${ED.tab === id ? 'on' : ''}" data-ed-tab="${id}" aria-pressed="${ED.tab === id}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ic}"/></svg>${l}</button>`).join('')}</nav>
     <div class="vsplit" data-split="v" title="Drag to resize the panel" role="separator" aria-orientation="vertical"></div><section class="epanel" id="edPanel" aria-label="${titles[ED.tab]}"><div class="ph"><h3>${titles[ED.tab]}</h3><span>Slide ${S.i+1} of ${B.length}</span>${ED.tab === 'slides' ? `<button class="phadd" data-ed-act="addOpen" aria-haspopup="dialog" aria-label="Add new slide" title="Add new slide"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>` : ''}</div>${edPanel(b)}</section>
@@ -2475,7 +2525,7 @@ async function storeAudio(file, name){
     ensureVoice(b); save(); edRefreshPanel(); edRefreshSlide();
   } catch(e){ flash('Could not store the recording in this browser.'); }
 }
-function flash(t){ const m = $('saveMsg'); if (m) m.textContent = t; }
+let flashT = 0; function flash(t){ const m = $('saveMsg'); if (!m) return; m.textContent = t; clearTimeout(flashT); flashT = setTimeout(() => { if (m.textContent === t) m.textContent = ''; }, 3200); }
 
 /* generate: request text */
 function genRequest(){
@@ -2503,7 +2553,7 @@ function edClick(e){
   const b = curB();
   if (ED.preview && !(d.edAct === 'preview')) stopPreview();
   if (ED.picking && d.edPick && !el.matches('button')){ placeCue(d.edPick); return true; }
-  if (d.edAct === 'drawShape'){ ED.menu = ''; startDraw(); return true; }
+  if (d.edAct === 'drawShape' || d.edAct === 'drawCurve' || d.edAct === 'drawPoly'){ ED.menu = ''; startDraw(d.edAct === 'drawCurve' ? 'curve' : d.edAct === 'drawPoly' ? 'poly' : 'scribble'); return true; }
   if (d.edAct === 'addOpen'){ ED.addOpen = true; render(); fitFrames(); document.querySelector('.adddlg .lpt')?.focus(); return true; }
   if (d.edAct === 'addClose'){ ED.addOpen = false; render(); document.querySelector('.phadd, .addbtn')?.focus(); return true; }
   if (d.edAct === 'pickCue'){ ED.picking ? stopPick() : startPick(); return true; }
@@ -2727,7 +2777,8 @@ function morphNode(a, b){
   if (a.tagName === 'SELECT'){ const o = b.querySelector('option[selected]'); if (o && a.value !== o.value) a.value = o.value; }
 }
 function morphInto(el, html){ const t = document.createElement('template'); t.innerHTML = html; const ac = [...el.childNodes].filter(n => !(n.nodeType === 1 && n.hasAttribute('data-mx'))), bc = [...t.content.childNodes]; bc.forEach((n, i) => { if (i < ac.length) morphNode(ac[i], n); else el.appendChild(n); }); for (let i = bc.length; i < ac.length; i++) ac[i].remove(); }
-function render(){
+function syncUndo(){ const u = document.getElementById('tpUndo'), r = document.getElementById('tpRedo'); if (u) u.disabled = !ED.hist.length; if (r) r.disabled = !ED.redo.length; }
+function render(){ setTimeout(syncUndo);
   if (!TOPICS.length){ $('stage').innerHTML = '<article class="blk"><h2>This lesson has no slides yet</h2></article>'; return; }
   if (S.t >= TOPICS.length) S.t = 0;
   if (SITE && SITE.viewer && MULTI && (siteModuleSent.t !== S.t || siteModuleSent.done !== S.done)){ siteModuleSent = { t:S.t, done:S.done }; try { parent.postMessage({ type:'tp-module', lessonId: SITE.lessonId, index: S.t, done: S.done }, location.origin); } catch(e){} }
@@ -3045,6 +3096,10 @@ if (SITE && SITE.viewer){
   $('moreBtn').onclick = (e) => { e.stopPropagation(); const open = menuEl.hidden; menuEl.hidden = !open; $('moreBtn').setAttribute('aria-expanded', String(open)); };
   document.addEventListener('click', (e) => { if (!more.contains(e.target)){ menuEl.hidden = true; $('moreBtn').setAttribute('aria-expanded', 'false'); } });
   if (MULTI) siteModulePath(top);
+  // Editing actions live in the top bar (the editor has no toolbar row of its own).
+  const edt = document.createElement('div'); edt.className = 'tp-edtools';
+  edt.innerHTML = '<button class="tp-ib" id="tpUndo" data-ed-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button class="tp-ib" id="tpRedo" data-ed-act="redo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button><button class="tp-play" data-ed-act="play" title="Play the lecture from the current slide">▶ Play from here</button>';
+  segEl.before(edt);
   // Lecture editor on the lesson page (design/lecture-editor-header-merge-options.html, A): the lesson's own
   // row lives here. Back arrow, lesson name, admins-only chip; Written lesson and Visitor view before Edit/Preview.
   if (SITE.noun === 'lecture' && (SITE.lessonUrl || SITE.writtenUrl)){
