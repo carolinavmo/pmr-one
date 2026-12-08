@@ -1734,7 +1734,7 @@ function editorHTML(){
 
 /* ---------- new editor (script + slide with pins) ---------- */
 const THEMES = [['studio','Studio','#F7F8FA','#2D6FDB'],['paper','Paper','#FAF7F1','#2A6F75'],['clinic','Clinic','#FFFFFF','#1B2A47'],['lilac','Lilac','#F8F7FC','#6B4EE6'],['slate','Slate','#4A576D','#7CC4C8'],['graphite','Graphite','#232323','#2D8CEB']];
-const ED = { drawer:null, cardType:'plain', pw: (() => { try { return +localStorage.getItem('tp-pw') || 340; } catch(e){ return 340; } })(), th: (() => { try { return +localStorage.getItem('tp-th') || 0; } catch(e){ return 0; } })(), tab0:1, scriptH: (() => { try { return +localStorage.getItem('tp-script-h') || 300; } catch(e){ return 300; } })(), theme: (() => { try { return localStorage.getItem('tp-ed-theme') || 'studio'; } catch(e){ return 'studio'; } })(), picking:false, preview:false, flash:null, tab:'slides', sel:null, menu:'', advanced:false, cardStyle:'a1', shapeFin:'flat', cardColor:'teal', hist:[], redo:[], tap:null, peaks:{}, msg:'' };
+const ED = { drawer:null, cardType:'plain', pw: (() => { try { return +localStorage.getItem('tp-pw') || 340; } catch(e){ return 340; } })(), th: (() => { try { return +localStorage.getItem('tp-th') || 0; } catch(e){ return 0; } })(), tab0:1, scriptH: (() => { try { return +localStorage.getItem('tp-script-h') || 300; } catch(e){ return 300; } })(), theme: (() => { try { return localStorage.getItem('tp-ed-theme') || 'studio'; } catch(e){ return 'studio'; } })(), picking:false, preview:false, flash:null, tab:'script', sel:null, menu:'', advanced:false, cardStyle:'a1', shapeFin:'flat', cardColor:'teal', hist:[], redo:[], tap:null, peaks:{}, msg:'' };
 const COL = { teal:['#2A6F75','#E6F1F2'], amber:['#985807','#FBF0DD'], navy:['#1B2A47','#E9EEF3'], lilac:['#5B4A9E','#EDE7F6'], red:['#B3361C','#FDECE8'] };
 const CARD_TYPES = [['plain','Plain','Aa'],['number','Big number','83%'],['pearl','Clinical pearl','◆'],['redflag','Red flag','!'],['definition','Definition','“ ”'],['checklist','Checklist','✓'],['steps','Steps','1·2'],['takeaway','Key takeaway','★'],['case','Case note','Pt.'],['exam','Exam test','✋']];
 const CARD_DEF = { plain:['Title','Short explanation.'], number:['83%','what the number means'], pearl:['','A practical tip for the exam or clinic.'], redflag:['Refer if:','• first warning sign\n• second warning sign'], definition:['Term','What it means, in one line.'], checklist:['Checklist','✓ first step\n✓ second step\n✓ third step'], steps:['Steps','1. first\n2. second\n3. third'], takeaway:['The one line to remember.',''], case:['','Age, sex, story in two lines.'], exam:['Test name','How: …\nPositive: …'] };
@@ -2184,7 +2184,8 @@ function dupSel(){ const b = curB(); const x = (b.extras||[]).find(e => e.id ===
 const selExtra = () => (curB()?.extras || []).find(e => e.id === ED.sel);
 
 /* ---------- panels ---------- */
-const TABS = [['slides','Slides','M4 4h16v6H4zM4 14h16v6H4z'],['script','Script','M4 6h16M4 10h16M4 14h10M4 18h7'],['voice','Voice','M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3'],['media','Media','M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4'],['generate','Generate','M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'],['check','Check','M5 12l4 4 10-10']];
+const TABS = [ // the Slides panel is gone: the slide column on the far left lists the slides
+['script','Script','M4 6h16M4 10h16M4 14h10M4 18h7'],['voice','Voice','M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3'],['media','Media','M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4'],['generate','Generate','M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'],['check','Check','M5 12l4 4 10-10']];
 function scriptHTMLFromVoice(b){
   return esc(String(b.voice||'')).replace(/⟦([^⟧]+)⟧/g, (_, id) => { const n = pinNo(b, id); const missing = !allItems(b).some(x => x.id === id); return chipHTML(b, id, n, missing); });
 }
@@ -2317,7 +2318,7 @@ function panelVoice(b){
   <p class="pnote">Timing is estimated from where each cue sits in your script. Use <b>Tap to sync</b> while the recording plays for exact timing.</p>`;
 }
 // Narrow slide column beside the toolbar: shown with every panel except Slides (which has the big list).
-function slideColHTML(){ if (ED.tab === 'slides') return ''; const was = ED.thumbing; ED.thumbing = true;
+function slideColHTML(){ const was = ED.thumbing; ED.thumbing = true;
   try { const B = T().blocks; return B.map((b, j) => `<div class="sc1${j === S.i ? ' on' : ''}" data-ed-slide="${j}" draggable="true" data-sdrag="${j}" role="button" tabindex="0" title="${esc(b.title || b.q || 'Untitled')}" aria-label="Slide ${j+1}: ${esc(b.title || b.q || 'Untitled')}"><span class="scn">${j+1}</span><span class="sthumb" aria-hidden="true">${frameHTML(`<article class="blk" style="animation:none">${blockHTML(b, j)}</article>`, 'thumb', j)}</span></div>`).join('') + '<button class="scadd" data-ed-act="addOpen" title="Add new slide" aria-label="Add new slide">+</button>'; }
   finally { ED.thumbing = was; } }
 document.addEventListener('keydown', (e) => { const r = e.target.closest && e.target.closest('#edCol .sc1'); if (r && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); r.click(); } });
@@ -2674,13 +2675,14 @@ function edPanel(b){ return { script: panelScript, voice: panelVoice, slides: pa
 function edSlideHTML(b){ return frameHTML(`<article class="blk edblk" data-edslide="${S.i}">${blockHTML(b, S.i)}</article>`, 'edit', S.i) + `<div class="fitnote" id="fitNote" hidden></div>`; }
 function edStripHTML(){ const B = T().blocks; return B.map((b,j) => `<button class="thumb${j === S.i ? ' on' : ''}" data-ed-slide="${j}"><span>${j+1}</span>${esc((b.title || b.q || '').slice(0,40))}</button>`).join('') + `<button class="thumb add" data-ed-tab="slides">+ Slide</button>`; }
 function edHTML(){
+  if (ED.tab === 'slides' || ED.tab === 'insert') ED.tab = 'script';
   const t = T(), B = t.blocks || [];
   if (!B.length) return `<div class="edx"><div class="edtop"><b>${esc(t.title)}</b></div><div class="blk"><h2>This topic has no slides</h2><div><button class="btn-p addbtn" data-ed-act="addOpen" aria-haspopup="dialog">+ Add new slide</button></div></div>${addDialog()}</div>`;
   const b = B[S.i]; const titles = { script:'Script', voice:'Voiceover', slides:'Slides', insert:'Insert', media:'Images', generate:'Generate from text', check:'Ready to publish?' };
   return `<div class="edx">
   <span class="edtoast" id="saveMsg" role="status" aria-live="polite"></span>
-  <div class="edbody${ED.tab === 'slides' ? '' : ' hascol'}" style="--pw:${ED.pw}px">
-    <aside class="scol" id="edCol" aria-label="Slides"${ED.tab === 'slides' ? ' hidden' : ''}>${slideColHTML()}</aside><nav class="rail" aria-label="Editor panels">${TABS.map(([id,l,ic]) => `<button class="${ED.tab === id ? 'on' : ''}" data-ed-tab="${id}" aria-pressed="${ED.tab === id}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ic}"/></svg>${l}</button>`).join('')}</nav>
+  <div class="edbody hascol" style="--pw:${ED.pw}px">
+    <aside class="scol" id="edCol" aria-label="Slides">${slideColHTML()}</aside><nav class="rail" aria-label="Editor panels">${TABS.map(([id,l,ic]) => `<button class="${ED.tab === id ? 'on' : ''}" data-ed-tab="${id}" aria-pressed="${ED.tab === id}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ic}"/></svg>${l}</button>`).join('')}</nav>
     <div class="vsplit" data-split="v" title="Drag to resize the panel" role="separator" aria-orientation="vertical"></div><section class="epanel" id="edPanel" aria-label="${titles[ED.tab]}"><div class="ph"><h3>${titles[ED.tab]}</h3><span>Slide ${S.i+1} of ${B.length}</span>${ED.tab === 'slides' ? `<button class="phadd" data-ed-act="addOpen" aria-haspopup="dialog" aria-label="Add new slide" title="Add new slide"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>` : ''}</div>${edPanel(b)}</section>
     <section class="emain"><div id="edTools">${toolsHTML(b)}</div><div class="eslide" id="edSlide">${edSlideHTML(b)}</div><div class="hsplit" data-split="h" title="Drag to resize the timeline" role="separator" aria-orientation="horizontal"><i></i></div><div id="edTl" style="${ED.th ? `height:${ED.th}px` : ""}">${timelineHTML(b)}</div></section>
   </div>${addDialog()}</div>`;
@@ -2697,7 +2699,7 @@ function selectQuiet(id){
 function edRefreshPanel(){ const p = $('edPanel'); if (!p) return; const b = curB(); const keep = p.querySelector('.ph')?.outerHTML || ''; p.innerHTML = keep + edPanel(b); edAfter(); }
 let scriptRO = null;
 function watchScript(){ const el = $('edScript'); if (!el || !window.ResizeObserver) return; scriptRO?.disconnect(); scriptRO = new ResizeObserver(() => { const h = Math.round(el.getBoundingClientRect().height); if (h > 100 && Math.abs(h - ED.scriptH) > 2){ ED.scriptH = h; try { localStorage.setItem('tp-script-h', h); } catch(e){} } }); scriptRO.observe(el); }
-function edAfter(){ if (ED.tab === 'slides') fitFrames(); if (ED.tab === 'voice') drawWave(); drawTlWave(); watchScript(); }
+function edAfter(){ fitFrames(); if (ED.tab === 'voice') drawWave(); drawTlWave(); watchScript(); }
 
 /* script serialising + caret */
 function serScript(el){
@@ -2830,7 +2832,8 @@ function edClick(e){
   if (d.edTrig && ED.sel){ pushHist(); b.trig = b.trig || {}; if (d.edTrig === 'with') delete b.trig[ED.sel]; else b.trig[ED.sel] = d.edTrig; save(); edRefreshSlide(); return true; }
   if (d.edSp && ED.sel){ pushHist(); b.fxs = b.fxs || {}; b.fxs[ED.sel] = d.edSp; ED.menu = ''; save(); ED.flash = ED.sel; edRefreshSlide(); ED.flash = null; return true; }
   if (d.edTheme){ ED.theme = d.edTheme; try { localStorage.setItem('tp-ed-theme', ED.theme); } catch(err){} render(); return true; }
-  if (d.edTab){ ED.tab = d.edTab === 'insert' ? 'slides' : d.edTab; ED.menu = d.edTab === 'insert' ? 'insert' : ''; render(); return true; }
+  if (d.edTab === 'slides'){ ED.addOpen = true; render(); fitFrames(); document.querySelector('.adddlg .lpt')?.focus(); return true; }
+  if (d.edTab){ if (d.edTab === 'insert'){ ED.rib = 'insert'; ED.menu = 'insert'; $('edTools') && ($('edTools').innerHTML = toolsHTML(curB())); return true; } ED.tab = d.edTab; ED.menu = ''; render(); return true; }
   if (d.edSlide != null){ S.i = +d.edSlide; ED.sel = null; ED.menu = ''; if (ED.tap) tapStop(false); render(); return true; }
   if (d.edPick){ ED.sel = d.edPick; edRefreshSlide(); edRefreshPanel(); return true; }
   if (d.edMenu){ ED.menu = ED.menu === d.edMenu ? '' : d.edMenu; $('edTools').innerHTML = toolsHTML(b); return true; }
@@ -2898,7 +2901,7 @@ function edClick(e){
   else if (act === 'genAdd'){ let arr; try { const raw = $('genAns').value.trim().replace(/^```(json)?/,'').replace(/```$/,''); arr = JSON.parse(raw); if (!Array.isArray(arr)) arr = arr.blocks; } catch(err){ ED.genMsg = 'That answer is not valid JSON. Copy Claude’s whole reply.'; edRefreshPanel(); return true; }
     const ok = (arr || []).filter(s => s && SCH[s.type]).map(s => { delete s.svg; delete s.img; delete s.audio; if (s.voice != null) s.voice = String(s.voice); return s; });
     if (!ok.length){ ED.genMsg = 'No usable slides found in that answer.'; edRefreshPanel(); return true; }
-    pushHist(); T().blocks.splice(S.i + 1, 0, ...ok); S.i += 1; ED.genMsg = `Added ${ok.length} slide${ok.length > 1 ? 's' : ''}. Check the medical content before publishing.`; ED.tab = 'slides'; save(); render(); }
+    pushHist(); T().blocks.splice(S.i + 1, 0, ...ok); S.i += 1; ED.genMsg = `Added ${ok.length} slide${ok.length > 1 ? 's' : ''}. Check the medical content before publishing.`; save(); render(); }
   return true;
 }
 /* multi-select: drag a box on an empty part of the slide, or Shift/Ctrl+click items */
