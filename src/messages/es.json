@@ -1256,7 +1256,7 @@
     "writtenMeta": "{minutes} min de lectura",
     "video": "Lección en video",
     "videoDesc": "Un recorrido narrado e interactivo, con subtítulos.",
-    "videoMeta": "{count, plural, one {# diapositiva} other {# diapositivas}}",
+    "videoMeta": "{modules, plural, one {# módulo} other {# módulos}} · {slides, plural, one {# diapositiva} other {# diapositivas}}",
     "comingSoon": "Próximamente",
     "notCreated": "Aún no creada",
     "createVideo": "Crear la lección en video",
@@ -1267,6 +1267,8 @@
     "frameTitle": "{title}: lección en video",
     "editorTitle": "{title}: editor de la lección en video",
     "editorNote": "Solo los administradores ven este editor. Los visitantes ven la lección publicada.",
-    "previewVisitor": "Ver como visitante"
+    "previewVisitor": "Ver como visitante",
+    "moduleN": "Módulo {n}",
+    "modulesLabel": "Módulos"
   }
 }

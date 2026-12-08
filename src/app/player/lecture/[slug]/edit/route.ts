@@ -13,7 +13,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
       admin: true,
       lessonId: slug,
       title: page.name,
-      topic: page.topic,
+      modules: page.modules,
       draftKey: `tp-lecture-draft-${slug}`,
       publishUrl: `/api/lectures/${slug}`,
       audioUploadUrl: `/api/lectures/${slug}/audio`,

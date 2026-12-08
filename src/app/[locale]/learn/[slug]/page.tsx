@@ -27,8 +27,9 @@ export default async function LessonChooserPage({ params }: ChooserPageProps) {
   const t = await getTranslations("lessonChooser");
 
   const minutes = estimateReadingMinutes(disease.blocks);
-  const slides = slideCount(lecture.topic);
-  const hasVideo = lecture.topic !== null;
+  const modules = lecture.modules ?? [];
+  const slides = modules.reduce((sum, m) => sum + m.blocks.length, 0);
+  const hasVideo = lecture.modules !== null;
   const videoOpen = hasVideo || isAdmin;
 
   return (
@@ -51,7 +52,7 @@ export default async function LessonChooserPage({ params }: ChooserPageProps) {
             icon={MonitorPlay}
             title={t("video")}
             description={t("videoDesc")}
-            meta={hasVideo ? t("videoMeta", { count: slides }) : t("notCreated")}
+            meta={hasVideo ? t("videoMeta", { modules: modules.length, slides }) : t("notCreated")}
             action={isAdmin ? (hasVideo ? t("editVideo") : t("createVideo")) : undefined}
           />
         ) : (
@@ -100,9 +101,4 @@ function Choice({
       <span className="font-ui text-xs font-semibold text-accent">{action ?? meta}</span>
     </Link>
   );
-}
-
-function slideCount(topic: unknown): number {
-  const blocks = (topic as { blocks?: unknown } | null)?.blocks;
-  return Array.isArray(blocks) ? blocks.length : 0;
 }

@@ -1256,7 +1256,7 @@
     "writtenMeta": "{minutes} min de leitura",
     "video": "Videoaula",
     "videoDesc": "Um percurso narrado e interativo, com legendas.",
-    "videoMeta": "{count, plural, one {# diapositivo} other {# diapositivos}}",
+    "videoMeta": "{modules, plural, one {# módulo} other {# módulos}} · {slides, plural, one {# diapositivo} other {# diapositivos}}",
     "comingSoon": "Brevemente",
     "notCreated": "Ainda não criada",
     "createVideo": "Criar a videoaula",
@@ -1267,6 +1267,8 @@
     "frameTitle": "{title}: videoaula",
     "editorTitle": "{title}: editor da videoaula",
     "editorNote": "Só os administradores veem este editor. Os visitantes veem a videoaula publicada.",
-    "previewVisitor": "Ver como visitante"
+    "previewVisitor": "Ver como visitante",
+    "moduleN": "Módulo {n}",
+    "modulesLabel": "Módulos"
   }
 }

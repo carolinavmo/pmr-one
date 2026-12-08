@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 // The visitor build of the Topic Player (/player/...) in an iframe that
 // grows to the player's own height: the player posts "tp-height" with
@@ -8,23 +8,30 @@ import { useEffect, useRef, useState } from "react";
 // or scrolled inside the frame. "tp-lesson-done" fires once when the
 // learner reaches the end. `frameId` is the id the player echoes back
 // in its messages (SITE.lessonId), so two frames never cross wires.
+// Video lessons also post "tp-module" ({ index, done }) whenever the
+// module changes; pass iframeRef to send "tp-goto" back.
 export function TopicPlayerFrame({
   src,
   frameId,
   title,
   onDone,
+  onModule,
+  iframeRef,
 }: {
   src: string;
   frameId: string;
   title: string;
   onDone?: () => void;
+  onModule?: (index: number, done: boolean) => void;
+  iframeRef?: RefObject<HTMLIFrameElement | null>;
 }) {
   const [frameHeight, setFrameHeight] = useState<number | null>(null);
-  const frameRef = useRef<HTMLIFrameElement>(null);
-  const onDoneRef = useRef(onDone);
+  const ownRef = useRef<HTMLIFrameElement>(null);
+  const frameRef = iframeRef ?? ownRef;
+  const handlers = useRef({ onDone, onModule });
   useEffect(() => {
-    onDoneRef.current = onDone;
-  }, [onDone]);
+    handlers.current = { onDone, onModule };
+  }, [onDone, onModule]);
 
   // Ask the player to (re)send its height: it may have loaded before
   // the listener below was attached.
@@ -39,13 +46,16 @@ export function TopicPlayerFrame({
       if (data.type === "tp-height" && typeof data.height === "number" && data.height > 0) {
         setFrameHeight(Math.min(4000, Math.ceil(data.height) + 2)); // + the 1px border top and bottom
       } else if (data.type === "tp-lesson-done") {
-        onDoneRef.current?.();
+        handlers.current.onDone?.();
+      } else if (data.type === "tp-module") {
+        const m = data as { index?: unknown; done?: unknown };
+        if (typeof m.index === "number") handlers.current.onModule?.(m.index, m.done === true);
       }
     }
     window.addEventListener("message", onMessage);
     frameRef.current?.contentWindow?.postMessage({ type: "tp-measure" }, window.location.origin);
     return () => window.removeEventListener("message", onMessage);
-  }, [frameId]);
+  }, [frameId, frameRef]);
 
   return (
     <iframe

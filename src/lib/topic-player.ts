@@ -22,6 +22,18 @@ async function playerHtml(): Promise<string> {
 
 export type PlayerSiteConfig =
   | { viewer: true; lessonId: string; topic: unknown }
+  // Video lessons: an ordered list of modules, each one Topic Player topic.
+  | { viewer: true; lessonId: string; modules: unknown[] }
+  | {
+      admin: true;
+      lessonId: string;
+      title: string;
+      modules: unknown[] | null;
+      draftKey: string;
+      publishUrl: string;
+      audioUploadUrl: string;
+      noun: "lecture";
+    }
   | {
       admin: true;
       lessonId: string;
@@ -88,22 +100,43 @@ export function isTopicShape(value: unknown): value is { title?: unknown; blocks
 // voiceovers are uploaded separately (saveVoiceover) and referenced by URL.
 const MAX_TOPIC_BYTES = 40 * 1024 * 1024;
 
-// Body of a Publish request → the topic to store, or the error response.
-export async function readPublishedTopic(request: Request): Promise<{ topic: object } | { error: Response }> {
+async function readJsonBody(request: Request): Promise<{ value: unknown } | { error: Response }> {
   const text = await request.text();
   if (text.length > MAX_TOPIC_BYTES) {
     return { error: NextResponse.json({ error: "This lesson is too large to publish (40MB max). Use smaller pictures." }, { status: 413 }) };
   }
-  let topic: unknown;
   try {
-    topic = JSON.parse(text);
+    return { value: JSON.parse(text) };
   } catch {
-    return { error: NextResponse.json({ error: "That isn't a valid lesson file." }, { status: 400 }) };
+    return { error: invalidLesson() };
   }
-  if (!isTopicShape(topic)) return { error: NextResponse.json({ error: "That isn't a valid lesson file." }, { status: 400 }) };
-  // Recordings must already be uploaded: an IndexedDB key means one was missed.
+}
+
+const invalidLesson = () => NextResponse.json({ error: "That isn't a valid lesson file." }, { status: 400 });
+
+// Recordings must already be uploaded: an IndexedDB key means one was missed.
+function stripLocalAudio(topic: { blocks: { type: string }[] }) {
   for (const block of topic.blocks as Record<string, unknown>[]) delete block.audio;
-  return { topic };
+}
+
+// Body of a lesson Publish request → the topic to store, or the error response.
+export async function readPublishedTopic(request: Request): Promise<{ topic: object } | { error: Response }> {
+  const body = await readJsonBody(request);
+  if ("error" in body) return body;
+  if (!isTopicShape(body.value)) return { error: invalidLesson() };
+  stripLocalAudio(body.value);
+  return { topic: body.value };
+}
+
+// Body of a video-lesson Publish request ({ modules: [topic, ...] }) →
+// the modules to store, or the error response.
+export async function readPublishedModules(request: Request): Promise<{ modules: object[] } | { error: Response }> {
+  const body = await readJsonBody(request);
+  if ("error" in body) return body;
+  const modules = (body.value as { modules?: unknown } | null)?.modules;
+  if (!Array.isArray(modules) || modules.length === 0 || !modules.every(isTopicShape)) return { error: invalidLesson() };
+  modules.forEach(stripLocalAudio);
+  return { modules };
 }
 
 // One voiceover recording, streamed to the uploads volume the same way

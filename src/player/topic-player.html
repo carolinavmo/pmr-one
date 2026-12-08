@@ -345,6 +345,7 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .tp-back{color:#C7D3E0;text-decoration:none;font-size:14px;font-weight:500}.tp-back:hover{color:#fff}
 .tp-pub{display:flex;align-items:center;gap:10px}
 #pubMsg{font-size:13px;color:#C7D3E0}#pubMsg[data-state=ok]{color:#7CC4C8}#pubMsg[data-state=draft]{color:#F0A83C}
+.tp-modmove{display:inline-flex;gap:4px}.tp-modmove button{min-width:40px;padding:0 10px}
 #pubBtn{min-height:40px;padding:0 16px;border-radius:10px;border:0;background:#7CC4C8;color:#0F1828;font-weight:700}#pubBtn:disabled{opacity:.6}
 </style>
 <header class="top">
@@ -702,6 +703,10 @@ const BUILTIN = [
    viewer: { viewer:true, topic, lessonId }  - read-only, no Edit, no localStorage topics
    admin:  { admin:true, topic|null, lessonId, title, draftKey, publishUrl, audioUploadUrl, backUrl?, noun?: "lesson"|"lecture" } */
 const SITE = window.TP_SITE || null;
+/* Video lessons (SITE.modules present) are a sequence of modules, each one an ordinary topic:
+   the topic picker becomes the module picker, Publish sends every module, and visitors move
+   module to module ("Next module" at the end of each). Course lessons stay single-topic. */
+const MULTI = !!(SITE && 'modules' in SITE);
 /* Published voiceovers are plain URLs (block.audioUrl). Internally they ride on
    block.audio as "url:<href>" so every existing recording code path (play,
    preview, waveform) works unchanged; idb.get() fetches those instead. */
@@ -710,10 +715,12 @@ const withUrlAudio = (t) => { (t.blocks || []).forEach(b => { if (b.audioUrl && 
 
 /* storage */
 const KEY = SITE && SITE.draftKey ? SITE.draftKey : 'tp-topics-v2';
-const siteNewTopic = () => ({ id:'lesson-' + (SITE.lessonId || Date.now().toString(36)), title: SITE.title || 'New lesson', area:'', size:'16:9', blocks:[clone(SCH.hook.d), clone(SCH.concept.d), clone(SCH.check.d)] });
+const siteNewTopic = () => ({ id:'lesson-' + (SITE.lessonId || '') + '-' + Date.now().toString(36), title: MULTI ? 'Module 1' : (SITE.title || 'New lesson'), area:'', size:'16:9', blocks:[clone(SCH.hook.d), clone(SCH.concept.d), clone(SCH.check.d)] });
 const load = () => {
-  if (SITE && SITE.viewer) return SITE.topic ? [withUrlAudio(clone(SITE.topic))] : [];
-  if (SITE){ let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch(e){} if (Array.isArray(d) && d.length) return d.map(withUrlAudio); return [withUrlAudio(SITE.topic ? clone(SITE.topic) : siteNewTopic())]; }
+  if (SITE && SITE.viewer) return MULTI ? (SITE.modules || []).map(m => withUrlAudio(clone(m))) : SITE.topic ? [withUrlAudio(clone(SITE.topic))] : [];
+  if (SITE){ let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch(e){} if (Array.isArray(d) && d.length) return d.map(withUrlAudio);
+    if (MULTI) return SITE.modules && SITE.modules.length ? SITE.modules.map(m => withUrlAudio(clone(m))) : [siteNewTopic()];
+    return [withUrlAudio(SITE.topic ? clone(SITE.topic) : siteNewTopic())]; }
   let v = null, seen = [];
   try { v = JSON.parse(localStorage.getItem(KEY)); seen = JSON.parse(localStorage.getItem('tp-builtins-seen') || '[]'); } catch(e){}
   if (!Array.isArray(v) || !v.length) v = clone(BUILTIN);
@@ -728,7 +735,7 @@ const slug = (t) => (String(t).toLowerCase().normalize('NFKD').replace(/[^a-z0-9
 
 let S = { t:0, i:0, mode:'present', seen:new Set(), ui:{}, rev:{}, done:false };
 const T = () => TOPICS[S.t];
-const fromHash = () => { const h = decodeURIComponent(location.hash.slice(1)); const q = h.includes('=') ? new URLSearchParams(h) : null; const id = q ? q.get('t') : h; const sl = q ? parseInt(q.get('s'), 10) : NaN; const j = id ? TOPICS.findIndex(x => x.id === id) : -1; if (j >= 0 && j !== S.t){ S.t = j; S.i = 0; S.ui = {}; S.rev = {}; S.done = false; } if (sl > 0){ S.i = sl - 1; S.done = false; } };
+const fromHash = () => { const h = decodeURIComponent(location.hash.slice(1)); const q = h.includes('=') ? new URLSearchParams(h) : null; const id = q ? q.get('t') : h; const sl = q ? parseInt(q.get('s'), 10) : NaN; const mi = q ? parseInt(q.get('m'), 10) : NaN; const j = MULTI && mi > 0 && mi <= TOPICS.length ? mi - 1 : id ? TOPICS.findIndex(x => x.id === id) : -1; if (j >= 0 && j !== S.t){ S.t = j; S.i = 0; S.ui = {}; S.rev = {}; S.done = false; } if (sl > 0){ S.i = sl - 1; S.done = false; } };
 /* ?mode=present|narrate|study picks the starting mode; the site's lesson view defaults to Narrated. */
 { const qm = new URLSearchParams(location.search).get('mode'); if (['present','narrate','study'].includes(qm) || (qm === 'edit' && !(SITE && SITE.viewer))) S.mode = qm; else if (SITE && SITE.viewer) S.mode = 'narrate'; }
 
@@ -777,7 +784,7 @@ function summaryHTML(){
   const B = T().blocks || []; const checks = B.map((b,j)=>[b,j]).filter(([b])=>b.type==='check');
   const answered = checks.filter(([b,j])=>S.ui[j]?.pick!=null), right = answered.filter(([b,j])=>S.ui[j].pick===b.answer);
   const seen = B.filter((_,j)=>S.seen.has(S.t+':'+j)).length;
-  return `<div class="kind">Finished</div><h2>${esc(T().title)}: done</h2><div class="sum"><div><b>${seen}/${B.length}</b>blocks seen</div><div><b>${right.length}/${checks.length}</b>questions correct</div><div><b>${checks.length-answered.length}</b>questions skipped</div></div>${answered.length>right.length?`<p class="lead">Worth another look: ${answered.filter(([b,j])=>S.ui[j].pick!==b.answer).map(([b])=>esc(b.q)).join(' · ')}</p>`:''}<div class="row"><button class="btn-p" id="restart">Start again</button><button id="toStudy">Open as study page</button></div>`;
+  return `<div class="kind">Finished</div><h2>${esc(T().title)}: done</h2><div class="sum"><div><b>${seen}/${B.length}</b>blocks seen</div><div><b>${right.length}/${checks.length}</b>questions correct</div><div><b>${checks.length-answered.length}</b>questions skipped</div></div>${answered.length>right.length?`<p class="lead">Worth another look: ${answered.filter(([b,j])=>S.ui[j].pick!==b.answer).map(([b])=>esc(b.q)).join(' · ')}</p>`:''}<div class="row">${MULTI && S.t < TOPICS.length - 1 ? `<button class="btn-p" id="nextModule">Next module: ${esc(TOPICS[S.t+1].title)} →</button><button id="restart">Start this module again</button>` : `<button class="btn-p" id="restart">Start again</button>`}${SITE && SITE.admin ? '' : '<button id="toStudy">Open as study page</button>'}</div>`;
 }
 
 /* ---------- narration (N1) ---------- */
@@ -1925,15 +1932,17 @@ document.addEventListener('dragend', () => { dragSlide = null; dropCaret(null); 
 /* ---------- render ---------- */
 let presLast = -1;
 let siteDoneSent = false;
+let siteModuleSent = {};
 function render(){
   if (!TOPICS.length){ $('stage').innerHTML = '<article class="blk"><h2>This lesson has no slides yet</h2></article>'; return; }
   if (S.t >= TOPICS.length) S.t = 0;
-  if (SITE && SITE.viewer && S.done && !siteDoneSent){ siteDoneSent = true; try { parent.postMessage({ type:'tp-lesson-done', lessonId: SITE.lessonId }, location.origin); } catch(e){} }
+  if (SITE && SITE.viewer && MULTI && (siteModuleSent.t !== S.t || siteModuleSent.done !== S.done)){ siteModuleSent = { t:S.t, done:S.done }; try { parent.postMessage({ type:'tp-module', lessonId: SITE.lessonId, index: S.t, done: S.done }, location.origin); } catch(e){} }
+  if (SITE && SITE.viewer && S.done && (!MULTI || S.t === TOPICS.length - 1) && !siteDoneSent){ siteDoneSent = true; try { parent.postMessage({ type:'tp-lesson-done', lessonId: SITE.lessonId }, location.origin); } catch(e){} }
   const t = T(), B = t.blocks || [];
   S.i = Math.max(0, Math.min(Math.max(0,B.length - 1), S.i));
   if (S.mode === 'present' && !S.done && B.length) S.seen.add(S.t + ':' + S.i);
-  { const want = SITE ? 's=' + (S.i + 1) : t.id; if (location.hash.slice(1) !== want){ try { history.replaceState(null, '', '#' + want); } catch(e){} } }
-  $('topicSel').innerHTML = TOPICS.map((x,j)=>`<option value="${j}"${j===S.t?' selected':''}>${esc(x.title)}</option>`).join('');
+  { const want = SITE ? (MULTI ? 'm=' + (S.t + 1) + '&' : '') + 's=' + (S.i + 1) : t.id; if (location.hash.slice(1) !== want){ try { history.replaceState(null, '', '#' + want); } catch(e){} } }
+  $('topicSel').innerHTML = TOPICS.map((x,j)=>`<option value="${j}"${j===S.t?' selected':''}>${MULTI ? (j+1) + '. ' : ''}${esc(x.title)}</option>`).join('');
   const done = B.filter((_,j)=>S.seen.has(S.t+':'+j)).length;
   $('map').innerHTML = `<p class="tt">${esc(t.area)}</p><div class="ttl">${esc(t.title)}</div><div class="prog" aria-label="Progress"><i style="width:${B.length?Math.round(done/B.length*100):0}%"></i></div>` +
     B.map((b,j)=>`<button data-go="${j}" class="${S.mode==='present'&&!S.done&&j===S.i?'on':''}${S.seen.has(S.t+':'+j)&&(S.done||j!==S.i)?' done':''}"><span class="n">${j+1}</span>${esc(b.title || b.q || SCH[b.type]?.label || b.type)}</button>`).join('');
@@ -2003,6 +2012,8 @@ document.addEventListener('click', (e) => {
   if (d.addi){ const arr = getP(d.addi) || []; const bt = T().blocks[d.addi.split('.')[1]].type; const lf = SCH[bt].f.find(f=>f[0]===d.addi.split('.').pop()); arr.push(clone(lf[4])); setP(d.addi, arr); save(); render(); return; }
   if (d.del){ const ks = d.del.split('.'); const j = +ks.pop(); getP(ks.join('.')).splice(j,1); save(); render(); return; }
   if (d.mv){ const ks = d.mv.split('.'); const j = +ks.pop(); const arr = getP(ks.join('.')); const n = j + +d.d; [arr[j],arr[n]] = [arr[n],arr[j]]; save(); render(); return; }
+  if (el.id === 'nextModule'){ const play = S.mode === 'narrate'; pickTopic(S.t + 1); if (play) narPlay(); return; }
+  if (el.id === 'modUp' || el.id === 'modDown'){ const k2 = S.t + (el.id === 'modUp' ? -1 : 1); if (k2 < 0 || k2 >= TOPICS.length) return; [TOPICS[S.t], TOPICS[k2]] = [TOPICS[k2], TOPICS[S.t]]; S.t = k2; save(); render(); return; }
   if (el.id === 'restart'){ S.i = 0; S.done = false; S.ui = {}; S.rev = {}; render(); return; }
   if (el.id === 'toStudy'){ S.mode = 'study'; S.done = false; render(); return; }
   if (el.id === 'copyIO'){ const io = $('io'); navigator.clipboard?.writeText(io.value).then(()=>{$('ioMsg').textContent='Copied.';}, ()=>{ io.select(); $('ioMsg').textContent='Press Ctrl/Cmd+C to copy.'; }); return; }
@@ -2010,7 +2021,7 @@ document.addEventListener('click', (e) => {
     if (!t || !t.title || !Array.isArray(t.blocks)){ $('ioMsg').textContent = 'A topic needs a title and a list of blocks.'; return; }
     t.blocks = t.blocks.filter(b => SCH[b?.type]); t.blocks.forEach(b => { if (b.svg && b.svg !== 'ac') delete b.svg; if (b.img && !/^data:image\//.test(b.img)) delete b.img; });
     t.id = slug(t.title) + '-' + Date.now().toString(36).slice(-4); delete t.sample; TOPICS.push(t); save(); pickTopic(TOPICS.length-1); return; }
-  if (el.id === 'delTopic'){ if (el.dataset.sure){ TOPICS.splice(S.t,1); if (!TOPICS.length) TOPICS = clone(BUILTIN); save(); S.mode='present'; pickTopic(0); } else { el.dataset.sure = '1'; el.textContent = 'Press again to delete'; } return; }
+  if (el.id === 'delTopic'){ if (el.dataset.sure){ TOPICS.splice(S.t,1); if (!TOPICS.length) TOPICS = SITE ? [siteNewTopic()] : clone(BUILTIN); save(); S.mode = SITE ? 'edit' : 'present'; pickTopic(0); } else { el.dataset.sure = '1'; el.textContent = 'Press again to delete'; } return; }
   if (el.id === 'resetAll'){ if (el.dataset.sure){ const ids = new Set(BUILTIN.map(b=>b.id)); const mine = TOPICS.filter(x=>!ids.has(x.id)); TOPICS = clone(BUILTIN).concat(mine); save(); pickTopic(0); } else { el.dataset.sure = '1'; el.textContent = 'Press again: built-in topics reset, yours kept'; } return; }
 });
 document.addEventListener('input', (e) => {
@@ -2076,7 +2087,7 @@ $('topicSel').onchange = (e) => pickTopic(+e.target.value);
 function newDialog(){
   let dlg = $('newDlg'); if (!dlg){ dlg = document.createElement('div'); dlg.id = 'newDlg'; dlg.className = 'ndlg'; document.body.appendChild(dlg); }
   let pick = '16:9';
-  const draw = () => { dlg.innerHTML = `<div class="nbox" role="dialog" aria-modal="true" aria-labelledby="ndH"><h3 id="ndH">New presentation</h3><label class="ndl" for="ndTitle">Title</label><input id="ndTitle" class="ndi" value="${esc($('ndTitle')?.value || 'New topic')}"><div class="ndl">Slide size</div><div class="szg">${Object.entries(SIZES).map(([k,[w,h,n,u]]) => `<button class="szc${pick === k ? ' on' : ''}" data-nsz="${k}" aria-pressed="${pick === k}"><span class="szb"><span class="szp" style="width:${Math.round(Math.min(120, 62*w/h))}px;height:${Math.round(Math.min(120, 62*w/h)*h/w)}px"></span></span><b>${n}</b><span>${u}</span></button>`).join('')}</div><div class="ndr"><span class="ndn">You can change the size later in the editor.</span><button class="ndc" data-ndx="1">Cancel</button><button class="ndo" data-ndok="1">Create</button></div></div>`; };
+  const draw = () => { dlg.innerHTML = `<div class="nbox" role="dialog" aria-modal="true" aria-labelledby="ndH"><h3 id="ndH">${MULTI ? 'New module' : 'New presentation'}</h3><label class="ndl" for="ndTitle">Title</label><input id="ndTitle" class="ndi" value="${esc($('ndTitle')?.value || (MULTI ? 'Module ' + (TOPICS.length + 1) : 'New topic'))}"><div class="ndl">Slide size</div><div class="szg">${Object.entries(SIZES).map(([k,[w,h,n,u]]) => `<button class="szc${pick === k ? ' on' : ''}" data-nsz="${k}" aria-pressed="${pick === k}"><span class="szb"><span class="szp" style="width:${Math.round(Math.min(120, 62*w/h))}px;height:${Math.round(Math.min(120, 62*w/h)*h/w)}px"></span></span><b>${n}</b><span>${u}</span></button>`).join('')}</div><div class="ndr"><span class="ndn">You can change the size later in the editor.</span><button class="ndc" data-ndx="1">Cancel</button><button class="ndo" data-ndok="1">Create</button></div></div>`; };
   draw(); dlg.hidden = false; setTimeout(() => $('ndTitle')?.select(), 30);
   dlg.onclick = (e) => { const z = e.target.closest('[data-nsz]'); if (z){ pick = z.dataset.nsz; draw(); return; } if (e.target.closest('[data-ndx]') || e.target === dlg){ dlg.hidden = true; return; }
     if (e.target.closest('[data-ndok]')){ const title = ($('ndTitle').value || 'New topic').trim(); const t = { id:'topic-'+Date.now().toString(36), title, area:'', size: pick, blocks:[clone(SCH.hook.d), clone(SCH.concept.d), clone(SCH.check.d)] }; TOPICS.push(t); save(); dlg.hidden = true; S.mode = 'edit'; ED.advanced = false; pickTopic(TOPICS.length-1); } };
@@ -2092,9 +2103,12 @@ try { $('reveal').checked = localStorage.getItem('tp-reveal') === '1'; } catch(e
 /* ---------- website: viewer chrome + admin publishing ---------- */
 function sitePublishState(published, text){ const m = $('pubMsg'); if (!m) return; m.dataset.state = published ? 'ok' : 'draft'; m.textContent = text || (published ? 'Published' : 'Unpublished changes'); }
 async function sitePublish(){
-  const btn = $('pubBtn'); const t = clone(T()); btn.disabled = true;
+  const btn = $('pubBtn'); btn.disabled = true;
+  const which = MULTI ? TOPICS.map((_, m) => m) : [S.t]; const outs = []; let n = 0;
   try {
-    const blocks = t.blocks || []; let n = 0;
+   for (const m of which){
+    const t = clone(TOPICS[m]); outs.push(t);
+    const blocks = t.blocks || [];
     for (let j = 0; j < blocks.length; j++){
       const b = blocks[j];
       if (b.audio && !urlKey(b.audio)){
@@ -2105,12 +2119,13 @@ async function sitePublish(){
         const out = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(out.error || 'Could not upload a recording.');
         b.audioUrl = out.url;
-        const live = T().blocks[j]; if (live && live.audio === b.audio){ idb.del(live.audio).catch(()=>{}); live.audio = 'url:' + out.url; live.audioUrl = out.url; }
+        const live = TOPICS[m].blocks[j]; if (live && live.audio === b.audio){ idb.del(live.audio).catch(()=>{}); live.audio = 'url:' + out.url; live.audioUrl = out.url; }
       } else if (urlKey(b.audio)) b.audioUrl = b.audio.slice(4);
       delete b.audio;
     }
+   }
     sitePublishState(false, 'Publishing…');
-    const r = await fetch(SITE.publishUrl, { method:'PUT', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(t) });
+    const r = await fetch(SITE.publishUrl, { method:'PUT', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(MULTI ? { modules: outs } : outs[0]) });
     const out = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(out.error || 'Could not publish.');
     save(); sitePublishState(true, 'Published · ' + new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }));
@@ -2120,7 +2135,7 @@ async function sitePublish(){
 if (SITE && SITE.viewer){
   document.body.classList.add('tp-viewer');
   $('newTopic')?.remove();
-  $('topicSel').hidden = true;
+  if (MULTI && TOPICS.length > 1){ document.querySelector('label[for="topicSel"]').textContent = 'Module'; } else $('topicSel').hidden = true;
   document.querySelector('[data-mode="edit"]')?.remove();
   document.querySelector('.top h1')?.remove();
 } else if (SITE){
@@ -2133,10 +2148,22 @@ if (SITE && SITE.viewer){
   $('pubBtn').onclick = sitePublish;
   $('dropDraft').onclick = (e) => { const el = e.currentTarget; if (!el.dataset.sure){ el.dataset.sure = '1'; el.textContent = 'Press again to discard'; return; } try { localStorage.removeItem(KEY); } catch(x){} location.reload(); };
   let hadDraft = false; try { hadDraft = !!localStorage.getItem(KEY); } catch(x){}
-  sitePublishState(!hadDraft && !!SITE.topic, !SITE.topic ? 'Not published yet' : hadDraft ? 'Draft in this browser' : 'Published');
-  if (!SITE.topic || hadDraft) S.mode = 'edit';
+  const hasPublished = MULTI ? !!(SITE.modules && SITE.modules.length) : !!SITE.topic;
+  sitePublishState(!hadDraft && hasPublished, !hasPublished ? 'Not published yet' : hadDraft ? 'Draft in this browser' : 'Published');
+  // Admins work in two views: Edit, and Preview (exactly what visitors get: Narrated).
+  document.querySelector('[data-mode="present"]')?.remove(); document.querySelector('[data-mode="study"]')?.remove();
+  const pv = document.querySelector('[data-mode="narrate"]'); if (pv) pv.textContent = 'Preview';
+  const edBtn = document.querySelector('[data-mode="edit"]'); if (edBtn && pv) edBtn.after(pv);
+  S.mode = 'edit';
+  if (MULTI){
+    document.querySelector('label[for="topicSel"]').textContent = 'Module';
+    $('newTopic').textContent = '+ New module';
+    const mv = document.createElement('span'); mv.className = 'tp-modmove';
+    mv.innerHTML = '<button class="ghost" id="modUp" aria-label="Move this module earlier" title="Move this module earlier">↑</button><button class="ghost" id="modDown" aria-label="Move this module later" title="Move this module later">↓</button>';
+    $('newTopic').before(mv);
+  }
 }
-if (SITE && SITE.viewer && window.parent !== window) { let lastH = 0; const siteReportHeight = () => { const h = Math.ceil(document.body.getBoundingClientRect().height); if (h !== lastH) { lastH = h; window.parent.postMessage({ type: 'tp-height', lessonId: SITE.lessonId, height: h }, location.origin); } }; new ResizeObserver(siteReportHeight).observe(document.body); addEventListener('load', siteReportHeight); addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.type === 'tp-measure') { lastH = 0; siteReportHeight(); } }); try { window.parent.addEventListener('resize', () => fitFrames()); } catch (e) {} }
+if (SITE && SITE.viewer && window.parent !== window) { let lastH = 0; const siteReportHeight = () => { const h = Math.ceil(document.body.getBoundingClientRect().height); if (h !== lastH) { lastH = h; window.parent.postMessage({ type: 'tp-height', lessonId: SITE.lessonId, height: h }, location.origin); } }; new ResizeObserver(siteReportHeight).observe(document.body); addEventListener('load', siteReportHeight); addEventListener('message', (e) => { if (e.origin !== location.origin || !e.data) return; if (e.data.type === 'tp-measure') { lastH = 0; siteReportHeight(); siteModuleSent = {}; render(); } if (e.data.type === 'tp-goto' && MULTI){ const k3 = +e.data.index; if (k3 >= 0 && k3 < TOPICS.length && k3 !== S.t){ const play = NAR.playing; pickTopic(k3); if (play) narPlay(); } } }); try { window.parent.addEventListener('resize', () => fitFrames()); } catch (e) {} }
 fromHash(); render();
 }
 </script>

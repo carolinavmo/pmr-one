@@ -1256,7 +1256,7 @@
     "writtenMeta": "{minutes} min read",
     "video": "Video lesson",
     "videoDesc": "A narrated, interactive walkthrough with captions.",
-    "videoMeta": "{count, plural, one {# slide} other {# slides}}",
+    "videoMeta": "{modules, plural, one {# module} other {# modules}} · {slides, plural, one {# slide} other {# slides}}",
     "comingSoon": "Coming soon",
     "notCreated": "Not created yet",
     "createVideo": "Create the video lesson",
@@ -1267,6 +1267,8 @@
     "frameTitle": "{title}: video lesson",
     "editorTitle": "{title}: video lesson editor",
     "editorNote": "Only admins see this editor. Visitors see the published video lesson.",
-    "previewVisitor": "Preview as a visitor"
+    "previewVisitor": "Preview as a visitor",
+    "moduleN": "Module {n}",
+    "modulesLabel": "Modules"
   }
 }

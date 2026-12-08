@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
 import { Link } from "@/i18n/navigation";
 import { getLecturePage } from "@/lib/lectures";
-import { TopicPlayerFrame } from "@/components/video-lesson/TopicPlayerFrame";
+import { VideoLessonPlayer } from "@/components/video-lesson/VideoLessonPlayer";
 import { LectureEditorFrame } from "@/components/video-lesson/LectureEditorFrame";
 
 interface VideoLessonPageProps {
@@ -31,7 +31,7 @@ export default async function VideoLessonPage({ params }: VideoLessonPageProps) 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="font-heading text-2xl font-black text-primary">{page.name}</h1>
         <div className="flex flex-wrap items-center gap-2">
-          {isAdmin && page.topic !== null && (
+          {isAdmin && page.modules !== null && (
             // Plain <a>: /player is a standalone document outside the [locale] app.
             <a
               href={`/player/lecture/${page.slug}?mode=narrate`}
@@ -56,11 +56,12 @@ export default async function VideoLessonPage({ params }: VideoLessonPageProps) 
           <p className="font-ui text-xs text-secondary">{t("editorNote")}</p>
           <LectureEditorFrame src={`/player/lecture/${page.slug}/edit`} title={t("editorTitle", { title: page.name })} />
         </>
-      ) : page.topic !== null ? (
-        <TopicPlayerFrame
-          src={`/player/lecture/${page.slug}?mode=narrate`}
-          frameId={page.slug}
-          title={t("frameTitle", { title: page.name })}
+      ) : page.modules !== null ? (
+        <VideoLessonPlayer
+          slug={page.slug}
+          modules={page.modules.map((m, i) => ({ title: m.title || t("moduleN", { n: i + 1 }) }))}
+          frameTitle={t("frameTitle", { title: page.name })}
+          modulesLabel={t("modulesLabel")}
         />
       ) : (
         <div className="rounded-xl border border-dashed border-border bg-surface-card px-6 py-12 text-center">
