@@ -712,21 +712,35 @@ body.narlight{background:#E9EEF3}
 body.dark{background:#0A111E}
 .wrap.full{grid-template-columns:minmax(0,1fr);max-width:1180px}
 .nar{display:flex;flex-direction:column;gap:14px;color:#fff}
-.wrap.full:has(.narx){max-width:1720px}:fullscreen .wrap.full{max-width:none}
-.narx{display:flex;justify-content:center;align-items:flex-start;gap:20px}
-.narx>.nar{flex:none;min-width:0}.narx>.nmods{flex:0 0 280px}
-.nmods{background:#131C2C;border:1px solid #24324A;border-radius:12px;padding:12px;color:#fff;position:sticky;top:12px}
-.nmods h3{margin:0;padding:4px 8px 10px;font:700 11.5px Roboto,Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#A7B4C6}
-.nmods ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
-.nmods button{display:flex;align-items:flex-start;gap:11px;width:100%;text-align:left;background:transparent;border:0;border-radius:9px;padding:9px 8px;color:inherit;font:inherit;cursor:pointer;min-height:0}
-.nmods button:hover{background:#1B2639}.nmods button:focus-visible{outline:2px solid #7FCBD1;outline-offset:1px}
-.nmods button.on{background:rgba(127,203,209,.12)}
-.nmods .mn{width:26px;height:26px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font:700 12px Roboto,Inter,sans-serif;background:#24324A;color:#A7B4C6;margin-top:1px}
-.nmods .on .mn{background:#7FCBD1;color:#0E1726}.nmods .done .mn{background:rgba(127,203,209,.18);color:#7FCBD1}
-.nmods .mt{display:flex;flex-direction:column;gap:2px;min-width:0}
-.nmods .mt b{font-size:14.5px;font-weight:500;line-height:1.3}.nmods .on .mt b{font-weight:700}
-.nmods small{font-size:12px;color:#8C9AB0}.nmods small em{font-style:normal;font-weight:700;color:#7FCBD1}
-@media(max-width:900px){.narx{flex-direction:column;align-items:stretch}.narx>.nar{width:auto!important}.narx>.nmods{flex:none}.nmods{position:static}}
+/* the lesson container carries its own Full screen button, so the player's top bar goes */
+body:has(.lunit) .top{display:none}body:has(.lunit) .wrap.full{padding:12px}body.tp-embed:has(.lunit) .wrap.full{padding:0}
+.uhd .ufs{background:transparent;border:1px solid #33415a;color:#fff;border-radius:8px;padding:6px 12px;font:600 12.5px Roboto,Inter,sans-serif;min-height:0;cursor:pointer}.uhd .ufs:hover{border-color:#7FCBD1}
+.wrap.full:has(.lunit){max-width:1760px}:fullscreen .wrap.full{max-width:none}
+.lunit{width:fit-content;max-width:100%;margin:0 auto;background:#0A111E;border:1px solid #1E2A3E;border-radius:12px;overflow:hidden;color:#fff}
+.uhd{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid #24324A;flex-wrap:wrap}
+.uhd .uk{font:700 11px Roboto,Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7FCBD1}
+.uhd b{font-size:16px;font-weight:700}.uhd .usp{flex:1}
+.uhd .upr{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#8C9AB0;font-variant-numeric:tabular-nums}
+.uhd .upb{width:170px;height:4px;border-radius:2px;background:#24324A;overflow:hidden}.uhd .upb i{display:block;height:100%;background:#7FCBD1;border-radius:2px}
+.narx{display:flex;align-items:stretch}
+.narx>.nar{flex:none;min-width:0;padding:14px}
+.lunit.light .narx>.nar{background:#EEF1F5}
+.nmods{flex:0 0 280px;border-left:1px solid #24324A;padding:16px 14px 8px;color:#fff}
+.nmods h3{margin:0 0 12px;font:700 11px Roboto,Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#A7B4C6}
+.nmods ol{list-style:none;margin:0;padding:0}
+.nmods li{position:relative}
+.nmods li:not(:last-child)::before{content:"";position:absolute;left:19px;top:34px;bottom:-4px;width:2px;background:#24324A}
+.nmods li.done:not(:last-child)::before{background:#7FCBD1}
+.nmods button{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-radius:9px;padding:8px;margin-bottom:6px;color:inherit;font:inherit;cursor:pointer;min-height:0}
+.nmods button:hover{background:#141E30}.nmods button:focus-visible{outline:2px solid #7FCBD1;outline-offset:1px}
+.nmods .mn{position:relative;z-index:1;width:24px;height:24px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font:700 11.5px Roboto,Inter,sans-serif;border:2px solid #24324A;background:#0A111E;color:#A7B4C6;box-sizing:border-box}
+.nmods .done .mn{background:#7FCBD1;border-color:#7FCBD1;color:#0E1726}
+.nmods .on .mn{border-color:#7FCBD1;color:#7FCBD1;box-shadow:0 0 0 4px rgba(127,203,209,.18)}
+.nmods .mt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.nmods .mt b{font-size:14px;font-weight:500;line-height:1.3;color:#C9D4E2}.nmods .on .mt b,.nmods .done .mt b{color:#fff}.nmods .on .mt b{font-weight:700}
+.nmods small{font-size:11.5px;color:#8C9AB0}
+.nmods .msegs{display:flex;gap:2px;margin-top:7px}.nmods .msegs i{flex:1;height:3px;border-radius:1px;background:#24324A}.nmods .msegs i.on{background:#7FCBD1}
+@media(max-width:900px){.lunit{width:auto}.narx{flex-direction:column}.narx>.nar{width:auto!important}.nmods{flex:none;border-left:0;border-top:1px solid #24324A}}
 .ntop{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;color:#A7B4C6}.ntop b{color:#fff;font-weight:600}.ntop .sp{flex:1}
 .slide{position:relative}.slide .blk{color:var(--ink);min-height:min(60vh,540px);box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .badge{position:absolute;right:16px;top:16px;display:flex;align-items:center;gap:8px;background:#1B2A47;color:#fff;border-radius:24px;padding:6px 14px 6px 6px;font-size:12px;font-weight:600;z-index:2}
@@ -1251,17 +1265,27 @@ function capHTML(){
   return line.split(' ').map(w => { const st = pos; pos += w.length + 1; const on = NAR.char < 0 || b.audio || st <= NAR.char; const now = NAR.char >= 0 && !b.audio && st <= NAR.char && pos > NAR.char; return `<span class="w${on ? ' on' : ''}${now ? ' now' : ''}">${esc(w)}</span>`; }).join(' ');
 }
 function renderCap(){ const c = $('cap'); if (c) c.innerHTML = capHTML(); }
-/* Visitor module list beside the narrated player. On the site page the modules are
-   listed by the page itself, so this shows only when the player has the whole
-   window: opened on its own, or in full screen. */
+/* Video lecture for visitors (design/video-modules-rail-options.html, B3): one dark
+   container with a title bar (lesson name, overall progress) over the narrated
+   player and, beside it, the modules as a progress rail. */
 const DONE_MODS = new Set();
-const sideMods = () => !!(SITE && SITE.viewer && MULTI && TOPICS.length > 1 && (window.parent === window || document.fullscreenElement));
+const sideMods = () => !!(SITE && SITE.viewer && MULTI && TOPICS.length > 1);
+function lessonProgress(){
+  const n = TOPICS.map(x => (x.blocks || []).length), total = n.reduce((a, b) => a + b, 0) || 1;
+  const before = n.slice(0, S.t).reduce((a, b) => a + b, 0);
+  return Math.round(Math.min(total, before + (S.done ? n[S.t] : S.i)) / total * 100);
+}
 function modsHTML(){
   if (S.done) DONE_MODS.add(S.t);
   return `<nav class="nmods" aria-label="Modules"><h3>Modules</h3><ol>${TOPICS.map((x,j) => { const on = j === S.t, dn = DONE_MODS.has(j) && !on, n = (x.blocks||[]).length;
-    return `<li><button data-nmod="${j}" class="${on ? 'on' : ''}${dn ? ' done' : ''}" ${on ? 'aria-current="step"' : ''}><span class="mn" aria-hidden="true">${dn ? '✓' : j + 1}</span><span class="mt"><b>${esc(x.title)}</b><small>${on ? '<em>▶ Now playing</em> · ' : dn ? '<em>Done</em> · ' : ''}${n} slide${n === 1 ? '' : 's'}</small></span></button></li>`; }).join('')}</ol></nav>`;
+    const segs = on ? `<span class="msegs" aria-hidden="true">${Array.from({length:n}, (_, k) => `<i class="${k < S.i || (k === S.i) || S.done ? 'on' : ''}"></i>`).join('')}</span>` : '';
+    return `<li class="${on ? 'on' : ''}${dn ? ' done' : ''}"><button data-nmod="${j}" ${on ? 'aria-current="step"' : ''}><span class="mn" aria-hidden="true">${dn ? '✓' : j + 1}</span><span class="mt"><b>${esc(x.title)}</b><small>${on ? (S.done ? 'Finished' : `Slide ${S.i + 1} of ${n}`) : dn ? 'Done · ' + n + ' slides' : n + ' slide' + (n === 1 ? '' : 's')}</small>${segs}</span></button></li>`; }).join('')}</ol></nav>`;
 }
-function narHTML(){ const h = narHTML0(); return sideMods() ? `<div class="narx${NAR.theme === 'light' ? ' light' : ''}">${h}${modsHTML()}</div>` : h; }
+function narHTML(){
+  const h = narHTML0(); if (!sideMods()) return h;
+  const p = lessonProgress();
+  return `<div class="lunit${NAR.theme === 'light' ? ' light' : ''}"><div class="uhd"><span class="uk">Video lesson</span><b>${esc(tplTopic())}</b><span class="usp"></span><span class="upr">Module ${S.t + 1} of ${TOPICS.length}<span class="upb" role="progressbar" aria-label="Lesson progress" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></span>${p}%</span><button class="ufs" data-nfs>${document.fullscreenElement ? 'Exit full screen' : 'Full screen'}</button></div><div class="narx">${h}${modsHTML()}</div></div>`;
+}
 function narHTML0(){
   const t = T(), B = t.blocks || [], b = B[S.i] || {}; const m = metaOf(b); const lt = NAR.theme === 'light';
   const same = NAR.lastBlock === S.i && !S.done; NAR.lastBlock = S.done ? -1 : S.i; if (!same) NAR.trAt = performance.now(); const since = performance.now() - (NAR.trAt || 0); const keep = same && since < 1000; const trStyle = keep ? `style="animation-delay:-${Math.round(since)}ms"` : same ? 'style="animation:none"' : '';
@@ -1467,14 +1491,15 @@ function fitFrames(){
     const par = host.parentElement; const fit = host.dataset.fit;
     // Beside the module list the slide takes the room the list leaves, and the pair is centred.
     const nx = fit === 'nar' && host.closest('.narx'), side = nx && getComputedStyle(nx).flexDirection === 'row';
-    const maxW = side ? nx.clientWidth - 300 : (par.clientWidth || w);
+    const unit = nx && nx.closest('.lunit'), rail = nx && nx.querySelector('.nmods');
+    const maxW = side ? unit.parentElement.clientWidth - rail.offsetWidth - 30 : (par.clientWidth || w);
     const maxH = fit === 'thumb' ? 9999 : fit === 'edit' ? Math.max(260, innerHeight * 0.6) : fit === 'nar' ? Math.max(240, innerHeight - (document.fullscreenElement ? 190 : 260)) : Math.max(260, innerHeight - 170);
     let mh = maxH;
     // Embedded on the site: size the slide so slide + controls fit the visitor's screen (the lesson page's window, not the iframe); the iframe then grows to the player's height (siteReportHeight), so nothing is clipped or scrolls inside the frame.
     if (typeof SITE !== 'undefined' && SITE && SITE.viewer && !document.fullscreenElement && (fit === 'nar' || fit === 'pres')) { const chrome = document.body.offsetHeight - host.offsetHeight; let vh = innerHeight; try { vh = window.parent.innerHeight || vh; } catch (e) {} mh = Math.max(200, vh - chrome - 24); }
     const sc = Math.min(maxW / w, mh / h); f.style.transform = `scale(${sc})`; f.style.setProperty('--inv', (1/sc).toFixed(3));
     host.style.width = Math.floor(w * sc) + 'px'; host.style.height = Math.floor(h * sc) + 'px';
-    if (side) host.closest('.nar').style.width = Math.max(520, Math.floor(w * sc)) + 'px';
+    if (side) host.closest('.nar').style.width = Math.max(520, Math.floor(w * sc) + 28) + 'px';
     const blk = f.querySelector('.blk'), c = f.querySelector('.fitc'); if (!blk || !c) return;
     const bk = f.dataset.k != null ? T().blocks[+f.dataset.k] : null; c.style.zoom = ''; if (bk && styleBlock(f, bk)){ f.dataset.z = c.style.zoom; return; } const cs = getComputedStyle(blk); const avail = blk.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     let z = 1; for (let i = 0; i < 5; i++){ const hh = c.getBoundingClientRect().height / sc; if (hh <= avail + 1) break; z = Math.max(0.4, z * avail / hh * 0.985); c.style.zoom = z; }
@@ -2375,6 +2400,7 @@ document.addEventListener('click', (e) => {
   if (d.nprev != null){ narJump(S.i - 1); return; }
   if (d.nnext != null){ narJump(S.i + 1); return; }
   if (d.seg != null){ narJump(+d.seg); return; }
+  if (d.nfs != null){ $('fs').click(); return; }
   if (d.nmod != null){ const play = NAR.playing; pickTopic(+d.nmod); if (play) narPlay(); return; }
   if (d.ncc != null){ NAR.cc = !NAR.cc; savePrefs(); render(); return; }
   if (d.nspot != null){ NAR.spotOn = !NAR.spotOn; savePrefs(); render(); return; }
@@ -2587,7 +2613,7 @@ function siteModulePath(top){
   sitePathRender();
 }
 if (SITE && SITE.viewer){
-  document.body.classList.add('tp-viewer');
+  document.body.classList.add('tp-viewer'); if (window.parent !== window) document.body.classList.add('tp-embed');
   $('newTopic')?.remove();
   // Embedded on the site, the page lists the modules beside the player, so the player's own module menu goes.
   // In the narrated view the module list beside the player replaces it.

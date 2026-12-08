@@ -25,7 +25,7 @@ export default async function VideoLessonPage({ params }: VideoLessonPageProps) 
   return (
     // Admins get the editor across the whole window: a single compact row
     // above it, no width cap (the library rail is hidden here too, see SidebarFrame).
-    <main className={`mx-auto flex w-full flex-col ${isAdmin ? "max-w-none gap-2 px-3 pt-2 pb-0" : "max-w-7xl gap-5 px-6 py-10"}`}>
+    <main className={`mx-auto flex w-full flex-col ${isAdmin ? "max-w-none gap-2 px-3 pt-2 pb-0" : "max-w-[1600px] gap-5 px-6 py-10"}`}>
       {!isAdmin && (
         <Link href={`/learn/${page.slug}`} className="font-ui text-sm text-secondary hover:text-accent">
           {t("backToChoice")}
@@ -68,17 +68,7 @@ export default async function VideoLessonPage({ params }: VideoLessonPageProps) 
       {isAdmin ? (
         <LectureEditorFrame src={`/player/lecture/${page.slug}/edit`} title={t("editorTitle", { title: page.name })} />
       ) : page.modules !== null ? (
-        <VideoLessonPlayer
-          slug={page.slug}
-          modules={page.modules.map((m, i) => ({
-            title: m.title || t("moduleN", { n: i + 1 }),
-            meta: t("moduleSlides", { n: Array.isArray(m.blocks) ? m.blocks.length : 0 }),
-          }))}
-          frameTitle={t("frameTitle", { title: page.name })}
-          modulesLabel={t("modulesLabel")}
-          nowPlayingLabel={t("nowPlaying")}
-          doneLabel={t("moduleDone")}
-        />
+        <VideoLessonPlayer slug={page.slug} frameTitle={t("frameTitle", { title: page.name })} />
       ) : (
         <div className="rounded-xl border border-dashed border-border bg-surface-card px-6 py-12 text-center">
           <p className="font-ui text-sm text-secondary">{t("noVideo")}</p>
