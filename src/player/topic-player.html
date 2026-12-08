@@ -159,6 +159,11 @@ body[data-edtheme="clinic"] .edx .rail button.on,body[data-edtheme="lilac"] .edx
 .edx .cuemenu{background:var(--kpop);border:1px solid var(--kb);box-shadow:0 14px 34px rgba(0,0,0,.18);border-radius:8px}.edx .cuemenu button{background:transparent;color:var(--kt)}.edx .cuemenu button:hover{background:var(--kas)}.edx .cuemenu .cg button{border-color:var(--kr)}.edx .cuemenu button i{background:var(--k1);color:var(--kh)}.edx .cuemenu .ch,.edx .cuemenu em{color:var(--kd)}
 .edx .ta,.edx .alt,.edx select,.edx .opt select{background:var(--kin);color:var(--kh);border:1px solid var(--kb);border-radius:6px}
 .edx .pt summary{color:var(--kt)}
+.edx .cuebar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;position:relative}.edx .cuebar>.btn-p{min-height:30px;padding:0 12px}
+.edx .cuemiss{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11.5px;color:var(--kd);flex:1;min-width:0}.edx .cuemiss .chipbtn{min-height:24px;padding:0 8px;font-size:11.5px}
+.edx .cuehelp{margin-left:auto}.edx .cuehelp>summary{list-style:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--kr);display:grid;place-items:center;font:600 12px Roboto,sans-serif;color:var(--kd);cursor:pointer}.edx .cuehelp>summary::-webkit-details-marker{display:none}
+.edx .cuehelp[open]>summary{background:var(--ka);color:var(--kat);border-color:var(--ka)}.edx .cuehelp .howto{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.edx .pt summary{min-height:28px;font-size:12px}.edx .pt .ta{min-height:56px}
 .edx .seg3,.edx .seg4{background:var(--k1);border-radius:6px}.edx .seg3 button,.edx .seg4 button{color:var(--kd);min-height:28px;border-radius:4px}.edx .seg3 button.on,.edx .seg4 button.on{background:var(--kin);color:var(--kh);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .edx .drop{background:var(--k1);border-color:var(--kb);border-radius:6px}.edx .drop span{color:var(--kd)}
 .edx .vfile{background:color-mix(in srgb,#3DAA77 12%,var(--kin));border-color:color-mix(in srgb,#3DAA77 40%,var(--kin));border-radius:6px}.edx .vfile span{color:var(--kd)}.edx .vic{color:#2F9E6B}
@@ -2129,10 +2134,7 @@ function panelScript(b){
   <div id="edScript" class="script" style="height:${ED.scriptH || 300}px" contenteditable="true" spellcheck="true" aria-label="Voice-over script. Type @ to add a cue.">${scriptHTMLFromVoice(b)}</div>
   <div class="cuemenu" id="cueMenu" hidden></div>
   ${long ? `<div class="tip amber">${long} sentence${long > 1 ? 's are' : ' is'} over 24 words. Shorter sentences are easier to follow and make better subtitles.</div>` : ''}
-  ${missing.length ? `<div class="tip">Not in the script yet, so they show from the start: ${missing.map(x => `<button class="chipbtn" data-ed-addcue="${esc(x.id)}">+ ${esc(x.label)}</button>`).join(' ')}</div>` : ''}
-  <div class="prow wrapr"><button class="btn-p sm2${ED.picking ? ' on' : ''}" data-ed-act="pickCue">${ED.picking ? 'Cancel' : '⊕ Add cue'}</button><button class="sm" data-ed-act="cueMenu">@ From list</button><button class="sm" data-ed-act="regen">Rebuild from slide</button></div>
-  <div class="howto"><b>Add</b> place the cursor in the text, press <b>Add cue</b>, then click the card on the slide. <b>Move</b> drag a cue chip to another place in the text, or reorder layers in the timeline. <b>Remove</b> the × on a chip, or Backspace next to it.</div>
-  <details class="pt"><summary>Portuguese script (subtitles)</summary><textarea class="ta" data-ed-pt="1" placeholder="Tradução do texto acima, frase a frase…">${esc(b.voicePt || '')}</textarea></details>`;
+  <div class="cuebar"><button class="btn-p sm2${ED.picking ? ' on' : ''}" data-ed-act="pickCue" title="Place the cursor in the text, press Add cue, then click the item on the slide">${ED.picking ? 'Cancel' : '⊕ Add cue'}</button>${missing.length ? `<span class="cuemiss" title="Not in the script yet, so they show from the start"><span>Not cued:</span>${missing.map(x => `<button class="chipbtn" data-ed-addcue="${esc(x.id)}">+ ${esc(x.label)}</button>`).join('')}</span>` : ''}<details class="cuehelp"><summary aria-label="How cues work" title="How cues work">?</summary><div class="howto"><b>Add</b> place the cursor in the text, press <b>Add cue</b>, then click the item on the slide. <b>Move</b> drag a cue chip in the text, or reorder layers in the timeline. <b>Remove</b> the × on a chip, or Backspace next to it.</div></details></div>`;
 }
 function panelVoice(b){
   const has = !!b.audio; const times = b.voice ? cueTimesFor(b) : {}; const order = b.voice ? cueOrder(b) : [];
@@ -2153,7 +2155,7 @@ function panelVoice(b){
 function panelSlides(){ ED.thumbing = true; try { return panelSlides0(); } finally { ED.thumbing = false; } }
 function panelSlides0(){
   const B = T().blocks;
-  const st = (b) => `<span class="bdg ${b.audio ? 'ok' : b.voice ? 'mid' : 'no'}" title="${b.audio ? 'Your recording' : b.voice ? 'Computer voice reads your script' : 'No script'}">♪</span><span class="bdg ${b.voice ? (b.voicePt ? 'ok' : 'mid') : 'no'}" title="Subtitles">CC</span>`;
+  const st = (b) => `<span class="bdg ${b.audio ? 'ok' : b.voice ? 'mid' : 'no'}" title="${b.audio ? 'Your recording' : b.voice ? 'Computer voice reads your script' : 'No script'}">♪</span><span class="bdg ${b.voice ? 'ok' : 'no'}" title="Subtitles">CC</span>`;
   return `<div class="slist vthumbs">${B.map((b,j) => `<div class="srow vt${j === S.i ? ' on' : ''}" data-ed-slide="${j}" draggable="true" data-sdrag="${j}"><span class="sn">${j+1}</span><div class="vtw"><div class="sthumb" aria-hidden="true">${frameHTML(`<article class="blk" style="animation:none">${blockHTML(b, j)}</article>`, 'thumb', j)}</div><div class="vtm"><span class="sw"><b>${esc(b.title || b.q || 'Untitled')}</b><span>${esc(SCH[b.type]?.label || b.type)}${(b.extras||[]).length ? ` · ${(b.extras||[]).length} added` : ''}</span></span>${st(b)}</div></div><span class="sact"><button class="mini" data-ed-smv="${j}:-1" aria-label="Move up" ${j === 0 ? 'disabled' : ''}>↑</button><button class="mini" data-ed-smv="${j}:1" aria-label="Move down" ${j === B.length-1 ? 'disabled' : ''}>↓</button><button class="mini" data-ed-sdup="${j}" aria-label="Duplicate">⧉</button><button class="mini" data-ed-sdel="${j}" aria-label="Delete">✕</button></span></div>`).join('')}</div>`;
 }
 function panelInsert(){
@@ -2186,7 +2188,6 @@ function checks(){
       if (!b.audio) out.push(['amber', j, 'voice', `Slide ${n}`, 'uses the computer voice', 'Upload']);
       else { const o = cueOrder(b), set = o.filter(id => b.cueTimes?.[id] != null).length; if (o.length && set < o.length) out.push(['amber', j, 'voice', `Slide ${n}`, `${o.length - set} cue${o.length - set > 1 ? 's' : ''} timed by estimate`, 'Sync']); }
       const bad = cueOrder(b).filter(id => !allItems(b).some(x => x.id === id)); if (bad.length) out.push(['red', j, 'script', `Slide ${n}`, `${bad.length} cue${bad.length > 1 ? 's point' : ' points'} to a deleted item`, 'Fix']);
-      if (!b.voicePt) out.push(['amber', j, 'script', `Slide ${n}`, 'no Portuguese subtitles', 'Add']);
     }
     (b.extras||[]).forEach(x => { if (x.kind === 'card' && !String(x.title||'').trim() && !String(x.text||'').trim()) out.push(['red', j, 'insert', `Slide ${n}`, 'an empty card', 'Fix']); });
   });
