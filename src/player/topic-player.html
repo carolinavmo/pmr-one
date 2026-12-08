@@ -28,10 +28,10 @@ button:disabled{opacity:.45;cursor:default}
 :root{--fe:cubic-bezier(.33,0,.15,1)}
 .fx-fade{animation:fxF var(--fd,.65s) var(--fe) backwards}.fx-rise{animation:fxR var(--fd,.65s) var(--fe) backwards}.fx-drop{animation:fxDn var(--fd,.65s) var(--fe) backwards}.fx-left{animation:fxL var(--fd,.65s) var(--fe) backwards}.fx-right{animation:fxRt var(--fd,.65s) var(--fe) backwards}.fx-zoom{animation:fxZ var(--fd,.65s) var(--fe) backwards}.fx-zoomout{animation:fxZo var(--fd,.65s) var(--fe) backwards}.fx-pop{animation:fxPop var(--fd,.65s) var(--fe) backwards}.fx-blur{animation:fxB var(--fd,.65s) var(--fe) backwards}.fx-track{animation:fxT var(--fd,.65s) var(--fe) backwards}.fx-wipe{animation:fxW var(--fd,.65s) var(--fe) backwards}.fx-wipeup{animation:fxWu var(--fd,.65s) var(--fe) backwards}.fx-iris{animation:fxI var(--fd,.65s) var(--fe) backwards}.fx-flip{animation:fxFl var(--fd,.65s) var(--fe) backwards}.fx-spin{animation:fxSp var(--fd,.65s) var(--fe) backwards}.fx-glow{animation:fxG var(--fd,.65s) var(--fe) backwards}.fx-draw{animation:fxF var(--fd,.65s) var(--fe) backwards}.fx-cut{animation:fxCut var(--fd,.65s) var(--fe) backwards}.fx-cut{animation-duration:.01s;animation-timing-function:step-end}.fx-pop{--fe:linear}.sp-fast{--fd:.3s}.sp-slow{--fd:1.2s}svg.xa.fx-draw .ln{stroke-dasharray:1;animation:fxD calc(var(--fd,.65s)*1.5) var(--fe) backwards;animation-delay:inherit}svg.xa.fx-draw .hd{animation:fxF .25s backwards;animation-delay:calc(var(--fd,.65s)*1.2)}
 @keyframes fxF{from{opacity:0}}@keyframes fxCut{from{opacity:0}to{opacity:1}}
-@keyframes fxR{from{opacity:0;transform:translateY(28px)}}@keyframes fxDn{from{opacity:0;transform:translateY(-28px)}}
+@keyframes fxR{from{opacity:0;transform:translateY(14px);clip-path:inset(-4px -400px 100% -400px)}to{opacity:1;transform:none;clip-path:inset(-40px -400px -40px -400px)}}@keyframes fxDn{from{opacity:0;transform:translateY(-28px)}}
 @keyframes fxL{from{opacity:0;transform:translateX(-56px)}}@keyframes fxRt{from{opacity:0;transform:translateX(56px)}}
 @keyframes fxZ{from{opacity:0;transform:scale(.7)}}@keyframes fxZo{from{opacity:0;transform:scale(1.3)}}
-@keyframes fxPop{0%{opacity:0;transform:scale(.3)}55%{opacity:1;transform:scale(1.08)}78%{transform:scale(.97)}100%{transform:none}}
+@keyframes fxPop{0%{opacity:0;transform:scale(.62)}40%{opacity:1}100%{transform:none}}
 @keyframes fxB{from{opacity:0;filter:blur(14px)}}@keyframes fxT{from{opacity:0;letter-spacing:.45em;filter:blur(3px)}}
 @keyframes fxW{from{clip-path:inset(-40px 100% -40px -40px)}to{clip-path:inset(-40px -40px -40px -40px)}}
 @keyframes fxWu{from{clip-path:inset(100% -40px -40px -40px)}to{clip-path:inset(-40px -40px -40px -40px)}}
@@ -225,6 +225,32 @@ body.edmode .wrap{max-width:none!important;padding:12px 16px}.wrap.full{max-widt
 .hsplit{height:10px;margin:-6px 0 -4px;cursor:row-resize;display:flex;align-items:center;justify-content:center;position:relative;z-index:5}
 .hsplit i{width:44px;height:4px;border-radius:2px;background:var(--kb)}.hsplit:hover i,.hsplit.drag i{background:var(--ka)}
 #edTl{overflow:auto;border-radius:8px;flex:none}#edTl .tl{min-height:100%;box-sizing:border-box}
+/* Editing tools as a vertical panel to the right of the slide (wide screens) */
+@media (min-width:1100px){
+  .edx .emain{display:grid;grid-template-columns:minmax(0,1fr) 276px;grid-template-rows:auto auto auto;column-gap:14px;row-gap:10px;align-content:start}
+  .edx #edSlide{grid-column:1;grid-row:1;min-width:0}
+  .edx #edTools{grid-column:2;grid-row:1;position:relative;contain:size;min-height:0;z-index:6}
+  .edx .emain>.hsplit{grid-column:1/-1;grid-row:2}.edx #edTl{grid-column:1/-1;grid-row:3}
+  .edx #edTools .rib{max-height:100%;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;scrollbar-width:thin}
+  .edx #edTools .rtabs{flex-wrap:wrap;padding:6px 6px 0;gap:0;position:sticky;top:0;background:var(--kpop);z-index:2}
+  .edx #edTools .rt{flex:1;padding:0 2px;font-size:12px;white-space:nowrap}
+  .edx #edTools .rtabs .sp,.edx #edTools .rtabs [data-ed-act="undo"],.edx #edTools .rtabs [data-ed-act="redo"]{display:none}
+  .edx #edTools .rrow{flex-direction:column;align-items:stretch;min-height:0;overflow:visible;padding:2px 0}
+  .edx #edTools .rg{border-right:0;border-bottom:1px solid var(--kr);padding:10px 12px 24px}.edx #edTools .rg:last-child{border-bottom:0}
+  .edx #edTools .rr{flex-wrap:wrap;row-gap:4px}
+  .edx #edTools .rl{left:12px;right:auto;bottom:6px;text-align:left}
+  .edx #edTools .rr.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;padding:1px}
+  .edx #edTools .gal1{width:auto;min-width:0}
+  .edx #edTools .rr.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+  .edx #edTools .rib1,.edx #edTools .rbig{min-width:0}
+  .edx #edTools .rhint{white-space:normal;max-width:none}
+  .edx #edTools .rsel.ff{flex:1;width:auto;min-width:0}
+  .edx #edTools .rib>*{flex:none}
+  .edx #edTools .rdrawer{flex-direction:column;border-radius:0}
+  .edx #edTools .rdh{flex-direction:row;flex-wrap:wrap;align-items:flex-end;min-width:0}
+  .edx #edTools .rds{gap:6px}
+  .edx #edTools .tmenu,.edx #edTools .tmenu.rmenu{left:auto;right:calc(100% + 10px);top:0;width:min(440px,52vw);max-width:none}
+}
 #edTl .tlh{position:sticky;top:0;z-index:3}
 body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col-resize!important}body.splitting.sh,body.splitting.sh *{cursor:row-resize!important}
 
@@ -468,6 +494,70 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 .hook{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
 .hook .story{font-size:18px;line-height:1.6;margin:0}.hook .think{background:var(--navy);color:#fff;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}.hook .think b{color:#9ED3D6}
 .note{font-size:17px;line-height:1.65;white-space:pre-line;max-width:72ch;margin:0}
+
+/* ===== House motion (pmr-motion kit) ===== */
+.frame>.blk{--mx-out:cubic-bezier(.16,1,.3,1);--mx-io:cubic-bezier(.76,0,.24,1);--mx-in:cubic-bezier(.7,0,.84,0);--mx-pop:cubic-bezier(.3,1.45,.6,1)}
+.fhost>.frame{z-index:1}
+.frame>.blk[class*="mx-t-"]{animation:none}
+.frame>.blk.mx-t-wipe{animation:mxWipe .8s var(--mx-io) both}
+.frame>.blk.mx-t-fade{animation:mxIn .6s ease both}
+.frame>.blk.mx-t-sub>.fitc>*:not(h2),.frame>.blk.mx-t-sub>*:not(.tpl):not(.fitc){animation:mxIn .5s ease .12s both}
+.frame>.blk.mx-t-within>.fitc>*:not(h2),.frame>.blk.mx-t-within>*:not(.tpl):not(.fitc){animation:mxIn .55s ease .22s both}
+@keyframes mxWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes mxIn{from{opacity:0}to{opacity:1}}@keyframes mxOut{to{opacity:0}}
+/* the slide that is leaving */
+.frame.mx-old{pointer-events:none;z-index:2}.frame.mx-old-wipe,.frame.mx-old-fade,.frame.mx-old-kin{z-index:0}
+.mx-old *,.mx-old *::before,.mx-old *::after{animation:none!important;transition:none!important}
+.mx-old-sub>.blk,.mx-old-within>.blk{background:transparent!important;box-shadow:none!important}
+.mx-old-sub .tpl,.mx-old-within .tpl{visibility:hidden}
+.mx-old-sub>.blk>*:not(.tpl){animation:mxOut .32s ease both!important}
+.mx-old-within>.blk>*:not(.tpl){animation:mxOut .28s ease both!important}.mx-old-within .fitc>h2,.mx-old-sub .fitc>h2{visibility:hidden}
+/* entrances wait while the module overlay covers the slide */
+.blk.mx-hold,.blk.mx-hold *,.blk.mx-hold *::before,.blk.mx-hold *::after{animation-play-state:paused!important}
+/* header: the watermark number rises, then the topic and module title slide in */
+.blk.mx-hd .tpl-n{animation:mxNumUp .9s var(--mx-out) .3s both}
+.blk.mx-hd .tpl-ttl small{animation:mxSlideIn .8s var(--mx-out) .45s both}
+.blk.mx-hd .tpl-ttl b{animation:mxSlideIn .8s var(--mx-out) .55s both}
+@keyframes mxSlideIn{from{opacity:0;transform:translateX(-27px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes mxNumUp{from{opacity:0;transform:translateY(27px)}to{opacity:1;transform:none}}
+/* slide title: the bar grows, the letters type on, the caret blinks three times */
+.frame>.blk.mx-type .fitc>h2{position:relative;border-left-color:transparent}
+.frame>.blk.mx-type .fitc>h2::before{content:"";position:absolute;left:-3.5px;top:0;bottom:0;width:3.5px;border-radius:2px;background:var(--tc);transform-origin:50% 100%;animation:mxBarUp .6s var(--mx-out) .05s both}
+@keyframes mxBarUp{from{transform:scaleY(0)}to{transform:none}}
+.mx-w{white-space:nowrap}.mx-ch{position:relative;display:inline-block}
+.mx-ch::after{content:"";position:absolute;right:-2px;top:.12em;bottom:.06em;width:2.5px;border-radius:1px;background:var(--tc);opacity:0}
+.blk.mx-type .mx-ch{animation:mxTypeCh calc(.4s + var(--k) * 42ms) step-end both}
+.blk.mx-type .mx-ch::after{animation:mxCaret 42ms step-end calc(.4s + var(--k) * 42ms) 1}
+.blk.mx-type .mx-ch.mx-last::after{animation:mxBlink .56s step-end calc(.4s + var(--k) * 42ms) 3}
+@keyframes mxTypeCh{0%{opacity:0}100%{opacity:1}}@keyframes mxCaret{0%,100%{opacity:1}}@keyframes mxBlink{0%{opacity:1}50%{opacity:0}}
+/* module title card: big number slides in, kicker tracks in, words fly in, bar grows, contents rise */
+.blk.mx-sec .tpl-big{animation:mxNumSlide 1.4s var(--mx-out) .25s both}
+@keyframes mxNumSlide{from{opacity:0;transform:translate(80px,-50%)}to{opacity:1;transform:translateY(-50%)}}
+.blk.mx-sec .sec small{animation:mxTrack .8s var(--mx-out) .35s both}
+@keyframes mxTrack{from{opacity:0;letter-spacing:.9em}to{opacity:1}}
+.mx-kw{display:inline-block}
+.blk.mx-sec .mx-kw{animation:mxWordIn .7s var(--mx-out) both;animation-delay:calc(.45s + var(--k) * 90ms)}
+@keyframes mxWordIn{from{opacity:0;transform:var(--from)}to{opacity:1;transform:none}}
+.blk.mx-sec .sec-rule{transform-origin:0 50%;animation:mxBarGrow .7s cubic-bezier(.65,0,.35,1) .9s both}
+@keyframes mxBarGrow{from{transform:scaleX(0)}to{transform:none}}
+.blk.mx-sec .sec li{animation:mxRiseIn .7s var(--mx-out) both;animation-delay:1.05s}
+.blk.mx-sec .sec li:nth-child(2){animation-delay:1.15s}.blk.mx-sec .sec li:nth-child(3){animation-delay:1.25s}.blk.mx-sec .sec li:nth-child(4){animation-delay:1.35s}.blk.mx-sec .sec li:nth-child(n+5){animation-delay:1.45s}
+@keyframes mxRiseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* module change onto a content slide: navy panel with the module number and title */
+.mx-kin{position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:18px;overflow:hidden}
+.frame>.blk.mx-cover{visibility:hidden}
+.mx-kin-fill{position:absolute;inset:0;background:#14284A;clip-path:inset(0 100% 0 0);animation:mxKinPanel 1.8s cubic-bezier(.76,0,.24,1) both}
+.mx-kin-bg{position:absolute;right:80px;top:50%;margin:-200px 0 0;font:900 400px/1 Roboto,system-ui,sans-serif;letter-spacing:-16px;color:#1B3054;animation:mxKinBig 1.8s cubic-bezier(.16,1,.3,1) both}
+.mx-kin-box{position:absolute;left:112px;top:0;height:100%;width:860px;display:flex;flex-direction:column;justify-content:center}
+.mx-kin-k{margin:0 0 14px;font:700 13px Roboto,system-ui,sans-serif;letter-spacing:.2em;color:#7FCBD1;--to:translateY(-27px);animation:mxKinTrack .8s cubic-bezier(.16,1,.3,1) .25s both,mxKinOut .35s cubic-bezier(.7,0,.84,0) 1.25s both}
+.mx-kin-t{margin:0;font:700 52px/1.08 Roboto,system-ui,sans-serif;color:#fff}
+.mx-wd{display:inline-block;margin-right:.25em;animation:mxKinIn .6s cubic-bezier(.16,1,.3,1) both,mxKinOut .35s cubic-bezier(.7,0,.84,0) both;animation-delay:calc(.3s + var(--k) * 70ms),calc(1.25s + var(--k) * 30ms)}
+@keyframes mxKinPanel{0%{clip-path:inset(0 100% 0 0)}14%,80%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+@keyframes mxKinBig{0%{transform:scale(3);opacity:0;filter:blur(20px)}32%,78%{transform:none;opacity:1;filter:none}100%{transform:scale(.6);opacity:0}}
+@keyframes mxKinIn{0%{opacity:0;transform:var(--from);filter:blur(10px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes mxKinOut{to{opacity:0;transform:var(--to);filter:blur(10px)}}
+@keyframes mxKinTrack{from{opacity:0;letter-spacing:.6em;filter:blur(6px)}to{opacity:1;filter:none}}
+@media (prefers-reduced-motion: reduce){.mx-kin{display:none!important}}
 
 /* ===== PM&R Explained slide template (from the PowerPoint template) =====
    Applies to every slide frame: edit canvas, thumbnails, preview and the site viewer. */
@@ -718,7 +808,6 @@ body:has(.lunit) .top{display:none}body:has(.lunit) .wrap.full{padding:12px}body
 @keyframes modDot{0%{transform:scale(.5)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
 @keyframes modRow{0%{background:rgba(127,203,209,.28)}100%{background:transparent}}
 @keyframes modBar{from{width:var(--mfrom)}}
-.lunit.mswitch .narx>.nar>.slide{animation:modIn .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--msd)}
 .lunit.mswitch .uhd .upr,.lunit.mswitch .nmods li.on small,.lunit.mswitch .nmods li.on .msegs{animation:modFade .5s ease-out both;animation-delay:var(--msd)}
 .lunit.mswitch .nmods li.on .mn{animation:modDot .6s cubic-bezier(.3,1.4,.5,1) both;animation-delay:var(--msd)}
 .lunit.mswitch .nmods li.on button{animation:modRow .8s ease-out both;animation-delay:var(--msd)}
@@ -1253,6 +1342,7 @@ function endBlock(){
   const tk = NAR.token; setTimeout(() => { if (tk !== NAR.token || !NAR.playing) return; S.i++; NAR.line = 0; NAR.char = -1; speakLine(); }, 700);
 }
 function speakLine(){
+  { const w = MX.holdUntil - performance.now(); if (w > 30 && NAR.playing){ const tk = ++NAR.token; setTimeout(() => { if (tk === NAR.token && NAR.playing) speakLine(); }, w); return; } }
   const B = T().blocks || [], b = B[S.i]; if (!b){ NAR.playing = false; render(); return; }
   const m = metaOf(b);
   if (NAR.line >= m.length){ endBlock(); return; }
@@ -1330,7 +1420,7 @@ function narHTML0(){
   const src = b.audio ? 'Your recording' : (tts() ? 'Computer voice' : 'Captions only');
   const vs = voices(); const cur = pickVoice();
   return `<div class="nar ${lt ? 'light' : ''}">
-  <div class="slide">${frameHTML(`<article class="blk${(same && !keep) || S.done ? '' : trCls(b)}" ${trStyle}>${S.done ? `<div class="fitc">${summaryHTML()}</div>` : blockHTML(b, S.i)}</article>`, 'nar', S.done ? null : S.i)}<div class="lower" ${NAR.cc ? '' : 'hidden'}><div class="cap ${NAR.size}" id="cap" aria-live="polite">${capHTML()}</div></div></div>
+  <div class="slide">${frameHTML(`<article class="blk${(same && !keep) || S.done ? '' : trCls(b)}${mxCls()}" ${trStyle}>${S.done ? `<div class="fitc">${summaryHTML()}</div>` : blockHTML(b, S.i)}</article>`, 'nar', S.done ? null : S.i)}<div class="lower" ${NAR.cc ? '' : 'hidden'}><div class="cap ${NAR.size}" id="cap" aria-live="polite">${capHTML()}</div></div></div>
   <div class="segs">${segs}</div>
   <div class="nbar">
     <button class="ic" data-nprev aria-label="Previous slide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -2380,6 +2470,56 @@ document.addEventListener('dragend', () => { dragSlide = null; dropCaret(null); 
 let presLast = -1;
 let siteDoneSent = false;
 let siteModuleSent = {};
+/* House motion (design: pmr-motion kit). The change between two slides picks the transition:
+   new module onto its title card: navy wipe · new module onto a content slide: kinetic overlay ·
+   to or from a title card: fade · new slide title: crossfade, header still, the title types on ·
+   same title: soft fade, header and title still. A slide with its own transition keeps it. */
+const MX = { prev:null, cls:'', tier:'', old:null, holdUntil:0, coverUntil:0, timers:[] };
+const mxReduced = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const MX_DIRS = [['translateY(-87px)','translateY(-60px)'],['translateX(120px)','translateX(-93px)'],['translateY(87px) rotate(4deg)','translateY(60px)'],['translateX(-120px) rotate(-5deg)','translateX(93px)']];
+const mxWords = (text, cls) => String(text).trim().split(/\s+/).map((w, i) => `<span class="${cls}" style="--k:${i};--from:${MX_DIRS[i % 4][0]};--to:${MX_DIRS[i % 4][1]}">${esc(w)}</span>`).join(' ');
+const mxCls = () => { if (!MX.cls) return ''; const now = performance.now(); return ' ' + MX.cls + (now < MX.holdUntil ? ' mx-hold' : '') + (now < MX.coverUntil ? ' mx-cover' : ''); };
+function mxBegin(st){
+  const cur = { t:S.t, i:S.i, done:S.done }, prev = MX.prev; MX.prev = cur;
+  const blk = (q) => q && !q.done ? (TOPICS[q.t]?.blocks || [])[q.i] : null;
+  const a = blk(prev), b = blk(cur); let tier; const cls = [];
+  if (b && b.trans) tier = 'custom';
+  else if (!prev) tier = 'first';
+  else if (prev.t !== cur.t) tier = b && b.type === 'section' ? 'wipe' : 'kin';
+  else if (!a || !b || a.type === 'section' || b.type === 'section') tier = 'fade';
+  else tier = (a.title || a.q || '') === (b.title || b.q || '') ? 'within' : 'sub';
+  if (b && tier !== 'custom'){
+    if (b.type === 'section') cls.push('mx-sec');
+    else { const fresh = tier === 'first' || tier === 'kin' || tier === 'fade'; if (fresh) cls.push('mx-hd'); if (fresh || tier === 'sub') cls.push('mx-type'); }
+  }
+  cls.push('mx-t-' + tier);
+  MX.cls = cls.join(' '); MX.tier = tier;
+  MX.old = ['wipe','kin','fade','sub','within'].includes(tier) && !mxReduced() ? st.querySelector('.fhost>.frame:not([data-mx])') : null;
+  MX.holdUntil = tier === 'kin' && !mxReduced() ? performance.now() + 1440 : 0; MX.coverUntil = MX.holdUntil ? performance.now() + 600 : 0;
+}
+// Split the slide title into letters (typewriter) or the title card's title into words (kinetic).
+function mxSplit(fr){
+  const blk = fr.querySelector('.blk'); if (!blk) return;
+  if (blk.classList.contains('mx-type')){ const h = blk.querySelector('.fitc>h2:not(.tpl-auto)'); if (h && !h.dataset.txfx && !/\bfx-(type|words)\b/.test(h.className)){
+    h.dataset.txfx = '1'; let k = 0; const nodes = []; const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.nodeValue.trim() && !n.parentElement.closest('.pin') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT }); while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(n => { const f = document.createDocumentFragment(); n.nodeValue.split(/(\s+)/).forEach(part => { if (!part) return; if (/^\s+$/.test(part)){ f.appendChild(document.createTextNode(part)); return; } const ws = document.createElement('span'); ws.className = 'mx-w'; [...part].forEach(c => { const ch = document.createElement('span'); ch.className = 'mx-ch'; ch.style.setProperty('--k', k++); ch.textContent = c; ws.appendChild(ch); }); f.appendChild(ws); }); n.replaceWith(f); });
+    const all = h.querySelectorAll('.mx-ch'); if (all.length) all[all.length - 1].classList.add('mx-last'); } }
+  if (blk.classList.contains('mx-sec')){ const h = blk.querySelector('.sec h2'); if (h && !h.dataset.txfx && !h.querySelector('*:not(br)')){ h.dataset.txfx = '1'; h.innerHTML = mxWords(h.textContent, 'mx-kw'); } }
+}
+function mxAfter(st){
+  MX.timers.forEach(clearTimeout); MX.timers = []; st.querySelectorAll('[data-mx]').forEach(n => n.remove());
+  const host = st.querySelector('.fhost'), fr = host && host.querySelector('.frame'); const old = MX.old; MX.old = null; if (!fr) return;
+  mxSplit(fr); if (mxReduced()) return;
+  const later = (ms, fn) => MX.timers.push(setTimeout(fn, ms)); const tier = MX.tier;
+  if (old && old !== fr){ old.setAttribute('data-mx', ''); old.classList.add('mx-old', 'mx-old-' + tier); old.removeAttribute('data-k'); host.appendChild(old); later({ wipe:820, fade:620, sub:640, within:800, kin:600 }[tier] || 600, () => old.remove()); }
+  if (tier === 'kin'){
+    const ov = document.createElement('div'); ov.className = 'mx-kin'; ov.setAttribute('data-mx', ''); ov.setAttribute('aria-hidden', 'true');
+    ov.innerHTML = `<div class="mx-kin-fill"><p class="mx-kin-bg">${S.t + 1}</p><div class="mx-kin-box"><p class="mx-kin-k">MODULE ${S.t + 1}</p><p class="mx-kin-t">${mxWords(T().title || '', 'mx-wd')}</p></div></div>`;
+    fr.appendChild(ov); later(1850, () => ov.remove());
+    later(600, () => st.querySelectorAll('.blk.mx-cover').forEach(x => x.classList.remove('mx-cover')));
+    later(1440, () => st.querySelectorAll('.blk.mx-hold').forEach(x => x.classList.remove('mx-hold')));
+  }
+}
 /* Patch a live subtree to match new HTML, keeping nodes that did not change. */
 let narKey = '';
 const FIT_MANAGED = /(^|s)(frame|fhost|fitc|nar)(s|$)/;
@@ -2392,12 +2532,12 @@ function morphNode(a, b){
   // Text already split into animated spans by applyTextFx: leave it alone while the words are the same.
   if (fx && a.textContent === b.textContent) return;
   if (fx) delete a.dataset.txfx;
-  const ac = [...a.childNodes], bc = [...b.childNodes];
+  const ac = [...a.childNodes].filter(n => !(n.nodeType === 1 && n.hasAttribute('data-mx'))), bc = [...b.childNodes];
   bc.forEach((n, i) => { if (i < ac.length) morphNode(ac[i], n); else a.appendChild(n); });
   for (let i = bc.length; i < ac.length; i++) ac[i].remove();
   if (a.tagName === 'SELECT'){ const o = b.querySelector('option[selected]'); if (o && a.value !== o.value) a.value = o.value; }
 }
-function morphInto(el, html){ const t = document.createElement('template'); t.innerHTML = html; const ac = [...el.childNodes], bc = [...t.content.childNodes]; bc.forEach((n, i) => { if (i < ac.length) morphNode(ac[i], n); else el.appendChild(n); }); for (let i = bc.length; i < ac.length; i++) ac[i].remove(); }
+function morphInto(el, html){ const t = document.createElement('template'); t.innerHTML = html; const ac = [...el.childNodes].filter(n => !(n.nodeType === 1 && n.hasAttribute('data-mx'))), bc = [...t.content.childNodes]; bc.forEach((n, i) => { if (i < ac.length) morphNode(ac[i], n); else el.appendChild(n); }); for (let i = bc.length; i < ac.length; i++) ac[i].remove(); }
 function render(){
   if (!TOPICS.length){ $('stage').innerHTML = '<article class="blk"><h2>This lesson has no slides yet</h2></article>'; return; }
   if (S.t >= TOPICS.length) S.t = 0;
@@ -2416,12 +2556,12 @@ function render(){
   const nar = S.mode === 'narrate';
   document.body.classList.toggle('dark', nar && NAR.theme !== 'light'); document.body.classList.toggle('narlight', nar && NAR.theme === 'light'); const edm = S.mode === 'edit'; document.body.classList.toggle('edmode', edm && !ED.advanced); document.querySelector('.wrap').classList.toggle('full', nar || edm); $('map').style.display = (nar || edm) ? 'none' : '';
   if (!nar) narKey = '';
-  if (nar){ const key = B.length ? S.t + ':' + S.i + ':' + (S.done ? 1 : 0) : ''; const html = B.length ? narHTML() : `<article class="blk"><h2>This topic is empty</h2><p class="lead">Switch to Edit to add blocks.</p></article>`;
+  if (nar){ const key = B.length ? S.t + ':' + S.i + ':' + (S.done ? 1 : 0) : ''; const fresh = !(key && key === narKey && st.querySelector('.nar')); if (fresh && key) mxBegin(st); const html = B.length ? narHTML() : `<article class="blk"><h2>This topic is empty</h2><p class="lead">Switch to Edit to add blocks.</p></article>`;
     // Same slide (a new narration line, a toggle, play/pause): patch the live DOM so the slide, its images and running animations are kept; a new slide is drawn fresh.
-    if (key && key === narKey && st.querySelector('.nar')) morphInto(st, html); else st.innerHTML = html; narKey = key; }
+    if (key && key === narKey && st.querySelector('.nar')) morphInto(st, html); else { st.innerHTML = html; if (key) mxAfter(st); } narKey = key; }
   else if (S.mode === 'edit') st.innerHTML = ED.advanced ? `<div class="advbar"><button class="btn-p" data-ed-back>← Back to the slide editor</button><span>Advanced form: every field of every slide.</span></div>` + editorHTML() : edHTML();
   else if (!B.length) st.innerHTML = `<article class="blk"><h2>This topic is empty</h2><p class="lead">Switch to Edit to add blocks.</p></article>`;
-  else if (S.mode === 'present'){ const fresh = presLast !== S.i; presLast = S.i; st.innerHTML = frameHTML(`<article class="blk${fresh && !S.done ? trCls(B[S.i]) : ''}"${fresh ? '' : ' style="animation:none"'}>${S.done ? `<div class="fitc">${summaryHTML()}</div>` : blockHTML(B[S.i], S.i)}</article>`, 'pres', S.done ? null : S.i); }
+  else if (S.mode === 'present'){ const fresh = presLast !== S.i; presLast = S.i; if (fresh) mxBegin(st); else MX.cls = ''; st.innerHTML = frameHTML(`<article class="blk${fresh && !S.done ? trCls(B[S.i]) : ''}${fresh ? mxCls() : ''}"${fresh ? '' : ' style="animation:none"'}>${S.done ? `<div class="fitc">${summaryHTML()}</div>` : blockHTML(B[S.i], S.i)}</article>`, 'pres', S.done ? null : S.i); if (fresh) mxAfter(st); }
   else st.innerHTML = `<div style="display:flex;flex-direction:column;gap:20px">${B.map((b,j)=>`<article class="blk" id="b${j}" style="animation:none">${blockHTML(b,j)}</article>`).join('')}</div>`;
   $('nav').style.display = S.mode === 'present' && B.length ? '' : 'none';
   $('prev').disabled = S.i === 0 && !S.done;
