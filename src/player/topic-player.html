@@ -165,6 +165,7 @@ body[data-edtheme="clinic"] .edx .rail button.on,body[data-edtheme="lilac"] .edx
 .edx .cuehelp[open]>summary{background:var(--ka);color:var(--kat);border-color:var(--ka)}.edx .cuehelp .howto{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;box-shadow:0 10px 24px rgba(0,0,0,.25)}
 .edx .pt summary{min-height:28px;font-size:12px}.edx .pt .ta{min-height:56px}
 .edx .seg3,.edx .seg4{background:var(--k1);border-radius:6px}.edx .seg3 button,.edx .seg4 button{color:var(--kd);min-height:28px;border-radius:4px}.edx .seg3 button.on,.edx .seg4 button.on{background:var(--kin);color:var(--kh);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.edx .vsrc{display:flex;gap:4px;margin-bottom:8px}.edx .vsb{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:28px;padding:0 6px;border:1px solid var(--kb);border-radius:6px;background:var(--k1);color:var(--kt);font:500 12px Roboto,sans-serif;cursor:pointer;white-space:nowrap}.edx .vsb:hover{border-color:var(--kd)}.edx .vsb.on{background:var(--kin);color:var(--kh);border-color:var(--ka)}.edx .vsb:focus-within{outline:2px solid var(--ka);outline-offset:1px}.edx .vsb .rdot{width:8px;height:8px;border-radius:50%;background:#d9534f}.edx .vsb.recon{border-color:#d9534f;color:#ff8a80}.edx .vsb.recon .rdot{animation:rdp 1s infinite}@keyframes rdp{50%{opacity:.25}}
 .edx .drop{background:var(--k1);border-color:var(--kb);border-radius:6px}.edx .drop span{color:var(--kd)}
 .edx .vfile{background:color-mix(in srgb,#3DAA77 12%,var(--kin));border-color:color-mix(in srgb,#3DAA77 40%,var(--kin));border-radius:6px}.edx .vfile span{color:var(--kd)}.edx .vic{color:#2F9E6B}
 .edx .wave{background:var(--wave);border-radius:6px}.edx .wm i{background:var(--ka);color:var(--kat)}
@@ -760,7 +761,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 .tpl-open .tpl-amp{position:absolute;right:36px;top:52%;transform:translateY(-50%);font:700 600px/1 Roboto,sans-serif;color:#1B3156;pointer-events:none}
 .frame>.blk .opn{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 .frame>.blk .opn-k{font:700 17px Roboto,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--tl)}
-.frame>.blk .opn-nm{font:700 118px/1.02 Roboto,sans-serif;letter-spacing:-.01em;color:#fff;white-space:nowrap}.frame>.blk .opn-nm i{font-style:normal;color:var(--tc)}.frame>.blk .opn-nm em{font-style:normal;color:var(--tl)}
+.frame>.blk .opn-nm{font:700 118px/1.02 Roboto,sans-serif;letter-spacing:-.01em;color:#fff;text-wrap:balance;max-width:1000px}.frame>.blk .opn-nm .opn-a{color:#fff}.frame>.blk .opn-nm em{font-style:normal;color:var(--tl)}
 .frame>.blk .opn-rule{display:block;width:170px;height:6px;border-radius:3px;background:var(--tc);margin-top:20px}
 .frame>.blk .opn-sub{margin:14px 0 0;color:#C9D4E2;font-size:24px;line-height:1.35;max-width:780px}
 .blk.mx-open .opn-k{animation:mxTrack .8s var(--mx-out) .2s both}.blk.mx-open .opn-nm{animation:mxRiseIn .8s var(--mx-out) .4s both}
@@ -1147,7 +1148,7 @@ const SCH = {
   check:{label:'Quick check', hint:'Multiple-choice question', f:[['q','Question','area'],['options','Options, one per line','lines'],['answer','Correct option','ans'],['explain','Explanation','area']], d:{q:'',options:['Option A','Option B','Option C'],answer:0,explain:''}},
   recap:{label:'Recap', hint:'Flip cards to self-test', f:[['title','Title'],['cards','Cards','list',[['front','Question'],['back','Answer','area']],{front:'',back:''}]], d:{title:'Test yourself',cards:[{front:'',back:''}]}},
   note:{label:'Text', hint:'Short free text', f:[['title','Title'],['body','Text','area']], d:{title:'Note',body:''}},
-  opening:{label:'Lecture opening', hint:'Welcome card with the platform name', f:[['title','Name in the slide list'],['kicker','Small line above the name'],['sub','Line under the name (optional)']], d:{title:'Lecture opening',kicker:'Welcome to',sub:''}},
+  opening:{label:'Lecture opening', hint:'Welcome card with the platform name', f:[['title','Name in the slide list'],['kicker','Small line above the name'],['n1','Name, white part'],['n2','Name, coloured part'],['sub','Line under the name (optional)']], d:{title:'Lecture opening',kicker:'Welcome to',n1:'PM&R',n2:'Explained',sub:''}},
   section:{label:'Module start', hint:'Navy title card that opens a module', f:[['title','Title'],['items','What it covers, one per line','lines']], d:{title:'Module title',items:[]}},
   sources:{label:'Sources', hint:'References, one per line', f:[['title','Title'],['refs','References, one per line','lines']], d:{title:'Sources',refs:[]}},
   stats:{label:'Key numbers', hint:'Two to four big figures with their source', f:[['title','Title'],['stats','Figures','list',[['value','Figure (e.g. 91%)'],['label','What it refers to','area'],['src','Source']],{value:'',label:'',src:''}],['note','Note on the evidence','area']], d:{title:'Key numbers',stats:[{value:'',label:'',src:''},{value:'',label:'',src:''},{value:'',label:'',src:''}],note:''}},
@@ -1323,7 +1324,7 @@ const LAYOUT_SAMPLES = {
   check:{q:'Which ligaments must be torn for a visible step?', options:['AC only','AC and CC','CC only'], answer:1, explain:''},
   recap:{title:'Test yourself', cards:[{front:'First question?',back:''},{front:'Second question?',back:''},{front:'Third question?',back:''}]},
   note:{title:'Text', body:'A short paragraph of free text for anything the other layouts do not cover.'},
-  opening:{title:'Lecture opening', kicker:'Welcome to', sub:''},
+  opening:{title:'Lecture opening', kicker:'Welcome to', n1:'PM&R', n2:'Explained', sub:''},
   section:{title:'Module title', items:['First subsection','Second subsection','Third subsection']},
   sources:{title:'Sources', refs:['Author A, Author B. Title of the article. Journal. Year;Volume:Pages.','Author C, et al. Title of the article. Journal. Year;Volume:Pages.','Author D, et al. Title of the article. Journal. Year;Volume:Pages.']},
   stats:{title:'How most of them do', stats:[{value:'91%',label:'recovered well without surgery, grades III and V',src:'Haugaard 2024'},{value:'9.5%',label:'needed surgery in that cohort (9 of 95)',src:'Haugaard 2024'},{value:'42.9%',label:'posterior instability after CC-only reconstruction',src:'Jung 2025'}], note:'One prospective cohort of 95 patients.'},
@@ -1406,7 +1407,7 @@ function blockCore(b, k){
   const u = S.ui[k] || {};
   switch(b.type){
   case 'hook': return head(b.title) + `<div class="hook"><div${X('story','story')}>${PN('story')}<b class="hbk">Clinical vignette</b><p>${E(k,'story',b.story)}</p></div><div${X('think','think')}>${PN('think')}<b>Think first</b><span>${E(k,'think',b.think)}</span></div></div>`;
-  case 'opening': return `<div class="opn"><small${X('kicker','opn-k')}>${PN('kicker')}${E(k,'kicker',b.kicker)}</small><div class="opn-nm" role="heading" aria-level="2" aria-label="PM&amp;R Explained">PM<i>&amp;</i>R <em>Explained</em></div><i class="opn-rule" aria-hidden="true"></i>${b.sub || isEd(k) ? `<p${X('sub','opn-sub')}>${PN('sub')}${E(k,'sub',b.sub)}</p>` : ''}</div>`;
+  case 'opening': return `<div class="opn"><small${X('kicker','opn-k')}>${PN('kicker')}${E(k,'kicker',b.kicker)}</small><div class="opn-nm" role="heading" aria-level="2"><span${X('n1','opn-a')}>${PN('n1')}${E(k,'n1',b.n1 ?? 'PM&R')}</span> <em${X('n2','opn-b')}>${PN('n2')}${E(k,'n2',b.n2 ?? 'Explained')}</em></div><i class="opn-rule" aria-hidden="true"></i>${b.sub || isEd(k) ? `<p${X('sub','opn-sub')}>${PN('sub')}${E(k,'sub',b.sub)}</p>` : ''}</div>`;
   case 'section': return `<div class="sec"><small>${MULTI ? 'MODULE ' + ((S.t || 0) + 1) : esc(tplTopic()).toUpperCase()}</small><h2${X('title','')}>${PN('title')}${E(k,'title',b.title)}</h2>${(b.items||[]).length ? `<ul>${b.items.map((x,j) => `<li><b>${(S.t || 0) + 1}.${j + 1}</b>${esc(x)}</li>`).join('')}</ul>` : ''}<i class="sec-rule"></i></div>`;
   case 'sources': return head(b.title || 'Sources') + `<ol class="refs">${(b.refs||[]).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
   case 'concept': return head(b.title) + `<div${X('idea','idea')}>${PN('idea')}<b>The central idea</b> ${E(k,'idea',b.idea)}</div><div class="cards">${(b.cards||[]).map((c,j)=>`<div class="cd${rc(k,j)}" data-item="i${j}">${pin(k,'i'+j)}<span class="ic" aria-hidden="true">${esc(c.icon)}</span><h3>${E(k,`cards.${j}.title`,c.title)}</h3><p>${E(k,`cards.${j}.text`,c.text)}</p></div>`).join('')}</div>`;
@@ -1829,9 +1830,12 @@ const SIZES = { '16:9':[1120,630,'Widescreen 16:9','Screens, projectors, video']
 const sizeKey = (t) => SIZES[(t || T() || {}).size] ? (t || T()).size : '16:9';
 const sizeOf = (t) => SIZES[sizeKey(t)];
 const frameHTML = (inner, fit, k) => { const [w, h] = sizeOf(); return `<div class="fhost" data-fit="${fit}"><div class="frame"${k != null ? ` data-k="${k}"` : ''} style="width:${w}px;height:${h}px">${inner}</div></div>`; };
+const FIT_LAST = {};
 function fitFrames(){
   document.querySelectorAll('.fhost').forEach(host => {
     const f = host.firstElementChild; if (!f) return; const w = parseFloat(f.style.width), h = parseFloat(f.style.height);
+    // A slide drawn fresh has no size yet: give it the last fitted size first, or the page around it is measured as if the slide were missing and the slide shrinks for a moment.
+    if (!host.style.height && FIT_LAST[host.dataset.fit]){ host.style.width = FIT_LAST[host.dataset.fit][0]; host.style.height = FIT_LAST[host.dataset.fit][1]; }
     const par = host.parentElement; const fit = host.dataset.fit;
     // Beside the module list the slide takes the room the list leaves, and the pair is centred.
     const nx = fit === 'nar' && host.closest('.narx'), side = nx && getComputedStyle(nx).flexDirection === 'row';
@@ -1842,7 +1846,7 @@ function fitFrames(){
     // Embedded on the site: size the slide so slide + controls fit the visitor's screen (the lesson page's window, not the iframe); the iframe then grows to the player's height (siteReportHeight), so nothing is clipped or scrolls inside the frame.
     if (typeof SITE !== 'undefined' && SITE && SITE.viewer && !document.fullscreenElement && (fit === 'nar' || fit === 'pres')) { const chrome = document.body.offsetHeight - host.offsetHeight; let vh = innerHeight, bar = 0; try { vh = window.parent.innerHeight || vh; if (window.parent !== window){ const hd = window.parent.document.querySelector('header'); const ps = hd && getComputedStyle(hd).position; if (ps === 'sticky' || ps === 'fixed') bar = hd.getBoundingClientRect().height; const fe = window.frameElement; if (fe) bar = Math.max(bar, Math.min(fe.getBoundingClientRect().top + window.parent.scrollY, bar + 120)); } } catch (e) {} mh = Math.max(200, vh - bar - chrome - 24); }
     const sc = Math.min(maxW / w, mh / h); f.style.transform = `scale(${sc})`; f.style.setProperty('--inv', (1/sc).toFixed(3));
-    host.style.width = Math.floor(w * sc) + 'px'; host.style.height = Math.floor(h * sc) + 'px';
+    host.style.width = Math.floor(w * sc) + 'px'; host.style.height = Math.floor(h * sc) + 'px'; if (fit !== 'thumb') FIT_LAST[fit] = [host.style.width, host.style.height];
     if (side) host.closest('.nar').style.width = Math.max(520, Math.floor(w * sc) + 28) + 'px';
     const blk = f.querySelector('.blk'), c = f.querySelector('.fitc'); if (!blk || !c) return;
     const bk = f.dataset.k != null ? T().blocks[+f.dataset.k] : null; c.style.zoom = ''; if (bk && styleBlock(f, bk)){ f.dataset.z = c.style.zoom; return; } const cs = getComputedStyle(blk); const avail = blk.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
@@ -2218,8 +2222,7 @@ function panelVoice(b){
   const setN = order.filter(id => times[id]?.set).length;
   const rows = order.map((id, j) => `<div class="vrow${ED.sel === id ? ' on' : ''}" data-ed-pick="${esc(id)}"><i>${j+1}</i><span class="vw"><b>${esc(itemLabel(b,id))}</b><span>“${esc(firstWords(id))}”</span></span><span class="vt">${fmtT(times[id]?.t)}</span><span class="vs ${times[id]?.set ? 'ok' : 'est'}">${times[id]?.set ? 'set' : 'estimated'}</span></div>`).join('');
   const tapping = ED.tap && ED.tap.k === S.i;
-  return genBoxHTML(b) + `<div class="seg3"><button class="${has ? 'on' : ''}" data-ed-act="voiceFile">Upload file</button><button data-ed-act="voiceRec">Record</button><button class="${has ? '' : 'on'}" data-ed-act="voiceTts">Computer voice</button></div>
-  <label class="drop"><input type="file" accept="audio/*" class="vh" data-ed-audio="1"><b>${has ? 'Replace the recording' : 'Upload your voiceover for this slide'}</b><span>MP3, M4A or WAV · read the script on the left</span></label>
+  return genBoxHTML(b) + `<div class="vsrc"><label class="vsb" title="MP3, M4A or WAV"><input type="file" accept="audio/*" class="vh" data-ed-audio="1"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>${has ? 'Replace file' : 'Upload file'}</label><button class="vsb${rec ? ' recon' : ''}" data-ed-act="voiceRec"><i class="rdot"></i>${rec ? 'Stop' : 'Record'}</button><button class="vsb${has ? '' : ' on'}" data-ed-act="voiceTts" title="${has ? 'Remove the recording and let the computer voice read the script' : 'The computer voice reads the script'}">Computer voice</button></div>
   ${has ? `<div class="vfile"><span class="vic">♪</span><div><b>${esc(b.audioName || 'Recording')}</b><span>${fmtT(dur)} · ${setN}/${order.length} cues timed by you, the rest estimated</span></div><button class="sm" data-ed-act="voiceDel">Remove</button></div>` : `<p class="pnote">No recording: the computer voice reads the script${b.voice ? '' : ' (start a script first)'}. Times below are estimates.</p>`}
   ${b.voice ? `<div class="wave"><canvas id="edWave" height="64"></canvas>${order.map((id,j) => `<span class="wm${ED.sel === id ? ' on' : ''}" style="left:${dur ? Math.min(100, times[id].t / dur * 100) : 0}%"><i>${j+1}</i></span>`).join('')}${tapping ? `<span class="wplay" id="wPlay" style="left:0"></span>` : ''}</div>
   ${tapping ? `<div class="tapbox"><b>Tap when each item should appear</b><span>Next: ${ED.tap.n < order.length ? `<b>${ED.tap.n+1} · ${esc(itemLabel(b, order[ED.tap.n]))}</b>` : 'done'}</span><button class="btn-p big" data-ed-act="tapNow">Tap (Space)</button><button class="sm" data-ed-act="tapStop">Stop</button></div>`
@@ -3301,6 +3304,8 @@ if (SITE && SITE.viewer){
     }
   }
 }
+// Embedded, the iframe grows to the player's height, so the page never needs its own scrollbar; letting one flash in while the frame catches up narrowed the slide by its width and resized it between slides.
+if (SITE && SITE.viewer && window.parent !== window) document.documentElement.style.overflow = 'hidden';
 if (SITE && SITE.viewer && window.parent !== window) { let lastH = 0; const siteReportHeight = () => { const h = Math.ceil(document.body.getBoundingClientRect().height); if (h !== lastH) { lastH = h; window.parent.postMessage({ type: 'tp-height', lessonId: SITE.lessonId, height: h }, location.origin); } }; new ResizeObserver(siteReportHeight).observe(document.body); addEventListener('load', siteReportHeight); addEventListener('message', (e) => { if (e.origin !== location.origin || !e.data) return; if (e.data.type === 'tp-measure') { lastH = 0; siteReportHeight(); siteModuleSent = {}; render(); } if (e.data.type === 'tp-goto' && MULTI){ const k3 = +e.data.index; if (k3 >= 0 && k3 < TOPICS.length && k3 !== S.t){ const play = NAR.playing; pickTopic(k3); if (play) narPlay(); } } }); try { window.parent.addEventListener('resize', () => fitFrames()); } catch (e) {} }
 fromHash(); render();
 }
