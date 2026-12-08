@@ -774,6 +774,18 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 .blk.mx-open .opn-k{animation:mxTrack .8s var(--mx-out) .2s both}.blk.mx-open .opn-nm{animation:mxRiseIn .8s var(--mx-out) .4s both}
 .blk.mx-open .opn-rule{transform-origin:0 50%;animation:opnRule .7s var(--mx-out) .85s both}.blk.mx-open .opn-sub{animation:mxRiseIn .7s var(--mx-out) 1s both}
 .blk.mx-open .tpl-amp{animation:opnAmp 1.8s var(--mx-out) both}
+/* lecture title: white card on navy, faint ampersand in the corner (design F) */
+.frame>.blk:has(.ttc){background:var(--tn);padding:0}
+.frame>.blk:has(.ttc) .fitc{height:100%;align-items:center;justify-content:center}
+.tpl-ttlc .tpl-amp2{position:absolute;left:-40px;bottom:-150px;font:700 520px/1 Roboto,sans-serif;color:#1A3358;pointer-events:none}
+.frame>.blk .ttc{position:relative;width:820px;max-width:calc(100% - 140px);background:#fff;border-radius:18px;padding:52px 60px;box-shadow:0 20px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:flex-start}
+.frame>.blk .ttc-k{font:700 17px Roboto,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--tc)}
+.frame>.blk .ttc-t{font:700 56px/1.08 Roboto,sans-serif;color:var(--tn);margin:14px 0 0;text-wrap:balance}
+.frame>.blk .ttc-sub{font-size:20px;line-height:1.4;color:#5B6B80;margin:18px 0 0}
+.frame>.blk .ttc-ft{align-self:stretch;display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:34px;padding-top:20px;border-top:1px solid #E1E7EE}
+.frame>.blk .ttc-br{font:700 18px Roboto,sans-serif;color:var(--tn)}.frame>.blk .ttc-br em{font-style:normal;color:var(--tc)}
+.frame>.blk .ttc-chip{font-size:15px;color:var(--tn);background:#E6F1F2;border-radius:99px;padding:6px 14px;white-space:nowrap}
+.blk.mx-ttl .ttc{animation:mxRiseIn .8s var(--mx-out) .15s both}.blk.mx-ttl .ttc-k{animation:mxTrack .8s var(--mx-out) .45s both}.blk.mx-ttl .ttc-t{animation:mxRiseIn .8s var(--mx-out) .6s both}.blk.mx-ttl .ttc-sub,.blk.mx-ttl .ttc-ft{animation:mxRiseIn .7s var(--mx-out) .9s both}.blk.mx-ttl .tpl-amp2{animation:opnAmp 1.8s var(--mx-out) both}
 @keyframes opnRule{from{transform:scaleX(0)}}@keyframes opnAmp{from{opacity:0;transform:translateY(-50%) scale(.86)}}
 /* module start: full navy title card */
 .frame>.blk:has(.sec){background:var(--tn);padding:0 112px}
@@ -1156,6 +1168,7 @@ const SCH = {
   recap:{label:'Recap', hint:'Flip cards to self-test', f:[['title','Title'],['cards','Cards','list',[['front','Question'],['back','Answer','area']],{front:'',back:''}]], d:{title:'Test yourself',cards:[{front:'',back:''}]}},
   note:{label:'Text', hint:'Short free text', f:[['title','Title'],['body','Text','area']], d:{title:'Note',body:''}},
   opening:{label:'Lecture opening', hint:'Welcome card with the platform name', f:[['title','Name in the slide list'],['kicker','Small line above the name'],['n1','Name, white part'],['n2','Name, coloured part'],['sub','Line under the name (optional)']], d:{title:'Lecture opening',kicker:'Welcome to',n1:'PM&R',n2:'Explained',sub:''}},
+  lecture:{label:'Lecture title', hint:'White title card on navy with the lecture name', f:[['title','Lecture title'],['kicker','Small line above the title'],['sub','Line under the title (optional)'],['chip','Label bottom-right (empty: module count)']], d:{title:'',kicker:'Lecture',sub:'',chip:''}},
   section:{label:'Module start', hint:'Navy title card that opens a module', f:[['title','Title'],['items','What it covers, one per line','lines']], d:{title:'Module title',items:[]}},
   sources:{label:'Sources', hint:'References, one per line', f:[['title','Title'],['refs','References, one per line','lines']], d:{title:'Sources',refs:[]}},
   stats:{label:'Key numbers', hint:'Two to four big figures with their source', f:[['title','Title'],['stats','Figures','list',[['value','Figure (e.g. 91%)'],['label','What it refers to','area'],['src','Source']],{value:'',label:'',src:''}],['note','Note on the evidence','area']], d:{title:'Key numbers',stats:[{value:'',label:'',src:''},{value:'',label:'',src:''},{value:'',label:'',src:''}],note:''}},
@@ -1317,6 +1330,7 @@ const tplTopic = () => (SITE && (SITE.title || SITE.topicTitle)) || T()?.area ||
 function tplChrome(b, k){
   const t = T(), n = (t?.blocks || []).length;
   if (b.type === 'opening') return `<div class="tpl tpl-dark tpl-open" aria-hidden="true"><span class="tpl-amp">&amp;</span></div>`;
+  if (b.type === 'lecture') return `<div class="tpl tpl-dark tpl-ttlc" aria-hidden="true"><span class="tpl-amp2">&amp;</span></div>`;
   if (b.type === 'section') return `<div class="tpl tpl-dark" aria-hidden="true"><span class="tpl-big">${(S.t || 0) + 1}</span></div>`;
   return `<div class="tpl" aria-hidden="true"><div class="tpl-hd"><span class="tpl-n">${tplNum()}</span><div class="tpl-ttl"><small>${esc(tplTopic())}</small><b>${esc(t?.title || '')}</b></div><span class="tpl-br">PM&amp;R<em>Explained</em></span></div>${Number.isInteger(+k) && n ? `<span class="tpl-pg">${+k + 1} / ${n}</span>` : ''}</div>`;
 }
@@ -1332,6 +1346,7 @@ const LAYOUT_SAMPLES = {
   recap:{title:'Test yourself', cards:[{front:'First question?',back:''},{front:'Second question?',back:''},{front:'Third question?',back:''}]},
   note:{title:'Text', body:'A short paragraph of free text for anything the other layouts do not cover.'},
   opening:{title:'Lecture opening', kicker:'Welcome to', n1:'PM&R', n2:'Explained', sub:''},
+  lecture:{title:'', kicker:'Lecture', sub:'', chip:''},
   section:{title:'Module title', items:['First subsection','Second subsection','Third subsection']},
   sources:{title:'Sources', refs:['Author A, Author B. Title of the article. Journal. Year;Volume:Pages.','Author C, et al. Title of the article. Journal. Year;Volume:Pages.','Author D, et al. Title of the article. Journal. Year;Volume:Pages.']},
   stats:{title:'How most of them do', stats:[{value:'91%',label:'recovered well without surgery, grades III and V',src:'Haugaard 2024'},{value:'9.5%',label:'needed surgery in that cohort (9 of 95)',src:'Haugaard 2024'},{value:'42.9%',label:'posterior instability after CC-only reconstruction',src:'Jung 2025'}], note:'One prospective cohort of 95 patients.'},
@@ -1415,6 +1430,7 @@ function blockCore(b, k){
   switch(b.type){
   case 'hook': return head(b.title) + `<div class="hook"><div${X('story','story')}>${PN('story')}<b class="hbk">Clinical vignette</b><p>${E(k,'story',b.story)}</p></div><div${X('think','think')}>${PN('think')}<b>Think first</b><span>${E(k,'think',b.think)}</span></div></div>`;
   case 'opening': return `<div class="opn"><small${X('kicker','opn-k')}>${PN('kicker')}${E(k,'kicker',b.kicker)}</small><div class="opn-nm" role="heading" aria-level="2"><span${X('n1','opn-a')}>${PN('n1')}${E(k,'n1',b.n1 ?? 'PM&R')}</span> <em${X('n2','opn-b')}>${PN('n2')}${E(k,'n2',b.n2 ?? 'Explained')}</em></div><i class="opn-rule" aria-hidden="true"></i>${b.sub || isEd(k) ? `<p${X('sub','opn-sub')}>${PN('sub')}${E(k,'sub',b.sub)}</p>` : ''}</div>`;
+  case 'lecture': { const nm = MULTI ? TOPICS.length : 0; const chip = b.chip || (nm > 1 ? nm + ' modules' : ''); return `<div class="ttc"><small${X('kicker','ttc-k')}>${PN('kicker')}${E(k,'kicker',b.kicker)}</small><div role="heading" aria-level="2"${X('title','ttc-t')}>${PN('title')}${E(k,'title',b.title || tplTopic())}</div>${b.sub || isEd(k) ? `<p${X('sub','ttc-sub')}>${PN('sub')}${E(k,'sub',b.sub)}</p>` : ''}<div class="ttc-ft"><span class="ttc-br">PM&amp;R <em>Explained</em></span>${chip || isEd(k) ? `<span${X('chip','ttc-chip')}>${PN('chip')}${E(k,'chip',chip)}</span>` : ''}</div></div>`; }
   case 'section': return `<div class="sec"><small>${MULTI ? 'MODULE ' + ((S.t || 0) + 1) : esc(tplTopic()).toUpperCase()}</small><h2${X('title','')}>${PN('title')}${E(k,'title',b.title)}</h2>${(b.items||[]).length ? `<ul>${b.items.map((x,j) => `<li><b>${(S.t || 0) + 1}.${j + 1}</b>${esc(x)}</li>`).join('')}</ul>` : ''}<i class="sec-rule"></i></div>`;
   case 'sources': return head(b.title || 'Sources') + `<ol class="refs">${(b.refs||[]).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
   case 'concept': return head(b.title) + `<div${X('idea','idea')}>${PN('idea')}<b>The central idea</b> ${E(k,'idea',b.idea)}</div><div class="cards">${(b.cards||[]).map((c,j)=>`<div class="cd${rc(k,j)}" data-item="i${j}">${pin(k,'i'+j)}<span class="ic" aria-hidden="true">${esc(c.icon)}</span><h3>${E(k,`cards.${j}.title`,c.title)}</h3><p>${E(k,`cards.${j}.text`,c.text)}</p></div>`).join('')}</div>`;
@@ -2776,7 +2792,7 @@ function edClick(e){
   if (d.edSdup != null){ pushHist(); const B = T().blocks, j = +d.edSdup; const c = clone(B[j]); delete c.audio; delete c.cueTimes; delete c.audioName; B.splice(j+1, 0, c); S.i = j+1; save(); render(); return true; }
   if (d.edSdel != null){ const j = +d.edSdel; if (!el.dataset.sure){ el.dataset.sure = '1'; el.textContent = '?'; el.setAttribute('aria-label','Press again to delete'); return true; } pushHist(); T().blocks.splice(j, 1); S.i = Math.max(0, Math.min(S.i, T().blocks.length - 1)); save(); render(); return true; }
   if (d.edSlay){ const j = ED.layFor ?? S.i; ED.addOpen = false; pushHist(); slideConvert(j, d.edSlay); S.i = j; ED.sel = null; save(); render(); return true; }
-  if (d.edSnew){ ED.addOpen = false; pushHist(); const B = T().blocks; B.splice(B.length ? S.i + 1 : 0, 0, clone(SCH[d.edSnew].d)); S.i = B.length ? Math.min(S.i + 1, B.length - 1) : 0; ED.sel = null; save(); render(); return true; }
+  if (d.edSnew){ ED.addOpen = false; pushHist(); const B = T().blocks; const nb = clone(SCH[d.edSnew].d); if (nb.type === 'lecture' && !nb.title) nb.title = tplTopic() || 'Lecture title'; B.splice(B.length ? S.i + 1 : 0, 0, nb); S.i = B.length ? Math.min(S.i + 1, B.length - 1) : 0; ED.sel = null; save(); render(); return true; }
   if (d.edPlace){ addExtra('image', d.edPlace); return true; }
   if (d.edMdel){ pushHist(); T().media = (T().media || []).filter(m => m.id !== d.edMdel); T().blocks.forEach(bb => { (bb.extras||[]).filter(xx => xx.media === d.edMdel).forEach(xx => { bb.voice = String(bb.voice||'').replace(new RegExp('⟦' + xx.id + '⟧\\s?','g'), ''); }); bb.extras = (bb.extras||[]).filter(xx => xx.media !== d.edMdel); }); save(); render(); return true; }
   if (d.edGo){ const [j, tab] = d.edGo.split(':'); S.i = +j; ED.tab = tab; render(); return true; }
@@ -2995,11 +3011,12 @@ function mxBegin(st){
   if (b && b.trans) tier = 'custom';
   else if (!prev) tier = 'first';
   else if (prev.t !== cur.t) tier = b && b.type === 'section' ? 'wipe' : 'kin';
-  else if (!a || !b || ['section','opening'].includes(a.type) || ['section','opening'].includes(b.type)) tier = 'fade';
+  else if (!a || !b || ['section','opening','lecture'].includes(a.type) || ['section','opening','lecture'].includes(b.type)) tier = 'fade';
   else tier = (a.title || a.q || '') === (b.title || b.q || '') ? 'within' : 'sub';
   if (b && tier !== 'custom'){
     if (b.type === 'section') cls.push('mx-sec');
     else if (b.type === 'opening') cls.push('mx-open');
+    else if (b.type === 'lecture') cls.push('mx-ttl');
     else { const fresh = tier === 'first' || tier === 'kin' || tier === 'fade'; if (fresh) cls.push('mx-hd'); if (fresh || tier === 'sub') cls.push('mx-type'); }
   }
   cls.push('mx-t-' + tier);
