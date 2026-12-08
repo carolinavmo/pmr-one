@@ -1340,7 +1340,7 @@ function tplChrome(b, k){
   if (b.type === 'opening') return `<div class="tpl tpl-dark tpl-open" aria-hidden="true"><span class="tpl-amp">&amp;</span></div>`;
   if (b.type === 'lecture') return `<div class="tpl tpl-dark tpl-ttlc" aria-hidden="true"><span class="tpl-amp2">&amp;</span></div>`;
   if (b.type === 'section') return `<div class="tpl tpl-dark" aria-hidden="true"><span class="tpl-big">${(S.t || 0) + 1}</span></div>`;
-  return `<div class="tpl" aria-hidden="true"><div class="tpl-hd"><span class="tpl-n">${tplNum()}</span><div class="tpl-ttl"><small>${esc(tplTopic())}</small><b>${esc(t?.title || '')}</b></div><span class="tpl-br">PM&amp;R<em>Explained</em></span></div>${Number.isInteger(+k) && n ? `<span class="tpl-pg">${+k + 1} / ${n}</span>` : ''}</div>`;
+  return `<div class="tpl" aria-hidden="true"><div class="tpl-hd"><span class="tpl-n">${tplNum()}</span><div class="tpl-ttl"><b>${esc(t?.title || '')}</b></div><span class="tpl-br">PM&amp;R<em>Explained</em></span></div>${Number.isInteger(+k) && n ? `<span class="tpl-pg">${+k + 1} / ${n}</span>` : ''}</div>`;
 }
 /* "Add a slide" picker: each layout previewed in the template with sample content. */
 const LAYOUT_SAMPLES = {
@@ -1566,7 +1566,7 @@ function narFrac(){
 const segBg = (p) => { const lt = NAR.theme === 'light', off = lt ? '#C9D3DD' : '#2A3954', on = lt ? '#2A6F75' : '#7CC4C8'; return `linear-gradient(90deg,${on} ${p}%,${off} ${p}%)`; };
 let segRAF = 0;
 function segTick(){ segRAF = 0; if (S.mode !== 'narrate' || !NAR.playing) return;
-  const el = document.querySelector(`.nar>.segs button[data-seg="${S.i}"]`); if (el && !S.done) el.style.background = segBg((narFrac() * 100).toFixed(2));
+  const el = document.querySelector(`.nar>.segs button[data-seg="${S.i}"]`); if (el && !S.done) el.style.backgroundImage = segBg((narFrac() * 100).toFixed(2)); /* image only: the background shorthand would reset background-clip and thicken the bar */
   segRAF = requestAnimationFrame(segTick); }
 const segStart = () => { if (!segRAF) segRAF = requestAnimationFrame(segTick); };
 function narPlay(){ const B = T().blocks || []; if (!B.length) return; frameIntoView(); if (S.done){ S.done = false; S.i = 0; NAR.line = 0; } NAR.playing = true; NAR.active = true; NAR.wait = false; speakLine(); segStart(); }
