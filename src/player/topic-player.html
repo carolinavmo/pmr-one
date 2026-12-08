@@ -472,7 +472,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 /* ===== PM&R Explained slide template (from the PowerPoint template) =====
    Applies to every slide frame: edit canvas, thumbnails, preview and the site viewer. */
 .frame>.blk{--tn:#14284A;--tn2:#1F3A63;--ti:#27344A;--tt:#0B7A83;--tc:#0E9AA6;--tl:#7FCBD1;--tb:#E2F3F4;--tln:#DDE2E9;--tln2:#E4E7EC;--tm:#5F6979;--tf:#A3ADBB;--ta:#C2710A;--tab:#FEF6E7;--tai:#8A4A05;
-  color-scheme:light;background:#fff;border:0;border-radius:0;box-shadow:none;padding:104px 76px 56px;color:var(--ti);font-family:Roboto,system-ui,sans-serif;font-size:17px}
+  color-scheme:light;background:#fff;border:0;border-radius:18px;box-shadow:none;padding:104px 76px 56px;color:var(--ti);font-family:Roboto,system-ui,sans-serif;font-size:17px}
 .frame>.blk .fitc{gap:18px;position:relative}
 .frame>.blk h2,.frame>.blk h3,.frame>.blk .q,.frame>.blk .fc .f,.frame>.blk .cd .ic,.frame>.blk .lg .g{font-family:Roboto,system-ui,sans-serif}
 .tpl{position:absolute;inset:0;pointer-events:none}
@@ -692,11 +692,10 @@ body.narlight{background:#E9EEF3}
 .slide>.lower{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);margin:0;max-width:min(76%,860px);width:max-content;background:rgba(10,17,30,.82);border-radius:9px;padding:6px 14px;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none}
 .slide>.lower .cap.s{font-size:12.5px}.slide>.lower .cap.m{font-size:14.5px}.slide>.lower .cap.l{font-size:17.5px}
 .slide>.lower .cap .w.now{color:#7FCBD1}
-.upnext{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:14px;color:#A7B4C6;padding:4px 4px 0}
-.upnext b{color:#fff;font-size:12px;letter-spacing:.04em}
-.nar.light .upnext{color:#526276}.nar.light .upnext b{color:#1B2A47}
-.nar.light .nbar button,.nar.light .nbar select{color:#1B2A47;border-color:#C9D3DD;background:#fff}
-.nar.light .nbar .pp{background:#1B2A47;color:#fff}.nar.light .nbar .on{background:#1B2A47;color:#fff;border-color:#1B2A47}
+.nar.light .nbar>button:not(.ib),.nar.light .nbar select{color:#1B2A47;border-color:#C9D3DD;background:#fff}
+.nar.light .nbar .ib{color:#1B2A47}.nar.light .nbar .ib:hover,.nar.light .nbar .ib.open{background:#E4EAF1}.nar.light .nbar .ib.on{color:#2A6F75;background:#DDEFF0}.nar.light .nbar .nnow{color:#526276}.nar.light .nbar .nnow em{color:#7B8899}
+.nar.light .nmenu{background:#fff;border-color:#C9D3DD;color:#1B2A47;box-shadow:0 14px 34px rgba(20,40,74,.18)}.nar.light .nmenu hr{border-color:#E1E6EC}.nar.light .nmenu .nsg{border-color:#C9D3DD}.nar.light .nbar .nmenu .nsg button{color:#526276;background:#fff}.nar.light .nbar .nmenu .nsg button.on{background:#DDEFF0;color:#2A6F75}
+.nar.light .nbar .pp{background:#1B2A47;color:#fff}.nar.light .nbar>.on{background:#1B2A47;color:#fff;border-color:#1B2A47}
 .nar.light .nsrc{color:#526276}
 .spon{box-shadow:0 0 0 4px #F0A83C,0 18px 40px rgba(27,42,71,.18)!important;position:relative;z-index:1;transition:box-shadow .3s,transform .3s,opacity .3s,filter .3s}
 .spoff{opacity:.3;transition:opacity .3s,filter .3s,transform .3s}
@@ -720,7 +719,7 @@ body:has(.lunit) .top{display:none}body:has(.lunit) .wrap.full{padding:12px}body
 @keyframes modRow{0%{background:rgba(127,203,209,.28)}100%{background:transparent}}
 @keyframes modBar{from{width:var(--mfrom)}}
 .lunit.mswitch .narx>.nar>.slide{animation:modIn .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--msd)}
-.lunit.mswitch .narx>.nar>.upnext,.lunit.mswitch .uhd .upr,.lunit.mswitch .nmods li.on small,.lunit.mswitch .nmods li.on .msegs{animation:modFade .5s ease-out both;animation-delay:var(--msd)}
+.lunit.mswitch .uhd .upr,.lunit.mswitch .nmods li.on small,.lunit.mswitch .nmods li.on .msegs{animation:modFade .5s ease-out both;animation-delay:var(--msd)}
 .lunit.mswitch .nmods li.on .mn{animation:modDot .6s cubic-bezier(.3,1.4,.5,1) both;animation-delay:var(--msd)}
 .lunit.mswitch .nmods li.on button{animation:modRow .8s ease-out both;animation-delay:var(--msd)}
 .lunit.mswitch .uhd .upb i{animation:modBar .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--msd)}
@@ -759,15 +758,27 @@ body:has(.lunit) .top{display:none}body:has(.lunit) .wrap.full{padding:12px}body
 @keyframes eq{50%{height:16px}}
 .cap{align-self:center;max-width:920px;text-align:center;line-height:1.4;color:#E8EEF5;min-height:2.9em;padding:0 8px}
 .cap.s{font-size:17px}.cap.m{font-size:21px}.cap.l{font-size:27px}.cap .w{color:rgba(255,255,255,.55)}.cap .w.on{color:#fff}.cap .hint{color:#F0B860}
-.nbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.lunit .nbar #nvoice{max-width:230px}
+.nbar{display:flex;align-items:center;gap:6px;position:relative;margin-top:2px}
+.nbar .nnow{font-size:13px;color:#A7B4C6;margin-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.nbar .nnow em{font-style:normal;color:#7E8DA3}
+.nbar .nsp{flex:1}
+.nbar .ib{width:38px;min-height:38px;height:38px;padding:0;border:0;border-radius:9px;display:grid;place-items:center;color:#C9D4E2;flex:none}
+.nbar .ib:hover{background:#18253B}.nbar .ib.on{color:#7CC4C8;background:#122A33}.nbar .ib.open{background:#18253B;color:#fff}
+.nmenu{position:absolute;right:0;bottom:calc(100% + 8px);width:300px;background:#121E33;border:1px solid #22324B;border-radius:12px;padding:8px;box-shadow:0 14px 34px rgba(0,0,0,.5);z-index:20;color:#E6ECF4;font-size:14px;animation:nmIn .16s ease-out}
+@keyframes nmIn{from{opacity:0;transform:translateY(4px)}}
+.nmenu .nr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 8px;min-height:40px}
+.nmenu hr{border:0;border-top:1px solid #22324B;margin:4px 0}
+.nmenu .nsg{display:inline-flex;border:1px solid #2A3954;border-radius:8px;overflow:hidden}
+.nbar .nmenu .nsg button{border:0;border-radius:0;min-height:30px;height:30px;padding:0 11px;font-size:12px;color:#A7B4C6;background:transparent}
+.nbar .nmenu .nsg button.on{background:#1E3A44;color:#7CC4C8}
+.nbar .nmenu select{min-height:32px;height:32px;border-radius:8px;font-size:13px;padding:0 8px;max-width:170px;background:#0F1A2C}
+.nmenu .nsrc{padding:2px 8px 4px;font-size:12px}
 .nbar button,.nbar select{background:transparent;border:1px solid #2A3954;color:#fff;border-radius:22px;min-height:44px;font-size:14px;padding:0 14px}
 .nbar select option{color:#1B2A47}
-.nbar .pp{width:56px;height:56px;border-radius:28px;background:#7CC4C8;border:0;color:#0A111E;padding:0;display:grid;place-items:center}
-.nbar .ic{width:44px;padding:0;display:grid;place-items:center}
-.segs{flex:1 1 260px;display:flex;gap:6px;align-items:center}
-.segs button{flex:1;height:26px;min-height:26px;padding:9px 0;border:0;border-radius:6px;background-clip:content-box;-webkit-background-clip:content-box}
-.nbar .on{background:#fff;color:#0A111E;border-color:#fff}
+.nbar .pp{width:44px;height:44px;border-radius:22px;background:#7CC4C8;border:0;color:#0A111E;padding:0;display:grid;place-items:center}
+.nbar .ic{width:38px;min-height:38px;height:38px;padding:0;border:0;border-radius:9px;display:grid;place-items:center;color:#C9D4E2}.nbar .ic:hover{background:#18253B}.nar.light .nbar .ic{border:0;background:transparent}
+.nar>.segs{display:flex;gap:4px;align-items:center;margin-top:4px}
+.nar>.segs button{flex:1;height:14px;min-height:14px;padding:5px 0;border:0;border-radius:3px;cursor:pointer;background-clip:content-box;-webkit-background-clip:content-box}
+.nbar>button.on:not(.ib){background:#fff;color:#0A111E;border-color:#fff}
 .nsrc{font-size:13px;color:#A7B4C6}
 .nbox{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
 .upl{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-weight:600;font-size:14px;cursor:pointer;background:var(--card)}
@@ -1318,22 +1329,26 @@ function narHTML0(){
   const segs = B.map((x,j) => { let bg = j < S.i || S.done ? onc : off; if (j === S.i && !S.done){ const p = NAR.active ? Math.round(Math.min(NAR.line, m.length) / m.length * 100) : 0; bg = `linear-gradient(90deg,${onc} ${p}%,${off} ${p}%)`; } return `<button data-seg="${j}" aria-label="Slide ${j+1}: ${esc(x.title || x.q || '')}" style="background:${bg};background-clip:content-box;-webkit-background-clip:content-box"></button>`; }).join('');
   const src = b.audio ? 'Your recording' : (tts() ? 'Computer voice' : 'Captions only');
   const vs = voices(); const cur = pickVoice();
-  const nxt = B.slice(S.i + 1, S.i + 4).map(x => `<span>${esc(x.title || x.q || '')}</span>`).join('<span aria-hidden="true">·</span>');
   return `<div class="nar ${lt ? 'light' : ''}">
   <div class="slide">${frameHTML(`<article class="blk${(same && !keep) || S.done ? '' : trCls(b)}" ${trStyle}>${S.done ? `<div class="fitc">${summaryHTML()}</div>` : blockHTML(b, S.i)}</article>`, 'nar', S.done ? null : S.i)}<div class="lower" ${NAR.cc ? '' : 'hidden'}><div class="cap ${NAR.size}" id="cap" aria-live="polite">${capHTML()}</div></div></div>
-  ${nxt && !S.done ? `<div class="upnext"><b>UP NEXT</b>${nxt}</div>` : ''}
+  <div class="segs">${segs}</div>
   <div class="nbar">
     <button class="ic" data-nprev aria-label="Previous slide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 6l-6 6 6 6"/></svg></button>
     <button class="pp" data-nplay aria-label="${NAR.playing ? 'Pause' : 'Play'}">${NAR.playing ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>'}</button>
     <button class="ic" data-nnext aria-label="Next slide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></button>
-    <div class="segs">${segs}</div>
-    <button data-nspot class="${NAR.spotOn ? 'on' : ''}" aria-pressed="${NAR.spotOn}">Spotlight</button>
-    <button data-ncc class="${NAR.cc ? 'on' : ''}" aria-pressed="${NAR.cc}">Subtitles</button>
-    <button data-nsize aria-label="Subtitle size">Aa ${NAR.size.toUpperCase()}</button>
-    <button data-ntheme aria-label="Switch to ${lt ? 'dark' : 'light'} theme">${lt ? 'Dark' : 'Light'}</button>
-    <label class="vh" for="nrate">Speed</label><select id="nrate">${[0.8,1,1.25,1.5].map(r => `<option value="${r}"${r === NAR.rate ? ' selected' : ''}>${r}×</option>`).join('')}</select>
-    ${vs.length && !b.audio ? `<label class="vh" for="nvoice">Voice</label><select id="nvoice">${vs.map(v => `<option value="${esc(v.name)}"${cur && v.name === cur.name ? ' selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select>` : ''}
-    <span class="nsrc">${src}</span>
+    <span class="nnow">${S.done ? 'Module complete' : `Slide ${S.i + 1} of ${B.length}<em> · ${esc(b.title || b.q || '')}</em>`}</span>
+    <span class="nsp"></span>
+    <button class="ib${NAR.cc ? ' on' : ''}" data-ncc aria-pressed="${NAR.cc}" aria-label="Subtitles" title="Subtitles"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <button class="ib${NAR.menu ? ' open' : ''}" data-nmenu aria-expanded="${!!NAR.menu}" aria-haspopup="true" aria-label="Settings" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    ${NAR.menu ? `<div class="nmenu" role="group" aria-label="Settings">
+      <div class="nr"><span>Spotlight</span><div class="nsg"><button data-nspotv="0" class="${NAR.spotOn ? '' : 'on'}">Off</button><button data-nspotv="1" class="${NAR.spotOn ? 'on' : ''}">On</button></div></div>
+      <div class="nr"><span>Subtitle size</span><div class="nsg">${['s','m','l'].map(z => `<button data-nsz="${z}" class="${NAR.size === z ? 'on' : ''}">${z.toUpperCase()}</button>`).join('')}</div></div>
+      <div class="nr"><span>Theme</span><div class="nsg"><button data-nth="dark" class="${lt ? '' : 'on'}">Dark</button><button data-nth="light" class="${lt ? 'on' : ''}">Light</button></div></div>
+      <hr>
+      <div class="nr"><label for="nrate">Speed</label><select id="nrate">${[0.8,1,1.25,1.5].map(r => `<option value="${r}"${r === NAR.rate ? ' selected' : ''}>${r}×</option>`).join('')}</select></div>
+      ${vs.length && !b.audio ? `<div class="nr"><label for="nvoice">Voice</label><select id="nvoice">${vs.map(v => `<option value="${esc(v.name)}"${cur && v.name === cur.name ? ' selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></div>` : ''}
+      <div class="nsrc">${src}</div>
+    </div>` : ''}
   </div></div>`;
 }
 try { if (tts()) tts().onvoiceschanged = () => { if (S.mode === 'narrate' && !NAR.playing) render(); }; } catch(e){}
@@ -2430,6 +2445,10 @@ document.addEventListener('click', (e) => {
   if (d.ncc != null){ NAR.cc = !NAR.cc; savePrefs(); render(); return; }
   if (d.nspot != null){ NAR.spotOn = !NAR.spotOn; savePrefs(); render(); return; }
   if (d.ntheme != null){ NAR.theme = NAR.theme === 'light' ? 'dark' : 'light'; savePrefs(); render(); return; }
+  if (d.nmenu != null){ NAR.menu = !NAR.menu; render(); if (NAR.menu) document.querySelector('.nmenu button')?.focus(); else document.querySelector('[data-nmenu]')?.focus(); return; }
+  if (d.nspotv != null){ NAR.spotOn = d.nspotv === '1'; savePrefs(); render(); return; }
+  if (d.nsz != null){ NAR.size = d.nsz; savePrefs(); render(); return; }
+  if (d.nth != null){ NAR.theme = d.nth; savePrefs(); render(); return; }
   if (d.nsize != null){ NAR.size = {s:'m', m:'l', l:'s'}[NAR.size]; savePrefs(); render(); return; }
   if (d.hear != null){ const b = T().blocks[+d.hear]; stopSound(); if (b.audio){ idb.get(b.audio).then(bl => { if (bl){ const a = new Audio(URL.createObjectURL(bl)); a.play().catch(()=>{}); } }); } else if (tts()){ const u = new SpeechSynthesisUtterance(metaOf(b).map(x=>x.t).join(' ')); const v = pickVoice(); if (v){ u.voice = v; u.lang = v.lang; } tts().speak(u); } return; }
   if (d.audel != null){ const b = T().blocks[+d.audel]; if (b.audio) idb.del(b.audio).catch(()=>{}); delete b.audio; save(); render(); return; }
@@ -2502,6 +2521,8 @@ document.addEventListener('change', (e) => {
 });
 $('prev').onclick = () => go(-1); $('next').onclick = () => go(1);
 $('reveal').onchange = () => { S.rev = {}; try { localStorage.setItem('tp-reveal', $('reveal').checked ? '1' : ''); } catch(e){} render(); };
+document.addEventListener('pointerdown', (e) => { if (NAR.menu && !e.target.closest('.nmenu,[data-nmenu]')){ NAR.menu = false; render(); } }, true);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && NAR.menu){ NAR.menu = false; render(); document.querySelector('[data-nmenu]')?.focus(); } });
 document.addEventListener('keydown', (e) => {
   if (S.mode === 'edit' && !ED.advanced){
     const inText = e.target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
