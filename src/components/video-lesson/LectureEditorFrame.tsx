@@ -14,7 +14,9 @@ export function LectureEditorFrame({ src, title }: { src: string; title: string 
     if (!frame) return;
     const update = () => {
       const top = frame.getBoundingClientRect().top + window.scrollY;
-      setHeight(Math.max(600, window.innerHeight - top - 12));
+      // Leave a gap under the frame so the site footer starts below the
+      // visible window, never across the editor.
+      setHeight(Math.max(520, window.innerHeight - top - 16));
     };
     update();
     window.addEventListener("resize", update);

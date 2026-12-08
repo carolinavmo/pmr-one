@@ -33,6 +33,10 @@ export type PlayerSiteConfig =
       publishUrl: string;
       audioUploadUrl: string;
       noun: "lecture";
+      // Links shown in the editor's own top bar (the lesson page has no title row above it).
+      lessonUrl?: string;
+      writtenUrl?: string;
+      visitorUrl?: string;
     }
   | {
       admin: true;

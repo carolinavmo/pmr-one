@@ -178,6 +178,8 @@ body.picking .eslide .ted{pointer-events:none}
 .tmenu button:hover .fxi-type{animation:fxCut .6s steps(4) infinite}.tmenu button:hover .fxi-words{animation:fxWd .7s var(--fe) infinite}
 
 /* ribbon (PowerPoint-style) */
+/* scrolling inside the editor never carries on into the lesson page around it (its footer stays out of the way) */
+html:has(body.edmode),body.edmode{overscroll-behavior:contain}
 body.edmode .wrap{max-width:none!important;padding:12px 16px}.wrap.full{max-width:1640px}
 .rib{background:var(--kpop);border:1px solid var(--kb);border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.05);font-family:Roboto,sans-serif}
 .rtabs{display:flex;gap:2px;padding:4px 8px 0;border-bottom:1px solid var(--kr);align-items:flex-end}.rtabs .sp{flex:1}
@@ -385,6 +387,18 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .tp-menu .del{color:#B3361C}
 .tp-menu hr{border:0;border-top:1px solid #E3E8EF;margin:5px 4px}
 #tpPath{background:var(--navy);padding:0 16px 12px;overflow-x:auto}
+/* lecture editor bar: lesson name + links in the navy bar, modules on a second, lighter row */
+.tp-lecbar .top{padding:8px 14px;gap:12px}
+.tp-bk{width:32px;height:32px;flex:none;border-radius:8px;border:1px solid #3A4E74;color:#C9D4E2;display:grid;place-items:center;text-decoration:none}.tp-bk:hover{color:#fff;background:#24365A}
+.tp-lecbar .top h1.tp-ttl{display:flex;flex-direction:column;min-width:0;font-size:15px;font-weight:650;line-height:1.2}
+.tp-ttl small{font-size:9.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#7CC4C8}
+.tp-ttl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;color:#fff}
+.tp-chip{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#9FB0C8;border:1px solid #3A4E74;border-radius:999px;padding:3px 9px 3px 7px;white-space:nowrap}.tp-chip svg{width:12px;height:12px}
+.tp-links{display:flex;align-items:center;gap:8px;flex:none}
+.tp-lk{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 11px;border:1px solid #3A4E74;border-radius:8px;color:#E1E8F2;text-decoration:none;font-size:13px;font-weight:500;white-space:nowrap}.tp-lk:hover{background:#24365A;color:#fff}
+.tp-vr{width:1px;height:26px;background:#3A4E74;margin-left:4px}
+.tp-lecbar #tpPath{background:#1E3458;padding:5px 14px}
+@media (max-width:1100px){.tp-chip{display:none}.tp-lk{padding:0 8px}}
 #tpPath ol{list-style:none;margin:0;padding:2px 0;display:flex;align-items:center}
 #tpPath li{display:flex;align-items:center;flex-shrink:0}
 #tpPath .tp-ln{width:36px;height:1.5px;background:#3D5277;margin:0 8px}
@@ -2856,6 +2870,18 @@ if (SITE && SITE.viewer){
   $('moreBtn').onclick = (e) => { e.stopPropagation(); const open = menuEl.hidden; menuEl.hidden = !open; $('moreBtn').setAttribute('aria-expanded', String(open)); };
   document.addEventListener('click', (e) => { if (!more.contains(e.target)){ menuEl.hidden = true; $('moreBtn').setAttribute('aria-expanded', 'false'); } });
   if (MULTI) siteModulePath(top);
+  // Lecture editor on the lesson page (design/lecture-editor-header-merge-options.html, A): the lesson's own
+  // row lives here. Back arrow, lesson name, admins-only chip; Written lesson and Visitor view before Edit/Preview.
+  if (SITE.noun === 'lecture' && (SITE.lessonUrl || SITE.writtenUrl)){
+    document.body.classList.add('tp-lecbar');
+    const ic = (d) => `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+    h1.outerHTML = (SITE.lessonUrl ? `<a class="tp-bk" href="${esc(SITE.lessonUrl)}" target="_top" title="Back to written or video" aria-label="Back to written or video">${ic('M15 6l-6 6 6 6')}</a>` : '') +
+      `<h1 class="tp-ttl"><small>Lecture editor</small><span>${esc(SITE.title || '')}</span></h1><span class="tp-chip" title="Only admins see this editor. Visitors see the published video lesson.">${ic('M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z')}Admins only</span>`;
+    const links = document.createElement('div'); links.className = 'tp-links';
+    links.innerHTML = (SITE.writtenUrl ? `<a class="tp-lk" href="${esc(SITE.writtenUrl)}" target="_top">${ic('M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6')}Written lesson</a>` : '') +
+      (SITE.visitorUrl ? `<a class="tp-lk" href="${esc(SITE.visitorUrl)}" target="_blank" rel="noopener">${ic('M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5')}Visitor view</a>` : '') + '<span class="tp-vr" aria-hidden="true"></span>';
+    top.querySelector('.seg').before(links);
+  }
 }
 if (SITE && SITE.viewer && window.parent !== window) { let lastH = 0; const siteReportHeight = () => { const h = Math.ceil(document.body.getBoundingClientRect().height); if (h !== lastH) { lastH = h; window.parent.postMessage({ type: 'tp-height', lessonId: SITE.lessonId, height: h }, location.origin); } }; new ResizeObserver(siteReportHeight).observe(document.body); addEventListener('load', siteReportHeight); addEventListener('message', (e) => { if (e.origin !== location.origin || !e.data) return; if (e.data.type === 'tp-measure') { lastH = 0; siteReportHeight(); siteModuleSent = {}; render(); } if (e.data.type === 'tp-goto' && MULTI){ const k3 = +e.data.index; if (k3 >= 0 && k3 < TOPICS.length && k3 !== S.t){ const play = NAR.playing; pickTopic(k3); if (play) narPlay(); } } }); try { window.parent.addEventListener('resize', () => fitFrames()); } catch (e) {} }
 fromHash(); render();
