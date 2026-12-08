@@ -207,11 +207,14 @@ body.picking .eslide .ted{pointer-events:none}
 .tlbtn{min-height:26px!important;padding:0 10px;font-size:12px!important}.tlbtn.play{background:var(--ka)!important;color:var(--kat)!important;border-color:var(--ka)!important}
 .tlopt{display:flex;align-items:center;gap:6px;color:var(--kd)}
 .tsel{height:24px;font-size:11.5px;padding:0 4px;max-width:100%}
-.tlrow{display:grid;grid-template-columns:14px 4px 20px minmax(80px,1.1fr) 112px 72px minmax(160px,2.4fr) 78px;align-items:center;gap:6px;min-height:30px;padding:0 8px;border-bottom:1px solid var(--kr);cursor:pointer}
+.tlrow{display:grid;grid-template-columns:14px 4px 20px minmax(80px,1.1fr) 112px 72px 168px minmax(160px,2.4fr) 78px;align-items:center;gap:6px;min-height:30px;padding:0 8px;border-bottom:1px solid var(--kr);cursor:pointer}
 .tlrow:hover{background:var(--k1)}.tlrow.on{background:var(--kas)}.tlrow.off{opacity:.65}.tlrow.bad .nm{color:#C0392B}.tlrow.dragging{opacity:.4}.tlrow.dropt{box-shadow:inset 0 2px 0 var(--ka)}
 .tlrow.ruler{min-height:22px;cursor:default;background:var(--k1)}.tlrow.ruler:hover{background:var(--k1)}
 .grip{color:var(--kd);cursor:grab;font-size:10px;letter-spacing:-2px}.lab{width:4px;height:16px;border-radius:1px}.no{color:var(--kd);font-variant-numeric:tabular-nums;text-align:right}
-.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--kh)}.span2{grid-column:span 2}
+.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--kh)}.span2{grid-column:span 2}.span3{grid-column:span 3}
+.tlst{display:flex;align-items:center;gap:4px;min-width:0}.tlst .tsel{flex:1;min-width:0}.tlst>.tdim{flex:1;font-size:11px}
+.tdl{display:inline-flex;align-items:center;gap:2px;font-size:11px;color:var(--kd)}.tdl input{width:42px;min-height:24px;padding:0 4px;border:1px solid var(--kr);border-radius:5px;background:var(--kin);color:var(--kt);font:12px Roboto,sans-serif;font-variant-numeric:tabular-nums}
+.edx .stg{display:flex;flex-direction:column;gap:6px}.edx .stg .seg2{display:flex;gap:4px}.edx .stg .seg2 .rb{flex:1}.edx .stg .tdl{font-size:12px;gap:6px}.edx .stg .tdl input{width:60px;min-height:28px}
 .trk{position:relative;height:18px;background:var(--trk);border-radius:3px}
 .trk .bar{position:absolute;top:2px;bottom:2px;right:0;border:1px solid;border-radius:3px;display:flex;align-items:center}.trk .bar.always{left:0;border-color:var(--kb);background:repeating-linear-gradient(45deg,var(--k1) 0 6px,var(--k2) 6px 12px)}
 .trk .bar em{font-style:normal;font-size:10.5px;color:var(--kh);padding-left:10px;white-space:nowrap;overflow:hidden}.trk .bar.always em{color:var(--kd)}
@@ -472,6 +475,7 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .tp-lk{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 11px;border:1px solid #3A4E74;border-radius:8px;color:#E1E8F2;text-decoration:none;font-size:13px;font-weight:500;white-space:nowrap}.tp-lk:hover{background:#24365A;color:#fff}
 button.tp-lk{background:transparent;font-family:inherit;cursor:pointer;min-width:0;line-height:1}.tp-nav[aria-pressed="true"]{background:#24365A;border-color:#5FB7BE}
 .tp-vr{width:1px;height:26px;background:#3A4E74;margin-left:4px}
+.drafttag{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9000;background:#F0A83C;color:#1B2A47;font:600 12.5px Roboto,system-ui,sans-serif;padding:6px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
 .edx .sfm{display:flex;flex-direction:column;gap:10px;flex:1 1 100%;min-width:0;padding-bottom:10px;border-bottom:1px solid var(--kr);margin-bottom:4px}
 .edx .sfh{display:flex;align-items:center;justify-content:space-between;font:500 10.5px Roboto,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--kd)}
 .edx .sfreset{min-height:24px;padding:0 8px;border:1px solid var(--kr);border-radius:6px;background:transparent;color:var(--kd);font:500 11px Roboto,sans-serif;letter-spacing:0;text-transform:none;cursor:pointer}.edx .sfreset:hover{color:var(--kt);background:var(--k4)}
@@ -741,6 +745,19 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 .frame>.blk .det{background:var(--tn);border-radius:9px}.frame>.blk .det h3{font-size:22px}.frame>.blk .det .rs b{color:var(--tl)}
 /* sources */
 .frame>.blk .refs{margin:0;padding-left:20px;columns:2;column-gap:36px;font-size:13.5px;line-height:1.5;color:var(--ti)}.frame>.blk .refs li{break-inside:avoid;margin-bottom:8px}
+/* lecture opening: navy welcome card with the platform name and a large faint ampersand */
+.frame>.blk:has(.opn){background:var(--tn);padding:0 120px}
+.frame>.blk:has(.opn) .fitc{height:100%;justify-content:center}
+.tpl-open .tpl-amp{position:absolute;right:36px;top:52%;transform:translateY(-50%);font:700 600px/1 Roboto,sans-serif;color:#1B3156;pointer-events:none}
+.frame>.blk .opn{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.frame>.blk .opn-k{font:700 17px Roboto,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--tl)}
+.frame>.blk .opn-nm{font:700 118px/1.02 Roboto,sans-serif;letter-spacing:-.01em;color:#fff;white-space:nowrap}.frame>.blk .opn-nm i{font-style:normal;color:var(--tc)}.frame>.blk .opn-nm em{font-style:normal;color:var(--tl)}
+.frame>.blk .opn-rule{display:block;width:170px;height:6px;border-radius:3px;background:var(--tc);margin-top:20px}
+.frame>.blk .opn-sub{margin:14px 0 0;color:#C9D4E2;font-size:24px;line-height:1.35;max-width:780px}
+.blk.mx-open .opn-k{animation:mxTrack .8s var(--mx-out) .2s both}.blk.mx-open .opn-nm{animation:mxRiseIn .8s var(--mx-out) .4s both}
+.blk.mx-open .opn-rule{transform-origin:0 50%;animation:opnRule .7s var(--mx-out) .85s both}.blk.mx-open .opn-sub{animation:mxRiseIn .7s var(--mx-out) 1s both}
+.blk.mx-open .tpl-amp{animation:opnAmp 1.8s var(--mx-out) both}
+@keyframes opnRule{from{transform:scaleX(0)}}@keyframes opnAmp{from{opacity:0;transform:translateY(-50%) scale(.86)}}
 /* module start: full navy title card */
 .frame>.blk:has(.sec){background:var(--tn);padding:0 112px}
 .frame>.blk:has(.sec) .fitc{height:100%;justify-content:center}
@@ -1121,6 +1138,7 @@ const SCH = {
   check:{label:'Quick check', hint:'Multiple-choice question', f:[['q','Question','area'],['options','Options, one per line','lines'],['answer','Correct option','ans'],['explain','Explanation','area']], d:{q:'',options:['Option A','Option B','Option C'],answer:0,explain:''}},
   recap:{label:'Recap', hint:'Flip cards to self-test', f:[['title','Title'],['cards','Cards','list',[['front','Question'],['back','Answer','area']],{front:'',back:''}]], d:{title:'Test yourself',cards:[{front:'',back:''}]}},
   note:{label:'Text', hint:'Short free text', f:[['title','Title'],['body','Text','area']], d:{title:'Note',body:''}},
+  opening:{label:'Lecture opening', hint:'Welcome card with the platform name', f:[['title','Name in the slide list'],['kicker','Small line above the name'],['sub','Line under the name (optional)']], d:{title:'Lecture opening',kicker:'Welcome to',sub:''}},
   section:{label:'Module start', hint:'Navy title card that opens a module', f:[['title','Title'],['items','What it covers, one per line','lines']], d:{title:'Module title',items:[]}},
   sources:{label:'Sources', hint:'References, one per line', f:[['title','Title'],['refs','References, one per line','lines']], d:{title:'Sources',refs:[]}},
   stats:{label:'Key numbers', hint:'Two to four big figures with their source', f:[['title','Title'],['stats','Figures','list',[['value','Figure (e.g. 91%)'],['label','What it refers to','area'],['src','Source']],{value:'',label:'',src:''}],['note','Note on the evidence','area']], d:{title:'Key numbers',stats:[{value:'',label:'',src:''},{value:'',label:'',src:''},{value:'',label:'',src:''}],note:''}},
@@ -1225,7 +1243,9 @@ const withUrlAudio = (t) => { (t.blocks || []).forEach(b => { if (b.audioUrl && 
 /* storage */
 const KEY = SITE && SITE.draftKey ? SITE.draftKey : 'tp-topics-v2';
 const siteNewTopic = () => ({ id:'lesson-' + (SITE.lessonId || '') + '-' + Date.now().toString(36), title: MULTI ? 'Module 1' : (SITE.title || 'New lesson'), area:'', size:'16:9', blocks:[clone(SCH.hook.d), clone(SCH.concept.d), clone(SCH.check.d)] });
+let DRAFT_VIEW = false;
 const load = () => {
+  if (SITE && SITE.viewer && SITE.draftKey){ let d = null; try { d = JSON.parse(localStorage.getItem(SITE.draftKey)); } catch(e){} if (Array.isArray(d) && d.length){ DRAFT_VIEW = true; return d.map(withUrlAudio); } }
   if (SITE && SITE.viewer) return MULTI ? (SITE.modules || []).map(m => withUrlAudio(clone(m))) : SITE.topic ? [withUrlAudio(clone(SITE.topic))] : [];
   if (SITE){ let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch(e){} if (Array.isArray(d) && d.length) return d.map(withUrlAudio);
     if (MULTI) return SITE.modules && SITE.modules.length ? SITE.modules.map(m => withUrlAudio(clone(m))) : [siteNewTopic()];
@@ -1238,6 +1258,8 @@ const load = () => {
   return v;
 };
 let TOPICS = load();
+// Visitor view of an unpublished draft: say so, so it is never mistaken for what visitors get.
+if (DRAFT_VIEW){ const tag = document.createElement('div'); tag.className = 'drafttag'; tag.setAttribute('role', 'status'); tag.textContent = 'Unpublished draft · only you see this. Publish to show it to visitors.'; (document.body || document.documentElement).appendChild(tag); }
 let saveOk = true;
 const save = () => { setTimeout(() => typeof syncUndo === 'function' && syncUndo()); if (SITE && SITE.viewer) return; try { localStorage.setItem(KEY, JSON.stringify(TOPICS)); saveOk = true; } catch(e){ saveOk = false; } if (SITE) sitePublishState(false); const m = $('saveMsg'); if (m) m.textContent = saveOk ? '' : 'Could not save: browser storage is full (pictures take space). Export to keep a copy.'; };
 const slug = (t) => (String(t).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'topic').slice(0,40);
@@ -1277,6 +1299,7 @@ const tplNum = () => String((S.t || 0) + 1).padStart(2, '0');
 const tplTopic = () => (SITE && (SITE.title || SITE.topicTitle)) || T()?.area || '';
 function tplChrome(b, k){
   const t = T(), n = (t?.blocks || []).length;
+  if (b.type === 'opening') return `<div class="tpl tpl-dark tpl-open" aria-hidden="true"><span class="tpl-amp">&amp;</span></div>`;
   if (b.type === 'section') return `<div class="tpl tpl-dark" aria-hidden="true"><span class="tpl-big">${(S.t || 0) + 1}</span></div>`;
   return `<div class="tpl" aria-hidden="true"><div class="tpl-hd"><span class="tpl-n">${tplNum()}</span><div class="tpl-ttl"><small>${esc(tplTopic())}</small><b>${esc(t?.title || '')}</b></div><span class="tpl-br">PM&amp;R<em>Explained</em></span></div>${Number.isInteger(+k) && n ? `<span class="tpl-pg">${+k + 1} / ${n}</span>` : ''}</div>`;
 }
@@ -1291,6 +1314,7 @@ const LAYOUT_SAMPLES = {
   check:{q:'Which ligaments must be torn for a visible step?', options:['AC only','AC and CC','CC only'], answer:1, explain:''},
   recap:{title:'Test yourself', cards:[{front:'First question?',back:''},{front:'Second question?',back:''},{front:'Third question?',back:''}]},
   note:{title:'Text', body:'A short paragraph of free text for anything the other layouts do not cover.'},
+  opening:{title:'Lecture opening', kicker:'Welcome to', sub:''},
   section:{title:'Module title', items:['First subsection','Second subsection','Third subsection']},
   sources:{title:'Sources', refs:['Author A, Author B. Title of the article. Journal. Year;Volume:Pages.','Author C, et al. Title of the article. Journal. Year;Volume:Pages.','Author D, et al. Title of the article. Journal. Year;Volume:Pages.']},
   stats:{title:'How most of them do', stats:[{value:'91%',label:'recovered well without surgery, grades III and V',src:'Haugaard 2024'},{value:'9.5%',label:'needed surgery in that cohort (9 of 95)',src:'Haugaard 2024'},{value:'42.9%',label:'posterior instability after CC-only reconstruction',src:'Jung 2025'}], note:'One prospective cohort of 95 patients.'},
@@ -1373,6 +1397,7 @@ function blockCore(b, k){
   const u = S.ui[k] || {};
   switch(b.type){
   case 'hook': return head(b.title) + `<div class="hook"><div${X('story','story')}>${PN('story')}<b class="hbk">Clinical vignette</b><p>${E(k,'story',b.story)}</p></div><div${X('think','think')}>${PN('think')}<b>Think first</b><span>${E(k,'think',b.think)}</span></div></div>`;
+  case 'opening': return `<div class="opn"><small${X('kicker','opn-k')}>${PN('kicker')}${E(k,'kicker',b.kicker)}</small><div class="opn-nm" role="heading" aria-level="2" aria-label="PM&amp;R Explained">PM<i>&amp;</i>R <em>Explained</em></div><i class="opn-rule" aria-hidden="true"></i>${b.sub || isEd(k) ? `<p${X('sub','opn-sub')}>${PN('sub')}${E(k,'sub',b.sub)}</p>` : ''}</div>`;
   case 'section': return `<div class="sec"><small>${MULTI ? 'MODULE ' + ((S.t || 0) + 1) : esc(tplTopic()).toUpperCase()}</small><h2${X('title','')}>${PN('title')}${E(k,'title',b.title)}</h2>${(b.items||[]).length ? `<ul>${b.items.map((x,j) => `<li><b>${(S.t || 0) + 1}.${j + 1}</b>${esc(x)}</li>`).join('')}</ul>` : ''}<i class="sec-rule"></i></div>`;
   case 'sources': return head(b.title || 'Sources') + `<ol class="refs">${(b.refs||[]).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
   case 'concept': return head(b.title) + `<div${X('idea','idea')}>${PN('idea')}<b>The central idea</b> ${E(k,'idea',b.idea)}</div><div class="cards">${(b.cards||[]).map((c,j)=>`<div class="cd${rc(k,j)}" data-item="i${j}">${pin(k,'i'+j)}<span class="ic" aria-hidden="true">${esc(c.icon)}</span><h3>${E(k,`cards.${j}.title`,c.title)}</h3><p>${E(k,`cards.${j}.text`,c.text)}</p></div>`).join('')}</div>`;
@@ -1870,6 +1895,15 @@ function blockItems(b){
 function extraLabel(x){ if (x.kind === 'callout') return (CALLOUTS.find(c => c[0] === x.ctype)?.[1] || 'Callout') + (x.text ? ' · ' + String(x.text).slice(0, 18) : ''); if (x.kind === 'tbox') return (TSTYLES.find(c => c[0] === x.tstyle)?.[1] || 'Text box'); if (x.kind === 'badge') return (BADGES.find(c => c[0] === x.btype)?.[1] || 'Badge') + (x.text ? ' · ' + String(x.text).slice(0, 14) : ''); if (x.kind === 'text') return ('Text · ' + String(x.text || '')).slice(0, 28); if (x.kind === 'card') return (x.title || CARD_TYPES.find(c=>c[0]===x.ctype)?.[1] || 'Card').slice(0,28); if (x.kind === 'shape') return (x.text || (x.shape === 'free' ? (x.closed ? 'Freeform shape' : 'Freeform line') : SHAPES[x.shape]?.[0]) || 'Shape').slice(0,28); if (x.kind === 'arrow') return 'Arrow'; if (x.kind === 'icon') return ICONS[x.icon]?.[0] || 'Icon'; if (x.kind === 'image') return 'Image' + (mediaOf(x)?.name ? ' · ' + mediaOf(x).name : ''); return x.kind; }
 function allItems(b){ return blockParts(b).concat(blockItems(b)).concat((b.extras||[]).map(x => ({ id:x.id, label: extraLabel(x) }))); }
 const itemLabel = (b, id) => allItems(b).find(x => x.id === id)?.label || 'Missing item';
+/* Animation start: items whose cues land on the same spot in the script enter together. Each can
+   start With previous (same moment) or After previous (when the one before has finished), plus a
+   delay in seconds. Stored per item in b.trig (with|after) and b.tdel (seconds). */
+function fxDur(b, id){ const sp = (b.fxs || {})[id] || 'normal'; const base = sp === 'fast' ? .3 : sp === 'slow' ? 1.2 : .65; const m = { none:0, bar:1.6, barup:1.6, bar2:2, tint:1.5, float:1.8, draw:1.5, type:1.5, words:1.5 }[fxOf(b, id)]; return base * (m ?? 1); }
+function trigInfo(b){ const out = {}; if (b.voice == null) return out;
+  voiceMeta(b).forEach(l => { let ps = 0, pe = 0; (l.cues || []).forEach((id, j) => { const tg = (b.trig || {})[id] || 'with'; let st = j === 0 ? 0 : tg === 'after' ? pe : ps; st += Math.max(0, +((b.tdel || {})[id] || 0)); out[id] = { start: st, first: j === 0 }; ps = st; pe = st + fxDur(b, id); }); });
+  return out; }
+const tdCls = (b, id) => { const t = trigInfo(b)[id]; const n = t ? Math.min(100, Math.round(t.start * 10)) : 0; return n > 0 ? ' td' + n : ''; };
+(() => { const st = document.createElement('style'); st.textContent = Array.from({ length: 100 }, (_, i) => `.td${i + 1}{animation-delay:${(i + 1) / 10}s!important}`).join(''); document.head.appendChild(st); })();
 function cueOrder(b){ const out = []; String(b.voice||'').replace(/⟦([^⟧]+)⟧/g, (_, id) => { if (!out.includes(id)) out.push(id); return ''; }); return out; }
 const pinNo = (b, id) => cueOrder(b).indexOf(id) + 1;
 function voiceMeta(b){
@@ -1942,7 +1976,7 @@ function itemState(b, k, id){
   if (S.mode !== 'narrate' || !b.voice || !NAR.active || +k !== S.i) return '';
   const cued = cueOrder(b).includes(id); let c = '';
   if (cued && !NAR.seenCues.has(id)) return ' hid';
-  if (NAR.enter.has(id)) c += fxCls(b, id);
+  if (NAR.enter.has(id)) c += fxCls(b, id) + tdCls(b, id);
   if (NAR.spotOn && NAR.curCue) c += id === NAR.curCue ? ' spon' : ' spoff';
   return c;
 }
@@ -2303,6 +2337,11 @@ function nudge(dx, dy){
 }
 
 /* ribbon */
+function startGroupHTML(b, id){
+  if (b.voice == null || !cueOrder(b).includes(id)) return `<div class="rg"><div class="rr"><span class="rhint">Add a cue for this item in the script to choose when it starts.</span></div><span class="rl">Start</span></div>`;
+  const ti = trigInfo(b)[id] || {}; const tg = (b.trig || {})[id] || 'with'; const dl = +((b.tdel || {})[id] || 0);
+  return `<div class="rg"><div class="rr stg">${ti.first ? '<span class="rhint">First item at its cue: it starts when the narration reaches the cue.</span>' : `<span class="seg2"><button class="rb${tg === 'with' ? ' on' : ''}" data-ed-trig="with" title="Starts at the same time as the item before it">With previous</button><button class="rb${tg === 'after' ? ' on' : ''}" data-ed-trig="after" title="Starts when the item before it has finished">After previous</button></span>`}<label class="tdl">Delay <input type="number" min="0" max="10" step="0.1" value="${dl}" data-ed-dlsel="${esc(id)}" aria-label="Delay in seconds"> s</label></div><span class="rl">Start</span></div>`;
+}
 const SF_COLS = ['#1B2A47','#2A6F75','#0E9AA6','#5B4A9E','#985807','#F0A83C','#B3361C','#E5484D','#000000','#7FCBD1','#E6F1F2','#E9EEF3','#EDE7F6','#FBF0DD','#FDECE8','#FFFFFF'];
 function shapeFmtHTML(x){
   const L = shapeLook(x); const hex = (v) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : '#ffffff';
@@ -2330,7 +2369,7 @@ function ribbonHTML(b){
     <div class="rg"><div class="rr">${Bt('data-ed-act="front"','⬒ Front','Bring to front')}${Bt('data-ed-act="back"','⬓ Back','Send to back')}${M('align','⫶ Align','Align on slide')}</div><div class="rr">${Bt('data-ed-act="dup"','⧉ Duplicate','Duplicate')}${Bt('data-ed-act="del"','✕ Delete','Delete (Del)')}${free ? `<button class="rb" data-ed-act="resetLayout" title="Put the slide parts back in their original layout">↺ Reset layout</button>` : ''}${hidden ? `<button class="rb" data-ed-act="unhide" title="Show deleted slide parts again">Show hidden</button>` : ''}</div><span class="rl">Arrange</span></div>
     <div class="rg"><div class="rr">${has && b.voice != null ? (cued ? `<button class="rb" data-cuex="${esc(selId)}">Remove cue ${pinNo(b, selId)}</button>` : `<button class="rb" data-ed-cuehere="${esc(selId)}">+ Cue at cursor</button>`) : `<span class="rhint">${has ? 'Start a script to add cues' : 'Click anything on the slide to select it'}</span>`}</div><div class="rr">${has ? `<span class="rhint">${esc(itemLabel(b, selId))}${free ? ' · free layout' : ''}</span>` : `<span class="rhint">Drag to move · handles to resize · click text to type</span>`}</div><span class="rl">Selection</span></div>`;
   else if (tab === 'insert') row = insertRowHTML();
-  else if (tab === 'animate') row = has ? `
+  else if (tab === 'animate') row = has ? startGroupHTML(b, selId) + `
     <div class="rg grow"><div class="rr gal">${FX.map(([k, n]) => k === '#' ? `<span class="galh">${n}</span>` : `<button class="gal1${fxOf(b, selId) === k ? ' on' : ''}" data-ed-fx="${k}" title="${n}"><i class="fxi fxi-${k}" aria-hidden="true"></i><span>${n.replace(/ \(.*\)/,'')}</span></button>`).join('')}</div><span class="rl">Entrance effect · ${esc(itemLabel(b, selId))}</span></div>
     <div class="rg"><div class="rr">${SPEEDS.map(([k, n]) => `<button class="rb${((b.fxs||{})[selId] || 'normal') === k ? ' on' : ''}" data-ed-sp="${k}">${n}</button>`).join('')}</div><div class="rr">${b.voice != null ? (cued ? `<button class="rb" data-cuex="${esc(selId)}">Remove cue ${pinNo(b, selId)}</button>` : `<button class="rb" data-ed-cuehere="${esc(selId)}">+ Cue at cursor</button>`) : ''}<button class="rb" data-ed-act="preview">${ED.preview ? '■ Stop' : '▶ Preview'}</button></div><span class="rl">Timing</span></div>`
     : `<div class="rg grow"><div class="rr"><span class="rhint">Select something on the slide to choose how it appears.</span><button class="rb" data-ed-act="preview">${ED.preview ? '■ Stop' : '▶ Preview slide'}</button></div><span class="rl">Animations</span></div>`;
@@ -2417,20 +2456,22 @@ function timelineHTML(b){
   const step = dur > 40 ? 10 : dur > 16 ? 5 : dur > 6 ? 2 : 1; const ticks = []; for (let t = 0; t <= dur; t += step) ticks.push(`<span style="left:${t/dur*100}%">${t}s</span>`);
   const fxOpts = (id) => FX.filter(([k]) => k !== '#').map(([k,n]) => `<option value="${k}"${fxOf(b,id) === k ? ' selected' : ''}>${n}</option>`).join('');
   const spOpts = (id) => SPEEDS.map(([k,n]) => `<option value="${k}"${((b.fxs||{})[id] || 'normal') === k ? ' selected' : ''}>${n}</option>`).join('');
-  const rows = order.map((id, j) => { const c = labelOf(j+1), t = times[id]?.t || 0; return `<div class="tlrow${ED.sel === id ? ' on' : ''}${allItems(b).some(x => x.id === id) ? '' : ' bad'}" draggable="true" data-tl="${esc(id)}" data-tlj="${j}" data-ed-pick="${esc(id)}">
+  const tgi = trigInfo(b); const startCell = (id) => { const ti = tgi[id] || {}; const tg = (b.trig || {})[id] || 'with'; const dl = +((b.tdel || {})[id] || 0);
+    return `<span class="tlst">${ti.first ? '<span class="tdim" title="First item at this point in the script">At its cue</span>' : `<select class="tsel" data-ed-tgsel="${esc(id)}" aria-label="Start"><option value="with"${tg === 'with' ? ' selected' : ''}>With previous</option><option value="after"${tg === 'after' ? ' selected' : ''}>After previous</option></select>`}<label class="tdl" title="Delay"><input type="number" min="0" max="10" step="0.1" value="${dl}" data-ed-dlsel="${esc(id)}" aria-label="Delay in seconds">s</label></span>`; };
+  const rows = order.map((id, j) => { const c = labelOf(j+1), t = (times[id]?.t || 0) + (tgi[id]?.start || 0); return `<div class="tlrow${ED.sel === id ? ' on' : ''}${allItems(b).some(x => x.id === id) ? '' : ' bad'}" draggable="true" data-tl="${esc(id)}" data-tlj="${j}" data-ed-pick="${esc(id)}">
     <span class="grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span><span class="lab" style="background:${c}"></span><span class="no">${j+1}</span><span class="nm" title="${esc(itemLabel(b,id))}">${esc(itemLabel(b,id))}</span>
-    <select class="tsel" data-ed-fxsel="${esc(id)}" aria-label="Animation">${fxOpts(id)}</select><select class="tsel" data-ed-spsel="${esc(id)}" aria-label="Speed">${spOpts(id)}</select>
+    <select class="tsel" data-ed-fxsel="${esc(id)}" aria-label="Animation">${fxOpts(id)}</select><select class="tsel" data-ed-spsel="${esc(id)}" aria-label="Speed">${spOpts(id)}</select>${startCell(id)}
     <span class="trk"><span class="bar" style="left:${Math.min(99, t/dur*100)}%;background:${c}40;border-color:${c}"><i class="kf" style="color:${c}">◆</i><em>${fmtT(t)}${times[id]?.set ? '' : ' est.'}</em></span><i class="phd"></i></span>
     <span class="tlact"><button class="tlb" data-tlmv="${j}:-1" aria-label="Earlier" ${j ? '' : 'disabled'}>↑</button><button class="tlb" data-tlmv="${j}:1" aria-label="Later" ${j < order.length-1 ? '' : 'disabled'}>↓</button><button class="tlb x" data-cuex="${esc(id)}" aria-label="Remove cue" title="Remove cue">×</button></span></div>`; }).join('');
-  const offs = uncued.map(x => `<div class="tlrow off" data-ed-pick="${esc(x.id)}"><span class="grip"></span><span class="lab"></span><span class="no">–</span><span class="nm">${esc(x.label)}</span><span class="tdim span2">No cue</span><span class="trk"><span class="bar always"><em>Visible from the start</em></span><i class="phd"></i></span><span class="tlact"><button class="tlb add" data-ed-cuehere="${esc(x.id)}" title="Add a cue for this item at the cursor in the script">+ Cue</button></span></div>`).join('');
+  const offs = uncued.map(x => `<div class="tlrow off" data-ed-pick="${esc(x.id)}"><span class="grip"></span><span class="lab"></span><span class="no">–</span><span class="nm">${esc(x.label)}</span><span class="tdim span3">No cue</span><span class="trk"><span class="bar always"><em>Visible from the start</em></span><i class="phd"></i></span><span class="tlact"><button class="tlb add" data-ed-cuehere="${esc(x.id)}" title="Add a cue for this item at the cursor in the script">+ Cue</button></span></div>`).join('');
   return `<div class="tl${ED.preview ? ' playing' : ''}" style="--dur:${ED.previewDur || dur}s"><div class="tlh"><b>Timeline</b><span class="tc">${fmtT(dur)}</span><button class="tlbtn play" data-ed-act="preview">${ED.preview ? '■ Stop' : '▶ Preview'}</button><span class="sp"></span>${trSel}</div>
-  <div class="tlrow ruler"><span></span><span></span><span></span><span class="nm tdim">Layer</span><span class="tdim">Animation</span><span class="tdim">Speed</span><span class="trk ticks">${ticks.join('')}<i class="phd"></i></span><span></span></div>${voiceRowHTML(b, dur, order, times)}${rows}${offs}</div>`;
+  <div class="tlrow ruler"><span></span><span></span><span></span><span class="nm tdim">Layer</span><span class="tdim">Animation</span><span class="tdim">Speed</span><span class="tdim">Start</span><span class="trk ticks">${ticks.join('')}<i class="phd"></i></span><span></span></div>${voiceRowHTML(b, dur, order, times)}${rows}${offs}</div>`;
 }
 function voiceRowHTML(b, dur, order, times){
   const m = voiceMeta(b), st = lineStarts(b, m, dur);
   const segs = b.audio ? '' : m.map((l, k) => { const a = st[k], z = k < m.length - 1 ? st[k+1] : dur; return `<span class="vseg" style="left:${a/dur*100}%;width:calc(${(z-a)/dur*100}% - 2px)" title="${esc(l.t)}"></span>`; }).join('');
   const marks = order.map((id, j) => `<span class="vcue" style="left:${Math.min(100, (times[id]?.t || 0)/dur*100)}%;background:${labelOf(j+1)}" title="${j+1} · ${esc(itemLabel(b,id))}"></span>`).join('');
-  return `<div class="tlrow voice"><span></span><span class="lab" style="background:var(--ka)"></span><span class="no">♪</span><span class="nm" title="${esc(b.audioName || '')}">${b.audio ? esc(b.audioName || 'Recording') : 'Computer voice'}</span><span class="tdim span2">${b.audio ? 'Voiceover · ' + fmtT(dur) : 'No recording · estimated'}</span><span class="trk wv">${b.audio ? `<canvas class="tlwave"></canvas>` : segs}${marks}<i class="phd"></i></span><span class="tlact"><button class="tlb add" data-ed-tab="voice">${b.audio ? 'Edit' : '↑ Upload'}</button></span></div>`;
+  return `<div class="tlrow voice"><span></span><span class="lab" style="background:var(--ka)"></span><span class="no">♪</span><span class="nm" title="${esc(b.audioName || '')}">${b.audio ? esc(b.audioName || 'Recording') : 'Computer voice'}</span><span class="tdim span3">${b.audio ? 'Voiceover · ' + fmtT(dur) : 'No recording · estimated'}</span><span class="trk wv">${b.audio ? `<canvas class="tlwave"></canvas>` : segs}${marks}<i class="phd"></i></span><span class="tlact"><button class="tlb add" data-ed-tab="voice">${b.audio ? 'Edit' : '↑ Upload'}</button></span></div>`;
 }
 async function getPeaks(b){
   if (!b.audio) return null; if (ED.peaks[b.audio]) return ED.peaks[b.audio];
@@ -2447,7 +2488,7 @@ async function startPreview(){
   const order = cueOrder(b), times = cueTimesFor(b); const dur = Math.max(1, b.audioDur || estDur(b));
   ED.preview = true; ED.previewDur = dur; edRefreshSlide();
   const sl = $('edSlide'); if (sl && b.trans && b.trans !== 'none'){ sl.classList.remove(...[...sl.classList].filter(c => c.startsWith('tr-'))); void sl.offsetWidth; sl.classList.add('tr-' + b.trans); }
-  order.forEach(id => { const t = (times[id]?.t || 0) + (b.trans ? 0.5 : 0); sl.querySelectorAll(`[data-item="${id}"],.xe[data-x="${id}"],svg.xa[data-x="${id}"]`).forEach(el => { el.style.animationDelay = t + 's'; el.querySelectorAll('.ln,.hd').forEach(p => p.style.animationDelay = t + 's'); }); });
+  const tg = trigInfo(b); order.forEach(id => { const t = (times[id]?.t || 0) + (tg[id]?.start || 0) + (b.trans ? 0.5 : 0); sl.querySelectorAll(`[data-item="${id}"],.xe[data-x="${id}"],svg.xa[data-x="${id}"]`).forEach(el => { el.style.animationDelay = t + 's'; el.querySelectorAll('.ln,.hd').forEach(p => p.style.animationDelay = t + 's'); }); });
   if (b.audio){ try { const blob = await idb.get(b.audio); if (blob && ED.preview){ prevAudio = new Audio(URL.createObjectURL(blob)); prevAudio.play().catch(() => {}); } } catch(e){} }
   applyTextFx(sl); drawTlWave(); prevTimer = setTimeout(() => stopPreview(), (dur + 3) * 1000);
 }
@@ -2606,6 +2647,7 @@ function edClick(e){
   if (ED.picking && el && !e.target.closest('#edScript')) stopPick();
   if (d.edCuehere){ if (ED.tab === 'script' && $('edScript')) placeCue(d.edCuehere); else { pushHist(); ensureVoice(b); b.voice = String(b.voice).trim() + ` ⟦${d.edCuehere}⟧ `; save(); render(); } return true; }
   if (d.tlmv){ const [j, dd] = d.tlmv.split(':').map(Number); const o = cueOrder(b); const n = j + dd; if (n < 0 || n >= o.length) return true; [o[j], o[n]] = [o[n], o[j]]; reorderCues(o); return true; }
+  if (d.edTrig && ED.sel){ pushHist(); b.trig = b.trig || {}; if (d.edTrig === 'with') delete b.trig[ED.sel]; else b.trig[ED.sel] = d.edTrig; save(); edRefreshSlide(); return true; }
   if (d.edSp && ED.sel){ pushHist(); b.fxs = b.fxs || {}; b.fxs[ED.sel] = d.edSp; ED.menu = ''; save(); ED.flash = ED.sel; edRefreshSlide(); ED.flash = null; return true; }
   if (d.edTheme){ ED.theme = d.edTheme; try { localStorage.setItem('tp-ed-theme', ED.theme); } catch(err){} render(); return true; }
   if (d.edTab){ ED.tab = d.edTab === 'insert' ? 'slides' : d.edTab; ED.menu = d.edTab === 'insert' ? 'insert' : ''; render(); return true; }
@@ -2772,10 +2814,11 @@ function mxBegin(st){
   if (b && b.trans) tier = 'custom';
   else if (!prev) tier = 'first';
   else if (prev.t !== cur.t) tier = b && b.type === 'section' ? 'wipe' : 'kin';
-  else if (!a || !b || a.type === 'section' || b.type === 'section') tier = 'fade';
+  else if (!a || !b || ['section','opening'].includes(a.type) || ['section','opening'].includes(b.type)) tier = 'fade';
   else tier = (a.title || a.q || '') === (b.title || b.q || '') ? 'within' : 'sub';
   if (b && tier !== 'custom'){
     if (b.type === 'section') cls.push('mx-sec');
+    else if (b.type === 'opening') cls.push('mx-open');
     else { const fresh = tier === 'first' || tier === 'kin' || tier === 'fade'; if (fresh) cls.push('mx-hd'); if (fresh || tier === 'sub') cls.push('mx-type'); }
   }
   cls.push('mx-t-' + tier);
@@ -2954,6 +2997,8 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', (e) => {
   const el = e.target;
   if (el.dataset && el.dataset.edFxsel){ const b = curB(); pushHist(); b.fx = b.fx || {}; b.fx[el.dataset.edFxsel] = el.value; save(); ED.flash = el.dataset.edFxsel; edRefreshSlide(); ED.flash = null; return; }
+  if (el.dataset && el.dataset.edTgsel){ const b = curB(); pushHist(); b.trig = b.trig || {}; if (el.value === 'with') delete b.trig[el.dataset.edTgsel]; else b.trig[el.dataset.edTgsel] = el.value; save(); edRefreshSlide(); return; }
+  if (el.dataset && el.dataset.edDlsel){ const b = curB(); pushHist(); b.tdel = b.tdel || {}; const v = Math.max(0, Math.min(10, Math.round((+el.value || 0) * 10) / 10)); if (v) b.tdel[el.dataset.edDlsel] = v; else delete b.tdel[el.dataset.edDlsel]; save(); edRefreshSlide(); return; }
   if (el.dataset && el.dataset.edSpsel){ const b = curB(); pushHist(); b.fxs = b.fxs || {}; b.fxs[el.dataset.edSpsel] = el.value; save(); ED.flash = el.dataset.edSpsel; edRefreshSlide(); ED.flash = null; return; }
   if (el.dataset && el.dataset.rff){ const v = el.value; if (!v) return; if (!richCmd('fontName', v)) boxStyle(s => { s.ff = v; }); else $('edTools').innerHTML = toolsHTML(curB()); return; }
   if (el.dataset && el.dataset.rfs){ const v = +el.value; if (!v) return; if (!richSize(v)) boxStyle((s, t) => { const cur = parseFloat(getComputedStyle((t && (t.querySelector('.ted') || t)) || document.body).fontSize) || 16; const base = cur / (s.fk || 1); s.fk = v / base; }); else $('edTools').innerHTML = toolsHTML(curB()); return; }

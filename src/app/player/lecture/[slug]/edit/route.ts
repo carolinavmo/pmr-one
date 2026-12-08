@@ -25,7 +25,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
       noun: "lecture",
       lessonUrl: sitePath(q.get("back")),
       writtenUrl: sitePath(q.get("written")),
-      visitorUrl: page.modules ? `/player/lecture/${slug}?mode=narrate` : undefined,
+      visitorUrl: `/player/lecture/${slug}?mode=narrate&draft=1`,
     },
     `Edit · ${page.name}`
   );
