@@ -14,9 +14,9 @@ export function LectureEditorFrame({ src, title }: { src: string; title: string 
     if (!frame) return;
     const update = () => {
       const top = frame.getBoundingClientRect().top + window.scrollY;
-      // Leave a gap under the frame so the site footer starts below the
-      // visible window, never across the editor.
-      setHeight(Math.max(520, window.innerHeight - top - 16));
+      // Fill exactly to the bottom of the window; the page's bottom padding
+      // keeps the site footer below the fold, never across the editor.
+      setHeight(Math.max(520, window.innerHeight - top));
     };
     update();
     window.addEventListener("resize", update);
@@ -37,7 +37,7 @@ export function LectureEditorFrame({ src, title }: { src: string; title: string 
       allow="fullscreen; autoplay; microphone"
       allowFullScreen
       style={{ height: height ? `${height}px` : "calc(100vh - 140px)" }}
-      className="w-full rounded-lg border border-border bg-surface-card"
+      className="block w-full border-0"
     />
   );
 }

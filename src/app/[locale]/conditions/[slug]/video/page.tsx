@@ -31,7 +31,7 @@ export default async function VideoLessonPage({ params }: VideoLessonPageProps) 
     const written = getPathname({ href: `/conditions/${page.slug}`, locale });
     const src = `/player/lecture/${page.slug}/edit?${new URLSearchParams({ back, written })}`;
     return (
-      <main className="mx-auto flex w-full max-w-none flex-col px-3 pt-3 pb-10">
+      <main className="flex w-full flex-col pb-10">
         <h1 className="sr-only">{page.name}</h1>
         <LectureEditorFrame src={src} title={t("editorTitle", { title: page.name })} />
       </main>
