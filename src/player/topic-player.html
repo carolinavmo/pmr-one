@@ -466,10 +466,11 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 /* admin chrome: one row (brand · Edit/Preview · status · Publish · ⋯) + the module path */
 .tp-admin .top{flex-wrap:nowrap;padding:10px 16px;gap:14px}
 .tp-admin .top h1{font-size:17px;white-space:nowrap}
-.tp-admin .seg{padding:3px;border-radius:10px;gap:2px}.tp-admin .seg button{min-height:32px;font-size:14px;border-radius:8px}
+.tp-admin .seg{padding:3px;border-radius:10px;gap:2px}.tp-admin .seg button{min-height:30px;font-size:13.5px;border-radius:8px;padding:0 11px}
 .tp-admin #topicSel,.tp-admin label[for=topicSel],.tp-admin #newTopic{display:none}
 .tp-more{position:relative}
-.tp-morebtn{min-height:36px;min-width:36px;padding:0 10px;font-size:18px;line-height:1}
+.tp-morebtn{min-height:32px;min-width:32px;padding:0 8px;font-size:17px;line-height:1}
+.tp-admin .tp-pub{gap:8px}.tp-admin #pubBtn{min-height:32px;padding:0 14px;font-size:14px;border-radius:8px}.tp-admin #pubMsg{font-size:12.5px;max-width:120px;overflow:hidden;text-overflow:ellipsis}
 .tp-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:200px;background:#fff;color:#14213A;border-radius:12px;box-shadow:0 12px 32px rgba(20,33,58,.25);padding:6px;display:flex;flex-direction:column}
 .tp-menu[hidden]{display:none}
 .tp-menu button{display:block;width:100%;text-align:left;background:none;border:0;color:#14213A;min-height:36px;border-radius:8px;padding:0 10px;font-weight:500;font-size:14px}
@@ -478,16 +479,16 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .tp-menu hr{border:0;border-top:1px solid #E3E8EF;margin:5px 4px}
 #tpPath{background:var(--navy);padding:0 16px 12px;overflow-x:auto}
 /* lecture editor bar: lesson name + links in the navy bar, modules on a second, lighter row */
-.tp-lecbar .top{padding:8px 14px;gap:12px}
+.tp-lecbar .top{padding:8px 14px;gap:8px}
 .tp-bk{width:32px;height:32px;flex:none;border-radius:8px;border:1px solid #3A4E74;color:#C9D4E2;display:grid;place-items:center;text-decoration:none}.tp-bk:hover{color:#fff;background:#24365A}
 .tp-lecbar .top h1.tp-ttl{display:flex;flex-direction:column;min-width:0;font-size:15px;font-weight:650;line-height:1.2}
 .tp-ttl small{font-size:9.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#7CC4C8}
 .tp-ttl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;color:#fff}
-.tp-chip{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#9FB0C8;border:1px solid #3A4E74;border-radius:999px;padding:3px 9px 3px 7px;white-space:nowrap}.tp-chip svg{width:12px;height:12px}
-.tp-links{display:flex;align-items:center;gap:8px;flex:none}
-.tp-lk{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 11px;border:1px solid #3A4E74;border-radius:8px;color:#E1E8F2;text-decoration:none;font-size:13px;font-weight:500;white-space:nowrap}.tp-lk:hover{background:#24365A;color:#fff}
+.tp-chip{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;color:#9FB0C8;border:1px solid #3A4E74;border-radius:999px}.tp-chip svg{width:12px;height:12px}
+.tp-links{display:flex;align-items:center;gap:6px;flex:none}
+.tp-lk{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;min-width:32px;padding:0;border:1px solid #3A4E74;border-radius:8px;color:#E1E8F2;text-decoration:none;font-size:13px;font-weight:500;white-space:nowrap}.tp-lk:hover{background:#24365A;color:#fff}
 button.tp-lk{background:transparent;font-family:inherit;cursor:pointer;min-width:0;line-height:1}.tp-nav[aria-pressed="true"]{background:#24365A;border-color:#5FB7BE}
-.tp-vr{width:1px;height:26px;background:#3A4E74;margin-left:4px}
+.tp-vr{width:1px;height:22px;background:#3A4E74;margin:0 2px}
 .edx .genbox{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--kr);border-radius:8px;background:var(--k1);margin-bottom:10px}.edx .genbox.ok{border-color:color-mix(in srgb,var(--ka) 55%,transparent)}
 .edx .gnh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.edx .gnh b{font:600 12.5px Roboto,sans-serif;color:var(--kt)}.edx .gnh span{font-size:11.5px;color:var(--kd)}
 .edx .gncr{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--kd)}.edx .gnct{display:flex;align-items:baseline;gap:5px}.edx .gnct b{font:600 13px Roboto,sans-serif;color:var(--kt);font-variant-numeric:tabular-nums}.edx .gnct span{font-variant-numeric:tabular-nums}.edx .gnct .lnk{margin-left:auto;background:none;border:0;color:var(--kd);cursor:pointer;font-size:13px;padding:0 2px}.edx .gnbar{height:4px;border-radius:2px;background:var(--kr);overflow:hidden}.edx .gnbar i{display:block;height:100%;background:var(--ka)}.edx .gncr.low .gnbar i{background:#d97757}.edx .gnw{color:#d97757}
@@ -503,14 +504,14 @@ button.tp-lk{background:transparent;font-family:inherit;cursor:pointer;min-width
 .edx .sfsw.none{background:linear-gradient(135deg,#fff 45%,#E5484D 45% 55%,#fff 55%)}
 .edx .sfsw.pick{background:conic-gradient(#E5484D,#F0A83C,#0E9AA6,#5B4A9E,#E5484D);overflow:hidden}.edx .sfsw.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
 .edx .sfr{display:grid;grid-template-columns:78px 1fr 40px;align-items:center;gap:8px;font-size:11.5px;color:var(--kd)}.edx .sfr input[type=range]{width:100%;accent-color:var(--ka);min-height:0}.edx .sfr output{text-align:right;font-variant-numeric:tabular-nums;color:var(--kt)}.edx .sfr select{grid-column:2/4;min-height:28px}
-.tp-edtools{display:flex;align-items:center;gap:6px;flex:none}body:not(.edmode) .tp-edtools{display:none}
+.tp-edtools{display:flex;align-items:center;gap:5px;flex:none}body:not(.edmode) .tp-edtools{display:none}
 .tp-ib{min-width:32px;min-height:32px;padding:0;border:1px solid #3A4E74;border-radius:8px;background:transparent;color:#E1E8F2;font-size:16px;line-height:1;cursor:pointer}.tp-ib:hover:not(:disabled){background:#24365A;color:#fff}.tp-ib:disabled{opacity:.4;cursor:default}
 .tp-play{min-height:32px;padding:0 12px;border:0;border-radius:8px;background:#5FB7BE;color:#0F1F38;font:600 13px Roboto,system-ui,sans-serif;white-space:nowrap;cursor:pointer}.tp-play:hover{background:#7FCBD1}
 .edtoast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:500;background:#14284A;color:#fff;font:500 13px Roboto,system-ui,sans-serif;padding:9px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.3);pointer-events:none;max-width:min(560px,90vw)}.edtoast:empty{display:none}
 .edx .dsn{flex-direction:column;align-items:stretch;gap:10px}.edx .dfl{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--kd)}.edx .dfl>span:first-child{letter-spacing:.06em;text-transform:uppercase;font-size:10.5px}
 .edx .dfl .rin{min-height:32px;border:1px solid var(--kr);background:var(--kin);color:var(--kt);border-radius:6px;padding:0 9px;font:500 13px Roboto,sans-serif}.edx .dfl .thsw{display:flex;gap:6px;flex-wrap:wrap}
 .tp-lecbar #tpPath{background:#1E3458;padding:5px 14px}
-@media (max-width:1100px){.tp-chip{display:none}.tp-lk{padding:0 8px}}
+@media (max-width:1100px){.tp-chip{display:none}}
 #tpPath ol{list-style:none;margin:0;padding:2px 0;display:flex;align-items:center}
 #tpPath li{display:flex;align-items:center;flex-shrink:0}
 #tpPath .tp-ln{width:36px;height:1.5px;background:#3D5277;margin:0 8px}
@@ -3357,7 +3358,7 @@ document.addEventListener('selectionchange', () => { const ed = $('edScript'); c
 try { $('reveal').checked = localStorage.getItem('tp-reveal') === '1'; } catch(e){}
 
 /* ---------- website: viewer chrome + admin publishing ---------- */
-function sitePublishState(published, text){ const m = $('pubMsg'); if (!m) return; m.dataset.state = published ? 'ok' : 'draft'; m.textContent = text || (published ? 'Published' : 'Unpublished changes'); }
+function sitePublishState(published, text){ const m = $('pubMsg'); if (!m) return; m.dataset.state = published ? 'ok' : 'draft'; m.textContent = text || (published ? 'Published' : 'Unpublished'); }
 async function sitePublish(){
   const btn = $('pubBtn'); btn.disabled = true;
   const which = MULTI ? TOPICS.map((_, m) => m) : [S.t]; const outs = []; let n = 0; const upl = {};
@@ -3476,7 +3477,7 @@ if (SITE && SITE.viewer){
   $('dropDraft').onclick = (e) => { const el = e.currentTarget; if (!el.dataset.sure){ el.dataset.sure = '1'; el.textContent = 'Press again to discard'; return; } try { localStorage.removeItem(KEY); } catch(x){} location.reload(); };
   let hadDraft = false; try { hadDraft = !!localStorage.getItem(KEY); } catch(x){}
   const hasPublished = MULTI ? !!(SITE.modules && SITE.modules.length) : !!SITE.topic;
-  sitePublishState(!hadDraft && hasPublished, !hasPublished ? 'Not published yet' : hadDraft ? 'Draft in this browser' : 'Published');
+  sitePublishState(!hadDraft && hasPublished, !hasPublished ? 'Not published' : hadDraft ? 'Draft' : 'Published');
   // Admins work in two views: Edit, and Preview (exactly what visitors get: Narrated).
   document.querySelector('[data-mode="present"]')?.remove(); document.querySelector('[data-mode="study"]')?.remove();
   const pv = document.querySelector('[data-mode="narrate"]'); if (pv) pv.textContent = 'Preview';
@@ -3494,7 +3495,7 @@ if (SITE && SITE.viewer){
   if (MULTI) siteModulePath(top);
   // Editing actions live in the top bar (the editor has no toolbar row of its own).
   const edt = document.createElement('div'); edt.className = 'tp-edtools';
-  edt.innerHTML = '<button class="tp-ib" id="tpUndo" data-ed-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button class="tp-ib" id="tpRedo" data-ed-act="redo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button><button class="tp-play" data-ed-act="play" title="Play the lecture from the current slide">▶ Play from here</button>';
+  edt.innerHTML = '<button class="tp-ib" id="tpUndo" data-ed-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button class="tp-ib" id="tpRedo" data-ed-act="redo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button><button class="tp-play" data-ed-act="play" title="Play the lecture from the current slide" aria-label="Play the lecture from the current slide">▶ Play</button>';
   segEl.before(edt);
   // Lecture editor on the lesson page (design/lecture-editor-header-merge-options.html, A): the lesson's own
   // row lives here. Back arrow, lesson name, admins-only chip; Written lesson and Visitor view before Edit/Preview.
@@ -3502,17 +3503,17 @@ if (SITE && SITE.viewer){
     document.body.classList.add('tp-lecbar');
     const ic = (d) => `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
     h1.outerHTML = (SITE.lessonUrl ? `<a class="tp-bk" href="${esc(SITE.lessonUrl)}" target="_top" title="Back to written or video" aria-label="Back to written or video">${ic('M15 6l-6 6 6 6')}</a>` : '') +
-      `<h1 class="tp-ttl"><small>Lecture editor</small><span>${esc(SITE.title || '')}</span></h1><span class="tp-chip" title="Only admins see this editor. Visitors see the published video lesson.">${ic('M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z')}Admins only</span>`;
+      `<h1 class="tp-ttl"><small>Lecture editor</small><span>${esc(SITE.title || '')}</span></h1><span class="tp-chip" role="img" title="Admins only: visitors see the published video lesson" aria-label="Admins only">${ic('M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z')}</span>`;
     const links = document.createElement('div'); links.className = 'tp-links';
-    links.innerHTML = (SITE.writtenUrl ? `<a class="tp-lk" href="${esc(SITE.writtenUrl)}" target="_top">${ic('M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6')}Written lesson</a>` : '') +
-      (SITE.visitorUrl ? `<a class="tp-lk" href="${esc(SITE.visitorUrl)}" target="_blank" rel="noopener">${ic('M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5')}Visitor view</a>` : '') + '<span class="tp-vr" aria-hidden="true"></span>';
+    links.innerHTML = (SITE.writtenUrl ? `<a class="tp-lk" href="${esc(SITE.writtenUrl)}" target="_top" title="Written lesson" aria-label="Written lesson">${ic('M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6')}</a>` : '') +
+      (SITE.visitorUrl ? `<a class="tp-lk" href="${esc(SITE.visitorUrl)}" target="_blank" rel="noopener" title="Visitor view (opens in a new tab)" aria-label="Visitor view, opens in a new tab">${ic('M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5')}</a>` : '') + '<span class="tp-vr" aria-hidden="true"></span>';
     top.querySelector('.seg').before(links);
     // Inside the site page: a toggle that hides the site navbar for more editing room.
     // The page (LectureEditorFrame) does the hiding; both read the same saved choice.
     if (window.parent !== window){
       const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'tp-lk tp-nav';
       const navHidden = () => { try { return localStorage.getItem('tp-nav-hidden') === '1'; } catch(e){ return false; } };
-      const paint = () => { const h = navHidden(); nb.setAttribute('aria-pressed', String(h)); nb.title = h ? 'Show the site navigation bar' : 'Hide the site navigation bar for more room'; nb.innerHTML = ic(h ? 'M4 4h16v16H4zM4 9h16M9 14l3-3 3 3' : 'M4 4h16v16H4zM4 9h16M9 12l3 3 3-3') + (h ? 'Show navbar' : 'Hide navbar'); };
+      const paint = () => { const h = navHidden(); nb.setAttribute('aria-pressed', String(h)); nb.title = h ? 'Show the site navigation bar' : 'Hide the site navigation bar for more room'; nb.setAttribute('aria-label', h ? 'Show navbar' : 'Hide navbar'); nb.innerHTML = ic(h ? 'M4 4h16v16H4zM4 9h16M9 14l3-3 3 3' : 'M4 4h16v16H4zM4 9h16M9 12l3 3 3-3'); };
       nb.addEventListener('click', () => { const h = !navHidden(); try { localStorage.setItem('tp-nav-hidden', h ? '1' : '0'); } catch(e){} paint(); window.parent.postMessage({ type:'tp-nav', hidden:h }, location.origin); });
       paint(); links.querySelector('.tp-vr').before(nb);
     }
