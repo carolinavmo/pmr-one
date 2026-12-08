@@ -472,19 +472,17 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 /* ===== PM&R Explained slide template (from the PowerPoint template) =====
    Applies to every slide frame: edit canvas, thumbnails, preview and the site viewer. */
 .frame>.blk{--tn:#14284A;--tn2:#1F3A63;--ti:#27344A;--tt:#0B7A83;--tc:#0E9AA6;--tl:#7FCBD1;--tb:#E2F3F4;--tln:#DDE2E9;--tln2:#E4E7EC;--tm:#5F6979;--tf:#A3ADBB;--ta:#C2710A;--tab:#FEF6E7;--tai:#8A4A05;
-  color-scheme:light;background:#EAEEF3;border:0;border-radius:0;box-shadow:none;padding:118px 92px 84px;color:var(--ti);font-family:Roboto,system-ui,sans-serif;font-size:17px}
+  color-scheme:light;background:#fff;border:0;border-radius:0;box-shadow:none;padding:104px 76px 56px;color:var(--ti);font-family:Roboto,system-ui,sans-serif;font-size:17px}
 .frame>.blk .fitc{gap:18px;position:relative}
 .frame>.blk h2,.frame>.blk h3,.frame>.blk .q,.frame>.blk .fc .f,.frame>.blk .cd .ic,.frame>.blk .lg .g{font-family:Roboto,system-ui,sans-serif}
 .tpl{position:absolute;inset:0;pointer-events:none}
-.tpl-stack{position:absolute;inset:47px 89px 40px;background:#D4DBE6;border-radius:14px}
-.tpl-card{position:absolute;inset:37px 56px 52px;background:#fff;border-radius:14px;box-shadow:0 5px 16px rgba(20,40,74,.10)}
-.tpl-hd{position:absolute;left:56px;right:56px;top:37px;height:56px;background:var(--tn);border-radius:14px 14px 0 0;display:flex;align-items:center;padding:0 28px 0 110px;overflow:hidden}
-.tpl-n{position:absolute;left:16px;top:-7px;font:700 61px/1 Roboto,sans-serif;color:var(--tn2);letter-spacing:-.02em}
+.tpl-hd{position:absolute;left:0;right:0;top:0;height:64px;background:var(--tn);border-bottom:3px solid var(--tc);display:flex;align-items:center;padding:0 40px 0 124px;overflow:hidden}
+.tpl-n{position:absolute;left:30px;top:-4px;font:700 61px/1 Roboto,sans-serif;color:var(--tn2);letter-spacing:-.02em}
 .tpl-ttl{display:flex;flex-direction:column;gap:2px;min-width:0}
 .tpl-ttl small{font:700 10px Roboto,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--tl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tpl-ttl b{font:700 18px Roboto,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tpl-br{margin-left:auto;padding-left:20px;font:700 19px Roboto,sans-serif;color:#fff;white-space:nowrap}.tpl-br em{font-style:normal;color:var(--tl);margin-left:4px}
-.tpl-pg{position:absolute;right:84px;bottom:66px;font:400 11px Roboto,sans-serif;color:var(--tf)}
+.tpl-pg{position:absolute;right:40px;bottom:22px;font:400 11px Roboto,sans-serif;color:var(--tf)}
 .frame>.blk .kind{display:none}
 .frame>.blk h2{font-size:24px!important;font-weight:700;color:var(--tt);border-left:3.5px solid var(--tc);padding-left:11px;line-height:1.15}
 .frame>.blk .lead{font-size:16px;color:var(--tm)}
@@ -1072,7 +1070,7 @@ const tplTopic = () => (SITE && (SITE.title || SITE.topicTitle)) || T()?.area ||
 function tplChrome(b, k){
   const t = T(), n = (t?.blocks || []).length;
   if (b.type === 'section') return `<div class="tpl tpl-dark" aria-hidden="true"><span class="tpl-big">${(S.t || 0) + 1}</span></div>`;
-  return `<div class="tpl" aria-hidden="true"><i class="tpl-stack"></i><i class="tpl-card"></i><div class="tpl-hd"><span class="tpl-n">${tplNum()}</span><div class="tpl-ttl"><small>${esc(tplTopic())}</small><b>${esc(t?.title || '')}</b></div><span class="tpl-br">PM&amp;R<em>Explained</em></span></div>${Number.isInteger(+k) && n ? `<span class="tpl-pg">${+k + 1} / ${n}</span>` : ''}</div>`;
+  return `<div class="tpl" aria-hidden="true"><div class="tpl-hd"><span class="tpl-n">${tplNum()}</span><div class="tpl-ttl"><small>${esc(tplTopic())}</small><b>${esc(t?.title || '')}</b></div><span class="tpl-br">PM&amp;R<em>Explained</em></span></div>${Number.isInteger(+k) && n ? `<span class="tpl-pg">${+k + 1} / ${n}</span>` : ''}</div>`;
 }
 /* "Add a slide" picker: each layout previewed in the template with sample content. */
 const LAYOUT_SAMPLES = {
