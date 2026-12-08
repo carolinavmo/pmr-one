@@ -25,14 +25,8 @@ export default async function VideoLessonPage({ params }: VideoLessonPageProps) 
   return (
     // Admins get the editor across the whole window: a single compact row
     // above it, no width cap (the library rail is hidden here too, see SidebarFrame).
-    <main className={`mx-auto flex w-full flex-col ${isAdmin ? "max-w-none gap-2 px-3 pt-2 pb-0" : "max-w-[1600px] gap-5 px-6 py-10"}`}>
-      {!isAdmin && (
-        <Link href={`/learn/${page.slug}`} className="font-ui text-sm text-secondary hover:text-accent">
-          {t("backToChoice")}
-        </Link>
-      )}
-
-      <div className={`flex flex-wrap justify-between gap-3 ${isAdmin ? "items-center" : "items-end"}`}>
+    <main className={`mx-auto flex w-full flex-col ${isAdmin ? "max-w-none gap-2 px-3 pt-2 pb-0" : "max-w-[1600px] gap-3 px-6 pt-4 pb-10"}`}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
         {isAdmin ? (
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
             <Link href={`/learn/${page.slug}`} className="font-ui text-sm text-secondary hover:text-accent">
@@ -42,7 +36,13 @@ export default async function VideoLessonPage({ params }: VideoLessonPageProps) 
             <span className="font-ui text-xs text-secondary">{t("editorNote")}</span>
           </div>
         ) : (
-          <h1 className="font-heading text-2xl font-black text-primary">{page.name}</h1>
+          // The lesson name is in the player's own title bar, so here it is for screen readers only.
+          <div className="flex items-center">
+            <Link href={`/learn/${page.slug}`} className="font-ui text-sm text-secondary hover:text-accent">
+              {t("backToChoice")}
+            </Link>
+            <h1 className="sr-only">{page.name}</h1>
+          </div>
         )}
         <div className="flex flex-wrap items-center gap-2">
           {isAdmin && page.modules !== null && (

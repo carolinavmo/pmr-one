@@ -715,7 +715,18 @@ body.dark{background:#0A111E}
 /* the lesson container carries its own Full screen button, so the player's top bar goes */
 body:has(.lunit) .top{display:none}body:has(.lunit) .wrap.full{padding:12px}body.tp-embed:has(.lunit) .wrap.full{padding:0}
 .uhd .ufs{background:transparent;border:1px solid #33415a;color:#fff;border-radius:8px;padding:6px 12px;font:600 12.5px Roboto,Inter,sans-serif;min-height:0;cursor:pointer}.uhd .ufs:hover{border-color:#7FCBD1}
-.wrap.full:has(.lunit){max-width:1760px}:fullscreen .wrap.full{max-width:none}
+.wrap.full:has(.lunit){max-width:1760px}
+@keyframes modIn{from{opacity:0;transform:translateX(48px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes modFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes modDot{0%{transform:scale(.5)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes modRow{0%{background:rgba(127,203,209,.28)}100%{background:transparent}}
+@keyframes modBar{from{width:var(--mfrom)}}
+.lunit.mswitch .narx>.nar>.slide{animation:modIn .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--msd)}
+.lunit.mswitch .narx>.nar>.upnext,.lunit.mswitch .uhd .upr,.lunit.mswitch .nmods li.on small,.lunit.mswitch .nmods li.on .msegs{animation:modFade .5s ease-out both;animation-delay:var(--msd)}
+.lunit.mswitch .nmods li.on .mn{animation:modDot .6s cubic-bezier(.3,1.4,.5,1) both;animation-delay:var(--msd)}
+.lunit.mswitch .nmods li.on button{animation:modRow .8s ease-out both;animation-delay:var(--msd)}
+.lunit.mswitch .uhd .upb i{animation:modBar .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--msd)}
+@media (prefers-reduced-motion: reduce){.lunit.mswitch *{animation:none!important}}:fullscreen .wrap.full{max-width:none}
 .lunit{width:fit-content;max-width:100%;margin:0 auto;background:#0A111E;border:1px solid #1E2A3E;border-radius:12px;overflow:hidden;color:#fff}
 .uhd{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid #24324A;flex-wrap:wrap}
 .uhd .uk{font:700 11px Roboto,Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7FCBD1}
@@ -751,6 +762,7 @@ body:has(.lunit) .top{display:none}body:has(.lunit) .wrap.full{padding:12px}body
 .cap{align-self:center;max-width:920px;text-align:center;line-height:1.4;color:#E8EEF5;min-height:2.9em;padding:0 8px}
 .cap.s{font-size:17px}.cap.m{font-size:21px}.cap.l{font-size:27px}.cap .w{color:rgba(255,255,255,.55)}.cap .w.on{color:#fff}.cap .hint{color:#F0B860}
 .nbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lunit .nbar #nvoice{max-width:230px}
 .nbar button,.nbar select{background:transparent;border:1px solid #2A3954;color:#fff;border-radius:22px;min-height:44px;font-size:14px;padding:0 14px}
 .nbar select option{color:#1B2A47}
 .nbar .pp{width:56px;height:56px;border-radius:28px;background:#7CC4C8;border:0;color:#0A111E;padding:0;display:grid;place-items:center}
@@ -1215,7 +1227,14 @@ function voices(){ const t = tts(); if (!t) return []; return t.getVoices().filt
 function pickVoice(){ const vs = voices(); return vs.find(v => v.name === NAR.voice) || vs.find(v => /en-GB/i.test(v.lang) && /natural|google|daniel|serena/i.test(v.name)) || vs.find(v => /^en/i.test(v.lang)) || null; }
 function stopSound(){ NAR.token++; try { tts()?.cancel(); } catch(e){} if (NAR.audio){ NAR.audio.pause(); } }
 function dropAudio(){ if (NAR.audio){ NAR.audio.pause(); try { if (NAR.audio.src.startsWith('blob:')) URL.revokeObjectURL(NAR.audio.src); } catch(e){} } NAR.audio = null; NAR.audioBlock = -1; }
-function narPlay(){ const B = T().blocks || []; if (!B.length) return; if (S.done){ S.done = false; S.i = 0; NAR.line = 0; } NAR.playing = true; NAR.active = true; NAR.wait = false; speakLine(); }
+/* On the site page, pressing play brings the whole lesson container into view
+   just under the site's top bar (it is sized to fit that space). */
+function frameIntoView(){
+  try { const fr = window.frameElement; if (!fr || document.fullscreenElement) return; const P = window.parent; const r = fr.getBoundingClientRect();
+    const hd = P.document.querySelector('header'); const ps = hd && P.getComputedStyle(hd).position; const bar = (ps === 'sticky' || ps === 'fixed') ? hd.getBoundingClientRect().height : 0;
+    if (r.top < bar - 1 || r.bottom > P.innerHeight + 1) P.scrollTo({ top: P.scrollY + r.top - bar - 8, behavior: 'smooth' }); } catch (e) {}
+}
+function narPlay(){ const B = T().blocks || []; if (!B.length) return; frameIntoView(); if (S.done){ S.done = false; S.i = 0; NAR.line = 0; } NAR.playing = true; NAR.active = true; NAR.wait = false; speakLine(); }
 function narPause(){ NAR.playing = false; stopSound(); render(); }
 function narJump(i){ const B = T().blocks || []; stopSound(); dropAudio(); S.done = false; S.i = Math.max(0, Math.min(B.length-1, i)); NAR.line = 0; NAR.char = -1; NAR.wait = false; if (NAR.playing) speakLine(); else { NAR.active = false; render(); } }
 function endBlock(){
@@ -1284,7 +1303,15 @@ function modsHTML(){
 function narHTML(){
   const h = narHTML0(); if (!sideMods()) return h;
   const p = lessonProgress();
-  return `<div class="lunit${NAR.theme === 'light' ? ' light' : ''}"><div class="uhd"><span class="uk">Video lesson</span><b>${esc(tplTopic())}</b><span class="usp"></span><span class="upr">Module ${S.t + 1} of ${TOPICS.length}<span class="upb" role="progressbar" aria-label="Lesson progress" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></span>${p}%</span><button class="ufs" data-nfs>${document.fullscreenElement ? 'Exit full screen' : 'Full screen'}</button></div><div class="narx">${h}${modsHTML()}</div></div>`;
+  // Switching module plays a short entrance (slide, rail dot, progress bar). Renders
+  // during it keep the class and rewind the animations by the time already run.
+  const now = performance.now();
+  if (NAR.modT !== undefined && NAR.modT !== S.t){ NAR.modAt = now; NAR.modFrom = NAR.modPct ?? 0; }
+  if (NAR.modT !== S.t) NAR.modT = S.t;
+  const since = now - (NAR.modAt || -1e9), sw = since < 800;
+  if (!sw) NAR.modPct = p;
+  const swAttr = sw ? ` style="--msd:-${Math.round(since)}ms;--mfrom:${NAR.modFrom}%"` : '';
+  return `<div class="lunit${NAR.theme === 'light' ? ' light' : ''}${sw ? ' mswitch' : ''}"${swAttr}><div class="uhd"><span class="uk">Video lesson</span><b>${esc(tplTopic())}</b><span class="usp"></span><span class="upr">Module ${S.t + 1} of ${TOPICS.length}<span class="upb" role="progressbar" aria-label="Lesson progress" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></span>${p}%</span><button class="ufs" data-nfs>${document.fullscreenElement ? 'Exit full screen' : 'Full screen'}</button></div><div class="narx">${h}${modsHTML()}</div></div>`;
 }
 function narHTML0(){
   const t = T(), B = t.blocks || [], b = B[S.i] || {}; const m = metaOf(b); const lt = NAR.theme === 'light';
@@ -1496,7 +1523,7 @@ function fitFrames(){
     const maxH = fit === 'thumb' ? 9999 : fit === 'edit' ? Math.max(260, innerHeight * 0.6) : fit === 'nar' ? Math.max(240, innerHeight - (document.fullscreenElement ? 190 : 260)) : Math.max(260, innerHeight - 170);
     let mh = maxH;
     // Embedded on the site: size the slide so slide + controls fit the visitor's screen (the lesson page's window, not the iframe); the iframe then grows to the player's height (siteReportHeight), so nothing is clipped or scrolls inside the frame.
-    if (typeof SITE !== 'undefined' && SITE && SITE.viewer && !document.fullscreenElement && (fit === 'nar' || fit === 'pres')) { const chrome = document.body.offsetHeight - host.offsetHeight; let vh = innerHeight; try { vh = window.parent.innerHeight || vh; } catch (e) {} mh = Math.max(200, vh - chrome - 24); }
+    if (typeof SITE !== 'undefined' && SITE && SITE.viewer && !document.fullscreenElement && (fit === 'nar' || fit === 'pres')) { const chrome = document.body.offsetHeight - host.offsetHeight; let vh = innerHeight, bar = 0; try { vh = window.parent.innerHeight || vh; if (window.parent !== window){ const hd = window.parent.document.querySelector('header'); const ps = hd && getComputedStyle(hd).position; if (ps === 'sticky' || ps === 'fixed') bar = hd.getBoundingClientRect().height; const fe = window.frameElement; if (fe) bar = Math.max(bar, Math.min(fe.getBoundingClientRect().top + window.parent.scrollY, bar + 120)); } } catch (e) {} mh = Math.max(200, vh - bar - chrome - 24); }
     const sc = Math.min(maxW / w, mh / h); f.style.transform = `scale(${sc})`; f.style.setProperty('--inv', (1/sc).toFixed(3));
     host.style.width = Math.floor(w * sc) + 'px'; host.style.height = Math.floor(h * sc) + 'px';
     if (side) host.closest('.nar').style.width = Math.max(520, Math.floor(w * sc) + 28) + 'px';
