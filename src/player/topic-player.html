@@ -292,6 +292,7 @@ body.edmode .wrap{max-width:none!important;padding:0}.wrap.full{max-width:1640px
 /* selection, handles, guides, free layout */
 .edx .eslide [data-item],.edx .eslide .xe{cursor:move}.edx .eslide .ted{cursor:text}
 .edx .eslide [data-item]:hover:not(.edsel),.edx .eslide .xe:hover:not(.edsel){outline:calc(1px*var(--inv,1)) dashed color-mix(in srgb,var(--ka) 70%,transparent);outline-offset:calc(2px*var(--inv,1))}
+.edx .eslide .marq{position:fixed;z-index:60;border:1px solid var(--ka);background:color-mix(in srgb,var(--ka) 12%,transparent);pointer-events:none;border-radius:2px}.edx .eslide .mhint{outline:calc(1.5px*var(--inv,1)) dashed var(--ka)!important;outline-offset:calc(2px*var(--inv,1))}.edx .eslide .msel{cursor:move}
 .edx .eslide .edsel{box-shadow:none!important;outline:calc(1.5px*var(--inv,1)) solid var(--ka)!important;outline-offset:calc(2px*var(--inv,1))}
 .edx .xr{display:none!important}
 .rh{position:absolute;width:calc(11px*var(--inv,1));height:calc(11px*var(--inv,1));background:#fff;border:calc(1.5px*var(--inv,1)) solid var(--ka,#2D6FDB);border-radius:50%;z-index:8;transform:translate(-50%,-50%);box-sizing:border-box;pointer-events:auto}
@@ -2387,7 +2388,7 @@ function placeCtx(){
 function ctxEdit(){ const sl = $('edSlide'); const el = sl && sl.querySelector(`[data-item="${CSS.escape(ED.sel)}"], .xe[data-x="${CSS.escape(ED.sel)}"]`); const t = el && el.querySelector('.ted'); if (!t) return null; t.focus({ preventScroll:true }); const r = document.createRange(); r.selectNodeContents(t); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return t; }
 
 function showHandles(){
-  document.querySelectorAll('#edSlide .rh,#edSlide .guide').forEach(h => h.remove()); if (!ED.sel || ED.picking) return;
+  document.querySelectorAll('#edSlide .rh,#edSlide .guide').forEach(h => h.remove()); mselMark(); if (!ED.sel || ED.picking) return;
   const el = document.querySelector(`#edSlide [data-item="${CSS.escape(ED.sel)}"], #edSlide .xe[data-x="${CSS.escape(ED.sel)}"]`); if (!el) return;
   ['nw','n','ne','e','se','s','sw','w'].forEach(d => { const h = document.createElement('span'); h.className = 'rh rh-' + d; h.dataset.rh = d; h.contentEditable = 'false'; el.appendChild(h); });
   if (!el.classList.contains('xe') || true){ const g = document.createElement('span'); g.className = 'mvg'; g.dataset.mvg = '1'; g.contentEditable = 'false'; g.title = 'Drag to move'; g.textContent = '✥'; el.appendChild(g); }
@@ -2791,6 +2792,62 @@ function edClick(e){
     pushHist(); T().blocks.splice(S.i + 1, 0, ...ok); S.i += 1; ED.genMsg = `Added ${ok.length} slide${ok.length > 1 ? 's' : ''}. Check the medical content before publishing.`; ED.tab = 'slides'; save(); render(); }
   return true;
 }
+/* multi-select: drag a box on an empty part of the slide, or Shift/Ctrl+click items */
+const mselOn = () => (ED.msel || []).length > 1 && ED.mkey === S.t + ':' + S.i; // only for the slide it was made on
+const selEl = (id) => document.querySelector(`#edSlide [data-item="${CSS.escape(id)}"], #edSlide .xe[data-x="${CSS.escape(id)}"]`);
+function mselMark(){ document.querySelectorAll('#edSlide .msel').forEach(x => x.classList.remove('msel', 'edsel')); if (!mselOn()) return; ED.msel.forEach(id => selEl(id)?.classList.add('msel', 'edsel')); }
+function mselSet(ids){ ids = [...new Set(ids)]; if (ids.length > 1){ ED.msel = ids; ED.mkey = S.t + ':' + S.i; ED.sel = null; ED.menu = ''; edRefreshSlide(); flash(ids.length + ' items selected · drag to move them together, Delete removes them'); } else { ED.msel = []; ED.sel = ids[0] || null; ED.menu = ''; edRefreshSlide(); } if (ED.tab === 'script' || ED.tab === 'voice') edRefreshPanel(); }
+function selectable(slide){
+  const out = [];
+  slide.querySelectorAll('.xe[data-x]').forEach(el => out.push([el.dataset.x, el]));
+  slide.querySelectorAll('.fitc [data-item]').forEach(el => { if (el.parentElement.closest('[data-item]') || el.offsetParent === null) return; out.push([el.dataset.item, el]); });
+  return out;
+}
+function multiPointer(e, slide){
+  const item = e.target.closest('.xe[data-x], .fitc [data-item]'); const onHandle = e.target.closest('[data-xh],[data-rh]');
+  let id = item ? (item.dataset.x || item.dataset.item) : null;
+  if (item && !item.dataset.x){ let top = item; while (top.parentElement && top.parentElement.closest('.fitc [data-item]')) top = top.parentElement.closest('.fitc [data-item]'); id = top.dataset.item; }
+  // Shift / Ctrl / Cmd + click adds or removes an item.
+  if (id && !onHandle && (e.shiftKey || e.ctrlKey || e.metaKey)){ e.preventDefault(); const cur = mselOn() ? ED.msel.slice() : (ED.sel ? [ED.sel] : []); const j = cur.indexOf(id); if (j >= 0) cur.splice(j, 1); else cur.push(id); document.activeElement?.blur?.(); mselSet(cur); return true; }
+  // Dragging one of the selected items moves them all.
+  if (mselOn() && id && ED.msel.includes(id) && !onHandle){ e.preventDefault(); groupDrag(e, slide); return true; }
+  if (mselOn()){ ED.msel = []; mselMark(); }
+  // Box select from an empty part of the slide.
+  if (!item && !onHandle && !e.target.closest('.ted,.hit,.ctxbar,button,input,select,textarea,a') && e.button === 0){
+    const sx = e.clientX, sy = e.clientY; let box = null;
+    const mv = (ev) => { if (!box){ if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return; box = document.createElement('div'); box.className = 'marq'; slide.appendChild(box); if (document.activeElement?.isContentEditable) document.activeElement.blur(); getSelection().removeAllRanges(); }
+      const x = Math.min(sx, ev.clientX), y = Math.min(sy, ev.clientY); Object.assign(box.style, { left: x + 'px', top: y + 'px', width: Math.abs(ev.clientX - sx) + 'px', height: Math.abs(ev.clientY - sy) + 'px' });
+      const r = box.getBoundingClientRect(); selectable(slide).forEach(([, el]) => { const q = el.getBoundingClientRect(); el.classList.toggle('mhint', q.left >= r.left - 1 && q.right <= r.right + 1 && q.top >= r.top - 1 && q.bottom <= r.bottom + 1); }); };
+    const up = (ev) => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); slide.querySelectorAll('.mhint').forEach(x => x.classList.remove('mhint'));
+      if (!box){ if (ED.sel){ ED.sel = null; ED.menu = ''; edRefreshSlide(); } return; }
+      const r = box.getBoundingClientRect(); box.remove();
+      const ids = selectable(slide).filter(([, el]) => { const q = el.getBoundingClientRect(); return q.left >= r.left - 1 && q.right <= r.right + 1 && q.top >= r.top - 1 && q.bottom <= r.bottom + 1; }).map(([i]) => i);
+      mselSet(ids); };
+    e.preventDefault(); document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); return true;
+  }
+  return false;
+}
+function groupDrag(e, slide){
+  let b = curB(); const ids = ED.msel.slice(); const parts = ids.filter(i => !(b.extras || []).some(x => x.id === i));
+  const blkEl = slide.querySelector('.edblk'); const Lr = blkEl.getBoundingClientRect(); const sx = e.clientX, sy = e.clientY; let moved = false, k = 1, o = {};
+  const mv = (ev) => { if (!moved){ if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return; moved = true; pushHist();
+      if (parts.some(i => !b.pos || !b.pos[i])){ freeze(b); edRefreshSlide(); }
+      const fi = frameInfo(); k = fi.sc * fi.z;
+      ids.forEach(i => { const x = (b.extras || []).find(z => z.id === i); o[i] = x ? { ...x } : (b.pos && b.pos[i] ? { ...b.pos[i] } : null); }); }
+    const dxp = (ev.clientX - sx) / Lr.width * 100, dyp = (ev.clientY - sy) / Lr.height * 100, dx = (ev.clientX - sx) / k, dy = (ev.clientY - sy) / k;
+    ids.forEach(i => { const q = o[i]; if (!q) return; const x = (b.extras || []).find(z => z.id === i); const el = selEl(i);
+      if (x){ if (x.kind === 'arrow'){ x.x1 = q.x1 + dxp; x.x2 = q.x2 + dxp; x.y1 = q.y1 + dyp; x.y2 = q.y2 + dyp; } else { x.x = Math.round((q.x + dxp) * 4) / 4; x.y = Math.round((q.y + dyp) * 4) / 4; if (el){ el.style.left = x.x + '%'; el.style.top = x.y + '%'; } } }
+      else { const p = b.pos[i]; p.x = Math.round(q.x + dx); p.y = Math.round(q.y + dy); if (el){ el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; } } });
+    if (ids.some(i => (b.extras || []).some(x => x.id === i && x.kind === 'arrow'))) drawArrows(); };
+  const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); if (moved){ save(); edRefreshSlide(); } };
+  document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up);
+}
+function mselDelete(){ const b = curB(); pushHist(); const ids = ED.msel.slice();
+  ids.forEach(id => { if ((b.extras || []).some(x => x.id === id)){ b.extras = b.extras.filter(x => x.id !== id); b.voice = String(b.voice || '').replace(new RegExp('⟦' + id + '⟧\\s?', 'g'), ''); if (b.fx) delete b.fx[id]; if (b.cueTimes) delete b.cueTimes[id]; } else { b.hide = b.hide || {}; b.hide[id] = true; } });
+  ED.msel = []; ED.sel = null; save(); render(); flash(ids.length + ' items removed · Ctrl+Z to undo'); }
+function mselNudge(dx, dy){ const b = curB(); pushHist(); const parts = ED.msel.filter(i => !(b.extras || []).some(x => x.id === i)); if (parts.some(i => !b.pos || !b.pos[i])) freeze(b);
+  ED.msel.forEach(i => { const x = (b.extras || []).find(z => z.id === i); if (x){ if (x.kind === 'arrow'){ x.x1 += dx*.25; x.x2 += dx*.25; x.y1 += dy*.4; x.y2 += dy*.4; } else { x.x = Math.max(0, Math.min(100 - x.w, x.x + dx * 0.25)); x.y = Math.max(0, Math.min(100 - x.h, x.y + dy * 0.4)); } } else if (b.pos && b.pos[i]){ b.pos[i].x += dx; b.pos[i].y += dy; } });
+  save(); edRefreshSlide(); }
 function edPointerDown(e){
   if (S.mode !== 'edit' || ED.advanced) return;
   const slide = e.target.closest('#edSlide'); if (!slide) return;
@@ -2798,6 +2855,7 @@ function edPointerDown(e){
   if (ED.picking){ e.preventDefault(); const t = e.target.closest('[data-spot],[data-item],.xe[data-x]') || e.target.closest('.hit'); let id = null;
     if (t){ id = t.dataset.item || t.dataset.x || (t.dataset.spot != null ? 'i' + t.dataset.spot : null); }
     if (id) placeCue(id); else flash('Click inside a part of the slide: the title, a text box, a card, a step or an item you added.'); return; }
+  if (multiPointer(e, slide)) return;
   const b = curB(); const blkEl = slide.querySelector('.edblk'); if (!blkEl) return; const Lr = blkEl.getBoundingClientRect();
   const pct = (ev) => [ (ev.clientX - Lr.left) / Lr.width * 100, (ev.clientY - Lr.top) / Lr.height * 100 ];
   const track = (mv, up) => { const u = (ev) => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', u); up(ev); }; document.addEventListener('pointermove', mv); document.addEventListener('pointerup', u); };
@@ -3112,6 +3170,12 @@ document.addEventListener('keydown', (e) => {
     if (e.target.id === 'edScript' && e.key === '@'){ e.preventDefault(); const sel = getSelection(); if (sel.rangeCount) savedRange = sel.getRangeAt(0).cloneRange(); openCueMenu(); return; }
     if (ED.tap && e.key === ' ' && !inText){ e.preventDefault(); tapNow(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !inText){ e.preventDefault(); e.shiftKey ? redoIt() : undo(); return; }
+    if (!inText && mselOn()){
+      if (e.key === 'Delete' || e.key === 'Backspace'){ e.preventDefault(); mselDelete(); return; }
+      if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){ e.preventDefault(); const st = e.shiftKey ? 10 : 1; mselNudge(e.key === 'ArrowLeft' ? -st : e.key === 'ArrowRight' ? st : 0, e.key === 'ArrowUp' ? -st : e.key === 'ArrowDown' ? st : 0); return; }
+      if (e.key === 'Escape'){ ED.msel = []; edRefreshSlide(); return; }
+    }
+    if (!inText && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && document.querySelector('#edSlide') && !ED.addOpen){ const sl = document.querySelector('#edSlide'); e.preventDefault(); mselSet(selectable(sl).map(([i]) => i)); return; }
     if ((e.key === 'Delete' || e.key === 'Backspace') && !inText && ED.sel){ e.preventDefault(); if (ED.sel.startsWith('x')) delSel(); else { const b = curB(); pushHist(); b.hide = b.hide || {}; b.hide[ED.sel] = true; ED.sel = null; save(); edRefreshSlide(); } return; }
     if (!inText && ED.sel && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){ e.preventDefault(); const st = e.shiftKey ? 10 : 1; nudge(e.key === 'ArrowLeft' ? -st : e.key === 'ArrowRight' ? st : 0, e.key === 'ArrowUp' ? -st : e.key === 'ArrowDown' ? st : 0); return; }
     if (!inText && ED.sel && (e.ctrlKey || e.metaKey) && ['b','i','u'].includes(e.key.toLowerCase())){ e.preventDefault(); const k2 = { b:'b', i:'i', u:'u' }[e.key.toLowerCase()]; boxStyle((s, t) => { s[k2] = !s[k2]; }); return; }
