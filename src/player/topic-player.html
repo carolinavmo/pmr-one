@@ -627,8 +627,10 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 .frame>.blk[class*="mx-t-"]{animation:none}
 .frame>.blk.mx-t-wipe{animation:mxWipe .8s var(--mx-io) both}
 .frame>.blk.mx-t-fade{animation:mxIn .6s ease both}
-.frame>.blk.mx-t-sub>.fitc>*:not(h2),.frame>.blk.mx-t-sub>*:not(.tpl):not(.fitc){animation:mxIn .5s ease .12s both}
-.frame>.blk.mx-t-within>.fitc>*:not(h2),.frame>.blk.mx-t-within>*:not(.tpl):not(.fitc){animation:mxIn .55s ease .22s both}
+/* .cq = an item the narration reveals on a cue: its own entrance effect plays instead. Fill backwards
+   only, so the spotlight can still dim the item once the fade is over. */
+.frame>.blk.mx-t-sub>.fitc>*:not(h2):not(.cq),.frame>.blk.mx-t-sub>*:not(.tpl):not(.fitc):not(.cq){animation:mxIn .5s ease .12s backwards}
+.frame>.blk.mx-t-within>.fitc>*:not(h2):not(.cq),.frame>.blk.mx-t-within>*:not(.tpl):not(.fitc):not(.cq){animation:mxIn .55s ease .22s backwards}
 @keyframes mxWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes mxIn{from{opacity:0}to{opacity:1}}@keyframes mxOut{to{opacity:0}}
 /* the slide that is leaving */
@@ -666,7 +668,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 @keyframes mxWordIn{from{opacity:0;transform:var(--from)}to{opacity:1;transform:none}}
 .blk.mx-sec .sec-rule{transform-origin:0 50%;animation:mxBarGrow .7s cubic-bezier(.65,0,.35,1) .9s both}
 @keyframes mxBarGrow{from{transform:scaleX(0)}to{transform:none}}
-.blk.mx-sec .sec li{animation:mxRiseIn .7s var(--mx-out) both;animation-delay:1.05s}
+.blk.mx-sec .sec li:not(.cq){animation:mxRiseIn .7s var(--mx-out) both;animation-delay:1.05s}
 .blk.mx-sec .sec li:nth-child(2){animation-delay:1.15s}.blk.mx-sec .sec li:nth-child(3){animation-delay:1.25s}.blk.mx-sec .sec li:nth-child(4){animation-delay:1.35s}.blk.mx-sec .sec li:nth-child(n+5){animation-delay:1.45s}
 @keyframes mxRiseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 /* module change onto a content slide: navy panel with the module number and title */
@@ -1127,9 +1129,7 @@ svg.xa{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer
 .xr{position:absolute;right:-6px;bottom:-6px;width:14px;height:14px;background:#fff;border:2px solid #2F7FE0;border-radius:3px;cursor:nwse-resize;opacity:0}
 .xe.edsel .xr{opacity:1}.xe.edsel{outline:1.5px solid #2F7FE0;outline-offset:4px}
 .xe.spoff,svg.xa.spoff{opacity:.35}.xe.spon{box-shadow:0 0 0 4px #F0A83C;border-radius:14px}
-.fx-fade{animation:fxF .6s ease both}.fx-rise{animation:fxR .6s ease both}.fx-zoom{animation:fxZ .5s cubic-bezier(.2,.8,.3,1.2) both}.fx-draw{animation:fxF .3s ease both}
-svg.xa.fx-draw .ln{stroke-dasharray:1;animation:fxD 1s ease both}svg.xa.fx-draw .hd{animation:fxF .3s .8s both}
-@keyframes fxF{from{opacity:0}}@keyframes fxR{from{opacity:0;transform:translateY(18px)}}@keyframes fxZ{from{opacity:0;transform:scale(.7)}}@keyframes fxD{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+/* entrance effects for extras come from the motion block at the top (it honours the speed setting) */
 .eslide .pin{width:calc(26px*var(--inv,1));height:calc(26px*var(--inv,1));border-radius:50%;font-size:calc(12px*var(--inv,1));right:calc(-11px*var(--inv,1));top:calc(-11px*var(--inv,1))}.eslide .pin.abs{right:auto}.eslide .xh,.eslide .xr{width:calc(14px*var(--inv,1));height:calc(14px*var(--inv,1))}.eslide .xr{right:calc(-6px*var(--inv,1));bottom:calc(-6px*var(--inv,1))}.eslide .edsel{box-shadow:0 0 0 calc(3px*var(--inv,1)) #F0A83C!important}
 .advbar{display:flex;gap:12px;align-items:center;margin-bottom:12px;font-size:14px;color:#526276}
 @media(max-width:1000px){.edbody{grid-template-columns:64px minmax(0,1fr)}.emain{grid-column:1/-1}.rail{grid-row:span 2}}
@@ -2045,8 +2045,8 @@ function extraInner(x, k, idx){
 function itemState(b, k, id){
   if (S.mode === 'edit'){ if (!isEd(k)) return ''; let c = ED.sel === id ? ' edsel' : ''; if (ED.preview && cueOrder(b).includes(id)) c += fxCls(b, id); else if (ED.flash === id) c += fxCls(b, id); return c; }
   if (S.mode !== 'narrate' || !b.voice || !NAR.active || +k !== S.i) return '';
-  const cued = cueOrder(b).includes(id); let c = '';
-  if (cued && !NAR.seenCues.has(id)) return ' hid';
+  const cued = cueOrder(b).includes(id); let c = cued ? ' cq' : '';
+  if (cued && !NAR.seenCues.has(id)) return ' hid cq';
   if (NAR.enter.has(id)) c += fxCls(b, id) + tdCls(b, id);
   if (NAR.spotOn && NAR.curCue) c += id === NAR.curCue ? ' spon' : ' spoff';
   return c;
