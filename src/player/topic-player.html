@@ -344,8 +344,37 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .tp-viewer .top{padding:8px 14px}#topicSel[hidden]{display:none}
 .tp-back{color:#C7D3E0;text-decoration:none;font-size:14px;font-weight:500}.tp-back:hover{color:#fff}
 .tp-pub{display:flex;align-items:center;gap:10px}
-#pubMsg{font-size:13px;color:#C7D3E0}#pubMsg[data-state=ok]{color:#7CC4C8}#pubMsg[data-state=draft]{color:#F0A83C}
-.tp-modmove{display:inline-flex;gap:4px}.tp-modmove button{min-width:40px;padding:0 10px}
+#pubMsg{font-size:13px;color:#B9C6D8;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}#pubMsg::before{content:"";width:7px;height:7px;border-radius:50%;background:#8DA0BA}#pubMsg[data-state=ok]::before{background:#7CC4C8}
+/* admin chrome: one row (brand · Edit/Preview · status · Publish · ⋯) + the module path */
+.tp-admin .top{flex-wrap:nowrap;padding:10px 16px;gap:14px}
+.tp-admin .top h1{font-size:17px;white-space:nowrap}
+.tp-admin .seg{padding:3px;border-radius:10px;gap:2px}.tp-admin .seg button{min-height:32px;font-size:14px;border-radius:8px}
+.tp-admin #topicSel,.tp-admin label[for=topicSel],.tp-admin #newTopic{display:none}
+.tp-more{position:relative}
+.tp-morebtn{min-height:36px;min-width:36px;padding:0 10px;font-size:18px;line-height:1}
+.tp-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:200px;background:#fff;color:#14213A;border-radius:12px;box-shadow:0 12px 32px rgba(20,33,58,.25);padding:6px;display:flex;flex-direction:column}
+.tp-menu[hidden]{display:none}
+.tp-menu button{display:block;width:100%;text-align:left;background:none;border:0;color:#14213A;min-height:36px;border-radius:8px;padding:0 10px;font-weight:500;font-size:14px}
+.tp-menu button:hover,.tp-menu button:focus-visible{background:#F1F4F8}
+.tp-menu .del{color:#B3361C}
+.tp-menu hr{border:0;border-top:1px solid #E3E8EF;margin:5px 4px}
+#tpPath{background:var(--navy);padding:0 16px 12px;overflow-x:auto}
+#tpPath ol{list-style:none;margin:0;padding:2px 0;display:flex;align-items:center}
+#tpPath li{display:flex;align-items:center;flex-shrink:0}
+#tpPath .tp-ln{width:36px;height:1.5px;background:#3D5277;margin:0 8px}
+#tpPath .tp-st{position:relative;border-radius:10px}
+#tpPath .tp-stb,#tpPath .tp-add{display:flex;align-items:center;gap:9px;min-height:36px;background:none;border:0;color:#B9C6D8;padding:0 6px;font-size:14px;font-weight:550;white-space:nowrap}
+#tpPath .tp-n{width:24px;height:24px;border-radius:50%;border:1.5px solid #5C7399;display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;flex-shrink:0}
+#tpPath .on .tp-stb{color:#fff;font-weight:650}#tpPath .on .tp-n{background:#7CC4C8;border-color:#7CC4C8;color:#0F1828}
+#tpPath .tp-stb:hover{color:#fff}
+#tpPath .tp-stm{min-height:26px;min-width:26px;padding:0;border:0;border-radius:7px;background:transparent;color:#8DA0BA;font-size:15px;line-height:1;opacity:0}
+#tpPath .tp-st:hover .tp-stm,#tpPath .tp-st.on .tp-stm,#tpPath .tp-stm:focus-visible,#tpPath .tp-stm[aria-expanded=true]{opacity:1}
+#tpPath .tp-stm:hover{background:rgba(255,255,255,.1);color:#fff}
+#tpPath .tp-add{color:#7CC4C8}#tpPath .tp-add .tp-n{border-style:dashed;border-color:#7CC4C8}
+#tpPath .tp-st[draggable=true]{cursor:grab}
+#tpPath .tp-st.dragging{opacity:.45}
+#tpPath .tp-st.drop-before{box-shadow:-3px 0 0 #7CC4C8}#tpPath .tp-st.drop-after{box-shadow:3px 0 0 #7CC4C8}
+#tpPath input.tp-rename{min-height:30px;border-radius:7px;border:1px solid #7CC4C8;background:#24365A;color:#fff;font:inherit;font-size:14px;padding:0 8px;width:220px}
 #pubBtn{min-height:40px;padding:0 16px;border-radius:10px;border:0;background:#7CC4C8;color:#0F1828;font-weight:700}#pubBtn:disabled{opacity:.6}
 </style>
 <header class="top">
@@ -1943,6 +1972,7 @@ function render(){
   if (S.mode === 'present' && !S.done && B.length) S.seen.add(S.t + ':' + S.i);
   { const want = SITE ? (MULTI ? 'm=' + (S.t + 1) + '&' : '') + 's=' + (S.i + 1) : t.id; if (location.hash.slice(1) !== want){ try { history.replaceState(null, '', '#' + want); } catch(e){} } }
   $('topicSel').innerHTML = TOPICS.map((x,j)=>`<option value="${j}"${j===S.t?' selected':''}>${MULTI ? (j+1) + '. ' : ''}${esc(x.title)}</option>`).join('');
+  if (typeof sitePathRender === 'function') sitePathRender();
   const done = B.filter((_,j)=>S.seen.has(S.t+':'+j)).length;
   $('map').innerHTML = `<p class="tt">${esc(t.area)}</p><div class="ttl">${esc(t.title)}</div><div class="prog" aria-label="Progress"><i style="width:${B.length?Math.round(done/B.length*100):0}%"></i></div>` +
     B.map((b,j)=>`<button data-go="${j}" class="${S.mode==='present'&&!S.done&&j===S.i?'on':''}${S.seen.has(S.t+':'+j)&&(S.done||j!==S.i)?' done':''}"><span class="n">${j+1}</span>${esc(b.title || b.q || SCH[b.type]?.label || b.type)}</button>`).join('');
@@ -2013,7 +2043,6 @@ document.addEventListener('click', (e) => {
   if (d.del){ const ks = d.del.split('.'); const j = +ks.pop(); getP(ks.join('.')).splice(j,1); save(); render(); return; }
   if (d.mv){ const ks = d.mv.split('.'); const j = +ks.pop(); const arr = getP(ks.join('.')); const n = j + +d.d; [arr[j],arr[n]] = [arr[n],arr[j]]; save(); render(); return; }
   if (el.id === 'nextModule'){ const play = S.mode === 'narrate'; pickTopic(S.t + 1); if (play) narPlay(); return; }
-  if (el.id === 'modUp' || el.id === 'modDown'){ const k2 = S.t + (el.id === 'modUp' ? -1 : 1); if (k2 < 0 || k2 >= TOPICS.length) return; [TOPICS[S.t], TOPICS[k2]] = [TOPICS[k2], TOPICS[S.t]]; S.t = k2; save(); render(); return; }
   if (el.id === 'restart'){ S.i = 0; S.done = false; S.ui = {}; S.rev = {}; render(); return; }
   if (el.id === 'toStudy'){ S.mode = 'study'; S.done = false; render(); return; }
   if (el.id === 'copyIO'){ const io = $('io'); navigator.clipboard?.writeText(io.value).then(()=>{$('ioMsg').textContent='Copied.';}, ()=>{ io.select(); $('ioMsg').textContent='Press Ctrl/Cmd+C to copy.'; }); return; }
@@ -2037,7 +2066,7 @@ document.addEventListener('input', (e) => {
   else if (kind === 'pipe') v = v.split('|').map(s=>s.trim());
   else if (kind === 'rows') v = v.split('\n').filter(l=>l.trim()).map(l=>l.split('|').map(s=>s.trim()));
   setP(p, v); save();
-  if (p === 'title' || p === 'area'){ $('topicSel').options[S.t].textContent = T().title; }
+  if (p === 'title' || p === 'area'){ $('topicSel').options[S.t].textContent = T().title; if (typeof sitePathRender === 'function') sitePathRender(); }
 });
 document.addEventListener('change', (e) => {
   const el = e.target;
@@ -2132,6 +2161,72 @@ async function sitePublish(){
   } catch(e){ sitePublishState(false, e.message || 'Could not publish.'); }
   btn.disabled = false;
 }
+/* Module path (video lessons, admin): click a step to open it, drag to reorder, double-click
+   (or ⋯ → Rename) to rename; ⋯ also moves and deletes. */
+function sitePathRender(){
+  const nav = document.getElementById('tpPath'); if (!nav || nav.querySelector('input.tp-rename')) return;
+  nav.innerHTML = '<ol>' + TOPICS.map((x, j) => (j ? '<li class="tp-ln" aria-hidden="true"></li>' : '') +
+    `<li class="tp-st${j === S.t ? ' on' : ''}" draggable="true" data-modi="${j}"><button class="tp-stb" data-modgo="${j}"${j === S.t ? ' aria-current="step"' : ''} title="Double-click to rename · drag to reorder"><span class="tp-n">${j + 1}</span><span class="tp-nm">${esc(x.title || 'Module ' + (j + 1))}</span></button><button class="tp-stm" data-modmenu="${j}" aria-label="Options for module ${j + 1}" aria-haspopup="menu" aria-expanded="false">⋯</button></li>`).join('') +
+    '<li class="tp-ln" aria-hidden="true"></li><li><button class="tp-add" data-modadd><span class="tp-n">+</span>Add module</button></li></ol>';
+}
+function siteMoveModule(from, to){
+  if (from === to || from < 0 || to < 0 || from >= TOPICS.length || to >= TOPICS.length) return;
+  const cur = TOPICS[S.t]; const [m] = TOPICS.splice(from, 1); TOPICS.splice(to, 0, m); S.t = TOPICS.indexOf(cur); save(); render();
+}
+function siteRenameModule(j){
+  const nm = document.querySelector('#tpPath [data-modi="' + j + '"] .tp-nm'); if (!nm) return;
+  const inp = document.createElement('input'); inp.className = 'tp-rename'; inp.value = TOPICS[j].title || ''; inp.setAttribute('aria-label', 'Module ' + (j + 1) + ' name');
+  nm.replaceWith(inp); inp.focus(); inp.select();
+  let done = false;
+  const finish = (keep) => { if (done) return; done = true; const v = inp.value.trim(); if (keep && v && v !== TOPICS[j].title){ TOPICS[j].title = v; save(); } inp.remove(); sitePathRender(); render(); };
+  inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter'){ e.preventDefault(); finish(true); } if (e.key === 'Escape'){ e.preventDefault(); finish(false); } });
+  inp.addEventListener('blur', () => finish(true));
+  inp.addEventListener('click', (e) => e.stopPropagation());
+}
+function siteDeleteModule(j){
+  const cur = TOPICS[S.t]; TOPICS.splice(j, 1); if (!TOPICS.length) TOPICS.push(siteNewTopic());
+  const k = TOPICS.indexOf(cur); save(); pickTopic(k >= 0 ? k : Math.min(j, TOPICS.length - 1));
+}
+function siteModulePath(top){
+  const nav = document.createElement('nav'); nav.id = 'tpPath'; nav.setAttribute('aria-label', 'Modules'); top.after(nav);
+  const menu = document.createElement('div'); menu.className = 'tp-menu'; menu.id = 'modMenu'; menu.setAttribute('role', 'menu'); menu.hidden = true; document.body.appendChild(menu);
+  menu.style.position = 'fixed';
+  let menuFor = -1;
+  const closeMenu = () => { menu.hidden = true; menuFor = -1; nav.querySelectorAll('.tp-stm[aria-expanded=true]').forEach(b => b.setAttribute('aria-expanded', 'false')); };
+  const openMenu = (j, btn) => {
+    menuFor = j; const last = TOPICS.length - 1;
+    menu.innerHTML = '<button data-act="rename" role="menuitem">Rename</button>' + (j > 0 ? '<button data-act="up" role="menuitem">Move earlier</button>' : '') + (j < last ? '<button data-act="down" role="menuitem">Move later</button>' : '') + '<hr><button data-act="del" class="del" role="menuitem">Delete module</button>';
+    const r = btn.getBoundingClientRect(); menu.style.left = Math.max(8, Math.min(innerWidth - 216, r.left)) + 'px'; menu.style.top = (r.bottom + 6) + 'px'; menu.style.right = 'auto';
+    menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); menu.querySelector('button').focus();
+  };
+  nav.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const go = e.target.closest('[data-modgo]'), mm = e.target.closest('[data-modmenu]');
+    if (mm){ const j = +mm.dataset.modmenu; if (menuFor === j) closeMenu(); else { closeMenu(); openMenu(j, mm); } return; }
+    closeMenu();
+    if (go){ const j = +go.dataset.modgo; if (j !== S.t) pickTopic(j); return; }
+    if (e.target.closest('[data-modadd]')) newDialog();
+  });
+  nav.addEventListener('dblclick', (e) => { const go = e.target.closest('[data-modgo]'); if (go){ e.preventDefault(); siteRenameModule(+go.dataset.modgo); } });
+  menu.addEventListener('click', (e) => {
+    e.stopPropagation(); const b = e.target.closest('[data-act]'); if (!b) return; const j = menuFor; const act = b.dataset.act;
+    if (act === 'del' && !b.dataset.sure){ b.dataset.sure = '1'; b.textContent = 'Press again to delete'; return; }
+    closeMenu();
+    if (act === 'rename') siteRenameModule(j); else if (act === 'up') siteMoveModule(j, j - 1); else if (act === 'down') siteMoveModule(j, j + 1); else if (act === 'del') siteDeleteModule(j);
+  });
+  menu.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape'){ const j = menuFor; closeMenu(); nav.querySelector('[data-modmenu="' + j + '"]')?.focus(); } });
+  document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) closeMenu(); });
+  addEventListener('resize', closeMenu); nav.addEventListener('scroll', closeMenu);
+  // drag to reorder
+  let dragFrom = -1;
+  const clearDrop = () => nav.querySelectorAll('.drop-before,.drop-after').forEach(x => x.classList.remove('drop-before', 'drop-after'));
+  nav.addEventListener('dragstart', (e) => { const li = e.target.closest('.tp-st[data-modi]'); if (!li || nav.querySelector('input.tp-rename')){ e.preventDefault(); return; } dragFrom = +li.dataset.modi; li.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', String(dragFrom)); } catch(x){} closeMenu(); });
+  nav.addEventListener('dragover', (e) => { if (dragFrom < 0) return; const li = e.target.closest('.tp-st[data-modi]'); if (!li) return; e.preventDefault(); clearDrop(); const r = li.getBoundingClientRect(); li.classList.add(e.clientX < r.left + r.width / 2 ? 'drop-before' : 'drop-after'); });
+  nav.addEventListener('dragleave', (e) => { if (!nav.contains(e.relatedTarget)) clearDrop(); });
+  nav.addEventListener('drop', (e) => { if (dragFrom < 0) return; e.preventDefault(); const li = e.target.closest('.tp-st[data-modi]'); if (!li){ clearDrop(); return; } const b = +li.dataset.modi; let to = b + (li.classList.contains('drop-after') ? 1 : 0); if (dragFrom < to) to--; const from = dragFrom; dragFrom = -1; clearDrop(); siteMoveModule(from, to); });
+  nav.addEventListener('dragend', () => { dragFrom = -1; clearDrop(); nav.querySelectorAll('.dragging').forEach(x => x.classList.remove('dragging')); });
+  sitePathRender();
+}
 if (SITE && SITE.viewer){
   document.body.classList.add('tp-viewer');
   $('newTopic')?.remove();
@@ -2143,7 +2238,7 @@ if (SITE && SITE.viewer){
   const h1 = top.querySelector('h1'); h1.innerHTML = 'PM&amp;R <span>' + (SITE.noun === 'lecture' ? 'Lecture' : 'Lesson') + ' editor</span>';
   if (SITE.backUrl){ const a = document.createElement('a'); a.href = SITE.backUrl; a.className = 'tp-back'; a.textContent = '← Back to the course'; top.prepend(a); }
   const box = document.createElement('div'); box.className = 'tp-pub';
-  box.innerHTML = '<span id="pubMsg" role="status" aria-live="polite"></span><button id="pubBtn" class="btn-p">Publish to ' + (SITE.noun || 'lesson') + '</button><button id="dropDraft" class="ghost" title="Throw away the changes in this browser and reload the published version">Discard draft</button>';
+  box.innerHTML = '<span id="pubMsg" role="status" aria-live="polite"></span><button id="pubBtn" class="btn-p">Publish</button><button id="dropDraft" class="ghost" title="Throw away the changes in this browser and reload the published version">Discard draft</button>';
   top.appendChild(box);
   $('pubBtn').onclick = sitePublish;
   $('dropDraft').onclick = (e) => { const el = e.currentTarget; if (!el.dataset.sure){ el.dataset.sure = '1'; el.textContent = 'Press again to discard'; return; } try { localStorage.removeItem(KEY); } catch(x){} location.reload(); };
@@ -2155,13 +2250,16 @@ if (SITE && SITE.viewer){
   const pv = document.querySelector('[data-mode="narrate"]'); if (pv) pv.textContent = 'Preview';
   const edBtn = document.querySelector('[data-mode="edit"]'); if (edBtn && pv) edBtn.after(pv);
   S.mode = 'edit';
-  if (MULTI){
-    document.querySelector('label[for="topicSel"]').textContent = 'Module';
-    $('newTopic').textContent = '+ New module';
-    const mv = document.createElement('span'); mv.className = 'tp-modmove';
-    mv.innerHTML = '<button class="ghost" id="modUp" aria-label="Move this module earlier" title="Move this module earlier">↑</button><button class="ghost" id="modDown" aria-label="Move this module later" title="Move this module later">↓</button>';
-    $('newTopic').before(mv);
-  }
+  // One row: brand · Edit/Preview · status · Publish · ⋯ (Discard draft, Full screen).
+  document.body.classList.add('tp-admin');
+  const segEl = top.querySelector('.seg'); segEl.after(box);
+  const more = document.createElement('div'); more.className = 'tp-more';
+  more.innerHTML = '<button class="ghost tp-morebtn" id="moreBtn" aria-label="More actions" aria-haspopup="menu" aria-expanded="false">⋯</button><div class="tp-menu" id="moreMenu" role="menu" hidden></div>';
+  box.appendChild(more);
+  const menuEl = $('moreMenu'); menuEl.append($('fs'), $('dropDraft'));
+  $('moreBtn').onclick = (e) => { e.stopPropagation(); const open = menuEl.hidden; menuEl.hidden = !open; $('moreBtn').setAttribute('aria-expanded', String(open)); };
+  document.addEventListener('click', (e) => { if (!more.contains(e.target)){ menuEl.hidden = true; $('moreBtn').setAttribute('aria-expanded', 'false'); } });
+  if (MULTI) siteModulePath(top);
 }
 if (SITE && SITE.viewer && window.parent !== window) { let lastH = 0; const siteReportHeight = () => { const h = Math.ceil(document.body.getBoundingClientRect().height); if (h !== lastH) { lastH = h; window.parent.postMessage({ type: 'tp-height', lessonId: SITE.lessonId, height: h }, location.origin); } }; new ResizeObserver(siteReportHeight).observe(document.body); addEventListener('load', siteReportHeight); addEventListener('message', (e) => { if (e.origin !== location.origin || !e.data) return; if (e.data.type === 'tp-measure') { lastH = 0; siteReportHeight(); siteModuleSent = {}; render(); } if (e.data.type === 'tp-goto' && MULTI){ const k3 = +e.data.index; if (k3 >= 0 && k3 < TOPICS.length && k3 !== S.t){ const play = NAR.playing; pickTopic(k3); if (play) narPlay(); } } }); try { window.parent.addEventListener('resize', () => fitFrames()); } catch (e) {} }
 fromHash(); render();
