@@ -21,9 +21,9 @@ async function playerHtml(): Promise<string> {
 }
 
 export type PlayerSiteConfig =
-  | { viewer: true; lessonId: string; topic: unknown }
+  | { viewer: true; lessonId: string; topic: unknown; topicTitle?: string }
   // Video lessons: an ordered list of modules, each one Topic Player topic.
-  | { viewer: true; lessonId: string; modules: unknown[] }
+  | { viewer: true; lessonId: string; modules: unknown[]; topicTitle?: string }
   | {
       admin: true;
       lessonId: string;

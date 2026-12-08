@@ -9,5 +9,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const role = await sessionRole();
   const page = await getLecturePage(slug, role === "editor" || role === "admin");
   if (!page?.modules) return new Response("Not found", { status: 404 });
-  return renderPlayer({ viewer: true, lessonId: slug, modules: page.modules }, `${page.name} · Video lesson`);
+  return renderPlayer({ viewer: true, lessonId: slug, modules: page.modules, topicTitle: page.name }, `${page.name} · Video lesson`);
 }

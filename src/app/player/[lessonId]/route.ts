@@ -11,5 +11,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ les
   const role = await sessionRole();
   const lesson = await getLessonPlayerTopic(lessonId, role === "editor" || role === "admin");
   if (!lesson?.topic) return new Response("Not found", { status: 404 });
-  return renderPlayer({ viewer: true, lessonId, topic: lesson.topic }, lesson.title);
+  return renderPlayer({ viewer: true, lessonId, topic: lesson.topic, topicTitle: lesson.title }, lesson.title);
 }

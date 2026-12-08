@@ -468,6 +468,95 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 .hook{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
 .hook .story{font-size:18px;line-height:1.6;margin:0}.hook .think{background:var(--navy);color:#fff;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}.hook .think b{color:#9ED3D6}
 .note{font-size:17px;line-height:1.65;white-space:pre-line;max-width:72ch;margin:0}
+
+/* ===== PM&R Explained slide template (from the PowerPoint template) =====
+   Applies to every slide frame: edit canvas, thumbnails, preview and the site viewer. */
+.frame>.blk{--tn:#14284A;--tn2:#1F3A63;--ti:#27344A;--tt:#0B7A83;--tc:#0E9AA6;--tl:#7FCBD1;--tb:#E2F3F4;--tln:#DDE2E9;--tln2:#E4E7EC;--tm:#5F6979;--tf:#A3ADBB;--ta:#C2710A;--tab:#FEF6E7;--tai:#8A4A05;
+  color-scheme:light;background:#EAEEF3;border:0;border-radius:0;box-shadow:none;padding:118px 92px 84px;color:var(--ti);font-family:Roboto,system-ui,sans-serif;font-size:17px}
+.frame>.blk .fitc{gap:18px;position:relative}
+.frame>.blk h2,.frame>.blk h3,.frame>.blk .q,.frame>.blk .fc .f,.frame>.blk .cd .ic,.frame>.blk .lg .g{font-family:Roboto,system-ui,sans-serif}
+.tpl{position:absolute;inset:0;pointer-events:none}
+.tpl-stack{position:absolute;inset:47px 89px 40px;background:#D4DBE6;border-radius:14px}
+.tpl-card{position:absolute;inset:37px 56px 52px;background:#fff;border-radius:14px;box-shadow:0 5px 16px rgba(20,40,74,.10)}
+.tpl-hd{position:absolute;left:56px;right:56px;top:37px;height:56px;background:var(--tn);border-radius:14px 14px 0 0;display:flex;align-items:center;padding:0 28px 0 110px;overflow:hidden}
+.tpl-n{position:absolute;left:16px;top:-7px;font:700 61px/1 Roboto,sans-serif;color:var(--tn2);letter-spacing:-.02em}
+.tpl-ttl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tpl-ttl small{font:700 10px Roboto,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--tl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpl-ttl b{font:700 18px Roboto,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpl-br{margin-left:auto;padding-left:20px;font:700 19px Roboto,sans-serif;color:#fff;white-space:nowrap}.tpl-br em{font-style:normal;color:var(--tl);margin-left:4px}
+.tpl-pg{position:absolute;right:84px;bottom:66px;font:400 11px Roboto,sans-serif;color:var(--tf)}
+.frame>.blk .kind{display:none}
+.frame>.blk h2{font-size:24px!important;font-weight:700;color:var(--tt);border-left:3.5px solid var(--tc);padding-left:11px;line-height:1.15}
+.frame>.blk .lead{font-size:16px;color:var(--tm)}
+.frame>.blk strong{color:var(--tn)}
+/* highlight boxes: shared label style */
+.frame>.blk .hbk,.frame>.blk .think>b,.frame>.blk .idea>b{display:flex;align-items:center;gap:10px;font:700 13px Roboto,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.frame>.blk .hbk::before,.frame>.blk .think>b::before,.frame>.blk .idea>b::before{content:"";width:26px;height:26px;border-radius:50%;flex-shrink:0;background:center/14px no-repeat}
+/* case */
+.frame>.blk .hook{display:flex;flex-direction:column;gap:14px}
+.frame>.blk .hook .story{background:var(--tab);border-radius:9px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.frame>.blk .hook .story .hbk{color:var(--tai)}.frame>.blk .hook .story .hbk::before{background-color:#FBE3BC;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C2710A' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'/%3E%3C/svg%3E")}
+.frame>.blk .hook .story p{font-size:17px;line-height:1.55;font-style:italic;margin:0}
+.frame>.blk .hook .think{background:#fff;color:var(--ti);border:1.5px solid var(--tt);border-radius:9px;padding:16px 20px;gap:8px}
+.frame>.blk .hook .think>b{color:var(--tt)}.frame>.blk .think>b::before{background-color:var(--tb);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B7A83' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M9.1 9a3 3 0 1 1 4.2 2.8c-.8.4-1.3 1.1-1.3 2v.4M12 18h.01'/%3E%3C/svg%3E")}
+.frame>.blk .hook .think span{font-size:17px}
+/* key idea */
+.frame>.blk .idea{background:#fff;border:1.5px solid var(--tt);border-radius:9px;padding:16px 20px;font-size:17px;line-height:1.5;display:flex;flex-direction:column;gap:8px}
+.frame>.blk .idea>b{color:var(--tt)}.frame>.blk .idea>b::before{background-color:var(--tb);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B7A83' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+.frame>.blk .cards{gap:14px}
+.frame>.blk .cd{background:#fff;border:1px solid var(--tln);border-radius:9px;padding:16px;gap:7px}
+.frame>.blk .cd .ic{width:32px;height:32px;border-radius:50%;background:var(--tb);color:var(--tt);display:grid;place-items:center;font-size:16px;line-height:1}
+.frame>.blk .cd h3{font-size:16.5px;color:var(--tn)}.frame>.blk .cd p{font-size:14.5px;color:var(--tm);line-height:1.45}
+/* compare */
+.frame>.blk table{font-size:15px;font-variant-numeric:tabular-nums}
+.frame>.blk th{background:var(--tn);color:#fff;font:700 12px Roboto,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:11px 12px;border:0}
+.frame>.blk td{padding:11px 12px;border:1px solid var(--tln2)}.frame>.blk td:first-child{font-weight:700;color:var(--tn)}
+/* pathway: connected steps, the last one navy */
+.frame>.blk .path{flex-direction:column;flex-wrap:nowrap;gap:10px;position:relative}
+.frame>.blk .path::before{content:"";position:absolute;left:25px;top:20px;bottom:20px;width:1.5px;background:var(--tl)}
+.frame>.blk .st{flex:none;flex-direction:row;align-items:baseline;gap:12px;background:#fff;border:1px solid var(--tln);border-radius:8px;padding:11px 14px}
+.frame>.blk .st .n{width:24px;height:24px;border-radius:50%;background:var(--tt);color:#fff;font-size:12.5px;flex-shrink:0;align-self:center}
+.frame>.blk .st h3{font-size:16px;color:var(--tn);flex-shrink:0}.frame>.blk .st p{font-size:14.5px;color:var(--tm)}
+.frame>.blk .st:last-child{background:var(--tn);border-color:var(--tn)}.frame>.blk .st:last-child h3{color:#fff}.frame>.blk .st:last-child p{color:var(--tl)}.frame>.blk .st:last-child .n{background:var(--tc)}
+.frame>.blk .br>div{border-radius:9px;padding:14px 16px}.frame>.blk .br h3{font-size:16px}.frame>.blk .br p{font-size:14.5px}
+.frame>.blk .t0{background:var(--tb);color:var(--tn)}.frame>.blk .t1{background:var(--tab);color:var(--tai)}.frame>.blk .t2{background:var(--tn);color:#fff}
+/* grades */
+.frame>.blk .lad{gap:10px}
+.frame>.blk .lg{background:#fff;border:1px solid var(--tln);border-radius:9px}
+.frame>.blk .lg .g{font-size:30px;color:var(--tn)}.frame>.blk .lg .nm{font-size:14px;color:var(--tn)}
+.frame>.blk .lg .bar{background:var(--tln2);height:6px}.frame>.blk .lg .bar i{background:var(--tc)}
+.frame>.blk .lg .bd{font-size:13.5px;color:var(--tm)}.frame>.blk .lg .ft{font:700 11px Roboto,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+/* quick check: navy question, lettered options, answer box */
+.frame>.blk .q{background:var(--tn);color:#fff;border-radius:9px;padding:16px 20px;font-size:20px!important;font-weight:700;line-height:1.3}
+.frame>.blk .q::before{content:"Question";display:block;font:700 11px Roboto,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--tl);margin-bottom:6px}
+.frame>.blk .opts{grid-template-columns:1fr;gap:9px;counter-reset:opt}
+.frame>.blk .opts button{counter-increment:opt;display:flex;align-items:center;gap:12px;min-height:0;padding:11px 14px;background:#fff;border:1px solid var(--tln);border-radius:8px;font-size:15.5px;color:var(--ti)}
+.frame>.blk .opts button::before{content:counter(opt,upper-alpha);width:24px;height:24px;border-radius:50%;background:#F1F4F7;color:var(--tm);display:grid;place-items:center;font:700 12px Roboto,sans-serif;flex-shrink:0}
+.frame>.blk .opts .ok{background:var(--tb);border:1.5px solid var(--tt);color:var(--tn)}.frame>.blk .opts .ok::before{content:"✓";background:var(--tt);color:#fff}
+.frame>.blk .opts .no{background:#FDECEA;border:1.5px solid #E5A79E;color:#6B1C10}.frame>.blk .opts .no::before{content:"✕";background:#C8483A;color:#fff}
+.frame>.blk .fb{background:var(--tb);border-radius:9px;padding:14px 18px;font-size:15.5px}
+.frame>.blk .fb::before{content:"Answer";display:block;font:700 11px Roboto,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--tt);margin-bottom:5px}
+/* recap */
+.frame>.blk .flip{gap:12px}
+.frame>.blk .fc{min-height:130px;background:#fff;border:1px solid var(--tln);border-radius:9px;padding:16px}
+.frame>.blk .fc .f{font-size:17px;color:var(--tn);font-weight:700}.frame>.blk .fc .s{font:700 11px Roboto,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--tt)}
+.frame>.blk .fc.open{background:var(--tb);border-color:var(--tb)}.frame>.blk .fc.open .f{font-weight:400;font-size:15.5px;color:var(--ti);line-height:1.45}
+/* text */
+.frame>.blk .note{font-size:17px;line-height:1.6;color:var(--ti)}
+/* explore */
+.frame>.blk .pic{border-color:var(--tln);border-radius:9px;background:#fff}
+.frame>.blk .det{background:var(--tn);border-radius:9px}.frame>.blk .det h3{font-size:22px}.frame>.blk .det .rs b{color:var(--tl)}
+/* sources */
+.frame>.blk .refs{margin:0;padding-left:20px;columns:2;column-gap:36px;font-size:13.5px;line-height:1.5;color:var(--ti)}.frame>.blk .refs li{break-inside:avoid;margin-bottom:8px}
+/* module start: full navy title card */
+.frame>.blk:has(.sec){background:var(--tn);padding:0 112px}
+.frame>.blk:has(.sec) .fitc{height:100%;justify-content:center}
+.tpl-dark .tpl-big{position:absolute;right:80px;top:50%;transform:translateY(-50%);font:700 340px/1 Roboto,sans-serif;color:#1A3358}
+.frame>.blk .sec{position:relative;display:flex;flex-direction:column;gap:14px}
+.frame>.blk .sec small{font:700 13px Roboto,sans-serif;letter-spacing:.2em;color:var(--tl)}
+.frame>.blk .sec h2{font-size:52px!important;color:#fff;border:0;padding:0;line-height:1.08;max-width:760px}
+.frame>.blk .sec ul{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-direction:column;gap:7px}.frame>.blk .sec li{color:#C9D4E2;font-size:17px}.frame>.blk .sec li b{color:var(--tl);margin-right:10px}
+.frame>.blk .sec-rule{display:block;width:70px;height:3px;background:var(--tc);margin-top:24px}
 .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .sum div{border-radius:14px;padding:18px;background:var(--bg);border:1px solid var(--line)}.sum b{display:block;font-family:Barlow,sans-serif;font-size:44px;line-height:1;color:var(--teal)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -656,7 +745,9 @@ const SCH = {
   compare:{label:'Compare', hint:'Side-by-side table', f:[['title','Title'],['cols','Column headings, separated by |','pipe'],['rows','Rows: one per line, cells separated by |','rows']], d:{title:'Compare',cols:['Item','Feature','Note'],rows:[['','','']]}},
   check:{label:'Quick check', hint:'Multiple-choice question', f:[['q','Question','area'],['options','Options, one per line','lines'],['answer','Correct option','ans'],['explain','Explanation','area']], d:{q:'',options:['Option A','Option B','Option C'],answer:0,explain:''}},
   recap:{label:'Recap', hint:'Flip cards to self-test', f:[['title','Title'],['cards','Cards','list',[['front','Question'],['back','Answer','area']],{front:'',back:''}]], d:{title:'Test yourself',cards:[{front:'',back:''}]}},
-  note:{label:'Text', hint:'Short free text', f:[['title','Title'],['body','Text','area']], d:{title:'Note',body:''}}
+  note:{label:'Text', hint:'Short free text', f:[['title','Title'],['body','Text','area']], d:{title:'Note',body:''}},
+  section:{label:'Module start', hint:'Navy title card that opens a module', f:[['title','Title'],['items','What it covers, one per line','lines']], d:{title:'Module title',items:[]}},
+  sources:{label:'Sources', hint:'References, one per line', f:[['title','Title'],['refs','References, one per line','lines']], d:{title:'Sources',refs:[]}}
 };
 // Every default block carries its own type, so clone(SCH.x.d) is a ready slide.
 for (const k in SCH) SCH[k].d = { type:k, ...SCH[k].d };
@@ -788,14 +879,26 @@ function picHTML(b, k, sel, edit){
   return `<div class="pic${b.svg==='ac'?' svg':''}${edit?' edpic':''}" ${edit?`data-edpic="${k}"`:''}>${inner}${over}${spots}</div>`;
 }
 
-function blockHTML(b, k){ return `<div class="fitc">${blockCore(b, k)}</div>` + extrasHTML(b, k); }
+/* PM&R Explained template frame (design/video-slides-template.html): grey canvas,
+   white card with a navy header (faded module number, topic, module title, brand)
+   and a page number. Drawn outside .fitc so text fitting never shrinks it. */
+const tplNum = () => String((S.t || 0) + 1).padStart(2, '0');
+const tplTopic = () => (SITE && (SITE.title || SITE.topicTitle)) || T()?.area || '';
+function tplChrome(b, k){
+  const t = T(), n = (t?.blocks || []).length;
+  if (b.type === 'section') return `<div class="tpl tpl-dark" aria-hidden="true"><span class="tpl-big">${(S.t || 0) + 1}</span></div>`;
+  return `<div class="tpl" aria-hidden="true"><i class="tpl-stack"></i><i class="tpl-card"></i><div class="tpl-hd"><span class="tpl-n">${tplNum()}</span><div class="tpl-ttl"><small>${esc(tplTopic())}</small><b>${esc(t?.title || '')}</b></div><span class="tpl-br">PM&amp;R<em>Explained</em></span></div>${k != null && n ? `<span class="tpl-pg">${+k + 1} / ${n}</span>` : ''}</div>`;
+}
+function blockHTML(b, k){ return tplChrome(b, k) + `<div class="fitc">${blockCore(b, k)}</div>` + extrasHTML(b, k); }
 function blockCore(b, k){
   const X = (pid, cls) => ` class="${cls}${partSt(b, k, 'p-'+pid)}" data-item="p-${pid}"`; const PN = (pid) => pin(k, 'p-'+pid);
-  const head = (t) => `<div class="kind">${esc(SCH[b.type]?.label || b.type)}</div>${t ? `<h2${X('title','')}>${PN('title')}${E(k,'title',t)}</h2>` : ''}`;
+  const head = (t) => `<div class="kind">${esc(SCH[b.type]?.label || b.type)}</div>${t ? `<h2${X('title','')}>${PN('title')}${E(k,'title',t)}</h2>` : `<h2 class="tpl-auto">${esc(SCH[b.type]?.label || '')}</h2>`}`;
   const u = S.ui[k] || {};
   switch(b.type){
-  case 'hook': return head(b.title) + `<div class="hook"><p${X('story','story')}>${PN('story')}${E(k,'story',b.story)}</p><div${X('think','think')}>${PN('think')}<b>Think first</b><span>${E(k,'think',b.think)}</span></div></div>`;
-  case 'concept': return head(b.title) + `<div${X('idea','idea')}>${PN('idea')}<b>The central idea · </b>${E(k,'idea',b.idea)}</div><div class="cards">${(b.cards||[]).map((c,j)=>`<div class="cd${rc(k,j)}" data-item="i${j}">${pin(k,'i'+j)}<span class="ic" aria-hidden="true">${esc(c.icon)}</span><h3>${E(k,`cards.${j}.title`,c.title)}</h3><p>${E(k,`cards.${j}.text`,c.text)}</p></div>`).join('')}</div>`;
+  case 'hook': return head(b.title) + `<div class="hook"><div${X('story','story')}>${PN('story')}<b class="hbk">Clinical vignette</b><p>${E(k,'story',b.story)}</p></div><div${X('think','think')}>${PN('think')}<b>Think first</b><span>${E(k,'think',b.think)}</span></div></div>`;
+  case 'section': return `<div class="sec"><small>${MULTI ? 'MODULE ' + ((S.t || 0) + 1) : esc(tplTopic()).toUpperCase()}</small><h2${X('title','')}>${PN('title')}${E(k,'title',b.title)}</h2>${(b.items||[]).length ? `<ul>${b.items.map((x,j) => `<li><b>${(S.t || 0) + 1}.${j + 1}</b>${esc(x)}</li>`).join('')}</ul>` : ''}<i class="sec-rule"></i></div>`;
+  case 'sources': return head(b.title || 'Sources') + `<ol class="refs">${(b.refs||[]).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
+  case 'concept': return head(b.title) + `<div${X('idea','idea')}>${PN('idea')}<b>The central idea</b> ${E(k,'idea',b.idea)}</div><div class="cards">${(b.cards||[]).map((c,j)=>`<div class="cd${rc(k,j)}" data-item="i${j}">${pin(k,'i'+j)}<span class="ic" aria-hidden="true">${esc(c.icon)}</span><h3>${E(k,`cards.${j}.title`,c.title)}</h3><p>${E(k,`cards.${j}.text`,c.text)}</p></div>`).join('')}</div>`;
   case 'hotspot': { const sel = (S.mode === 'narrate' && NAR.active && +k === S.i) ? NAR.spot : (u.sel ?? 0), s = (b.spots||[])[sel];
     return head(b.title) + `<p class="lead">Tap a numbered point.</p><div class="hs"><div${X('pic','hspic')}>${PN('pic')}${picHTML(b,k,sel,false)}</div>${s?`<div${X('det','det')}>${PN('det')}<h3>${E(k,`spots.${sel}.title`,s.title)}</h3><p>${E(k,`spots.${sel}.text`,s.text)}</p>${s.key||s.value?`<div class="rs"><b>${esc(s.key)} </b>${esc(s.value)}</div>`:''}</div>`:''}</div>`; }
   case 'ladder': return head(b.title) + `<div class="lad">${(b.levels||[]).map((l,j)=>`<div class="lg${rc(k,j)}" data-item="i${j}">${pin(k,'i'+j)}<div class="hd"><div class="g">${E(k,`levels.${j}.g`,l.g)}</div><div class="nm">${E(k,`levels.${j}.name`,l.name)}</div></div><div class="bar" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,Number(l.fill)||0))}%"></i></div><div class="bd">${E(k,`levels.${j}.text`,l.text)}</div>${l.tx?`<div class="ft ${tierCls(l.tier)}">${E(k,`levels.${j}.tx`,l.tx)}</div>`:''}</div>`).join('')}</div>`;
@@ -837,6 +940,8 @@ function autoMeta(b){
     case 'check': H(b.q); H('Choose your answer.'); break;
     case 'recap': H(T); H('Try to answer each card before you flip it.'); break;
     case 'note': H(T); H(b.body); break;
+    case 'section': H(T); (b.items||[]).forEach(x => H(/[.!?]$/.test(x) ? x : x + '.')); break;
+    case 'sources': H('Sources for this module are on screen.'); break;
   }
   return m.length ? m : [{t: b.title || 'Next slide.', it:-1}];
 }
