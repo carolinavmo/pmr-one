@@ -1117,6 +1117,7 @@ body.edmode{background:#E9EEF3}
 .ted{outline:none;border-radius:4px;cursor:text}.ted:hover{box-shadow:0 0 0 1px #9FB0C4}.ted:focus{box-shadow:0 0 0 2px #2A6F75;background:rgba(124,196,200,.12)}
 .edsel{box-shadow:0 0 0 3px #F0A83C!important}
 .pin{position:absolute;right:-11px;top:-11px;width:26px;height:26px;border-radius:13px;background:#1B2A47;color:#fff;border:2px solid #fff;font:800 12px Inter,sans-serif;display:flex;align-items:center;justify-content:center;z-index:4;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.pin{translate:var(--pdx,0) var(--pdy,0)}.pin[data-pin]{cursor:grab;touch-action:none}.pin.pdrag{cursor:grabbing;z-index:9}
 .pin.on{background:#F0A83C;color:#1B2A47}.pin.none{background:#fff;color:#526276;border:2px dashed #9FB0C4}.pin.abs{right:auto;transform:translate(-50%,-50%)}
 .xl{position:absolute;inset:0;pointer-events:none;z-index:3}
 .drawov{position:absolute;inset:0;z-index:300;cursor:crosshair;touch-action:none;background:rgba(14,154,166,.05);outline:3px dashed rgba(14,154,166,.7);outline-offset:-3px;border-radius:inherit}
@@ -2074,13 +2075,15 @@ function itemState(b, k, id){
   if (NAR.spotOn && NAR.curCue) c += id === NAR.curCue ? ' spon' : ' spoff';
   return c;
 }
-function pin(k, id){ if (!isEd(k)) return ''; const b = T().blocks[k]; const n = pinNo(b, id); return `<span class="pin${ED.sel === id ? ' on' : ''}${n ? '' : ' none'}${String(id).startsWith('p-') ? ' part' : ''}" style="--lc:${labelOf(n)}" title="${n ? 'Appears at cue ' + n : 'Not in the script yet: shows from the start'}">${n || '+'}</span>`; }
+/* Cue badges can be dragged out of the way; b.pinp[id] = [dx, dy] in slide pixels from the badge's usual corner. Double-click a badge to put it back. */
+const pinOff = (b, id) => { const o = (b.pinp || {})[id]; return o ? `;--pdx:${+o[0] || 0}px;--pdy:${+o[1] || 0}px` : ''; };
+function pin(k, id){ if (!isEd(k)) return ''; const b = T().blocks[k]; const n = pinNo(b, id); return `<span class="pin${ED.sel === id ? ' on' : ''}${n ? '' : ' none'}${String(id).startsWith('p-') ? ' part' : ''}" data-pin="${esc(id)}" style="--lc:${labelOf(n)}${pinOff(b, id)}" title="${n ? 'Appears at cue ' + n : 'Not in the script yet: shows from the start'}. Drag to move this badge, double-click to put it back.">${n || '+'}</span>`; }
 function extrasHTML(b, k){
   const xs = b.extras || []; if (!xs.length) return '';
   const ed = isEd(k);
   return `<div class="xl" data-layer="${k}">${xs.map((x, idx) => {
     const st = itemState(b, k, x.id);
-    if (x.kind === 'arrow') return `<svg class="xa${st}" data-x="${x.id}" data-a="${[x.x1,x.y1,x.x2,x.y2].join(',')}" data-style="${esc(x.style||'straight')}" data-color="${esc((COL[x.color]||COL.navy)[0])}" data-w="${Number(x.w)||3}" aria-hidden="true"></svg>${ed ? `<span class="xh${ED.sel === x.id ? ' on' : ''}" data-xh="${x.id}:1" style="left:${x.x1}%;top:${x.y1}%"></span><span class="xh${ED.sel === x.id ? ' on' : ''}" data-xh="${x.id}:2" style="left:${x.x2}%;top:${x.y2}%"></span><span class="pin abs${ED.sel === x.id ? ' on' : ''}${pinNo(b,x.id) ? '' : ' none'}" style="--lc:${labelOf(pinNo(b,x.id))};left:${(x.x1+x.x2)/2}%;top:${(x.y1+x.y2)/2}%">${pinNo(b,x.id) || '+'}</span>` : ''}`;
+    if (x.kind === 'arrow') return `<svg class="xa${st}" data-x="${x.id}" data-a="${[x.x1,x.y1,x.x2,x.y2].join(',')}" data-style="${esc(x.style||'straight')}" data-color="${esc((COL[x.color]||COL.navy)[0])}" data-w="${Number(x.w)||3}" aria-hidden="true"></svg>${ed ? `<span class="xh${ED.sel === x.id ? ' on' : ''}" data-xh="${x.id}:1" style="left:${x.x1}%;top:${x.y1}%"></span><span class="xh${ED.sel === x.id ? ' on' : ''}" data-xh="${x.id}:2" style="left:${x.x2}%;top:${x.y2}%"></span><span class="pin abs${ED.sel === x.id ? ' on' : ''}${pinNo(b,x.id) ? '' : ' none'}" data-pin="${esc(x.id)}" style="--lc:${labelOf(pinNo(b,x.id))};left:${(x.x1+x.x2)/2}%;top:${(x.y1+x.y2)/2}%${pinOff(b, x.id)}">${pinNo(b,x.id) || '+'}</span>` : ''}`;
     return `<div class="xe xk-${x.kind}${st}" data-x="${x.id}" style="left:${x.x}%;top:${x.y}%;width:${x.w}%;height:${x.h}%${x.op != null && +x.op < 100 ? `;opacity:${Math.max(0, +x.op) / 100}` : ''}">${extraInner(x, k, idx)}${ed ? `${pin(k, x.id)}<span class="xr" data-xr="${x.id}" aria-hidden="true"></span>` : ''}</div>`;
   }).join('')}</div>`;
 }
@@ -3004,6 +3007,18 @@ function mselDelete(){ const b = curB(); pushHist(); const ids = ED.msel.slice()
 function mselNudge(dx, dy){ const b = curB(); pushHist(); const parts = ED.msel.filter(i => !(b.extras || []).some(x => x.id === i)); if (parts.some(i => !b.pos || !b.pos[i])) freeze(b);
   ED.msel.forEach(i => { const x = (b.extras || []).find(z => z.id === i); if (x){ if (x.kind === 'arrow'){ x.x1 += dx*.25; x.x2 += dx*.25; x.y1 += dy*.4; x.y2 += dy*.4; } else { x.x = Math.max(0, Math.min(100 - x.w, x.x + dx * 0.25)); x.y = Math.max(0, Math.min(100 - x.h, x.y + dy * 0.4)); } } else if (b.pos && b.pos[i]){ b.pos[i].x += dx; b.pos[i].y += dy; } });
   save(); edRefreshSlide(); }
+function pinDrag(e, pe){
+  e.preventDefault(); e.stopPropagation(); const b = curB(); const id = pe.dataset.pin; if (!b) return;
+  const cs = getComputedStyle(pe); const k = pe.getBoundingClientRect().width / (parseFloat(cs.width) || 1) || 1;
+  const o = (b.pinp || {})[id] || [0, 0]; const sx = e.clientX, sy = e.clientY; let moved = false, nx = o[0], ny = o[1];
+  const mv = (ev) => { const dx = (ev.clientX - sx) / k, dy = (ev.clientY - sy) / k; if (!moved && Math.hypot(dx, dy) * k < 3) return; moved = true; pe.classList.add('pdrag');
+    nx = Math.round(o[0] + dx); ny = Math.round(o[1] + dy); pe.style.setProperty('--pdx', nx + 'px'); pe.style.setProperty('--pdy', ny + 'px'); };
+  const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); pe.classList.remove('pdrag');
+    if (moved){ pushHist(); b.pinp = b.pinp || {}; b.pinp[id] = [nx, ny]; save(); edRefreshSlide(); return; }
+    if (ED.sel !== id){ ED.sel = id; ED.menu = ''; selectQuiet(id); } };
+  document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up);
+}
+document.addEventListener('dblclick', (e) => { const pe = e.target.closest && e.target.closest('#edSlide .pin[data-pin]'); if (!pe) return; const b = curB(); if (!b || !b.pinp || !b.pinp[pe.dataset.pin]) return; e.preventDefault(); e.stopPropagation(); pushHist(); delete b.pinp[pe.dataset.pin]; if (!Object.keys(b.pinp).length) delete b.pinp; save(); edRefreshSlide(); }, true);
 function edPointerDown(e){
   if (S.mode !== 'edit' || ED.advanced) return;
   const slide = e.target.closest('#edSlide'); if (!slide) return;
@@ -3011,6 +3026,7 @@ function edPointerDown(e){
   if (ED.picking){ e.preventDefault(); const t = e.target.closest('[data-spot],[data-item],.xe[data-x]') || e.target.closest('.hit'); let id = null;
     if (t){ id = t.dataset.item || t.dataset.x || (t.dataset.spot != null ? 'i' + t.dataset.spot : null); }
     if (id) placeCue(id); else flash('Click inside a part of the slide: the title, a text box, a card, a step or an item you added.'); return; }
+  { const pe = e.target.closest('.pin[data-pin]'); if (pe && !e.shiftKey && !e.ctrlKey && !e.metaKey){ pinDrag(e, pe); return; } }
   if (multiPointer(e, slide)) return;
   const b = curB(); const blkEl = slide.querySelector('.edblk'); if (!blkEl) return; const Lr = blkEl.getBoundingClientRect();
   const pct = (ev) => [ (ev.clientX - Lr.left) / Lr.width * 100, (ev.clientY - Lr.top) / Lr.height * 100 ];
