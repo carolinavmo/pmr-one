@@ -667,6 +667,11 @@ body.edmode{background:#E9EEF3}
 .sn{font-size:12px;color:#526276;width:18px}.sw{flex:1;display:flex;flex-direction:column;min-width:0;font-size:13px}.sw span{font-size:11px;color:#526276}.sw b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sact{display:flex;gap:2px}.sact .mini{min-height:28px;min-width:28px;padding:0;font-size:12px}
 .bdg{font-size:10px;font-weight:800;border-radius:5px;padding:2px 5px}.bdg.ok{background:#CFE8E2;color:#134E48}.bdg.mid{background:#F6D9A8;color:#4A3005}.bdg.no{background:#F8D3CC;color:#6B1C10}.bdg.wide{font-size:11px}
+.lpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lpt{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:3px;padding:6px 6px 8px;border-radius:8px;border:1px solid var(--kb,#DCE3EA);background:var(--k3,#fff);color:var(--kt,inherit);font-size:12.5px;min-height:0;cursor:pointer}
+.lpt:hover,.lpt:focus-visible{border-color:var(--ka,#2A6F75);background:var(--k4,#F4F7F9)}
+.lpt .sthumb{display:block;margin-bottom:4px}.lpt b{font-weight:600;padding:0 2px}.lpt>span:last-child{font-size:11px;color:var(--kd,#526276);padding:0 2px;line-height:1.3}
+.blk .lpick{grid-template-columns:repeat(4,minmax(0,1fr));max-width:900px}
 .tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tbtn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:8px 10px;min-height:52px;font-size:13px}.tbtn span{font-size:11px;font-weight:400;color:#526276}
 .igrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.igrid.s4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .itile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;min-height:64px;font-size:11px;font-weight:600;text-align:center}
@@ -891,7 +896,29 @@ const tplTopic = () => (SITE && (SITE.title || SITE.topicTitle)) || T()?.area ||
 function tplChrome(b, k){
   const t = T(), n = (t?.blocks || []).length;
   if (b.type === 'section') return `<div class="tpl tpl-dark" aria-hidden="true"><span class="tpl-big">${(S.t || 0) + 1}</span></div>`;
-  return `<div class="tpl" aria-hidden="true"><i class="tpl-stack"></i><i class="tpl-card"></i><div class="tpl-hd"><span class="tpl-n">${tplNum()}</span><div class="tpl-ttl"><small>${esc(tplTopic())}</small><b>${esc(t?.title || '')}</b></div><span class="tpl-br">PM&amp;R<em>Explained</em></span></div>${k != null && n ? `<span class="tpl-pg">${+k + 1} / ${n}</span>` : ''}</div>`;
+  return `<div class="tpl" aria-hidden="true"><i class="tpl-stack"></i><i class="tpl-card"></i><div class="tpl-hd"><span class="tpl-n">${tplNum()}</span><div class="tpl-ttl"><small>${esc(tplTopic())}</small><b>${esc(t?.title || '')}</b></div><span class="tpl-br">PM&amp;R<em>Explained</em></span></div>${Number.isInteger(+k) && n ? `<span class="tpl-pg">${+k + 1} / ${n}</span>` : ''}</div>`;
+}
+/* "Add a slide" picker: each layout previewed in the template with sample content. */
+const LAYOUT_SAMPLES = {
+  hook:{title:'Opening case', story:'A 28-year-old cyclist lands on the point of the shoulder and holds the arm against the body.', think:'Which structures decide how serious it is?'},
+  concept:{title:'Key idea', idea:'One sentence that carries the main idea of the slide.', cards:[{icon:'↔',title:'First point',text:'One short line.'},{icon:'↕',title:'Second point',text:'One short line.'},{icon:'+',title:'Third point',text:'One short line.'}]},
+  hotspot:{title:'Explore the anatomy', svg:'ac', spots:[{x:67,y:30,color:'#2F7F86',title:'AC ligaments',text:'Resist horizontal translation.'},{x:48,y:49,color:'#B4690C',title:'CC ligaments',text:'Resist vertical displacement.'}]},
+  ladder:{title:'Grades', levels:[{g:'I',name:'Mild',text:'Short description.',tx:'Non-operative',fill:20,tier:0},{g:'II',name:'Moderate',text:'Short description.',tx:'Individualised',fill:55,tier:1},{g:'III',name:'Severe',text:'Short description.',tx:'Surgical',fill:90,tier:2}]},
+  pathway:{title:'From the fall to the plan', steps:[{title:'Mechanism',text:'What happened.'},{title:'Exam',text:'What you find.'},{title:'Imaging',text:'What you order.'},{title:'Plan',text:'What you do.'}], branches:[]},
+  compare:{title:'Side by side', cols:['Feature','Option A','Option B'], rows:[['First','Value','Value'],['Second','Value','Value'],['Bottom line','Summary','Summary']]},
+  check:{q:'Which ligaments must be torn for a visible step?', options:['AC only','AC and CC','CC only'], answer:1, explain:''},
+  recap:{title:'Test yourself', cards:[{front:'First question?',back:''},{front:'Second question?',back:''},{front:'Third question?',back:''}]},
+  note:{title:'Text', body:'A short paragraph of free text for anything the other layouts do not cover.'},
+  section:{title:'Module title', items:['First subsection','Second subsection','Third subsection']},
+  sources:{title:'Sources', refs:['Author A, Author B. Title of the article. Journal. Year;Volume:Pages.','Author C, et al. Title of the article. Journal. Year;Volume:Pages.','Author D, et al. Title of the article. Journal. Year;Volume:Pages.']}
+};
+// Layout tiles are divs (their previews contain buttons): Enter or Space picks one.
+document.addEventListener('keydown', (e) => { const t = e.target.closest && e.target.closest('.lpt[data-ed-snew]'); if (t && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); t.click(); } });
+function layoutPicker(){
+  const was = ED.thumbing; ED.thumbing = true;
+  try {
+    return `<div class="lpick">${Object.entries(SCH).map(([k, sc]) => { const b = Object.assign({ type:k }, LAYOUT_SAMPLES[k] || clone(sc.d)); return `<div class="lpt" role="button" tabindex="0" data-ed-snew="${k}" title="${esc(sc.hint)}"><span class="sthumb" aria-hidden="true">${frameHTML(`<article class="blk" style="animation:none">${blockHTML(b, 'pv')}</article>`, 'thumb')}</span><b>${esc(sc.label)}</b><span>${esc(sc.hint)}</span></div>`; }).join('')}</div>`;
+  } finally { ED.thumbing = was; }
 }
 function blockHTML(b, k){ return tplChrome(b, k) + `<div class="fitc">${blockCore(b, k)}</div>` + extrasHTML(b, k); }
 function blockCore(b, k){
@@ -1460,7 +1487,7 @@ function panelSlides0(){
   const B = T().blocks;
   const st = (b) => `<span class="bdg ${b.audio ? 'ok' : b.voice ? 'mid' : 'no'}" title="${b.audio ? 'Your recording' : b.voice ? 'Computer voice reads your script' : 'No script'}">♪</span><span class="bdg ${b.voice ? (b.voicePt ? 'ok' : 'mid') : 'no'}" title="Subtitles">CC</span>`;
   return `<div class="slist vthumbs">${B.map((b,j) => `<div class="srow vt${j === S.i ? ' on' : ''}" data-ed-slide="${j}" draggable="true" data-sdrag="${j}"><span class="sn">${j+1}</span><div class="vtw"><div class="sthumb" aria-hidden="true">${frameHTML(`<article class="blk" style="animation:none">${blockHTML(b, j)}</article>`, 'thumb', j)}</div><div class="vtm"><span class="sw"><b>${esc(b.title || b.q || 'Untitled')}</b><span>${esc(SCH[b.type]?.label || b.type)}${(b.extras||[]).length ? ` · ${(b.extras||[]).length} added` : ''}</span></span>${st(b)}</div></div><span class="sact"><button class="mini" data-ed-smv="${j}:-1" aria-label="Move up" ${j === 0 ? 'disabled' : ''}>↑</button><button class="mini" data-ed-smv="${j}:1" aria-label="Move down" ${j === B.length-1 ? 'disabled' : ''}>↓</button><button class="mini" data-ed-sdup="${j}" aria-label="Duplicate">⧉</button><button class="mini" data-ed-sdel="${j}" aria-label="Delete">✕</button></span></div>`).join('')}</div>
-  <div class="ptitle">Add a slide after this one</div><div class="tgrid">${Object.entries(SCH).map(([k,s]) => `<button class="tbtn" data-ed-snew="${k}"><b>${esc(s.label)}</b><span>${esc(s.hint)}</span></button>`).join('')}</div>`;
+  <div class="ptitle">Add a slide after this one</div>${layoutPicker()}`;
 }
 function panelInsert(){
   return `<div class="libnav">${[['lc','Cards'],['ls','Shapes'],['la','Arrows'],['lo','Callouts'],['lt','Text boxes'],['lb','Badges'],['li','Icons']].map(([id, n]) => `<button class="chipbtn" data-libgo="${id}">${n}</button>`).join('')}</div>
@@ -1779,7 +1806,7 @@ function edSlideHTML(b){ return frameHTML(`<article class="blk edblk" data-edsli
 function edStripHTML(){ const B = T().blocks; return B.map((b,j) => `<button class="thumb${j === S.i ? ' on' : ''}" data-ed-slide="${j}"><span>${j+1}</span>${esc((b.title || b.q || '').slice(0,40))}</button>`).join('') + `<button class="thumb add" data-ed-tab="slides">+ Slide</button>`; }
 function edHTML(){
   const t = T(), B = t.blocks || [];
-  if (!B.length) return `<div class="edx"><div class="edtop"><b>${esc(t.title)}</b></div><div class="blk"><h2>This topic has no slides</h2><div class="tgrid">${Object.entries(SCH).map(([k,s]) => `<button class="tbtn" data-ed-snew="${k}"><b>${esc(s.label)}</b><span>${esc(s.hint)}</span></button>`).join('')}</div></div></div>`;
+  if (!B.length) return `<div class="edx"><div class="edtop"><b>${esc(t.title)}</b></div><div class="blk"><h2>This topic has no slides</h2>${layoutPicker()}</div></div>`;
   const b = B[S.i]; const titles = { script:'Script', voice:'Voiceover', slides:'Slides', insert:'Insert', media:'Images', generate:'Generate from text', check:'Ready to publish?' };
   return `<div class="edx">
   <div class="edtop"><label class="vh" for="edTitle">Topic title</label><input id="edTitle" class="ttl" data-path="title" value="${esc(t.title)}"><button class="mini" data-ed-act="undo" aria-label="Undo" ${ED.hist.length ? '' : 'disabled'}>↶</button><button class="mini" data-ed-act="redo" aria-label="Redo" ${ED.redo.length ? '' : 'disabled'}>↷</button><label class="szsel">Slide size <select data-ed-size="1">${Object.entries(SIZES).map(([k2,[w,h,n]]) => `<option value="${k2}"${sizeKey() === k2 ? ' selected' : ''}>${n}</option>`).join('')}</select></label><span class="thsw" role="group" aria-label="Editor theme">${THEMES.map(([id,n,bg,ac]) => `<button class="sw${ED.theme === id ? ' on' : ''}" data-ed-theme="${id}" title="${n} theme" aria-label="${n} theme" style="background:linear-gradient(135deg,${bg} 50%,${ac} 50%)"></button>`).join('')}</span><span class="sp"></span><span class="msg" id="saveMsg" role="status">${saveOk ? 'Saved in this browser' : ''}</span><button class="sm" data-ed-act="advanced">Advanced form</button><button class="btn-p" data-ed-act="play">▶ Play from here</button></div>
@@ -1914,7 +1941,7 @@ ${txt}`;
 /* ---------- editor events ---------- */
 function edClick(e){
   if (e.target.closest('select,option,label.tlopt')) return true;
-  const el = e.target.closest('button,[data-ed-slide],[data-ed-pick],.srow'); const d = el ? el.dataset : {};
+  const el = e.target.closest('button,[data-ed-snew],[data-ed-slide],[data-ed-pick],.srow'); const d = el ? el.dataset : {};
   const b = curB();
   if (ED.preview && !(d.edAct === 'preview')) stopPreview();
   if (ED.picking && d.edPick && !el.matches('button')){ placeCue(d.edPick); return true; }
@@ -2341,7 +2368,8 @@ function siteModulePath(top){
 if (SITE && SITE.viewer){
   document.body.classList.add('tp-viewer');
   $('newTopic')?.remove();
-  if (MULTI && TOPICS.length > 1){ document.querySelector('label[for="topicSel"]').textContent = 'Module'; } else $('topicSel').hidden = true;
+  // Embedded on the site, the page lists the modules beside the player, so the player's own module menu goes.
+  if (MULTI && TOPICS.length > 1 && window.parent === window){ document.querySelector('label[for="topicSel"]').textContent = 'Module'; } else $('topicSel').hidden = true;
   document.querySelector('[data-mode="edit"]')?.remove();
   document.querySelector('.top h1')?.remove();
 } else if (SITE){

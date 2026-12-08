@@ -1269,6 +1269,9 @@
     "editorNote": "Solo los administradores ven este editor. Los visitantes ven la lección publicada.",
     "previewVisitor": "Ver como visitante",
     "moduleN": "Módulo {n}",
-    "modulesLabel": "Módulos"
+    "modulesLabel": "Módulos",
+    "moduleSlides": "{n, plural, one {# diapositiva} other {# diapositivas}}",
+    "nowPlaying": "Reproduciendo",
+    "moduleDone": "Completado"
   }
 }

@@ -1269,6 +1269,9 @@
     "editorNote": "Só os administradores veem este editor. Os visitantes veem a videoaula publicada.",
     "previewVisitor": "Ver como visitante",
     "moduleN": "Módulo {n}",
-    "modulesLabel": "Módulos"
+    "modulesLabel": "Módulos",
+    "moduleSlides": "{n, plural, one {# slide} other {# slides}}",
+    "nowPlaying": "Em reprodução",
+    "moduleDone": "Concluído"
   }
 }

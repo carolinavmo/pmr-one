@@ -1269,6 +1269,9 @@
     "editorNote": "Only admins see this editor. Visitors see the published video lesson.",
     "previewVisitor": "Preview as a visitor",
     "moduleN": "Module {n}",
-    "modulesLabel": "Modules"
+    "modulesLabel": "Modules",
+    "moduleSlides": "{n, plural, one {# slide} other {# slides}}",
+    "nowPlaying": "Now playing",
+    "moduleDone": "Done"
   }
 }

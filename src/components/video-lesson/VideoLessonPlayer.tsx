@@ -1,23 +1,28 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Play } from "lucide-react";
 import { TopicPlayerFrame } from "./TopicPlayerFrame";
 
-// A video lesson: the module stepper above the narrated player. The
-// player reports which module is playing ("tp-module"); clicking a step
-// jumps the player there ("tp-goto"). Modules the learner has reached
-// the end of are ticked for this visit.
+// A video lesson: the narrated player with the module list beside it
+// (below it on narrow screens). The player reports which module is
+// playing ("tp-module"); choosing a module jumps the player there
+// ("tp-goto"). Modules the learner has reached the end of are ticked for
+// this visit.
 export function VideoLessonPlayer({
   slug,
   modules,
   frameTitle,
   modulesLabel,
+  nowPlayingLabel,
+  doneLabel,
 }: {
   slug: string;
-  modules: { title: string }[];
+  modules: { title: string; meta: string }[];
   frameTitle: string;
   modulesLabel: string;
+  nowPlayingLabel: string;
+  doneLabel: string;
 }) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [current, setCurrent] = useState(0);
@@ -28,51 +33,72 @@ export function VideoLessonPlayer({
     iframeRef.current?.contentWindow?.postMessage({ type: "tp-goto", index }, window.location.origin);
   }
 
+  const player = (
+    <TopicPlayerFrame
+      src={`/player/lecture/${slug}?mode=narrate`}
+      frameId={slug}
+      title={frameTitle}
+      iframeRef={iframeRef}
+      onModule={(index, done) => {
+        setCurrent(index);
+        if (done) setFinished((prev) => (prev.has(index) ? prev : new Set(prev).add(index)));
+      }}
+    />
+  );
+
+  if (modules.length < 2) return player;
+
   return (
-    <div className="flex flex-col gap-4">
-      {modules.length > 1 && (
-        <nav aria-label={modulesLabel}>
-          <ol className="flex flex-wrap gap-2">
-            {modules.map((m, i) => {
-              const isCurrent = i === current;
-              const isDone = finished.has(i);
-              return (
-                <li key={i} className="min-w-0">
-                  <button
-                    type="button"
-                    onClick={() => goTo(i)}
-                    aria-current={isCurrent ? "step" : undefined}
-                    className={`flex max-w-[280px] items-center gap-2 rounded-full border py-1.5 pr-3.5 pl-1.5 font-ui text-sm transition-colors duration-base ${
-                      isCurrent
-                        ? "border-accent bg-accent/10 font-semibold text-primary"
-                        : "border-border bg-surface-card text-secondary hover:border-accent hover:text-primary"
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="min-w-0">{player}</div>
+      <nav aria-label={modulesLabel} className="rounded-xl border border-border bg-surface-card p-3 lg:sticky lg:top-24">
+        <h2 className="px-2 pt-1 pb-2 font-ui text-xs font-bold tracking-[0.14em] text-secondary uppercase">
+          {modulesLabel}
+        </h2>
+        <ol className="flex flex-col gap-1">
+          {modules.map((m, i) => {
+            const isCurrent = i === current;
+            const isDone = finished.has(i);
+            return (
+              <li key={i}>
+                <button
+                  type="button"
+                  onClick={() => goTo(i)}
+                  aria-current={isCurrent ? "step" : undefined}
+                  className={`flex w-full items-start gap-3 rounded-lg px-2 py-2.5 text-left transition-colors duration-base ${
+                    isCurrent ? "bg-accent/10" : "hover:bg-border/30"
+                  }`}
+                >
+                  <span
+                    className={`mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full font-ui text-xs font-bold tabular-nums ${
+                      isCurrent ? "bg-accent text-white" : isDone ? "bg-accent/15 text-accent" : "bg-border/50 text-secondary"
                     }`}
                   >
-                    <span
-                      className={`flex size-6 shrink-0 items-center justify-center rounded-full font-ui text-xs font-bold tabular-nums ${
-                        isDone ? "bg-accent text-white" : isCurrent ? "bg-accent text-white" : "bg-border/50 text-secondary"
-                      }`}
-                    >
-                      {isDone ? <Check className="size-3.5" aria-hidden="true" /> : i + 1}
+                    {isDone && !isCurrent ? <Check className="size-3.5" aria-hidden="true" /> : i + 1}
+                  </span>
+                  <span className="flex min-w-0 flex-col gap-0.5">
+                    <span className={`font-ui text-sm leading-snug ${isCurrent ? "font-semibold text-primary" : "text-primary"}`}>
+                      {m.title}
                     </span>
-                    <span className="truncate">{m.title}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
-      )}
-      <TopicPlayerFrame
-        src={`/player/lecture/${slug}?mode=narrate`}
-        frameId={slug}
-        title={frameTitle}
-        iframeRef={iframeRef}
-        onModule={(index, done) => {
-          setCurrent(index);
-          if (done) setFinished((prev) => (prev.has(index) ? prev : new Set(prev).add(index)));
-        }}
-      />
+                    <span className="flex items-center gap-1.5 font-ui text-xs text-secondary">
+                      {isCurrent ? (
+                        <span className="inline-flex items-center gap-1 font-semibold text-accent">
+                          <Play className="size-3 fill-current" aria-hidden="true" />
+                          {nowPlayingLabel}
+                        </span>
+                      ) : isDone ? (
+                        <span className="font-semibold text-accent">{doneLabel}</span>
+                      ) : null}
+                      {(isCurrent || isDone) && <span aria-hidden="true">·</span>}
+                      <span>{m.meta}</span>
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
     </div>
   );
 }

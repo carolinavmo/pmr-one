@@ -23,7 +23,7 @@ export default async function VideoLessonPage({ params }: VideoLessonPageProps) 
   const t = await getTranslations("lessonChooser");
 
   return (
-    <main className={`mx-auto flex w-full flex-col gap-5 px-6 py-10 ${isAdmin ? "max-w-[1600px]" : "max-w-6xl"}`}>
+    <main className={`mx-auto flex w-full flex-col gap-5 px-6 py-10 ${isAdmin ? "max-w-[1600px]" : "max-w-7xl"}`}>
       <Link href={`/learn/${page.slug}`} className="font-ui text-sm text-secondary hover:text-accent">
         {t("backToChoice")}
       </Link>
@@ -59,9 +59,14 @@ export default async function VideoLessonPage({ params }: VideoLessonPageProps) 
       ) : page.modules !== null ? (
         <VideoLessonPlayer
           slug={page.slug}
-          modules={page.modules.map((m, i) => ({ title: m.title || t("moduleN", { n: i + 1 }) }))}
+          modules={page.modules.map((m, i) => ({
+            title: m.title || t("moduleN", { n: i + 1 }),
+            meta: t("moduleSlides", { n: Array.isArray(m.blocks) ? m.blocks.length : 0 }),
+          }))}
           frameTitle={t("frameTitle", { title: page.name })}
           modulesLabel={t("modulesLabel")}
+          nowPlayingLabel={t("nowPlaying")}
+          doneLabel={t("moduleDone")}
         />
       ) : (
         <div className="rounded-xl border border-dashed border-border bg-surface-card px-6 py-12 text-center">
