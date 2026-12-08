@@ -2380,6 +2380,24 @@ document.addEventListener('dragend', () => { dragSlide = null; dropCaret(null); 
 let presLast = -1;
 let siteDoneSent = false;
 let siteModuleSent = {};
+/* Patch a live subtree to match new HTML, keeping nodes that did not change. */
+let narKey = '';
+const FIT_MANAGED = /(^|s)(frame|fhost|fitc|nar)(s|$)/;
+function morphNode(a, b){
+  if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName){ a.replaceWith(b); return; }
+  if (a.nodeType !== 1){ if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  const fx = a.dataset.txfx, keepStyle = FIT_MANAGED.test(a.getAttribute('class') || '');
+  for (const at of [...a.attributes]){ if (at.name === 'data-txfx' || (keepStyle && at.name === 'style')) continue; if (!b.hasAttribute(at.name)) a.removeAttribute(at.name); }
+  for (const at of [...b.attributes]){ if (keepStyle && at.name === 'style') continue; if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value); }
+  // Text already split into animated spans by applyTextFx: leave it alone while the words are the same.
+  if (fx && a.textContent === b.textContent) return;
+  if (fx) delete a.dataset.txfx;
+  const ac = [...a.childNodes], bc = [...b.childNodes];
+  bc.forEach((n, i) => { if (i < ac.length) morphNode(ac[i], n); else a.appendChild(n); });
+  for (let i = bc.length; i < ac.length; i++) ac[i].remove();
+  if (a.tagName === 'SELECT'){ const o = b.querySelector('option[selected]'); if (o && a.value !== o.value) a.value = o.value; }
+}
+function morphInto(el, html){ const t = document.createElement('template'); t.innerHTML = html; const ac = [...el.childNodes], bc = [...t.content.childNodes]; bc.forEach((n, i) => { if (i < ac.length) morphNode(ac[i], n); else el.appendChild(n); }); for (let i = bc.length; i < ac.length; i++) ac[i].remove(); }
 function render(){
   if (!TOPICS.length){ $('stage').innerHTML = '<article class="blk"><h2>This lesson has no slides yet</h2></article>'; return; }
   if (S.t >= TOPICS.length) S.t = 0;
@@ -2397,7 +2415,10 @@ function render(){
   const st = $('stage');
   const nar = S.mode === 'narrate';
   document.body.classList.toggle('dark', nar && NAR.theme !== 'light'); document.body.classList.toggle('narlight', nar && NAR.theme === 'light'); const edm = S.mode === 'edit'; document.body.classList.toggle('edmode', edm && !ED.advanced); document.querySelector('.wrap').classList.toggle('full', nar || edm); $('map').style.display = (nar || edm) ? 'none' : '';
-  if (nar) st.innerHTML = B.length ? narHTML() : `<article class="blk"><h2>This topic is empty</h2><p class="lead">Switch to Edit to add blocks.</p></article>`;
+  if (!nar) narKey = '';
+  if (nar){ const key = B.length ? S.t + ':' + S.i + ':' + (S.done ? 1 : 0) : ''; const html = B.length ? narHTML() : `<article class="blk"><h2>This topic is empty</h2><p class="lead">Switch to Edit to add blocks.</p></article>`;
+    // Same slide (a new narration line, a toggle, play/pause): patch the live DOM so the slide, its images and running animations are kept; a new slide is drawn fresh.
+    if (key && key === narKey && st.querySelector('.nar')) morphInto(st, html); else st.innerHTML = html; narKey = key; }
   else if (S.mode === 'edit') st.innerHTML = ED.advanced ? `<div class="advbar"><button class="btn-p" data-ed-back>← Back to the slide editor</button><span>Advanced form: every field of every slide.</span></div>` + editorHTML() : edHTML();
   else if (!B.length) st.innerHTML = `<article class="blk"><h2>This topic is empty</h2><p class="lead">Switch to Edit to add blocks.</p></article>`;
   else if (S.mode === 'present'){ const fresh = presLast !== S.i; presLast = S.i; st.innerHTML = frameHTML(`<article class="blk${fresh && !S.done ? trCls(B[S.i]) : ''}"${fresh ? '' : ' style="animation:none"'}>${S.done ? `<div class="fitc">${summaryHTML()}</div>` : blockHTML(B[S.i], S.i)}</article>`, 'pres', S.done ? null : S.i); }
