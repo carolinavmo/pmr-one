@@ -576,7 +576,11 @@ body.narlight{background:#E9EEF3}
 .who{background:#2A6F75;color:#fff;padding:10px 16px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:64px}
 .who b{font-family:Barlow,sans-serif;font-size:17px;font-weight:800}
 .who.on .eq i{animation:eq .8s ease-in-out infinite}
-.lower .cap{background:#1B2A47;color:#fff;text-align:left;padding:12px 20px;align-self:auto;max-width:none;min-height:0;display:flex;flex-wrap:wrap;column-gap:.28em;align-items:center}
+.lower .cap{background:none;color:#fff;text-align:center;padding:0;align-self:auto;max-width:none;min-height:0;display:flex;flex-wrap:wrap;justify-content:center;column-gap:.28em;line-height:1.35}
+/* subtitles: caption pill near the bottom edge of the slide (design/video-subtitle-options.html, option B) */
+.slide>.lower{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);margin:0;max-width:min(76%,860px);width:max-content;background:rgba(10,17,30,.82);border-radius:9px;padding:6px 14px;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none}
+.slide>.lower .cap.s{font-size:12.5px}.slide>.lower .cap.m{font-size:14.5px}.slide>.lower .cap.l{font-size:17.5px}
+.slide>.lower .cap .w.now{color:#7FCBD1}
 .upnext{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:14px;color:#A7B4C6;padding:4px 4px 0}
 .upnext b{color:#fff;font-size:12px;letter-spacing:.04em}
 .nar.light .upnext{color:#526276}.nar.light .upnext b{color:#1B2A47}
@@ -1016,7 +1020,7 @@ function capHTML(){
   const b = T().blocks[S.i]; if (!b) return '';
   if (!NAR.active) return '<span class="hint">Press play to start the narration.</span>';
   const m = metaOf(b); const line = m[Math.min(NAR.line, m.length-1)]?.t || ''; let pos = 0;
-  return line.split(' ').map(w => { const st = pos; pos += w.length + 1; const on = NAR.char < 0 || b.audio || st <= NAR.char; return `<span class="w${on ? ' on' : ''}">${esc(w)}</span>`; }).join(' ');
+  return line.split(' ').map(w => { const st = pos; pos += w.length + 1; const on = NAR.char < 0 || b.audio || st <= NAR.char; const now = NAR.char >= 0 && !b.audio && st <= NAR.char && pos > NAR.char; return `<span class="w${on ? ' on' : ''}${now ? ' now' : ''}">${esc(w)}</span>`; }).join(' ');
 }
 function renderCap(){ const c = $('cap'); if (c) c.innerHTML = capHTML(); }
 function narHTML(){
@@ -1027,11 +1031,8 @@ function narHTML(){
   const src = b.audio ? 'Your recording' : (tts() ? 'Computer voice' : 'Captions only');
   const vs = voices(); const cur = pickVoice();
   const nxt = B.slice(S.i + 1, S.i + 4).map(x => `<span>${esc(x.title || x.q || '')}</span>`).join('<span aria-hidden="true">·</span>');
-  const who = esc((t.narrator || 'PM&R').slice(0, 6));
   return `<div class="nar ${lt ? 'light' : ''}">
-  <div class="bhead"><span class="brand">PM&amp;R <span>Explained</span></span><span class="bsep" aria-hidden="true"></span><span class="btopic">${esc(t.title)}</span><span class="sp"></span><span class="chip">${S.done ? 'FINISHED' : `SLIDE ${S.i+1} OF ${B.length}`}</span></div>
-  <div class="slide">${frameHTML(`<article class="blk${(same && !keep) || S.done ? '' : trCls(b)}" ${trStyle}>${S.done ? `<div class="fitc">${summaryHTML()}</div>` : blockHTML(b, S.i)}</article>`, 'nar', S.done ? null : S.i)}</div>
-  <div class="lower" ${NAR.cc ? '' : 'hidden'}><div class="who${NAR.playing ? ' on' : ''}"><b>${who}</b><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div><div class="cap ${NAR.size}" id="cap" aria-live="polite">${capHTML()}</div></div>
+  <div class="slide">${frameHTML(`<article class="blk${(same && !keep) || S.done ? '' : trCls(b)}" ${trStyle}>${S.done ? `<div class="fitc">${summaryHTML()}</div>` : blockHTML(b, S.i)}</article>`, 'nar', S.done ? null : S.i)}<div class="lower" ${NAR.cc ? '' : 'hidden'}><div class="cap ${NAR.size}" id="cap" aria-live="polite">${capHTML()}</div></div></div>
   ${nxt && !S.done ? `<div class="upnext"><b>UP NEXT</b>${nxt}</div>` : ''}
   <div class="nbar">
     <button class="ic" data-nprev aria-label="Previous slide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 6l-6 6 6 6"/></svg></button>
