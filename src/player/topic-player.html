@@ -1061,6 +1061,12 @@ body.edmode{background:#E9EEF3}
 .wave{position:relative;background:#13233A;border-radius:12px;padding:8px;height:64px}.wave canvas{width:100%;height:64px;display:block}
 .wm{position:absolute;top:2px;bottom:2px;width:2px;background:#fff;transform:translateX(8px)}.wm i{position:absolute;top:-2px;left:3px;font:800 10px Inter,sans-serif;font-style:normal;color:#fff;background:#2A6F75;border-radius:6px;padding:0 4px}.wm.on{background:#F0A83C}.wm.on i{background:#F0A83C;color:#1B2A47}
 .wplay{position:absolute;top:0;bottom:0;width:2px;background:#F0A83C;transform:translateX(8px)}
+.wave .wdim{position:absolute;top:0;bottom:0;background:rgba(10,18,32,.62);pointer-events:none;border-radius:inherit}
+.wave .wtr{position:absolute;top:0;bottom:0;width:12px;margin-left:-6px;cursor:ew-resize;z-index:2;touch-action:none}.wave .wtr::before{content:'';position:absolute;left:5px;top:0;bottom:0;width:2px;background:#7CC4C8}.wave .wtr::after{content:'';position:absolute;left:1px;top:50%;width:10px;height:22px;margin-top:-11px;border-radius:3px;background:#7CC4C8;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.wave.splitting{cursor:crosshair}.wave .wcut{position:absolute;top:-4px;bottom:-4px;width:12px;margin-left:-6px;cursor:pointer;z-index:3}.wave .wcut::before{content:'';position:absolute;left:5px;top:0;bottom:0;width:2px;background:#ff8a80}.wave .wcut i{position:absolute;top:-2px;left:8px;font:700 10px Roboto,sans-serif;font-style:normal;color:#fff;background:#d9534f;border-radius:6px;padding:0 4px}
+.trimrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0 8px;font-size:11.5px}.trimrow .trb{display:flex;gap:4px}.edx .trimrow .trs{color:var(--kd)}.edx .trimrow .trs b{color:var(--kt);font-variant-numeric:tabular-nums}
+.splitbox{display:flex;flex-direction:column;gap:8px;margin:8px 0;padding:10px 12px;border-radius:8px}.edx .splitbox{background:var(--k1);border:1px solid var(--kr)}.edx .splitbox>b{font:600 12.5px Roboto,sans-serif;color:var(--kt)}.edx .splitbox p{margin:0;font-size:11.5px;color:var(--kd);line-height:1.4}
+.splitl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:11.5px}.splitl li{display:grid;grid-template-columns:18px 84px 1fr;gap:6px;align-items:baseline}.edx .splitl li b{color:var(--ka)}.edx .splitl li span{color:var(--kt);font-variant-numeric:tabular-nums}.edx .splitl li em{font-style:normal;color:var(--kd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.splitl li.over em{color:#ff8a80}
 .tapbox{display:flex;flex-direction:column;gap:8px;align-items:stretch;background:#FFFBF3;border:1px solid #F6D9A8;border-radius:12px;padding:12px;font-size:13px}.btn-p.big{min-height:56px;font-size:16px}
 .vlist{display:flex;flex-direction:column;gap:4px}.vrow{display:flex;align-items:center;gap:8px;border:1px solid #EEF2F6;border-radius:10px;padding:6px 8px;cursor:pointer}.vrow.on{background:#FFF4DF;border-color:#F6D9A8}
 .vrow>i{font-style:normal;min-width:22px;height:22px;border-radius:11px;background:#1B2A47;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
@@ -1376,7 +1382,7 @@ function slideConvert(j, type){
     if (typeof a === 'string' && typeof v === 'string' && v.trim()) n[key] = v;
     else if (Array.isArray(a) && Array.isArray(v) && v.length){ const s0 = a[0];
       if (s0 == null || (typeof s0 === 'string' && v.every(x => typeof x === 'string')) || (typeof s0 === 'object' && v.every(x => x && typeof x === 'object' && Object.keys(s0).every(kk => kk in x)))) n[key] = clone(v); } }
-  ['voice','voicePt','audio','audioName','audioDur','extras','trans'].forEach(key => { if (o[key] != null) n[key] = clone(o[key]); });
+  ['voice','voicePt','audio','audioName','audioDur','aIn','aOut','audioFull','extras','trans'].forEach(key => { if (o[key] != null) n[key] = clone(o[key]); });
   B[j] = n;
 }
 function closeSctx(){ document.getElementById('sctx')?.remove(); }
@@ -1567,6 +1573,23 @@ function speakLine(){
   u.onend = next; u.onerror = (e) => { if (e.error !== 'interrupted' && e.error !== 'canceled') next(); };
   t.speak(u);
 }
+/* Voice trimming: b.aIn / b.aOut (seconds in the file) keep only part of a file; nothing is cut from the file
+   itself, so a trim can be changed later and several slides can share one file (Split across slides).
+   b.audioDur is always the length that plays; cue times count from the trimmed start. */
+const clipIn = (b) => b.aIn || 0;
+const audioFullOf = (b) => b.audioFull || (b.aIn == null && b.aOut == null ? b.audioDur : 0) || 0;
+function clipAudio(a, b){ const i = clipIn(b), o = b.aOut; let done = false;
+  if (i){ const seek = () => { try { a.currentTime = i; } catch(e){} }; if (a.readyState >= 1) seek(); else a.addEventListener('loadedmetadata', seek, { once:true }); }
+  if (o != null) a.addEventListener('timeupdate', () => { if (!done && a.currentTime >= o){ done = true; a.pause(); a.dispatchEvent(new Event('ended')); } });
+  return a; }
+// Remove a stored recording only once no slide uses it any more (split slides share one file).
+function dropKey(key){ if (!key || urlKey(key)) return; setTimeout(() => { if (!TOPICS.some(t => (t.blocks || []).some(x => x.audio === key))) idb.del(key).catch(() => {}); }, 0); }
+const clearClip = (b) => { delete b.aIn; delete b.aOut; delete b.audioFull; };
+function setTrim(b, ni, no){ const full = audioFullOf(b); if (!full) return; ni = Math.max(0, Math.min(ni, full - 0.3)); no = Math.max(ni + 0.3, Math.min(no, full));
+  const d = ni - clipIn(b); if (!b.audioFull) b.audioFull = full;
+  if (b.cueTimes && d) Object.keys(b.cueTimes).forEach(id => { b.cueTimes[id] = Math.max(0, Math.round((b.cueTimes[id] - d) * 100) / 100); });
+  if (ni < 0.05 && no > full - 0.05){ delete b.aIn; delete b.aOut; b.audioDur = full; } else { b.aIn = Math.round(ni * 100) / 100; b.aOut = Math.round(no * 100) / 100; b.audioDur = Math.round((no - ni) * 100) / 100; }
+  if (b.cueTimes) Object.keys(b.cueTimes).forEach(id => { if (b.cueTimes[id] > b.audioDur) b.cueTimes[id] = b.audioDur; }); }
 async function playAudio(b, m, tk){
   try {
     let a = NAR.audio;
@@ -1575,10 +1598,11 @@ async function playAudio(b, m, tk){
       if (urlKey(b.audio)){ a = new Audio(b.audio.slice(4)); a.preload = 'auto'; }
       else { const blob = await idb.get(b.audio); if (tk !== NAR.token) return; if (!blob) throw new Error('missing'); a = new Audio(URL.createObjectURL(blob)); }
       NAR.audio = a; NAR.audioBlock = S.i;
-      let starts = null;
-      a.ontimeupdate = () => { if (!a.duration) return; if (!starts) starts = lineStarts(b, m, a.duration); let k = 0; for (let q = 0; q < starts.length; q++) if (a.currentTime >= starts[q] - 0.05) k = q; if (k !== NAR.line){ NAR.line = k; NAR.char = -1; syncReveal(); render(); } };
+      let starts = null; const ci = clipIn(b), cd = () => (b.aOut != null ? b.aOut - ci : (a.duration - ci)) || b.audioDur;
+      if (ci || b.aOut != null) clipAudio(a, b);
+      a.ontimeupdate = () => { if (!a.duration) return; if (!starts) starts = lineStarts(b, m, cd()); const ct = a.currentTime - ci; let k = 0; for (let q = 0; q < starts.length; q++) if (ct >= starts[q] - 0.05) k = q; if (k !== NAR.line){ NAR.line = k; NAR.char = -1; syncReveal(); render(); } };
       a.onended = () => { if (NAR.audio !== a) return; NAR.line = m.length; endBlock(); };
-      if (NAR.line > 0){ a.onloadedmetadata = () => { starts = lineStarts(b, m, a.duration); a.currentTime = starts[Math.min(NAR.line, starts.length-1)] || 0; }; }
+      if (NAR.line > 0){ a.onloadedmetadata = () => { starts = lineStarts(b, m, cd()); a.currentTime = ci + (starts[Math.min(NAR.line, starts.length-1)] || 0); }; }
     }
     a.playbackRate = NAR.rate; await a.play();
   } catch(e){ if (tk !== NAR.token) return; if (e && e.message === 'missing'){ delete b.audio; save(); speakLine(); return; } NAR.playing = false; render(); }
@@ -2200,8 +2224,8 @@ async function genVoice(idxs){
       if (!r.ok) throw new Error(out.error || ('Generation failed (' + r.status + ').'));
       const al = out.alignment; const starts = al && al.character_start_times_seconds || [], ends = al && al.character_end_times_seconds || [];
       const live = (T().blocks || [])[j] || b; pushHist();
-      if (live.audio && !urlKey(live.audio)) idb.del(live.audio).catch(() => {});
-      live.audio = 'url:' + out.url; live.audioUrl = out.url; live.audioName = 'ElevenLabs voice'; live.genHash = strHash(g.text); live.genModel = out.model || '';
+      const oldKey = live.audio;
+      live.audio = 'url:' + out.url; dropKey(oldKey); clearClip(live); live.audioUrl = out.url; live.audioName = 'ElevenLabs voice'; live.genHash = strHash(g.text); live.genModel = out.model || '';
       if (ends.length) live.audioDur = Math.round((ends[ends.length - 1] + 0.35) * 100) / 100;
       // Cue times from the character timings (first spoken character at or after each cue).
       if (starts.length){ const ct = {}; const ch = al.characters || [];
@@ -2238,16 +2262,44 @@ function genBoxHTML(b){
     ${SITE.voiceGenReady === false ? '' : credHTML(fresh ? 0 : g.text.length)}
     ${SITE.voiceGenReady === false ? '<p class="pnote">Not set up yet: add ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID to the server variables.</p>' : '<p class="pnote">Uses credits only when you press Generate. Cues are timed automatically.</p>'}</div>`;
 }
+const wpos = (f) => `calc(8px + (100% - 16px) * ${Math.max(0, Math.min(1, f)).toFixed(4)})`;
+function trimOverlay(b){ const full = audioFullOf(b), i = clipIn(b), o = b.aOut ?? full; let h = `<span class="wdim" style="left:0;width:${wpos(i / full)}"></span><span class="wdim" style="left:${wpos(o / full)};right:0"></span><span class="wtr" data-trim="in" style="left:${wpos(i / full)}" title="Drag to trim the start" aria-label="Trim start"></span><span class="wtr" data-trim="out" style="left:${wpos(o / full)}" title="Drag to trim the end" aria-label="Trim end"></span>`;
+  if (ED.split && ED.split.k === S.i) ED.split.cuts.forEach((c, n) => { h += `<span class="wcut" data-cut="${n}" style="left:${wpos(c / full)}" title="Click to remove this cut"><i>${n + 2}</i></span>`; });
+  return h; }
+function trimRowHTML(b){ const full = audioFullOf(b), i = clipIn(b), o = b.aOut ?? full, trimmed = b.aIn != null || b.aOut != null;
+  const shared = TOPICS.reduce((n, t) => n + (t.blocks || []).filter(x => x.audio === b.audio).length, 0);
+  return `<div class="trimrow"><span class="trs">${trimmed ? `Plays <b>${fmtT(i)}</b> to <b>${fmtT(o)}</b> · ${fmtT(o - i)} of ${fmtT(full)}` : `Drag the edges of the waveform to trim · ${fmtT(full)}`}${shared > 1 ? ` · file shared by ${shared} slides` : ''}</span><span class="trb">${trimmed ? '<button class="sm" data-ed-act="trimReset">Undo trim</button>' : ''}<button class="sm" data-ed-act="splitStart" title="Cut this file into pieces for this slide and the next ones">✂ Split across slides</button></span></div>`; }
+function splitPieces(b){ const full = audioFullOf(b), i = clipIn(b), o = b.aOut ?? full; const pts = [i, ...ED.split.cuts.filter(c => c > i + 0.2 && c < o - 0.2).sort((x, y) => x - y), o]; return pts.slice(0, -1).map((a, n) => [a, pts[n + 1]]); }
+function splitBoxHTML(b){ const B = T().blocks, P = splitPieces(b), room = B.length - S.i;
+  const rows = P.map(([a, z], n) => { const tb = B[S.i + n]; return `<li class="${tb ? '' : 'over'}"><b>${n + 1}</b><span>${fmtT(a)}–${fmtT(z)}</span><em>${tb ? (n ? 'slide ' + (S.i + n + 1) + ' · ' + esc((tb.title || tb.q || 'Untitled').slice(0, 34)) + (tb.audio && tb.audio !== b.audio ? ' (replaces its voice)' : '') : 'this slide') : 'no slide left: add one first'}</em></li>`; }).join('');
+  return `<div class="splitbox"><b>Split across slides</b><p>Click the waveform where the next slide should start, or press Play and <b>Cut here</b> at the right moment. Click a cut to remove it.</p>
+    <div class="prow"><button class="sm" data-ed-act="splitPlay">${ED.split.playing ? '■ Stop' : '▶ Play'}</button><button class="sm" data-ed-act="splitCut" ${ED.split.playing ? '' : 'disabled'}>✂ Cut here</button></div>
+    <ol class="splitl">${rows}</ol>
+    <div class="prow"><button class="btn-p sm2" data-ed-act="splitApply" ${P.length > 1 && P.length <= room ? '' : 'disabled'}>Apply to ${P.length} slides</button><button class="sm" data-ed-act="splitCancel">Cancel</button></div></div>`; }
+let splitAudio = null;
+function splitStop(){ if (splitAudio){ splitAudio.pause(); try { URL.revokeObjectURL(splitAudio.src); } catch(e){} splitAudio = null; } if (ED.split) ED.split.playing = false; }
+async function splitPlay(){ const b = curB(); if (!ED.split) return; if (ED.split.playing){ splitStop(); edRefreshPanel(); return; }
+  const blob = await idb.get(b.audio); if (!blob) return; splitAudio = clipAudio(new Audio(URL.createObjectURL(blob)), b); ED.split.playing = true; edRefreshPanel();
+  const full = audioFullOf(b); splitAudio.ontimeupdate = () => { const p = $('wPlay'); if (p) p.style.left = wpos(splitAudio.currentTime / full); };
+  splitAudio.onended = () => { splitStop(); edRefreshPanel(); }; try { await splitAudio.play(); } catch(e){ splitStop(); edRefreshPanel(); } }
+function splitApply(){ const b = curB(), B = T().blocks, P = splitPieces(b); if (P.length < 2 || P.length > B.length - S.i) return;
+  const repl = P.slice(1).map((_, n) => B[S.i + n + 1]).filter(x => x.audio && x.audio !== b.audio).length;
+  if (repl && !confirm(repl + (repl === 1 ? ' slide already has' : ' slides already have') + ' a voice. Replace it with the pieces of this file?')) return;
+  splitStop(); pushHist(); const full = audioFullOf(b), key = b.audio, name = (b.audioName || 'Recording').replace(/ · part \d+$/, '');
+  P.forEach(([a, z], n) => { const x = B[S.i + n]; if (n){ const old = x.audio; x.audio = key; if (urlKey(key)) x.audioUrl = key.slice(4); x.audioName = name + ' · part ' + (n + 1); x.audioFull = full; x.cueTimes = {}; delete x.genHash; ensureVoice(x); x.aIn = 0; x.aOut = full; setTrim(x, a, z); if (old !== key) dropKey(old); }
+    else { b.audioFull = full; b.audioName = name + ' · part 1'; setTrim(b, a, z); } });
+  ED.split = null; save(); render(); flash('Split into ' + P.length + ' slides. Each slide plays its own piece.'); }
 function panelVoice(b){
   const has = !!b.audio; const times = b.voice ? cueTimesFor(b) : {}; const order = b.voice ? cueOrder(b) : [];
   const dur = b.audioDur || (b.voice ? estDur(b) : 0); const m = b.voice ? voiceMeta(b) : [];
   const firstWords = (id) => { const l = m.find(x => x.cues.includes(id)); return l ? l.t.split(/\s+/).slice(0, 5).join(' ') + '…' : ''; };
   const setN = order.filter(id => times[id]?.set).length;
   const rows = order.map((id, j) => `<div class="vrow${ED.sel === id ? ' on' : ''}" data-ed-pick="${esc(id)}"><i>${j+1}</i><span class="vw"><b>${esc(itemLabel(b,id))}</b><span>“${esc(firstWords(id))}”</span></span><span class="vt">${fmtT(times[id]?.t)}</span><span class="vs ${times[id]?.set ? 'ok' : 'est'}">${times[id]?.set ? 'set' : 'estimated'}</span></div>`).join('');
-  const tapping = ED.tap && ED.tap.k === S.i;
+  const tapping = ED.tap && ED.tap.k === S.i; const splitting = ED.split && ED.split.k === S.i && ED.split.t === S.t;
   return genBoxHTML(b) + `<div class="vsrc"><label class="vsb" title="MP3, M4A or WAV"><input type="file" accept="audio/*" class="vh" data-ed-audio="1"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>${has ? 'Replace file' : 'Upload file'}</label><button class="vsb${rec ? ' recon' : ''}" data-ed-act="voiceRec"><i class="rdot"></i>${rec ? 'Stop' : 'Record'}</button><button class="vsb${has ? '' : ' on'}" data-ed-act="voiceTts" title="${has ? 'Remove the recording and let the computer voice read the script' : 'The computer voice reads the script'}">Computer voice</button></div>
   ${has ? `<div class="vfile"><span class="vic">♪</span><div><b>${esc(b.audioName || 'Recording')}</b><span>${fmtT(dur)} · ${setN}/${order.length} cues timed by you, the rest estimated</span></div><button class="sm" data-ed-act="voiceDel">Remove</button></div>` : `<p class="pnote">No recording: the computer voice reads the script${b.voice ? '' : ' (start a script first)'}. Times below are estimates.</p>`}
-  ${b.voice ? `<div class="wave"><canvas id="edWave" height="64"></canvas>${order.map((id,j) => `<span class="wm${ED.sel === id ? ' on' : ''}" style="left:${dur ? Math.min(100, times[id].t / dur * 100) : 0}%"><i>${j+1}</i></span>`).join('')}${tapping ? `<span class="wplay" id="wPlay" style="left:0"></span>` : ''}</div>
+  ${b.voice ? `<div class="wave${has && audioFullOf(b) ? ' trimable' : ''}${splitting ? ' splitting' : ''}" id="edWaveBox"><canvas id="edWave" height="64"></canvas>${has && audioFullOf(b) ? trimOverlay(b) : ''}${order.map((id,j) => `<span class="wm${ED.sel === id ? ' on' : ''}" style="left:${has && audioFullOf(b) ? Math.min(100, (clipIn(b) + times[id].t) / audioFullOf(b) * 100) : dur ? Math.min(100, times[id].t / dur * 100) : 0}%"><i>${j+1}</i></span>`).join('')}${tapping || splitting ? `<span class="wplay" id="wPlay" style="left:0"></span>` : ''}</div>
+  ${has && audioFullOf(b) && !tapping ? (splitting ? splitBoxHTML(b) : trimRowHTML(b)) : ''}
   ${tapping ? `<div class="tapbox"><b>Tap when each item should appear</b><span>Next: ${ED.tap.n < order.length ? `<b>${ED.tap.n+1} · ${esc(itemLabel(b, order[ED.tap.n]))}</b>` : 'done'}</span><button class="btn-p big" data-ed-act="tapNow">Tap (Space)</button><button class="sm" data-ed-act="tapStop">Stop</button></div>`
    : `<div class="prow wrapr"><button class="sm" data-ed-act="playSlide">▶ Play with slide</button>${has ? `<button class="sm" data-ed-act="tapStart">Tap to sync</button>` : ''}${setN ? `<button class="sm" data-ed-act="clearTimes">Clear timings</button>` : ''}</div>`}
   <div class="vlist">${rows || '<p class="pnote">Add cues in the Script tab to time them here.</p>'}</div>` : ''}
@@ -2589,9 +2641,9 @@ async function getPeaks(b){
   try { const blob = await idb.get(b.audio); const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC(); const buf = await ac.decodeAudioData(await blob.arrayBuffer()); const d = buf.getChannelData(0), N = 400, step = Math.max(1, Math.floor(d.length / N)); const peaks = []; for (let i = 0; i < N; i++){ let mx = 0; for (let j = i*step; j < (i+1)*step; j += 16) mx = Math.max(mx, Math.abs(d[j] || 0)); peaks.push(mx); } ED.peaks[b.audio] = peaks; if (!b.audioDur){ b.audioDur = buf.duration; save(); } ac.close?.(); return peaks; } catch(e){ return null; }
 }
 async function drawTlWave(){
-  const cv = document.querySelector('#edTl .tlwave'); const b = curB(); if (!cv || !b) return; const peaks = await getPeaks(b); if (!peaks || !cv.isConnected) return;
+  const cv = document.querySelector('#edTl .tlwave'); const b = curB(); if (!cv || !b) return; let peaks = await getPeaks(b); if (!peaks || !cv.isConnected) return;
   const W = cv.clientWidth || 300, H = cv.clientHeight || 30; cv.width = W * 2; cv.height = H * 2; const g = cv.getContext('2d'); const mx = Math.max(...peaks) || 1;
-  g.fillStyle = getComputedStyle(cv).color || '#2D6FDB'; peaks.forEach((p, i) => { const h = Math.max(2, p / mx * (cv.height - 6)); g.fillRect(i * cv.width / peaks.length, (cv.height - h) / 2, Math.max(1.5, cv.width / peaks.length - 1), h); });
+  g.fillStyle = getComputedStyle(cv).color || '#2D6FDB'; const full = audioFullOf(b); if (full && (b.aIn != null || b.aOut != null)){ const N = peaks.length; peaks = peaks.slice(Math.floor(clipIn(b) / full * N), Math.ceil((b.aOut ?? full) / full * N)); } peaks.forEach((p, i) => { const h = Math.max(2, p / mx * (cv.height - 6)); g.fillRect(i * cv.width / peaks.length, (cv.height - h) / 2, Math.max(1.5, cv.width / peaks.length - 1), h); });
 }
 let prevTimer = null, prevAudio = null;
 async function startPreview(){
@@ -2600,7 +2652,7 @@ async function startPreview(){
   ED.preview = true; ED.previewDur = dur; edRefreshSlide();
   const sl = $('edSlide'); if (sl && b.trans && b.trans !== 'none'){ sl.classList.remove(...[...sl.classList].filter(c => c.startsWith('tr-'))); void sl.offsetWidth; sl.classList.add('tr-' + b.trans); }
   const tg = trigInfo(b); order.forEach(id => { const t = (times[id]?.t || 0) + (tg[id]?.start || 0) + (b.trans ? 0.5 : 0); sl.querySelectorAll(`[data-item="${id}"],.xe[data-x="${id}"],svg.xa[data-x="${id}"]`).forEach(el => { el.style.animationDelay = t + 's'; el.querySelectorAll('.ln,.hd').forEach(p => p.style.animationDelay = t + 's'); }); });
-  if (b.audio){ try { const blob = await idb.get(b.audio); if (blob && ED.preview){ prevAudio = new Audio(URL.createObjectURL(blob)); prevAudio.play().catch(() => {}); } } catch(e){} }
+  if (b.audio){ try { const blob = await idb.get(b.audio); if (blob && ED.preview){ prevAudio = clipAudio(new Audio(URL.createObjectURL(blob)), b); prevAudio.play().catch(() => {}); } } catch(e){} }
   applyTextFx(sl); drawTlWave(); prevTimer = setTimeout(() => stopPreview(), (dur + 3) * 1000);
 }
 function stopPreview(quiet){ clearTimeout(prevTimer); if (prevAudio){ prevAudio.pause(); try { URL.revokeObjectURL(prevAudio.src); } catch(e){} prevAudio = null; } if (!ED.preview) return; ED.preview = false; const sl = $('edSlide'); if (sl) sl.className = 'eslide'; if (!quiet) edRefreshSlide(); }
@@ -2688,7 +2740,7 @@ function _oldInsertCue(id){
 async function drawWave(){
   const cv = $('edWave'); const b = curB(); if (!cv || !b) return; const W = cv.clientWidth || 300; cv.width = W * 2; cv.height = 128; const g = cv.getContext('2d'); g.clearRect(0,0,cv.width,cv.height);
   let peaks = b.audio && ED.peaks[b.audio];
-  if (b.audio && !peaks){ try { const blob = await idb.get(b.audio); const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC(); const buf = await ac.decodeAudioData(await blob.arrayBuffer()); const d = buf.getChannelData(0), N = 300, step = Math.floor(d.length / N); peaks = []; for (let i = 0; i < N; i++){ let mx = 0; for (let j = i*step; j < (i+1)*step; j += 16) mx = Math.max(mx, Math.abs(d[j])); peaks.push(mx); } ED.peaks[b.audio] = peaks; if (!b.audioDur){ b.audioDur = buf.duration; save(); } ac.close?.(); } catch(e){ peaks = null; } }
+  if (b.audio && !peaks){ try { const blob = await idb.get(b.audio); const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC(); const buf = await ac.decodeAudioData(await blob.arrayBuffer()); const d = buf.getChannelData(0), N = 300, step = Math.floor(d.length / N); peaks = []; for (let i = 0; i < N; i++){ let mx = 0; for (let j = i*step; j < (i+1)*step; j += 16) mx = Math.max(mx, Math.abs(d[j])); peaks.push(mx); } ED.peaks[b.audio] = peaks; ED.full = ED.full || {}; ED.full[b.audio] = buf.duration; if (!b.audioDur){ b.audioDur = buf.duration; save(); } if (!b.audioFull && (b.aIn != null || b.aOut != null || Math.abs((b.audioDur || 0) - buf.duration) > 0.05)){ b.audioFull = buf.duration; if (b.aIn == null && b.aOut == null) b.audioDur = buf.duration; save(); } ac.close?.(); } catch(e){ peaks = null; } }
   if (!peaks){ peaks = Array.from({length:300}, (_, i) => 0.25 + 0.2 * Math.abs(Math.sin(i * 0.37))); }
   const mx = Math.max(...peaks) || 1; g.fillStyle = b.audio ? '#7CC4C8' : '#3A4E74';
   peaks.forEach((p, i) => { const h = Math.max(3, p / mx * 118); g.fillRect(i * cv.width / peaks.length, (128 - h)/2, Math.max(2, cv.width / peaks.length - 2), h); });
@@ -2698,13 +2750,13 @@ async function drawWave(){
 let tapAudio = null;
 async function tapStart(){
   const b = curB(); if (!b.audio) return; const blob = await idb.get(b.audio); if (!blob) return;
-  tapAudio = new Audio(URL.createObjectURL(blob)); ED.tap = { k: S.i, n: 0, times: {} }; edRefreshPanel();
+  tapAudio = clipAudio(new Audio(URL.createObjectURL(blob)), b); ED.tap = { k: S.i, n: 0, times: {} }; edRefreshPanel();
   tapAudio.ontimeupdate = () => { const p = $('wPlay'); if (p && tapAudio.duration) p.style.left = (tapAudio.currentTime / tapAudio.duration * 100) + '%'; };
   tapAudio.onended = () => tapStop(true);
   try { await tapAudio.play(); } catch(e){ ED.tap = null; edRefreshPanel(); }
 }
-function tapNow(){ const b = curB(); if (!ED.tap || !tapAudio) return; const o = cueOrder(b); if (ED.tap.n >= o.length) return; ED.tap.times[o[ED.tap.n]] = tapAudio.currentTime; ED.tap.n++; edRefreshPanel(); }
-function tapStop(keep){ const b = curB(); if (tapAudio){ tapAudio.pause(); try { URL.revokeObjectURL(tapAudio.src); } catch(e){} } if (ED.tap && Object.keys(ED.tap.times).length && (keep !== false)){ pushHist(); b.cueTimes = Object.assign({}, b.cueTimes || {}, ED.tap.times); if (tapAudio?.duration) b.audioDur = tapAudio.duration; save(); } tapAudio = null; ED.tap = null; edRefreshPanel(); }
+function tapNow(){ const b = curB(); if (!ED.tap || !tapAudio) return; const o = cueOrder(b); if (ED.tap.n >= o.length) return; ED.tap.times[o[ED.tap.n]] = Math.max(0, tapAudio.currentTime - clipIn(b)); ED.tap.n++; edRefreshPanel(); }
+function tapStop(keep){ const b = curB(); if (tapAudio){ tapAudio.pause(); try { URL.revokeObjectURL(tapAudio.src); } catch(e){} } if (ED.tap && Object.keys(ED.tap.times).length && (keep !== false)){ pushHist(); b.cueTimes = Object.assign({}, b.cueTimes || {}, ED.tap.times); if (tapAudio?.duration && b.aIn == null && b.aOut == null) b.audioDur = tapAudio.duration; save(); } tapAudio = null; ED.tap = null; edRefreshPanel(); }
 
 /* recording (works when the page may use the microphone) */
 let rec = null, recChunks = [];
@@ -2718,7 +2770,7 @@ async function recToggle(){
 }
 async function storeAudio(file, name){
   const b = curB(); const key = 'a-' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-  try { await idb.set(key, file); if (b.audio) idb.del(b.audio).catch(()=>{}); pushHist(); b.audio = key; b.audioName = name || file.name || 'Recording'; b.cueTimes = {};
+  try { await idb.set(key, file); const old = b.audio; pushHist(); b.audio = key; dropKey(old); clearClip(b); delete b.genHash; b.audioName = name || file.name || 'Recording'; b.cueTimes = {};
     const a = new Audio(URL.createObjectURL(file)); a.onloadedmetadata = () => { b.audioDur = a.duration; save(); edRefreshPanel(); try { URL.revokeObjectURL(a.src); } catch(e){} };
     ensureVoice(b); save(); edRefreshPanel(); edRefreshSlide();
   } catch(e){ flash('Could not store the recording in this browser.'); }
@@ -2811,7 +2863,13 @@ function edClick(e){
   else if (act === 'cueMenu'){ openCueMenu(); }
   else if (act === 'voiceFile'){ $('edPanel').querySelector('[data-ed-audio]')?.click(); }
   else if (act === 'voiceRec'){ recToggle(); }
-  else if (act === 'voiceTts' || act === 'voiceDel'){ if (b.audio){ pushHist(); idb.del(b.audio).catch(()=>{}); delete b.audio; delete b.audioName; delete b.audioDur; b.cueTimes = {}; save(); } render(); }
+  else if (act === 'voiceTts' || act === 'voiceDel'){ if (b.audio){ pushHist(); const old = b.audio; delete b.audio; delete b.audioName; delete b.audioDur; clearClip(b); b.cueTimes = {}; dropKey(old); save(); } render(); }
+  else if (act === 'trimReset'){ pushHist(); setTrim(b, 0, audioFullOf(b)); save(); edRefreshPanel(); drawTlWave(); }
+  else if (act === 'splitStart'){ ED.split = { k: S.i, t: S.t, cuts: [], playing: false }; edRefreshPanel(); }
+  else if (act === 'splitCancel'){ splitStop(); ED.split = null; edRefreshPanel(); }
+  else if (act === 'splitPlay'){ splitPlay(); }
+  else if (act === 'splitCut'){ if (splitAudio && ED.split){ ED.split.cuts.push(Math.round(splitAudio.currentTime * 100) / 100); edRefreshPanel(); } }
+  else if (act === 'splitApply'){ splitApply(); }
   else if (act === 'playSlide'){ S.mode = 'narrate'; NAR.line = 0; NAR.lastBlock = -1; render(); narPlay(); }
   else if (act === 'tapStart'){ tapStart(); } else if (act === 'tapNow'){ tapNow(); } else if (act === 'tapStop'){ tapStop(true); }
   else if (act === 'clearTimes'){ pushHist(); b.cueTimes = {}; save(); edRefreshPanel(); }
@@ -2952,6 +3010,21 @@ function edPointerDown(e){
   if (!e.target.closest('.ted') && ED.sel){ ED.sel = null; ED.menu = ''; setTimeout(edRefreshSlide, 0); }
 }
 document.addEventListener('pointerdown', edPointerDown);
+// Voice waveform: drag the edges to trim; while splitting, click to add a cut and click a cut to remove it.
+document.addEventListener('pointerdown', (e) => {
+  const box = e.target.closest && e.target.closest('#edWaveBox.trimable'); if (!box || e.button) return; const b = curB(); if (!b || !b.audio) return;
+  const full = audioFullOf(b); if (!full) return; const R = box.getBoundingClientRect(); const at = (x) => Math.max(0, Math.min(1, (x - R.left - 8) / (R.width - 16))) * full;
+  const cut = e.target.closest('[data-cut]'), tr = e.target.closest('[data-trim]');
+  if (cut && ED.split){ e.preventDefault(); ED.split.cuts.splice(+cut.dataset.cut, 1); edRefreshPanel(); return; }
+  if (tr){ e.preventDefault(); const which = tr.dataset.trim; let ni = clipIn(b), no = b.aOut ?? full; const lab = box.parentElement.querySelector('.trimrow .trs');
+    const dims = box.querySelectorAll('.wdim'), hs = { in: box.querySelector('[data-trim="in"]'), out: box.querySelector('[data-trim="out"]') };
+    const mv = (ev) => { const t = at(ev.clientX); if (which === 'in') ni = Math.min(t, no - 0.3); else no = Math.max(t, ni + 0.3);
+      dims[0].style.width = wpos(ni / full); dims[1].style.left = wpos(no / full); hs.in.style.left = wpos(ni / full); hs.out.style.left = wpos(no / full);
+      if (lab) lab.innerHTML = `Plays <b>${fmtT(ni)}</b> to <b>${fmtT(no)}</b> · ${fmtT(no - ni)} of ${fmtT(full)}`; };
+    const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); pushHist(); setTrim(b, ni, no); save(); edRefreshPanel(); drawTlWave(); const tl = $('edTl'); if (tl) tl.innerHTML = timelineHTML(b); drawTlWave(); };
+    document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); return; }
+  if (ED.split && ED.split.k === S.i){ const t = at(e.clientX); if (t > clipIn(b) + 0.2 && t < (b.aOut ?? full) - 0.2){ ED.split.cuts.push(Math.round(t * 100) / 100); edRefreshPanel(); } }
+});
 document.addEventListener('pointerdown', (e) => {
   const sp = e.target.closest && e.target.closest('[data-split]'); if (!sp) return; e.preventDefault(); sp.classList.add('drag'); document.body.classList.add('splitting', sp.dataset.split === 'v' ? 'sv' : 'sh');
   const body = document.querySelector('.edbody'), tl = $('edTl'); const br = body.getBoundingClientRect(); const tb = tl.getBoundingClientRect().bottom;
@@ -3139,8 +3212,8 @@ document.addEventListener('click', (e) => {
   if (d.nsz != null){ NAR.size = d.nsz; savePrefs(); render(); return; }
   if (d.nth != null){ NAR.theme = d.nth; savePrefs(); render(); return; }
   if (d.nsize != null){ NAR.size = {s:'m', m:'l', l:'s'}[NAR.size]; savePrefs(); render(); return; }
-  if (d.hear != null){ const b = T().blocks[+d.hear]; stopSound(); if (b.audio){ idb.get(b.audio).then(bl => { if (bl){ const a = new Audio(URL.createObjectURL(bl)); a.play().catch(()=>{}); } }); } else if (tts()){ const u = new SpeechSynthesisUtterance(metaOf(b).map(x=>x.t).join(' ')); const v = pickVoice(); if (v){ u.voice = v; u.lang = v.lang; } tts().speak(u); } return; }
-  if (d.audel != null){ const b = T().blocks[+d.audel]; if (b.audio) idb.del(b.audio).catch(()=>{}); delete b.audio; save(); render(); return; }
+  if (d.hear != null){ const b = T().blocks[+d.hear]; stopSound(); if (b.audio){ idb.get(b.audio).then(bl => { if (bl){ const a = clipAudio(new Audio(URL.createObjectURL(bl)), b); a.play().catch(()=>{}); } }); } else if (tts()){ const u = new SpeechSynthesisUtterance(metaOf(b).map(x=>x.t).join(' ')); const v = pickVoice(); if (v){ u.voice = v; u.lang = v.lang; } tts().speak(u); } return; }
+  if (d.audel != null){ const b = T().blocks[+d.audel]; const old = b.audio; delete b.audio; clearClip(b); dropKey(old); save(); render(); return; }
   if (d.go != null){ const j = +d.go; if (S.mode !== 'present'){ document.getElementById((S.mode==='edit'?'eb':'b')+j)?.scrollIntoView({behavior:'smooth'}); } else { S.i = j; S.done = false; render(); } return; }
   if (d.spot != null && !String(k).startsWith('e')){ S.ui[k] = {...S.ui[k], sel:+d.spot}; render(); return; }
   if (d.spot != null){ const bi = k.slice(1); document.getElementById(fid('blocks.'+bi+'.spots.'+d.spot+'.title'))?.focus(); return; }
@@ -3213,7 +3286,7 @@ document.addEventListener('change', (e) => {
   if (el.id === 'nrate'){ NAR.rate = Number(el.value) || 1; savePrefs(); if (NAR.audio) NAR.audio.playbackRate = NAR.rate; return; }
   if (el.id === 'nvoice'){ NAR.voice = el.value; savePrefs(); return; }
   if (el.dataset.aud != null){ const f = el.files?.[0]; if (!f) return; const b = T().blocks[+el.dataset.aud]; const key = 'a-' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-    idb.set(key, f).then(() => { if (b.audio) idb.del(b.audio).catch(()=>{}); b.audio = key; save(); render(); }).catch(() => { const m = $('saveMsg'); if (m) m.textContent = 'Could not store the recording in this browser.'; }); return; }
+    idb.set(key, f).then(() => { const old = b.audio; b.audio = key; clearClip(b); dropKey(old); save(); render(); }).catch(() => { const m = $('saveMsg'); if (m) m.textContent = 'Could not store the recording in this browser.'; }); return; }
   if (el.dataset.img){ const f = el.files?.[0]; if (!f) return; const path = el.dataset.img; const rd = new FileReader();
     rd.onload = () => { const im = new Image(); im.onload = () => { const sc = Math.min(1, 1400/im.width); const c = document.createElement('canvas'); c.width = Math.round(im.width*sc); c.height = Math.round(im.height*sc); c.getContext('2d').drawImage(im,0,0,c.width,c.height); const b = getP(path); b.img = c.toDataURL('image/jpeg', .85); delete b.svg; save(); render(); }; im.src = rd.result; };
     rd.readAsDataURL(f); return; }
@@ -3270,22 +3343,23 @@ try { $('reveal').checked = localStorage.getItem('tp-reveal') === '1'; } catch(e
 function sitePublishState(published, text){ const m = $('pubMsg'); if (!m) return; m.dataset.state = published ? 'ok' : 'draft'; m.textContent = text || (published ? 'Published' : 'Unpublished changes'); }
 async function sitePublish(){
   const btn = $('pubBtn'); btn.disabled = true;
-  const which = MULTI ? TOPICS.map((_, m) => m) : [S.t]; const outs = []; let n = 0;
+  const which = MULTI ? TOPICS.map((_, m) => m) : [S.t]; const outs = []; let n = 0; const upl = {};
   try {
    for (const m of which){
     const t = clone(TOPICS[m]); outs.push(t);
     const blocks = t.blocks || [];
     for (let j = 0; j < blocks.length; j++){
       const b = blocks[j];
-      if (b.audio && !urlKey(b.audio)){
+      if (b.audio && !urlKey(b.audio) && upl[b.audio]){ b.audioUrl = upl[b.audio]; }
+      else if (b.audio && !urlKey(b.audio)){
         sitePublishState(false, 'Uploading recording ' + (++n) + '…');
         const blob = await idb.get(b.audio);
         if (!blob){ delete b.audio; continue; }
         const r = await fetch(SITE.audioUploadUrl, { method:'POST', headers:{ 'Content-Type': blob.type || 'audio/mpeg' }, body: blob });
         const out = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(out.error || 'Could not upload a recording.');
-        b.audioUrl = out.url;
-        const live = TOPICS[m].blocks[j]; if (live && live.audio === b.audio){ idb.del(live.audio).catch(()=>{}); live.audio = 'url:' + out.url; live.audioUrl = out.url; }
+        b.audioUrl = out.url; upl[b.audio] = out.url; const key0 = b.audio;
+        TOPICS.forEach(tt => (tt.blocks || []).forEach(live => { if (live.audio === key0){ live.audio = 'url:' + out.url; live.audioUrl = out.url; } })); idb.del(key0).catch(()=>{});
       } else if (urlKey(b.audio)) b.audioUrl = b.audio.slice(4);
       delete b.audio;
     }
