@@ -472,6 +472,16 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .tp-lk{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 11px;border:1px solid #3A4E74;border-radius:8px;color:#E1E8F2;text-decoration:none;font-size:13px;font-weight:500;white-space:nowrap}.tp-lk:hover{background:#24365A;color:#fff}
 button.tp-lk{background:transparent;font-family:inherit;cursor:pointer;min-width:0;line-height:1}.tp-nav[aria-pressed="true"]{background:#24365A;border-color:#5FB7BE}
 .tp-vr{width:1px;height:26px;background:#3A4E74;margin-left:4px}
+.edx .sfm{display:flex;flex-direction:column;gap:10px;flex:1 1 100%;min-width:0;padding-bottom:10px;border-bottom:1px solid var(--kr);margin-bottom:4px}
+.edx .sfh{display:flex;align-items:center;justify-content:space-between;font:500 10.5px Roboto,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--kd)}
+.edx .sfreset{min-height:24px;padding:0 8px;border:1px solid var(--kr);border-radius:6px;background:transparent;color:var(--kd);font:500 11px Roboto,sans-serif;letter-spacing:0;text-transform:none;cursor:pointer}.edx .sfreset:hover{color:var(--kt);background:var(--k4)}
+.edx .sfg{display:flex;flex-direction:column;gap:6px}.edx .sfg>b{font:500 12px Roboto,sans-serif;color:var(--kt)}
+.edx .sfrow{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+.edx .sfsw{aspect-ratio:1;min-height:0;min-width:0;width:100%;padding:0;border-radius:5px;border:1px solid rgba(0,0,0,.18);cursor:pointer;position:relative;display:block}
+.edx .sfsw.on{outline:2px solid var(--ka);outline-offset:1px}
+.edx .sfsw.none{background:linear-gradient(135deg,#fff 45%,#E5484D 45% 55%,#fff 55%)}
+.edx .sfsw.pick{background:conic-gradient(#E5484D,#F0A83C,#0E9AA6,#5B4A9E,#E5484D);overflow:hidden}.edx .sfsw.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.edx .sfr{display:grid;grid-template-columns:78px 1fr 40px;align-items:center;gap:8px;font-size:11.5px;color:var(--kd)}.edx .sfr input[type=range]{width:100%;accent-color:var(--ka);min-height:0}.edx .sfr output{text-align:right;font-variant-numeric:tabular-nums;color:var(--kt)}.edx .sfr select{grid-column:2/4;min-height:28px}
 .tp-edtools{display:flex;align-items:center;gap:6px;flex:none}body:not(.edmode) .tp-edtools{display:none}
 .tp-ib{min-width:32px;min-height:32px;padding:0;border:1px solid #3A4E74;border-radius:8px;background:transparent;color:#E1E8F2;font-size:16px;line-height:1;cursor:pointer}.tp-ib:hover:not(:disabled){background:#24365A;color:#fff}.tp-ib:disabled{opacity:.4;cursor:default}
 .tp-play{min-height:32px;padding:0 12px;border:0;border-radius:8px;background:#5FB7BE;color:#0F1F38;font:600 13px Roboto,system-ui,sans-serif;white-space:nowrap;cursor:pointer}.tp-play:hover{background:#7FCBD1}
@@ -1673,8 +1683,29 @@ function cardV3(x, k, P){
   }
   return null;
 }
+/* Shape format: custom fill, fill transparency, border colour/width/style. When any is set the shape
+   draws from these (starting from its finish's look); picking a finish again clears them. */
+const SF_KEYS = ['fc','ft','lc','lw','ld'];
+const shapeHasFmt = (x) => SF_KEYS.some(k2 => x[k2] != null);
+function shapeLook(x){
+  const [c, t] = COL[x.color] || COL.teal; const fin = x.finish || ''; const free = x.shape === 'free';
+  const open = free ? !x.closed : ['cross','bracket'].includes(x.shape);
+  const fill = open || fin === 'line' ? 'none' : x.shape === 'highlight' ? '#F0A83C' : (fin === 'offset' || (!fin && x.fill === 'solid')) ? c : t;
+  const line = fin === 'flat' || fin === 'duo' ? 'none' : x.shape === 'highlight' ? '#F0A83C' : x.shape === 'cross' && !fin ? '#C2410C' : c;
+  return { fc: x.fc ?? fill, ft: x.ft ?? (x.shape === 'highlight' ? 72 : fin === 'dashed' ? 55 : 0), lc: x.lc ?? line, lw: x.lw ?? (line === 'none' ? 0 : fin === 'dashed' ? 2.5 : 3), ld: x.ld ?? (fin === 'dashed' ? 'dashed' : 'solid'), open };
+}
+const hexLum = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return 1; const n = parseInt(m[1], 16); return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
+function shapeCustom(x, k, P, d){
+  const L = shapeLook(x); const fo = Math.max(0, Math.min(1, 1 - (+L.ft || 0) / 100)); const w = +L.lw || 0;
+  const dash = L.ld === 'dashed' ? ` stroke-dasharray="${w * 3} ${w * 2}"` : L.ld === 'dotted' ? ` stroke-dasharray="0 ${w * 2}" stroke-linecap="round"` : '';
+  const stroke = L.lc !== 'none' && w > 0 ? ` stroke="${L.lc}" stroke-width="${w}" vector-effect="non-scaling-stroke" stroke-linejoin="round"${dash}` : '';
+  const fill = L.open || L.fc === 'none' ? 'fill="none"' : `fill="${L.fc}" fill-opacity="${fo}" fill-rule="evenodd"`;
+  const fg = !L.open && L.fc !== 'none' && fo > 0.5 && hexLum(L.fc) < 0.55 ? '#FFFFFF' : '#1B2A47';
+  return `<svg class="xsv" viewBox="0 0 100 100" preserveAspectRatio="none" style="overflow:visible" aria-hidden="true"><path d="${d}" ${fill}${stroke}/></svg>${L.open || x.shape === 'highlight' || x.shape === 'cross' || x.shape === 'bracket' ? '' : `<span class="xst" style="color:${fg};font-size:${x.fs||1}em">${E(k, P+'text', x.text || '')}</span>`}`;
+}
 function shapeV3(x, k, P){
   const fin = x.finish; if (!fin) return null; const [c, t] = COL[x.color] || COL.teal; const free = x.shape === 'free'; const sh = SHAPES[x.shape] || SHAPES.rect; const d = free ? x.d || '' : sh[1]; const open = free ? !x.closed : ['cross','bracket'].includes(x.shape);
+  if (shapeHasFmt(x)) return shapeCustom(x, k, P, d);
   const sc = (x.color === 'navy') ? '#F0A83C' : '#1B2A47'; let p = '', fg = '#1B2A47';
   if (open || fin === 'line') p = `<path d="${d}" fill="none" stroke="${c}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
   else if (fin === 'flat') p = `<path d="${d}" fill="${t}" fill-rule="evenodd"/>`;
@@ -1897,6 +1928,7 @@ function extraInner(x, k, idx){
   }
   if (x.kind === 'shape'){
     const [c, tint] = COL[x.color] || COL.teal; const free = x.shape === 'free'; const sh = free ? ['Freeform', x.d || ''] : SHAPES[x.shape] || SHAPES.rect; const open = free ? !x.closed : ['cross','bracket'].includes(x.shape);
+    if (shapeHasFmt(x)) return shapeCustom(x, k, P, sh[1]);
     const fill = open ? 'none' : x.shape === 'highlight' ? 'rgba(240,168,60,.28)' : (x.fill === 'solid' ? c : tint); const stroke = x.shape === 'highlight' ? '#F0A83C' : x.shape === 'cross' ? '#C2410C' : c;
     return `<svg class="xsv" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${sh[1]}" fill="${fill}" stroke="${stroke}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>${open || x.shape === 'highlight' ? '' : `<span class="xst" style="color:${x.fill === 'solid' ? '#fff' : '#1B2A47'};font-size:${x.fs||1}em">${E(k, P+'text', x.text || '')}</span>`}`;
   }
@@ -1921,7 +1953,7 @@ function extrasHTML(b, k){
   return `<div class="xl" data-layer="${k}">${xs.map((x, idx) => {
     const st = itemState(b, k, x.id);
     if (x.kind === 'arrow') return `<svg class="xa${st}" data-x="${x.id}" data-a="${[x.x1,x.y1,x.x2,x.y2].join(',')}" data-style="${esc(x.style||'straight')}" data-color="${esc((COL[x.color]||COL.navy)[0])}" data-w="${Number(x.w)||3}" aria-hidden="true"></svg>${ed ? `<span class="xh${ED.sel === x.id ? ' on' : ''}" data-xh="${x.id}:1" style="left:${x.x1}%;top:${x.y1}%"></span><span class="xh${ED.sel === x.id ? ' on' : ''}" data-xh="${x.id}:2" style="left:${x.x2}%;top:${x.y2}%"></span><span class="pin abs${ED.sel === x.id ? ' on' : ''}${pinNo(b,x.id) ? '' : ' none'}" style="--lc:${labelOf(pinNo(b,x.id))};left:${(x.x1+x.x2)/2}%;top:${(x.y1+x.y2)/2}%">${pinNo(b,x.id) || '+'}</span>` : ''}`;
-    return `<div class="xe xk-${x.kind}${st}" data-x="${x.id}" style="left:${x.x}%;top:${x.y}%;width:${x.w}%;height:${x.h}%">${extraInner(x, k, idx)}${ed ? `${pin(k, x.id)}<span class="xr" data-xr="${x.id}" aria-hidden="true"></span>` : ''}</div>`;
+    return `<div class="xe xk-${x.kind}${st}" data-x="${x.id}" style="left:${x.x}%;top:${x.y}%;width:${x.w}%;height:${x.h}%${x.op != null && +x.op < 100 ? `;opacity:${Math.max(0, +x.op) / 100}` : ''}">${extraInner(x, k, idx)}${ed ? `${pin(k, x.id)}<span class="xr" data-xr="${x.id}" aria-hidden="true"></span>` : ''}</div>`;
   }).join('')}</div>`;
 }
 function drawArrows(){
@@ -2223,6 +2255,7 @@ function ctxBarHTML(b){
   if (x && x.kind === 'card') parts.push(`<select class="cxsel" data-rsty="1" title="Card style">${CSTYLES.map(([t, n]) => `<option value="${t}"${x.style === t ? ' selected' : ''}>${n}</option>`).join('')}${['soft','outline','solid','minimal'].includes(x.style) ? `<option value="${x.style}" selected>Classic</option>` : ''}</select><select class="cxsel" data-rctype="1" title="Card type">${CARD_TYPES.map(([t, n]) => `<option value="${t}"${x.ctype === t ? ' selected' : ''}>${n}</option>`).join('')}</select>`);
   if (x && x.kind === 'shape') parts.push(`<select class="cxsel" data-rfin="1" title="Finish">${FINISHES.map(([t, n]) => `<option value="${t}"${(x.finish || '') === t ? ' selected' : ''}>${n}</option>`).join('')}${!x.finish ? '<option selected value="">Classic</option>' : ''}</select>`);
   if (dots) parts.push(`<span class="cxdots">${dots}</span>`);
+  if (x && x.kind === 'shape') parts.push(btn('data-rib="home"', 'Format', 'Fill, border and transparency (in the panel on the right)'));
   const hasText = !x || !['image','arrow','icon'].includes(x.kind);
   if (hasText) parts.push(btn('data-ctx-edit="1"', '✎ Edit text', 'Edit text (or just start typing)') + btn('data-fmt="bold"', '<b>B</b>', 'Bold', s.b) + btn('data-fmt="italic"', '<i>I</i>', 'Italic', s.i) + btn('data-fmt="underline"', '<u>U</u>', 'Underline', s.u) + btn('data-fk="0.9"', 'A<sup>−</sup>', 'Smaller text') + btn('data-fk="1.1"', 'A<sup>+</sup>', 'Bigger text'));
   if (!x) parts.push(`<span class="cxdots">${['#1B2A47','#2A6F75','#985807','#B3361C','#5B4A9E','#FFFFFF'].map(c => `<button class="cxd" style="background:${c}" data-fc="${c}" title="Text colour" aria-label="Text colour ${c}"></button>`).join('')}</span>`);
@@ -2270,6 +2303,18 @@ function nudge(dx, dy){
 }
 
 /* ribbon */
+const SF_COLS = ['#1B2A47','#2A6F75','#0E9AA6','#5B4A9E','#985807','#F0A83C','#B3361C','#E5484D','#000000','#7FCBD1','#E6F1F2','#E9EEF3','#EDE7F6','#FBF0DD','#FDECE8','#FFFFFF'];
+function shapeFmtHTML(x){
+  const L = shapeLook(x); const hex = (v) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : '#ffffff';
+  const sw = (key, cur) => SF_COLS.map(c => `<button class="sfsw${String(cur).toLowerCase() === c.toLowerCase() ? ' on' : ''}" style="background:${c}" data-sf="${key}:${c}" title="${c}" aria-label="${key === 'fc' ? 'Fill' : 'Border'} ${c}"></button>`).join('')
+    + `<button class="sfsw none${cur === 'none' ? ' on' : ''}" data-sf="${key}:none" title="${key === 'fc' ? 'No fill' : 'No border'}" aria-label="${key === 'fc' ? 'No fill' : 'No border'}"></button><label class="sfsw pick" title="Custom colour"><input type="color" value="${hex(cur)}" data-sfi="${key}" aria-label="Custom ${key === 'fc' ? 'fill' : 'border'} colour"></label>`;
+  const rng = (key, val, max, unit, lab) => `<label class="sfr"><span>${lab}</span><input type="range" min="0" max="${max}" step="${key === 'lw' ? 0.5 : 1}" value="${val}" data-sfi="${key}"><output>${val}${unit}</output></label>`;
+  return `<div class="rg sfm"><div class="sfh">Shape format<button class="sfreset" data-sf="reset:1" title="Back to the shape's style">Reset</button></div>
+    ${L.open ? '' : `<div class="sfg"><b>Fill</b><div class="sfrow">${sw('fc', L.fc)}</div>${rng('ft', +L.ft || 0, 100, '%', 'Transparency')}</div>`}
+    <div class="sfg"><b>Border</b><div class="sfrow">${sw('lc', L.lc)}</div>${rng('lw', +L.lw || 0, 12, 'px', 'Width')}<label class="sfr"><span>Style</span><select class="rsel" data-sfs="ld">${[['solid','Solid'],['dashed','Dashed'],['dotted','Dotted']].map(([v, n]) => `<option value="${v}"${L.ld === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
+    <div class="sfg"><b>Shape</b>${rng('op', x.op != null ? +x.op : 100, 100, '%', 'Opacity')}</div>
+  </div>`;
+}
 function ribbonHTML(b){
   const x = selExtra(); const selId = ED.sel; const s = (b.st || {})[selId] || {}; const has = !!selId; const dis = has ? '' : 'disabled';
   const tab = ED.rib || 'home'; const free = !!(b.pos && Object.keys(b.pos).length); const hidden = Object.values(b.hide || {}).some(Boolean);
@@ -2299,6 +2344,7 @@ function ribbonHTML(b){
   else if (tab === 'trans') row = `
     <div class="rg grow"><div class="rr gal">${TRANS.map(([k, n]) => k === '#' ? `<span class="galh">${n}</span>` : `<button class="gal1${(b.trans || '') === k ? ' on' : ''}" data-ed-tr="${k}" title="${n}"><i class="tri tri-${k || 'rise'}" aria-hidden="true"></i><span>${n}</span></button>`).join('')}</div><span class="rl">Transition into this slide</span></div>
     <div class="rg"><div class="rr"><button class="rb" data-ed-act="transAll">Apply to all slides</button></div><div class="rr"><button class="rb" data-ed-act="preview">▶ Preview</button></div><span class="rl">Timing</span></div>`;
+  if (tab === 'home' && x && x.kind === 'shape') row = shapeFmtHTML(x) + row;
   return `<div class="rib" role="toolbar" aria-label="Slide editing ribbon"><div class="rtabs">${T2('home','Home')}${T2('insert','Insert')}${T2('animate','Animations')}${T2('trans','Transitions')}${T2('design','Design')}<span class="sp"></span><button class="rt" data-ed-act="undo" title="Undo (Ctrl+Z)" ${ED.hist.length ? '' : 'disabled'}>↶</button><button class="rt" data-ed-act="redo" title="Redo" ${ED.redo.length ? '' : 'disabled'}>↷</button></div><div class="rrow">${row}</div>${drawerHTML()}</div>`;
 }
 function ribbonMenus(b){
@@ -2576,6 +2622,7 @@ function edClick(e){
   if (d.edCsty){ ED.cardStyle = d.edCsty; if (ED.menu) $('edTools').innerHTML = toolsHTML(b); else edRefreshPanel(); return true; }
   const x = selExtra();
   if (d.edCol && x){ pushHist(); x.color = d.edCol; save(); edRefreshSlide(); return true; }
+  if (d.sf && x){ pushHist(); const [key, v] = d.sf.split(':'); if (key === 'reset') [...SF_KEYS, 'op'].forEach(z => delete x[z]); else x[key] = v; save(); edRefreshSlide(); return true; }
   if (d.edSty && x){ pushHist(); x.style = d.edSty; save(); edRefreshSlide(); return true; }
   if (d.edFill && x){ pushHist(); x.fill = x.fill === 'solid' ? 'soft' : 'solid'; save(); edRefreshSlide(); return true; }
   if (d.edFs && x){ pushHist(); x.fs = Math.max(0.6, Math.min(2.2, (x.fs || 1) + 0.15 * +d.edFs)); save(); edRefreshSlide(); return true; }
@@ -2881,6 +2928,14 @@ document.addEventListener('click', (e) => {
   if (el.id === 'delTopic'){ if (el.dataset.sure){ TOPICS.splice(S.t,1); if (!TOPICS.length) TOPICS = SITE ? [siteNewTopic()] : clone(BUILTIN); save(); S.mode = SITE ? 'edit' : 'present'; pickTopic(0); } else { el.dataset.sure = '1'; el.textContent = 'Press again to delete'; } return; }
   if (el.id === 'resetAll'){ if (el.dataset.sure){ const ids = new Set(BUILTIN.map(b=>b.id)); const mine = TOPICS.filter(x=>!ids.has(x.id)); TOPICS = clone(BUILTIN).concat(mine); save(); pickTopic(0); } else { el.dataset.sure = '1'; el.textContent = 'Press again: built-in topics reset, yours kept'; } return; }
 });
+// Shape format sliders and colour pickers update the slide live; one undo step per drag.
+function sfLive(){ const b = curB(), s = $('edSlide'); if (!b || !s) return; s.innerHTML = edSlideHTML(b); fitSlide(); applyTextFx(s); showHandles(); }
+document.addEventListener('input', (e) => { const el = e.target; if (!el.dataset || !el.dataset.sfi) return; const x = selExtra(); if (!x) return;
+  if (!ED.sfDrag){ pushHist(); ED.sfDrag = true; } const key = el.dataset.sfi; x[key] = el.type === 'range' ? +el.value : el.value;
+  const o = el.parentElement.querySelector('output'); if (o) o.textContent = el.value + (key === 'lw' ? 'px' : '%'); sfLive(); }, true);
+document.addEventListener('change', (e) => { const el = e.target; if (!el.dataset) return;
+  if (el.dataset.sfi){ ED.sfDrag = false; save(); edRefreshSlide(); return; }
+  if (el.dataset.sfs){ const x = selExtra(); if (!x) return; pushHist(); x[el.dataset.sfs] = el.value; save(); edRefreshSlide(); } }, true);
 document.addEventListener('input', (e) => {
   const el = e.target;
   if (el.dataset && el.dataset.ed){ const txt = el.innerText.replace(/\n+$/,''); setP(el.dataset.ed, txt); const ps = el.dataset.ed.split('.'); const bb = T().blocks[+ps[1]]; const rel = ps.slice(2).join('.'); if (bb){ const html = sanitizeRich(el.innerHTML); if (/<(b|i|u|s|strong|em|span|strike)\b/i.test(html)){ bb.rich = bb.rich || {}; bb.rich[rel] = html; tplCache.delete(html); } else if (bb.rich){ delete bb.rich[rel]; } } save(); return; }
@@ -2902,7 +2957,7 @@ document.addEventListener('change', (e) => {
   if (el.dataset && el.dataset.edSpsel){ const b = curB(); pushHist(); b.fxs = b.fxs || {}; b.fxs[el.dataset.edSpsel] = el.value; save(); ED.flash = el.dataset.edSpsel; edRefreshSlide(); ED.flash = null; return; }
   if (el.dataset && el.dataset.rff){ const v = el.value; if (!v) return; if (!richCmd('fontName', v)) boxStyle(s => { s.ff = v; }); else $('edTools').innerHTML = toolsHTML(curB()); return; }
   if (el.dataset && el.dataset.rfs){ const v = +el.value; if (!v) return; if (!richSize(v)) boxStyle((s, t) => { const cur = parseFloat(getComputedStyle((t && (t.querySelector('.ted') || t)) || document.body).fontSize) || 16; const base = cur / (s.fk || 1); s.fk = v / base; }); else $('edTools').innerHTML = toolsHTML(curB()); return; }
-  if (el.dataset && (el.dataset.rfin || el.dataset.rgrade || el.dataset.rpct || el.dataset.ricon)){ const x = selExtra(); if (!x) return; pushHist(); if (el.dataset.rfin) x.finish = el.value || undefined; if (el.dataset.rgrade) x.active = +el.value; if (el.dataset.rpct) x.pct = +el.value; if (el.dataset.ricon) x.icon = el.value; save(); edRefreshSlide(); return; }
+  if (el.dataset && (el.dataset.rfin || el.dataset.rgrade || el.dataset.rpct || el.dataset.ricon)){ const x = selExtra(); if (!x) return; pushHist(); if (el.dataset.rfin){ x.finish = el.value || undefined; SF_KEYS.forEach(z => delete x[z]); } if (el.dataset.rgrade) x.active = +el.value; if (el.dataset.rpct) x.pct = +el.value; if (el.dataset.ricon) x.icon = el.value; save(); edRefreshSlide(); return; }
   if (el.dataset && (el.dataset.dtype || el.dataset.dfin)){ if (el.dataset.dtype) ED.cardType = el.value; else ED.shapeFin = el.value; $('edTools').innerHTML = toolsHTML(curB()); return; }
   if (el.dataset && el.dataset.rctype){ const x = selExtra(); if (x){ pushHist(); x.ctype = el.value; save(); edRefreshSlide(); } return; }
   if (el.dataset && el.dataset.rsty){ const x = selExtra(); if (x){ pushHist(); x.style = el.value; save(); edRefreshSlide(); } return; }
