@@ -1064,6 +1064,7 @@ body.edmode{background:#E9EEF3}
 .wave .wdim{position:absolute;top:0;bottom:0;background:rgba(10,18,32,.62);pointer-events:none;border-radius:inherit}
 .wave .wtr{position:absolute;top:0;bottom:0;width:12px;margin-left:-6px;cursor:ew-resize;z-index:2;touch-action:none}.wave .wtr::before{content:'';position:absolute;left:5px;top:0;bottom:0;width:2px;background:#7CC4C8}.wave .wtr::after{content:'';position:absolute;left:1px;top:50%;width:10px;height:22px;margin-top:-11px;border-radius:3px;background:#7CC4C8;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .wave.splitting{cursor:crosshair}.wave .wcut{position:absolute;top:-4px;bottom:-4px;width:12px;margin-left:-6px;cursor:pointer;z-index:3}.wave .wcut::before{content:'';position:absolute;left:5px;top:0;bottom:0;width:2px;background:#ff8a80}.wave .wcut i{position:absolute;top:-2px;left:8px;font:700 10px Roboto,sans-serif;font-style:normal;color:#fff;background:#d9534f;border-radius:6px;padding:0 4px}
+.vpaste{display:flex;align-items:center;gap:6px;margin:-2px 0 8px;font-size:11.5px}.vpaste span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.edx .vpaste span{color:var(--kd)}.edx .vpaste .lnk{background:none;border:0;color:var(--kd);cursor:pointer}
 .trimrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0 8px;font-size:11.5px}.trimrow .trb{display:flex;gap:4px}.edx .trimrow .trs{color:var(--kd)}.edx .trimrow .trs b{color:var(--kt);font-variant-numeric:tabular-nums}
 .splitbox{display:flex;flex-direction:column;gap:8px;margin:8px 0;padding:10px 12px;border-radius:8px}.edx .splitbox{background:var(--k1);border:1px solid var(--kr)}.edx .splitbox>b{font:600 12.5px Roboto,sans-serif;color:var(--kt)}.edx .splitbox p{margin:0;font-size:11.5px;color:var(--kd);line-height:1.4}
 .splitl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:11.5px}.splitl li{display:grid;grid-template-columns:18px 84px 1fr;gap:6px;align-items:baseline}.edx .splitl li b{color:var(--ka)}.edx .splitl li span{color:var(--kt);font-variant-numeric:tabular-nums}.edx .splitl li em{font-style:normal;color:var(--kd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.splitl li.over em{color:#ff8a80}
@@ -1390,7 +1391,7 @@ function openSctx(j, x, y, from){
   closeSctx(); const B = T().blocks; if (!B[j]) return;
   const m = document.createElement('div'); m.id = 'sctx'; m.className = 'sctx'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'Slide ' + (j + 1) + ' options');
   const it = (a, l, dis, cls) => '<button type="button" role="menuitem" data-sctx="' + a + '"' + (cls ? ' class="' + cls + '"' : '') + (dis ? ' disabled' : '') + '>' + l + '</button>';
-  m.innerHTML = '<div class="sch">Slide ' + (j + 1) + '</div>' + it('new', 'New slide after') + it('dup', 'Duplicate') + it('lay', 'Change layout…') + '<hr>' + it('up', 'Move up', j === 0) + it('down', 'Move down', j === B.length - 1) + '<hr>' + it('del', 'Delete slide', B.length < 1, 'dz');
+  m.innerHTML = '<div class="sch">Slide ' + (j + 1) + '</div>' + it('new', 'New slide after') + it('dup', 'Duplicate') + it('lay', 'Change layout…') + '<hr>' + it('vcopy', 'Copy voice', !B[j].audio) + it('vpaste', 'Paste voice', !ED.vclip) + '<hr>' + it('up', 'Move up', j === 0) + it('down', 'Move down', j === B.length - 1) + '<hr>' + it('del', 'Delete slide', B.length < 1, 'dz');
   (document.querySelector('.edx') || document.body).appendChild(m);
   const r = m.getBoundingClientRect(); m.style.left = Math.max(6, Math.min(x, innerWidth - r.width - 6)) + 'px'; m.style.top = Math.max(6, Math.min(y, innerHeight - r.height - 6)) + 'px';
   const items = () => [...m.querySelectorAll('button:not([disabled])')];
@@ -1404,6 +1405,8 @@ function openSctx(j, x, y, from){
     if (a === 'new'){ S.i = j; ED.addOpen = true; render(); fitFrames(); document.querySelector('.adddlg .lpt')?.focus(); }
     else if (a === 'lay'){ S.i = j; ED.layFor = j; ED.addOpen = 'lay'; render(); fitFrames(); (document.querySelector('.adddlg .lpt.on') || document.querySelector('.adddlg .lpt'))?.focus(); }
     else if (a === 'dup'){ pushHist(); const c = clone(B[j]); delete c.audio; delete c.cueTimes; delete c.audioName; B.splice(j + 1, 0, c); S.i = j + 1; save(); render(); }
+    else if (a === 'vcopy'){ copyVoice(B[j]); }
+    else if (a === 'vpaste'){ S.i = j; pasteVoice(B[j]); }
     else if (a === 'up' || a === 'down'){ const n = j + (a === 'up' ? -1 : 1); if (n < 0 || n >= B.length) return; pushHist(); [B[j], B[n]] = [B[n], B[j]]; S.i = n; save(); render(); }
     else if (a === 'del'){ pushHist(); B.splice(j, 1); S.i = Math.max(0, Math.min(S.i > j ? S.i - 1 : S.i, B.length - 1)); ED.sel = null; save(); render(); } });
 }
@@ -1585,6 +1588,14 @@ function clipAudio(a, b){ const i = clipIn(b), o = b.aOut; let done = false;
 // Remove a stored recording only once no slide uses it any more (split slides share one file).
 function dropKey(key){ if (!key || urlKey(key)) return; setTimeout(() => { if (!TOPICS.some(t => (t.blocks || []).some(x => x.audio === key))) idb.del(key).catch(() => {}); }, 0); }
 const clearClip = (b) => { delete b.aIn; delete b.aOut; delete b.audioFull; };
+// Copy / paste a slide's voice: the slides then share one stored file (no second upload), each with its own trim.
+const VFIELDS = ['audio','audioUrl','audioName','audioDur','aIn','aOut','audioFull'];
+function copyVoice(b){ if (!b || !b.audio) return; ED.vclip = {}; VFIELDS.forEach(k => { if (b[k] != null) ED.vclip[k] = b[k]; }); flash('Voice copied. Open another slide and choose Paste voice.'); if (ED.tab === 'voice') edRefreshPanel(); }
+async function pasteVoice(x){ const c = ED.vclip; if (!c || !x) return;
+  if (x.audio === c.audio && x.aIn === c.aIn && x.aOut === c.aOut){ flash('This slide already has this voice.'); return; }
+  if (!urlKey(c.audio)){ const bl = await idb.get(c.audio).catch(() => null); if (!bl){ ED.vclip = null; flash('The copied voice is no longer available. Copy it again.'); if (ED.tab === 'voice') edRefreshPanel(); return; } }
+  if (x.audio && !confirm('This slide already has a voice. Replace it with the copied one?')) return;
+  pushHist(); const old = x.audio; VFIELDS.forEach(k => delete x[k]); Object.assign(x, clone(c)); x.cueTimes = {}; delete x.genHash; ensureVoice(x); if (old !== x.audio) dropKey(old); save(); render(); flash('Voice pasted. Trim it here if this slide needs only part of it.'); }
 function setTrim(b, ni, no){ const full = audioFullOf(b); if (!full) return; ni = Math.max(0, Math.min(ni, full - 0.3)); no = Math.max(ni + 0.3, Math.min(no, full));
   const d = ni - clipIn(b); if (!b.audioFull) b.audioFull = full;
   if (b.cueTimes && d) Object.keys(b.cueTimes).forEach(id => { b.cueTimes[id] = Math.max(0, Math.round((b.cueTimes[id] - d) * 100) / 100); });
@@ -2296,8 +2307,8 @@ function panelVoice(b){
   const setN = order.filter(id => times[id]?.set).length;
   const rows = order.map((id, j) => `<div class="vrow${ED.sel === id ? ' on' : ''}" data-ed-pick="${esc(id)}"><i>${j+1}</i><span class="vw"><b>${esc(itemLabel(b,id))}</b><span>“${esc(firstWords(id))}”</span></span><span class="vt">${fmtT(times[id]?.t)}</span><span class="vs ${times[id]?.set ? 'ok' : 'est'}">${times[id]?.set ? 'set' : 'estimated'}</span></div>`).join('');
   const tapping = ED.tap && ED.tap.k === S.i; const splitting = ED.split && ED.split.k === S.i && ED.split.t === S.t;
-  return genBoxHTML(b) + `<div class="vsrc"><label class="vsb" title="MP3, M4A or WAV"><input type="file" accept="audio/*" class="vh" data-ed-audio="1"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>${has ? 'Replace file' : 'Upload file'}</label><button class="vsb${rec ? ' recon' : ''}" data-ed-act="voiceRec"><i class="rdot"></i>${rec ? 'Stop' : 'Record'}</button><button class="vsb${has ? '' : ' on'}" data-ed-act="voiceTts" title="${has ? 'Remove the recording and let the computer voice read the script' : 'The computer voice reads the script'}">Computer voice</button></div>
-  ${has ? `<div class="vfile"><span class="vic">♪</span><div><b>${esc(b.audioName || 'Recording')}</b><span>${fmtT(dur)} · ${setN}/${order.length} cues timed by you, the rest estimated</span></div><button class="sm" data-ed-act="voiceDel">Remove</button></div>` : `<p class="pnote">No recording: the computer voice reads the script${b.voice ? '' : ' (start a script first)'}. Times below are estimates.</p>`}
+  return genBoxHTML(b) + `<div class="vsrc"><label class="vsb" title="MP3, M4A or WAV"><input type="file" accept="audio/*" class="vh" data-ed-audio="1"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>${has ? 'Replace file' : 'Upload file'}</label><button class="vsb${rec ? ' recon' : ''}" data-ed-act="voiceRec"><i class="rdot"></i>${rec ? 'Stop' : 'Record'}</button><button class="vsb${has ? '' : ' on'}" data-ed-act="voiceTts" title="${has ? 'Remove the recording and let the computer voice read the script' : 'The computer voice reads the script'}">Computer voice</button></div>${ED.vclip ? `<div class="vpaste"><span>Copied: ${esc(ED.vclip.audioName || 'Recording')}${ED.vclip.aIn != null || ED.vclip.aOut != null ? ' (' + fmtT(ED.vclip.audioDur) + ' piece)' : ''}</span><button class="sm" data-ed-act="voicePaste">Paste voice here</button><button class="lnk" data-ed-act="voiceClipClear" title="Forget the copied voice" aria-label="Forget the copied voice">✕</button></div>` : ''}
+  ${has ? `<div class="vfile"><span class="vic">♪</span><div><b>${esc(b.audioName || 'Recording')}</b><span>${fmtT(dur)} · ${setN}/${order.length} cues timed by you, the rest estimated</span></div><button class="sm" data-ed-act="voiceCopy" title="Copy this voice to paste it on another slide">Copy</button><button class="sm" data-ed-act="voiceDel">Remove</button></div>` : `<p class="pnote">No recording: the computer voice reads the script${b.voice ? '' : ' (start a script first)'}. Times below are estimates.</p>`}
   ${b.voice ? `<div class="wave${has && audioFullOf(b) ? ' trimable' : ''}${splitting ? ' splitting' : ''}" id="edWaveBox"><canvas id="edWave" height="64"></canvas>${has && audioFullOf(b) ? trimOverlay(b) : ''}${order.map((id,j) => `<span class="wm${ED.sel === id ? ' on' : ''}" style="left:${has && audioFullOf(b) ? Math.min(100, (clipIn(b) + times[id].t) / audioFullOf(b) * 100) : dur ? Math.min(100, times[id].t / dur * 100) : 0}%"><i>${j+1}</i></span>`).join('')}${tapping || splitting ? `<span class="wplay" id="wPlay" style="left:0"></span>` : ''}</div>
   ${has && audioFullOf(b) && !tapping ? (splitting ? splitBoxHTML(b) : trimRowHTML(b)) : ''}
   ${tapping ? `<div class="tapbox"><b>Tap when each item should appear</b><span>Next: ${ED.tap.n < order.length ? `<b>${ED.tap.n+1} · ${esc(itemLabel(b, order[ED.tap.n]))}</b>` : 'done'}</span><button class="btn-p big" data-ed-act="tapNow">Tap (Space)</button><button class="sm" data-ed-act="tapStop">Stop</button></div>`
@@ -2864,6 +2875,9 @@ function edClick(e){
   else if (act === 'voiceFile'){ $('edPanel').querySelector('[data-ed-audio]')?.click(); }
   else if (act === 'voiceRec'){ recToggle(); }
   else if (act === 'voiceTts' || act === 'voiceDel'){ if (b.audio){ pushHist(); const old = b.audio; delete b.audio; delete b.audioName; delete b.audioDur; clearClip(b); b.cueTimes = {}; dropKey(old); save(); } render(); }
+  else if (act === 'voiceCopy'){ copyVoice(b); }
+  else if (act === 'voicePaste'){ pasteVoice(b); }
+  else if (act === 'voiceClipClear'){ ED.vclip = null; edRefreshPanel(); }
   else if (act === 'trimReset'){ pushHist(); setTrim(b, 0, audioFullOf(b)); save(); edRefreshPanel(); drawTlWave(); }
   else if (act === 'splitStart'){ ED.split = { k: S.i, t: S.t, cuts: [], playing: false }; edRefreshPanel(); }
   else if (act === 'splitCancel'){ splitStop(); ED.split = null; edRefreshPanel(); }
