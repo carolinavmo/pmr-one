@@ -1,5 +1,5 @@
 import { createWriteStream } from "fs";
-import { mkdir, readFile, unlink } from "fs/promises";
+import { mkdir, readFile, unlink, writeFile } from "fs/promises";
 import { Readable } from "stream";
 import { pipeline } from "stream/promises";
 import path from "path";
@@ -38,6 +38,9 @@ export type PlayerSiteConfig =
       lessonUrl?: string;
       writtenUrl?: string;
       visitorUrl?: string;
+      // ElevenLabs voice generation for this lecture (see /api/lectures/[slug]/voice).
+      voiceGenUrl?: string;
+      voiceGenReady?: boolean;
     }
   | {
       admin: true;
@@ -160,6 +163,15 @@ const AUDIO_EXT_BY_MIME: Record<string, string> = {
   "audio/ogg": ".ogg",
   "audio/webm": ".weba",
 };
+
+// Save generated audio (e.g. ElevenLabs output) next to uploaded recordings; returns its URL.
+export async function saveAudioBuffer(buf: Buffer, folder: "lesson-audio" | "lecture-audio", namePrefix: string, ext: string): Promise<string> {
+  const filename = `${namePrefix}-${randomUUID()}${ext}`;
+  const dir = path.join(process.cwd(), "public", "uploads", folder);
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, filename), buf);
+  return `/api/uploads/${folder}/${filename}`;
+}
 
 export async function saveVoiceover(request: Request, folder: "lesson-audio" | "lecture-audio", namePrefix: string): Promise<Response> {
   const contentType = (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();

@@ -480,6 +480,9 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .tp-lk{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 11px;border:1px solid #3A4E74;border-radius:8px;color:#E1E8F2;text-decoration:none;font-size:13px;font-weight:500;white-space:nowrap}.tp-lk:hover{background:#24365A;color:#fff}
 button.tp-lk{background:transparent;font-family:inherit;cursor:pointer;min-width:0;line-height:1}.tp-nav[aria-pressed="true"]{background:#24365A;border-color:#5FB7BE}
 .tp-vr{width:1px;height:26px;background:#3A4E74;margin-left:4px}
+.edx .genbox{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--kr);border-radius:8px;background:var(--k1);margin-bottom:10px}.edx .genbox.ok{border-color:color-mix(in srgb,var(--ka) 55%,transparent)}
+.edx .gnh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.edx .gnh b{font:600 12.5px Roboto,sans-serif;color:var(--kt)}.edx .gnh span{font-size:11.5px;color:var(--kd)}
+.edx .gnr{display:flex;gap:6px;flex-wrap:wrap}.edx .gnr button{min-height:30px}.edx .gnr button:disabled{opacity:.6;cursor:default}.edx .genbox .pnote{font-size:11.5px;color:var(--kd)}
 .drafttag{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9000;background:#F0A83C;color:#1B2A47;font:600 12.5px Roboto,system-ui,sans-serif;padding:6px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
 .edx .sfm{display:flex;flex-direction:column;gap:10px;flex:1 1 100%;min-width:0;padding-bottom:10px;border-bottom:1px solid var(--kr);margin-bottom:4px}
 .edx .sfh{display:flex;align-items:center;justify-content:space-between;font:500 10.5px Roboto,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--kd)}
@@ -2136,6 +2139,62 @@ function panelScript(b){
   ${long ? `<div class="tip amber">${long} sentence${long > 1 ? 's are' : ' is'} over 24 words. Shorter sentences are easier to follow and make better subtitles.</div>` : ''}
   <div class="cuebar"><button class="btn-p sm2${ED.picking ? ' on' : ''}" data-ed-act="pickCue" title="Place the cursor in the text, press Add cue, then click the item on the slide">${ED.picking ? 'Cancel' : '⊕ Add cue'}</button>${missing.length ? `<span class="cuemiss" title="Not in the script yet, so they show from the start"><span>Not cued:</span>${missing.map(x => `<button class="chipbtn" data-ed-addcue="${esc(x.id)}">+ ${esc(x.label)}</button>`).join('')}</span>` : ''}<details class="cuehelp"><summary aria-label="How cues work" title="How cues work">?</summary><div class="howto"><b>Add</b> place the cursor in the text, press <b>Add cue</b>, then click the item on the slide. <b>Move</b> drag a cue chip in the text, or reorder layers in the timeline. <b>Remove</b> the × on a chip, or Backspace next to it.</div></details></div>`;
 }
+/* ElevenLabs voice generation (admin lecture editor). One generation per press: the MP3 is saved on
+   the server like an uploaded recording, and every cue is timed from ElevenLabs' character
+   timings, so animations land exactly where the words are spoken. b.genHash marks the script
+   the audio was made from; an unchanged script is never regenerated. */
+function genText(b){
+  let text = ''; const cues = {};
+  String(b.voice || '').split(/⟦([^⟧]+)⟧/).forEach((p, i) => {
+    if (i % 2){ if (cues[p] == null) cues[p] = text.length; return; }
+    let c = p.replace(/\s+/g, ' '); if (text.endsWith(' ') && c.startsWith(' ')) c = c.slice(1); text += c; });
+  const lead = text.length - text.trimStart().length; text = text.trim();
+  Object.keys(cues).forEach(id => cues[id] = Math.max(0, Math.min(text.length, cues[id] - lead)));
+  return { text, cues };
+}
+const strHash = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + ':' + t.length; };
+const genFresh = (b) => !!b.genHash && b.genHash === strHash(genText(b).text) && !!b.audio;
+const genReady = () => !!(SITE && SITE.voiceGenUrl);
+async function genVoice(idxs){
+  const t = T(), B = t.blocks || []; const todo = idxs.filter(j => B[j] && B[j].voice != null && genText(B[j]).text && !genFresh(B[j]));
+  if (!todo.length){ flash('Voice is up to date: nothing to generate.'); return; }
+  if (SITE && SITE.voiceGenReady === false){ flash('ElevenLabs is not set up on the server yet.'); }
+  const chars = todo.reduce((n, j) => n + genText(B[j]).text.length, 0);
+  if (!confirm('Generate the voiceover for ' + (todo.length === 1 ? 'slide ' + (todo[0] + 1) : todo.length + ' slides') + ' with ElevenLabs?\n\nThis uses about ' + chars.toLocaleString() + ' characters of your ElevenLabs credits. Visitors play the saved file, so it is not generated again unless you change the script and regenerate.')) return;
+  ED.gen = { n: 0, of: todo.length }; render(); let msg = '';
+  try {
+    for (const j of todo){
+      ED.gen.n++; ED.gen.at = j; render();
+      const b = B[j], g = genText(b);
+      const prev = j > 0 && B[j-1].voice != null ? genText(B[j-1]).text : '', next = j < B.length - 1 && B[j+1].voice != null ? genText(B[j+1]).text : '';
+      const r = await fetch(SITE.voiceGenUrl, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ text: g.text, previousText: prev, nextText: next }) });
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(out.error || ('Generation failed (' + r.status + ').'));
+      const al = out.alignment; const starts = al && al.character_start_times_seconds || [], ends = al && al.character_end_times_seconds || [];
+      const live = (T().blocks || [])[j] || b; pushHist();
+      if (live.audio && !urlKey(live.audio)) idb.del(live.audio).catch(() => {});
+      live.audio = 'url:' + out.url; live.audioUrl = out.url; live.audioName = 'ElevenLabs voice'; live.genHash = strHash(g.text); live.genModel = out.model || '';
+      if (ends.length) live.audioDur = Math.round((ends[ends.length - 1] + 0.35) * 100) / 100;
+      // Cue times from the character timings (first spoken character at or after each cue).
+      if (starts.length){ const ct = {}; const ch = al.characters || [];
+        Object.entries(g.cues).forEach(([id, off]) => { let i = Math.round(off * (starts.length / Math.max(1, g.text.length))); while (i < starts.length - 1 && /\s/.test(ch[i] || '')) i++; const tt = starts[Math.min(i, starts.length - 1)]; if (tt != null) ct[id] = Math.round(tt * 100) / 100; });
+        live.cueTimes = ct; }
+      save();
+    }
+    msg = todo.length === 1 ? 'Voice generated and synced.' : todo.length + ' slides generated and synced.';
+  } catch (e){ msg = e.message || 'Generation failed.'; }
+  finally { ED.gen = null; render(); if (msg) flash(msg); }
+}
+function genBoxHTML(b){
+  if (!genReady() || b.voice == null) return '';
+  const g = genText(b), fresh = genFresh(b), busy = ED.gen; const B = T().blocks || [];
+  const stale = B.filter(x => x.voice != null && genText(x).text && !genFresh(x)); const staleChars = stale.reduce((n, x) => n + genText(x).text.length, 0);
+  const state = busy ? `Generating ${busy.n} of ${busy.of}…` : fresh ? 'Up to date with the script' : b.genHash ? 'Script changed since the voice was generated' : 'Not generated yet';
+  return `<div class="genbox${fresh ? ' ok' : ''}"><div class="gnh"><b>ElevenLabs voice</b><span>${state}</span></div>
+    <div class="gnr"><button class="btn-p sm2" data-ed-act="genVoice" ${busy || fresh || !g.text ? 'disabled' : ''}>${fresh ? '✓ Generated' : b.genHash ? '↻ Regenerate' : '✦ Generate voice'} · ${g.text.length.toLocaleString()} chars</button>
+    ${stale.length > 1 || (stale.length === 1 && stale[0] !== b) ? `<button class="sm" data-ed-act="genVoiceAll" ${busy ? 'disabled' : ''}>All ${stale.length} slides that need it · ${staleChars.toLocaleString()} chars</button>` : ''}</div>
+    ${SITE.voiceGenReady === false ? '<p class="pnote">Not set up yet: add ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID to the server variables.</p>' : '<p class="pnote">Uses credits only when you press Generate. Cues are timed automatically.</p>'}</div>`;
+}
 function panelVoice(b){
   const has = !!b.audio; const times = b.voice ? cueTimesFor(b) : {}; const order = b.voice ? cueOrder(b) : [];
   const dur = b.audioDur || (b.voice ? estDur(b) : 0); const m = b.voice ? voiceMeta(b) : [];
@@ -2143,7 +2202,7 @@ function panelVoice(b){
   const setN = order.filter(id => times[id]?.set).length;
   const rows = order.map((id, j) => `<div class="vrow${ED.sel === id ? ' on' : ''}" data-ed-pick="${esc(id)}"><i>${j+1}</i><span class="vw"><b>${esc(itemLabel(b,id))}</b><span>“${esc(firstWords(id))}”</span></span><span class="vt">${fmtT(times[id]?.t)}</span><span class="vs ${times[id]?.set ? 'ok' : 'est'}">${times[id]?.set ? 'set' : 'estimated'}</span></div>`).join('');
   const tapping = ED.tap && ED.tap.k === S.i;
-  return `<div class="seg3"><button class="${has ? 'on' : ''}" data-ed-act="voiceFile">Upload file</button><button data-ed-act="voiceRec">Record</button><button class="${has ? '' : 'on'}" data-ed-act="voiceTts">Computer voice</button></div>
+  return genBoxHTML(b) + `<div class="seg3"><button class="${has ? 'on' : ''}" data-ed-act="voiceFile">Upload file</button><button data-ed-act="voiceRec">Record</button><button class="${has ? '' : 'on'}" data-ed-act="voiceTts">Computer voice</button></div>
   <label class="drop"><input type="file" accept="audio/*" class="vh" data-ed-audio="1"><b>${has ? 'Replace the recording' : 'Upload your voiceover for this slide'}</b><span>MP3, M4A or WAV · read the script on the left</span></label>
   ${has ? `<div class="vfile"><span class="vic">♪</span><div><b>${esc(b.audioName || 'Recording')}</b><span>${fmtT(dur)} · ${setN}/${order.length} cues timed by you, the rest estimated</span></div><button class="sm" data-ed-act="voiceDel">Remove</button></div>` : `<p class="pnote">No recording: the computer voice reads the script${b.voice ? '' : ' (start a script first)'}. Times below are estimates.</p>`}
   ${b.voice ? `<div class="wave"><canvas id="edWave" height="64"></canvas>${order.map((id,j) => `<span class="wm${ED.sel === id ? ' on' : ''}" style="left:${dur ? Math.min(100, times[id].t / dur * 100) : 0}%"><i>${j+1}</i></span>`).join('')}${tapping ? `<span class="wplay" id="wPlay" style="left:0"></span>` : ''}</div>
@@ -2685,6 +2744,8 @@ function edClick(e){
   if (act === 'preview'){ ED.preview ? stopPreview() : startPreview(); return true; }
   if (act === 'transAll'){ pushHist(); T().blocks.forEach(bb => { if (b.trans) bb.trans = b.trans; else delete bb.trans; }); save(); flash('Transition applied to every slide.'); return true; }
   if (act === 'undo') undo(); else if (act === 'redo') redoIt();
+  else if (act === 'genVoice'){ genVoice([S.i]); }
+  else if (act === 'genVoiceAll'){ genVoice((T().blocks || []).map((_, j) => j)); }
   else if (act === 'advanced'){ ED.advanced = true; render(); }
   else if (act === 'play'){ S.mode = 'narrate'; NAR.line = 0; NAR.lastBlock = -1; render(); narPlay(); }
   else if (act === 'startScript' || act === 'regen'){ pushHist(); b.voice = scriptFromSlide(b); save(); render(); }

@@ -26,6 +26,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
       lessonUrl: sitePath(q.get("back")),
       writtenUrl: sitePath(q.get("written")),
       visitorUrl: `/player/lecture/${slug}?mode=narrate&draft=1`,
+      voiceGenUrl: `/api/lectures/${slug}/voice`,
+      voiceGenReady: !!(process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID),
     },
     `Edit · ${page.name}`
   );
