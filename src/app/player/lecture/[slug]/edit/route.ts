@@ -1,0 +1,24 @@
+import { getLecturePage } from "@/lib/lectures";
+import { isAdmin, renderPlayer } from "@/lib/topic-player";
+
+// Admin-only lecture editor, embedded on /conditions/<slug>/video.
+// Anyone else gets a plain 404 — the route shouldn't advertise itself.
+export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  if (!/^[a-z0-9-]+$/i.test(slug) || !(await isAdmin())) return new Response("Not found", { status: 404 });
+  const page = await getLecturePage(slug, true);
+  if (!page) return new Response("Not found", { status: 404 });
+  return renderPlayer(
+    {
+      admin: true,
+      lessonId: slug,
+      title: page.name,
+      topic: page.topic,
+      draftKey: `tp-lecture-draft-${slug}`,
+      publishUrl: `/api/lectures/${slug}`,
+      audioUploadUrl: `/api/lectures/${slug}/audio`,
+      noun: "lecture",
+    },
+    `Edit · ${page.name}`
+  );
+}

@@ -1248,5 +1248,25 @@
     "specificity": "Specificity",
     "technique": "Technique:",
     "positiveFinding": "Positive:"
+  },
+  "lessonChooser": {
+    "chooseTitle": "How do you want to learn {title}?",
+    "written": "Written lesson",
+    "writtenDesc": "The full page: sections, tables, figures and pearls.",
+    "writtenMeta": "{minutes} min read",
+    "video": "Video lesson",
+    "videoDesc": "A narrated, interactive walkthrough with captions.",
+    "videoMeta": "{count, plural, one {# slide} other {# slides}}",
+    "comingSoon": "Coming soon",
+    "notCreated": "Not created yet",
+    "createVideo": "Create the video lesson",
+    "editVideo": "Edit the video lesson",
+    "backToChoice": "← Written or video",
+    "switchToWritten": "Written lesson →",
+    "noVideo": "There's no video lesson for this topic yet.",
+    "frameTitle": "{title}: video lesson",
+    "editorTitle": "{title}: video lesson editor",
+    "editorNote": "Only admins see this editor. Visitors see the published video lesson.",
+    "previewVisitor": "Preview as a visitor"
   }
 }

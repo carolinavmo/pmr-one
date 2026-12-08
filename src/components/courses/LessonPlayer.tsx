@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { useTranslations } from "next-intl";
 import { CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { saveLessonPositionAction, markLessonCompleteAction } from "@/lib/actions/courses";
+import { TopicPlayerFrame } from "@/components/video-lesson/TopicPlayerFrame";
 
 interface AdjacentLesson {
   id: string;
@@ -48,15 +49,6 @@ export function LessonPlayer({
 }) {
   const t = useTranslations("courses");
   const lastSavedAt = useRef(0);
-  // The player reports its content height ("tp-height") so the frame
-  // grows to fit its controls instead of scrolling inside the iframe.
-  const [frameHeight, setFrameHeight] = useState<number | null>(null);
-  const frameRef = useRef<HTMLIFrameElement>(null);
-  // Ask the player to (re)send its height: it may have loaded before
-  // this listener was attached.
-  const requestHeight = () =>
-    frameRef.current?.contentWindow?.postMessage({ type: "tp-measure" }, window.location.origin);
-
   function saveProgress(seconds: number) {
     if (!isSignedIn) return;
     const now = Date.now();
@@ -65,36 +57,16 @@ export function LessonPlayer({
     saveLessonPositionAction(courseId, lessonId, seconds);
   }
 
-  useEffect(() => {
-    if (!interactive) return;
-    function onMessage(e: MessageEvent) {
-      if (e.origin !== window.location.origin) return;
-      const data = e.data as { type?: string; lessonId?: string; height?: unknown } | null;
-      if (data?.lessonId !== lessonId) return;
-      if (data.type === "tp-height" && typeof data.height === "number" && data.height > 0) {
-        setFrameHeight(Math.min(4000, Math.ceil(data.height) + 2)); // + the 1px border top and bottom
-      } else if (data.type === "tp-lesson-done" && isSignedIn && !isCompleted) {
-        markLessonCompleteAction(lessonId);
-      }
-    }
-    window.addEventListener("message", onMessage);
-    frameRef.current?.contentWindow?.postMessage({ type: "tp-measure" }, window.location.origin);
-    return () => window.removeEventListener("message", onMessage);
-  }, [interactive, isSignedIn, isCompleted, lessonId]);
-
   return (
     <div className="flex flex-col gap-4">
       {interactive ? (
-        <iframe
-          key={lessonId}
-          ref={frameRef}
-          onLoad={requestHeight}
+        <TopicPlayerFrame
           src={`/player/${lessonId}?mode=narrate`}
+          frameId={lessonId}
           title={t("interactiveLessonFrame", { title: lessonTitle })}
-          allow="fullscreen; autoplay"
-          allowFullScreen
-          style={frameHeight ? { height: frameHeight } : undefined}
-          className={`w-full rounded-xl border border-border bg-navy-fill ${frameHeight ? "" : "h-[560px]"}`}
+          onDone={() => {
+            if (isSignedIn && !isCompleted) markLessonCompleteAction(lessonId);
+          }}
         />
       ) : videoUrl ? (
       <video

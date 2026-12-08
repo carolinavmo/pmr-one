@@ -1,5 +1,10 @@
-import { readFile } from "fs/promises";
+import { createWriteStream } from "fs";
+import { mkdir, readFile, unlink } from "fs/promises";
+import { Readable } from "stream";
+import { pipeline } from "stream/promises";
 import path from "path";
+import { randomUUID } from "crypto";
+import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 
 // The Topic Player (src/player/topic-player.html) is a self-contained
@@ -25,7 +30,10 @@ export type PlayerSiteConfig =
       draftKey: string;
       publishUrl: string;
       audioUploadUrl: string;
-      backUrl: string;
+      // Omitted when the editor is embedded in a site page (video lectures).
+      backUrl?: string;
+      // Wording in the editor chrome: "Publish to lesson" vs "Publish to lecture".
+      noun?: "lesson" | "lecture";
     };
 
 export async function renderPlayer(config: PlayerSiteConfig, pageTitle: string): Promise<Response> {
@@ -74,4 +82,74 @@ export function isTopicShape(value: unknown): value is { title?: unknown; blocks
     Array.isArray(blocks) &&
     blocks.every((b) => b && typeof b === "object" && typeof (b as { type?: unknown }).type === "string")
   );
+}
+
+// Topic JSON carries its pictures as data URLs, so it can be a few MB;
+// voiceovers are uploaded separately (saveVoiceover) and referenced by URL.
+const MAX_TOPIC_BYTES = 40 * 1024 * 1024;
+
+// Body of a Publish request → the topic to store, or the error response.
+export async function readPublishedTopic(request: Request): Promise<{ topic: object } | { error: Response }> {
+  const text = await request.text();
+  if (text.length > MAX_TOPIC_BYTES) {
+    return { error: NextResponse.json({ error: "This lesson is too large to publish (40MB max). Use smaller pictures." }, { status: 413 }) };
+  }
+  let topic: unknown;
+  try {
+    topic = JSON.parse(text);
+  } catch {
+    return { error: NextResponse.json({ error: "That isn't a valid lesson file." }, { status: 400 }) };
+  }
+  if (!isTopicShape(topic)) return { error: NextResponse.json({ error: "That isn't a valid lesson file." }, { status: 400 }) };
+  // Recordings must already be uploaded: an IndexedDB key means one was missed.
+  for (const block of topic.blocks as Record<string, unknown>[]) delete block.audio;
+  return { topic };
+}
+
+// One voiceover recording, streamed to the uploads volume the same way
+// lesson videos are. Responds with the URL the player stores as
+// block.audioUrl.
+const MAX_AUDIO_BYTES = 200 * 1024 * 1024;
+const AUDIO_EXT_BY_MIME: Record<string, string> = {
+  "audio/mpeg": ".mp3",
+  "audio/mp3": ".mp3",
+  "audio/mp4": ".m4a",
+  "audio/x-m4a": ".m4a",
+  "audio/aac": ".aac",
+  "audio/wav": ".wav",
+  "audio/x-wav": ".wav",
+  "audio/wave": ".wav",
+  "audio/ogg": ".ogg",
+  "audio/webm": ".weba",
+};
+
+export async function saveVoiceover(request: Request, folder: "lesson-audio" | "lecture-audio", namePrefix: string): Promise<Response> {
+  const contentType = (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  const ext = AUDIO_EXT_BY_MIME[contentType];
+  if (!ext) {
+    return NextResponse.json({ error: "Unsupported recording format. Use MP3, M4A, WAV, OGG or WebM." }, { status: 400 });
+  }
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_AUDIO_BYTES) {
+    return NextResponse.json({ error: "Recording is too large (200MB max)." }, { status: 413 });
+  }
+  if (!request.body) return NextResponse.json({ error: "No file provided." }, { status: 400 });
+
+  const filename = `${namePrefix}-${randomUUID()}${ext}`;
+  const dir = path.join(process.cwd(), "public", "uploads", folder);
+  const filePath = path.join(dir, filename);
+  let bytesWritten = 0;
+  try {
+    await mkdir(dir, { recursive: true });
+    const source = Readable.fromWeb(request.body as import("stream/web").ReadableStream);
+    source.on("data", (chunk: Buffer) => {
+      bytesWritten += chunk.length;
+      if (bytesWritten > MAX_AUDIO_BYTES) source.destroy(new Error("Recording is too large (200MB max)."));
+    });
+    await pipeline(source, createWriteStream(filePath));
+  } catch (err) {
+    await unlink(filePath).catch(() => {});
+    console.error(`voiceover upload: failed writing to ${filePath}`, err);
+    return NextResponse.json({ error: err instanceof Error ? err.message : "Could not save the recording." }, { status: 500 });
+  }
+  return NextResponse.json({ url: `/api/uploads/${folder}/${filename}` });
 }

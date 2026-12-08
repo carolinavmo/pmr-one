@@ -1248,5 +1248,25 @@
     "specificity": "Especificidad",
     "technique": "Técnica:",
     "positiveFinding": "Positivo:"
+  },
+  "lessonChooser": {
+    "chooseTitle": "¿Cómo quieres aprender {title}?",
+    "written": "Lección escrita",
+    "writtenDesc": "La página completa: secciones, tablas, figuras y perlas.",
+    "writtenMeta": "{minutes} min de lectura",
+    "video": "Lección en video",
+    "videoDesc": "Un recorrido narrado e interactivo, con subtítulos.",
+    "videoMeta": "{count, plural, one {# diapositiva} other {# diapositivas}}",
+    "comingSoon": "Próximamente",
+    "notCreated": "Aún no creada",
+    "createVideo": "Crear la lección en video",
+    "editVideo": "Editar la lección en video",
+    "backToChoice": "← Escrita o en video",
+    "switchToWritten": "Lección escrita →",
+    "noVideo": "Todavía no hay lección en video para este tema.",
+    "frameTitle": "{title}: lección en video",
+    "editorTitle": "{title}: editor de la lección en video",
+    "editorNote": "Solo los administradores ven este editor. Los visitantes ven la lección publicada.",
+    "previewVisitor": "Ver como visitante"
   }
 }

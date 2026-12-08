@@ -83,7 +83,7 @@ function ContentTag({ tag }: { tag: LibraryPageRow["contentTag"] }) {
 function PageRowView({ page }: { page: LibraryPageRow }) {
   return (
     <Link
-      href={`/conditions/${page.slug}`}
+      href={`/learn/${page.slug}`}
       className="grid grid-cols-[1fr_140px_20px] items-center gap-3.5 px-[18px] py-2.5 transition-colors duration-base hover:bg-surface-sunken min-[1100px]:grid-cols-[1fr_150px_140px_20px]"
     >
       <span className="flex min-w-0 items-center gap-1.5 pl-5">

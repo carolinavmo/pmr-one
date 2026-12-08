@@ -700,7 +700,7 @@ const BUILTIN = [
    site's /player/<lessonId> route; without it the player behaves exactly as
    the standalone file.
    viewer: { viewer:true, topic, lessonId }  - read-only, no Edit, no localStorage topics
-   admin:  { admin:true, topic|null, lessonId, title, draftKey, publishUrl, audioUploadUrl, backUrl } */
+   admin:  { admin:true, topic|null, lessonId, title, draftKey, publishUrl, audioUploadUrl, backUrl?, noun?: "lesson"|"lecture" } */
 const SITE = window.TP_SITE || null;
 /* Published voiceovers are plain URLs (block.audioUrl). Internally they ride on
    block.audio as "url:<href>" so every existing recording code path (play,
@@ -723,7 +723,7 @@ const load = () => {
 };
 let TOPICS = load();
 let saveOk = true;
-const save = () => { if (SITE && SITE.viewer) return; try { localStorage.setItem(KEY, JSON.stringify(TOPICS)); saveOk = true; } catch(e){ saveOk = false; } if (SITE) sitePublishState(false); const m = $('saveMsg'); if (m) m.textContent = saveOk ? (SITE ? 'Draft saved in this browser. Publish to update the lesson.' : 'Saved in this browser') : 'Could not save: browser storage is full (pictures take space). Export to keep a copy.'; };
+const save = () => { if (SITE && SITE.viewer) return; try { localStorage.setItem(KEY, JSON.stringify(TOPICS)); saveOk = true; } catch(e){ saveOk = false; } if (SITE) sitePublishState(false); const m = $('saveMsg'); if (m) m.textContent = saveOk ? (SITE ? 'Draft saved in this browser. Publish to update the ' + (SITE.noun || 'lesson') + '.' : 'Saved in this browser') : 'Could not save: browser storage is full (pictures take space). Export to keep a copy.'; };
 const slug = (t) => (String(t).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'topic').slice(0,40);
 
 let S = { t:0, i:0, mode:'present', seen:new Set(), ui:{}, rev:{}, done:false };
@@ -2125,10 +2125,10 @@ if (SITE && SITE.viewer){
   document.querySelector('.top h1')?.remove();
 } else if (SITE){
   const top = document.querySelector('.top');
-  const h1 = top.querySelector('h1'); h1.innerHTML = 'PM&amp;R <span>Lesson editor</span>';
+  const h1 = top.querySelector('h1'); h1.innerHTML = 'PM&amp;R <span>' + (SITE.noun === 'lecture' ? 'Lecture' : 'Lesson') + ' editor</span>';
   if (SITE.backUrl){ const a = document.createElement('a'); a.href = SITE.backUrl; a.className = 'tp-back'; a.textContent = '← Back to the course'; top.prepend(a); }
   const box = document.createElement('div'); box.className = 'tp-pub';
-  box.innerHTML = '<span id="pubMsg" role="status" aria-live="polite"></span><button id="pubBtn" class="btn-p">Publish to lesson</button><button id="dropDraft" class="ghost" title="Throw away the changes in this browser and reload the published version">Discard draft</button>';
+  box.innerHTML = '<span id="pubMsg" role="status" aria-live="polite"></span><button id="pubBtn" class="btn-p">Publish to ' + (SITE.noun || 'lesson') + '</button><button id="dropDraft" class="ghost" title="Throw away the changes in this browser and reload the published version">Discard draft</button>';
   top.appendChild(box);
   $('pubBtn').onclick = sitePublish;
   $('dropDraft').onclick = (e) => { const el = e.currentTarget; if (!el.dataset.sure){ el.dataset.sure = '1'; el.textContent = 'Press again to discard'; return; } try { localStorage.removeItem(KEY); } catch(x){} location.reload(); };

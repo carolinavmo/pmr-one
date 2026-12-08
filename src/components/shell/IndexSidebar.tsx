@@ -304,7 +304,14 @@ const PAGE_ROW_DEFAULT_CLASS = "font-normal text-[#B4C2D9]";
 export function IndexSidebar({ tree, isSignedIn, onNavigate, headerAction }: IndexSidebarProps) {
   const t = useTranslations("nav");
   const pathname = usePathname();
-  const activeDiseaseSlug = pathname.startsWith("/conditions/") ? pathname.split("/")[2] : undefined;
+  // A topic is "open" on its written page, its video lesson
+  // (/conditions/<slug>/video) or the written-or-video chooser
+  // (/learn/<slug>) that page rows lead to. The reading dock (sections
+  // + progress) only belongs to the written page itself.
+  const pathSegments = pathname.split("/");
+  const activeDiseaseSlug =
+    (pathSegments[1] === "conditions" || pathSegments[1] === "learn") && pathSegments[2] ? pathSegments[2] : undefined;
+  const dockEnabled = pathSegments[1] === "conditions" && pathSegments.length === 3;
 
   const subjects = useMemo(() => buildSubjects(tree), [tree]);
   const activePath = useMemo(() => findDiseasePath(subjects, activeDiseaseSlug), [subjects, activeDiseaseSlug]);
@@ -837,9 +844,9 @@ export function IndexSidebar({ tree, isSignedIn, onNavigate, headerAction }: Ind
 
   const restingPx = dockMode === "full" ? fullPx : dockMode === "half" ? halfPx : PEEK_PX;
   const dockRenderPx = dragPx ?? restingPx;
-  const showPeekBar = !!activePath && dockMode === "peek" && dragPx === null;
-  const showFullStrip = !!activePath && dockMode === "full" && dragPx === null;
-  const showDock = !!activePath && (dockMode !== "peek" || dragPx !== null);
+  const showPeekBar = dockEnabled && !!activePath && dockMode === "peek" && dragPx === null;
+  const showFullStrip = dockEnabled && !!activePath && dockMode === "full" && dragPx === null;
+  const showDock = dockEnabled && !!activePath && (dockMode !== "peek" || dragPx !== null);
   const dockTransitionStyle = dragPx === null && !prefersReducedMotion() ? { transition: "height 180ms ease" } : undefined;
 
   return (
@@ -959,7 +966,7 @@ function SearchResults({
         return (
           <Link
             key={hit.page.slug}
-            href={`/conditions/${hit.page.slug}`}
+            href={`/learn/${hit.page.slug}`}
             onClick={() => onSelect(hit)}
             className={`mx-1 rounded-[9px] px-2.5 py-2 transition-colors duration-base ${isLast ? "bg-white/[0.12]" : "hover:bg-white/10"}`}
           >
@@ -1243,7 +1250,7 @@ function PageRow({
 }) {
   return (
     <Link
-      href={`/conditions/${page.slug}`}
+      href={`/learn/${page.slug}`}
       aria-current={isCurrent ? "page" : undefined}
       onClick={() => {
         onClick();

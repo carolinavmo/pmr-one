@@ -1248,5 +1248,25 @@
     "specificity": "Especificidade",
     "technique": "Técnica:",
     "positiveFinding": "Positivo:"
+  },
+  "lessonChooser": {
+    "chooseTitle": "Como você quer aprender {title}?",
+    "written": "Aula escrita",
+    "writtenDesc": "A página completa: seções, tabelas, figuras e pérolas.",
+    "writtenMeta": "{minutes} min de leitura",
+    "video": "Videoaula",
+    "videoDesc": "Um percurso narrado e interativo, com legendas.",
+    "videoMeta": "{count, plural, one {# slide} other {# slides}}",
+    "comingSoon": "Em breve",
+    "notCreated": "Ainda não criada",
+    "createVideo": "Criar a videoaula",
+    "editVideo": "Editar a videoaula",
+    "backToChoice": "← Escrita ou vídeo",
+    "switchToWritten": "Aula escrita →",
+    "noVideo": "Ainda não há videoaula para este tema.",
+    "frameTitle": "{title}: videoaula",
+    "editorTitle": "{title}: editor da videoaula",
+    "editorNote": "Só os administradores veem este editor. Os visitantes veem a videoaula publicada.",
+    "previewVisitor": "Ver como visitante"
   }
 }
