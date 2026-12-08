@@ -104,6 +104,7 @@ export async function Sidebar() {
       plannerRailStats={plannerRailStats}
       plannerPlans={plannerPlans}
       isEditor={canReview}
+      isAdmin={session?.user.role === "admin"}
     />
   );
 }

@@ -66,6 +66,7 @@ interface SidebarFrameProps {
   plannerRailStats: PlannerRailStats | null;
   plannerPlans: StudyPlan[];
   isEditor: boolean;
+  isAdmin: boolean;
 }
 
 // The interactive shell around the server-fetched tree/session data —
@@ -91,6 +92,7 @@ export function SidebarFrame({
   plannerRailStats,
   plannerPlans,
   isEditor,
+  isAdmin,
 }: SidebarFrameProps) {
   const collapsed = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const t = useTranslations("nav");
@@ -154,6 +156,11 @@ export function SidebarFrame({
   // (ClinicalToolsPanes.tsx), so the tools sidebar would only repeat
   // it there. Each calculator's own page still gets it.
   if (pathname === "/clinical-tools") {
+    return null;
+  }
+  // An admin on a video lesson page gets the lecture editor there, which
+  // needs the whole width; visitors on the same page keep the library rail.
+  if (isAdmin && /^\/conditions\/[^/]+\/video$/.test(pathname)) {
     return null;
   }
 
