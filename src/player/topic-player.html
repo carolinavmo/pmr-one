@@ -1119,6 +1119,9 @@ body.edmode{background:#E9EEF3}
 .ted{outline:none;border-radius:4px;cursor:text}.ted:hover{box-shadow:0 0 0 1px #9FB0C4}.ted:focus{box-shadow:0 0 0 2px #2A6F75;background:rgba(124,196,200,.12)}
 .edsel{box-shadow:0 0 0 3px #F0A83C!important}
 .pin{position:absolute;right:-11px;top:-11px;width:26px;height:26px;border-radius:13px;background:#1B2A47;color:#fff;border:2px solid #fff;font:800 12px Inter,sans-serif;display:flex;align-items:center;justify-content:center;z-index:4;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.lst{display:block}.lst .lil{display:block;position:relative;padding-left:1.35em}.lst .lil+.lil{margin-top:.3em}
+.lst-ul .lil::before{content:'';position:absolute;left:.35em;top:.62em;width:.36em;height:.36em;border-radius:50%;background:var(--tc,#0E9AA6)}
+.lst-ol{counter-reset:lil}.lst-ol .lil{counter-increment:lil}.lst-ol .lil::before{content:counter(lil) '.';position:absolute;left:0;font-weight:700;color:var(--tc,#0E9AA6);font-variant-numeric:tabular-nums}
 .pin{translate:var(--pdx,0) var(--pdy,0)}.pin[data-pin]{cursor:grab;touch-action:none}.pin.pdrag{cursor:grabbing;z-index:9}
 .pin.on{background:#F0A83C;color:#1B2A47}.pin.none{background:#fff;color:#526276;border:2px dashed #9FB0C4}.pin.abs{right:auto;transform:translate(-50%,-50%)}
 .xl{position:absolute;inset:0;pointer-events:none;z-index:3}
@@ -1805,6 +1808,12 @@ function cardV3(x, k, P){
 /* Shape format: custom fill, fill transparency, border colour/width/style. When any is set the shape
    draws from these (starting from its finish's look); picking a finish again clears them. */
 const SF_KEYS = ['fc','ft','lc','lw','ld'];
+/* Rounded box: the corners are drawn from the box's real size so they stay round (not stretched) on any
+   shape, and x.rad sets them: 0 = square corners, 100 = fully rounded ends. Default 26 matches the old look. */
+function roundedD(x){ const W = (+x.w || 20) / 100 * 1120, H = (+x.h || 20) / 100 * 630; const r = Math.max(0, Math.min(100, x.rad ?? 26)) / 100 * Math.min(W, H) * 0.47;
+  const rx = +(r / W * 100).toFixed(2), ry = +(r / H * 100).toFixed(2); if (!rx || !ry) return 'M3 3H97V97H3Z';
+  return `M${3+rx} 3H${97-rx}A${rx} ${ry} 0 0 1 97 ${3+ry}V${97-ry}A${rx} ${ry} 0 0 1 ${97-rx} 97H${3+rx}A${rx} ${ry} 0 0 1 3 ${97-ry}V${3+ry}A${rx} ${ry} 0 0 1 ${3+rx} 3Z`; }
+const shapeD = (x) => x.shape === 'free' ? x.d || '' : x.shape === 'rounded' ? roundedD(x) : (SHAPES[x.shape] || SHAPES.rect)[1];
 const shapeHasFmt = (x) => SF_KEYS.some(k2 => x[k2] != null);
 function shapeLook(x){
   const [c, t] = COL[x.color] || COL.teal; const fin = x.finish || ''; const free = x.shape === 'free';
@@ -1823,7 +1832,7 @@ function shapeCustom(x, k, P, d){
   return `<svg class="xsv" viewBox="0 0 100 100" preserveAspectRatio="none" style="overflow:visible" aria-hidden="true"><path d="${d}" ${fill}${stroke}/></svg>${L.open || x.shape === 'highlight' || x.shape === 'cross' || x.shape === 'bracket' ? '' : `<span class="xst" style="color:${fg};font-size:${x.fs||1}em">${E(k, P+'text', x.text || '')}</span>`}`;
 }
 function shapeV3(x, k, P){
-  const fin = x.finish; if (!fin) return null; const [c, t] = COL[x.color] || COL.teal; const free = x.shape === 'free'; const sh = SHAPES[x.shape] || SHAPES.rect; const d = free ? x.d || '' : sh[1]; const open = free ? !x.closed : ['cross','bracket'].includes(x.shape);
+  const fin = x.finish; if (!fin) return null; const [c, t] = COL[x.color] || COL.teal; const free = x.shape === 'free'; const d = shapeD(x); const open = free ? !x.closed : ['cross','bracket'].includes(x.shape);
   if (shapeHasFmt(x)) return shapeCustom(x, k, P, d);
   const sc = (x.color === 'navy') ? '#F0A83C' : '#1B2A47'; let p = '', fg = '#1B2A47';
   if (open || fin === 'line') p = `<path d="${d}" fill="none" stroke="${c}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
@@ -1973,7 +1982,7 @@ const escRe = (t) => String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
 const curB = () => T().blocks[S.i];
 const isEd = (k) => S.mode === 'edit' && !ED.advanced && !ED.thumbing && +k === S.i;
-const E = (k, rel, v) => { const h = richOf(k, rel, v) || esc(v); return isEd(k) ? `<span class="ted" contenteditable="true" spellcheck="true" data-ed="blocks.${k}.${rel}">${h}</span>` : h; };
+const E = (k, rel, v) => { const h = richOf(k, rel, v) || esc(v); return isEd(k) ? `<span class="ted" contenteditable="true" spellcheck="true" data-ed="blocks.${k}.${rel}">${h}</span>` : `<span class="tx">${h}</span>`; };
 function pushHist(){ if (ED.batch) return; ED.hist.push(JSON.stringify(T())); if (ED.hist.length > 40) ED.hist.shift(); ED.redo = []; }
 function undo(){ if (!ED.hist.length) return; ED.redo.push(JSON.stringify(T())); TOPICS[S.t] = JSON.parse(ED.hist.pop()); save(); render(); }
 function redoIt(){ if (!ED.redo.length) return; ED.hist.push(JSON.stringify(T())); TOPICS[S.t] = JSON.parse(ED.redo.pop()); save(); render(); }
@@ -2058,7 +2067,7 @@ function extraInner(x, k, idx){
     return `<div class="xcard" style="${s.box};font-size:${(x.fs||1)}em">${lab ? `<span class="xlab" style="color:${s.lab}">${lab}</span>` : ''}${x.ctype === 'pearl' || x.ctype === 'case' ? '' : `<b class="xt${x.ctype === 'number' || x.ctype === 'takeaway' ? ' big' : ''}" style="${x.ctype === 'number' ? `color:${s.big}` : ''}">${E(k, P+'title', x.title || '')}</b>`}${x.ctype === 'takeaway' && !x.text ? '' : `<span class="xb${x.ctype === 'pearl' || x.ctype === 'case' ? ' serif' : ''}">${E(k, P+'text', x.text || '')}</span>`}</div>`;
   }
   if (x.kind === 'shape'){
-    const [c, tint] = COL[x.color] || COL.teal; const free = x.shape === 'free'; const sh = free ? ['Freeform', x.d || ''] : SHAPES[x.shape] || SHAPES.rect; const open = free ? !x.closed : ['cross','bracket'].includes(x.shape);
+    const [c, tint] = COL[x.color] || COL.teal; const free = x.shape === 'free'; const sh = [free ? 'Freeform' : (SHAPES[x.shape] || SHAPES.rect)[0], shapeD(x)]; const open = free ? !x.closed : ['cross','bracket'].includes(x.shape);
     if (shapeHasFmt(x)) return shapeCustom(x, k, P, sh[1]);
     const fill = open ? 'none' : x.shape === 'highlight' ? 'rgba(240,168,60,.28)' : (x.fill === 'solid' ? c : tint); const stroke = x.shape === 'highlight' ? '#F0A83C' : x.shape === 'cross' ? '#C2410C' : c;
     return `<svg class="xsv" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${sh[1]}" fill="${fill}" stroke="${stroke}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>${open || x.shape === 'highlight' ? '' : `<span class="xst" style="color:${x.fill === 'solid' ? '#fff' : '#1B2A47'};font-size:${x.fs||1}em">${E(k, P+'text', x.text || '')}</span>`}`;
@@ -2446,7 +2455,7 @@ function sanitizeRich(html){
   const walk = (node) => { [...node.childNodes].forEach(n => {
     if (n.nodeType === 3) return; if (n.nodeType !== 1){ n.remove(); return; }
     const tag = n.tagName;
-    if (tag === 'DIV' || tag === 'P'){ walk(n); const frag = document.createDocumentFragment(); if (n.previousSibling) frag.appendChild(document.createElement('br')); while (n.firstChild) frag.appendChild(n.firstChild); n.replaceWith(frag); return; }
+    if (tag === 'DIV' || tag === 'P' || (tag === 'SPAN' && n.classList.contains('lil'))){ walk(n); const frag = document.createDocumentFragment(); if (n.previousSibling) frag.appendChild(document.createElement('br')); while (n.firstChild) frag.appendChild(n.firstChild); n.replaceWith(frag); return; }
     if (!['B','STRONG','I','EM','U','S','STRIKE','SPAN','FONT','BR'].includes(tag)){ walk(n); n.replaceWith(...n.childNodes); return; }
     let st = ''; if (n.style) OKSTYLE.forEach(p => { const v = n.style.getPropertyValue(p); if (v && !/url\(|expression/i.test(v)) st += `${p}:${v};`; });
     if (tag === 'FONT'){ const sp = document.createElement('span'); if (n.getAttribute('color')) st += `color:${n.getAttribute('color').replace(/[^#\w(),.% ]/g,'')};`; if (n.getAttribute('face')) st += `font-family:${n.getAttribute('face').replace(/[^\w ,'-]/g,'')};`; while (n.firstChild) sp.appendChild(n.firstChild); n.replaceWith(sp); n = sp; }
@@ -2463,6 +2472,19 @@ function styleEl(el, s){
   const base = els.map(e => parseFloat(getComputedStyle(e).fontSize));
   els.forEach((e, i) => { if (s.fk && s.fk !== 1) e.style.fontSize = (base[i] * s.fk).toFixed(1) + 'px'; if (s.ff) e.style.fontFamily = `'${s.ff}', sans-serif`; if (s.b != null) e.style.fontWeight = s.b ? '700' : '400'; if (s.i != null) e.style.fontStyle = s.i ? 'italic' : 'normal'; if (s.u != null) e.style.textDecoration = s.u ? 'underline' : 'none'; if (s.c) e.style.color = s.c; if (s.al) e.style.textAlign = s.al; });
   if (s.bg) el.style.background = s.bg; if (s.bc) el.style.borderColor = s.bc; if (s.z != null) el.style.zIndex = s.z;
+  if (s.list) listify(el, s.list);
+}
+/* Bulleted / numbered list (box style s.list = 'ul' | 'ol'): every line of the box's text becomes a list item.
+   The text itself stays plain lines; the line spans are rebuilt on every render and turned back into line breaks when saved. */
+function listify(el, kind){ const NL = String.fromCharCode(10);
+  [...el.querySelectorAll('.ted, .tx')].concat(el.matches('.ted, .tx') ? [el] : []).forEach(c => {
+    if (c.dataset.list === kind || c.closest('h1,h2,h3,h4,b,strong,.xt,.xlab')) return; c.dataset.list = kind;
+    const lines = [[]]; const push = (n) => lines[lines.length - 1].push(n);
+    [...c.childNodes].forEach(n => { if (n.nodeName === 'BR'){ lines.push([]); return; } if (n.nodeType === 3 && n.nodeValue.includes(NL)){ n.nodeValue.split(NL).forEach((part, i) => { if (i) lines.push([]); if (part) push(document.createTextNode(part)); }); return; } push(n); });
+    const keep = lines.filter(l => l.some(n => n.textContent.trim()));
+    c.textContent = ''; c.classList.add('lst', 'lst-' + kind);
+    keep.forEach(l => { const li = document.createElement('span'); li.className = 'lil'; l.forEach(n => li.appendChild(n)); c.appendChild(li); });
+  });
 }
 function styleBlock(f, b){
   const c = f.querySelector('.fitc'); const free = !!(b.pos && Object.keys(b.pos).length);
@@ -2552,7 +2574,7 @@ function shapeFmtHTML(x){
   return `<div class="rg sfm"><div class="sfh">Shape format<button class="sfreset" data-sf="reset:1" title="Back to the shape's style">Reset</button></div>
     ${L.open ? '' : `<div class="sfg"><b>Fill</b><div class="sfrow">${sw('fc', L.fc)}</div>${rng('ft', +L.ft || 0, 100, '%', 'Transparency')}</div>`}
     <div class="sfg"><b>Border</b><div class="sfrow">${sw('lc', L.lc)}</div>${rng('lw', +L.lw || 0, 12, 'px', 'Width')}<label class="sfr"><span>Style</span><select class="rsel" data-sfs="ld">${[['solid','Solid'],['dashed','Dashed'],['dotted','Dotted']].map(([v, n]) => `<option value="${v}"${L.ld === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
-    <div class="sfg"><b>Shape</b>${rng('op', x.op != null ? +x.op : 100, 100, '%', 'Opacity')}</div>
+    <div class="sfg"><b>Shape</b>${x.shape === 'rounded' ? rng('rad', x.rad ?? 26, 100, '%', 'Corners') : ''}${rng('op', x.op != null ? +x.op : 100, 100, '%', 'Opacity')}</div>
   </div>`;
 }
 function ribbonHTML(b){
@@ -2566,7 +2588,7 @@ function ribbonHTML(b){
   if (tab === 'home') row = `
     <div class="rg"><div class="rr"><select class="rsel ff" data-rff="1" title="Font" ${dis}><option value="">${s.ff ? esc(s.ff) : 'Font'}</option>${FONTS.map(f => `<option value="${f}" style="font-family:'${f}'"${s.ff === f ? ' selected' : ''}>${f}</option>`).join('')}</select><select class="rsel fs" data-rfs="1" title="Font size" ${dis}><option value="">${curFontPx() || 'Size'}</option>${FSIZES.map(n => `<option value="${n}">${n}</option>`).join('')}</select>${Bt('data-fk="1.1"','A<sup>+</sup>','Bigger text')}${Bt('data-fk="0.9"','A<sup>−</sup>','Smaller text')}</div>
       <div class="rr">${Bt('data-fmt="bold"','<b>B</b>','Bold (Ctrl+B)', s.b)}${Bt('data-fmt="italic"','<i>I</i>','Italic (Ctrl+I)', s.i)}${Bt('data-fmt="underline"','<u>U</u>','Underline (Ctrl+U)', s.u)}${Bt('data-fmt="strikeThrough"','<s>S</s>','Strikethrough')}${M('fcol','<span class="fcA" style="border-color:'+(s.c || '#1B2A47')+'">A</span>','Text colour')}${M('hil','<span class="hlA">ab</span>','Highlight')}${Bt('data-fmt="clear"','⌫','Clear formatting')}</div><span class="rl">Font</span></div>
-    <div class="rg"><div class="rr">${['left','center','right','justify'].map(a => Bt(`data-al="${a}"`, `<svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="${a === 'left' ? 'M1 2h14M1 6h9M1 10h14M1 14h9' : a === 'center' ? 'M1 2h14M4 6h8M1 10h14M4 14h8' : a === 'right' ? 'M1 2h14M6 6h9M1 10h14M6 14h9' : 'M1 2h14M1 6h14M1 10h14M1 14h14'}" stroke="currentColor" stroke-width="1.6"/></svg>`, 'Align ' + a, s.al === a)).join('')}</div><div class="rr">${M('fill','<span class="fillA" style="background:'+(s.bg || (x && x.kind !== 'arrow' ? (COL[x.color]||COL.teal)[1] : '#fff'))+'"></span>Fill','Shape fill')}${x && x.kind === 'card' ? `<select class="rsel" data-rsty="1" title="Card style">${CSTYLES.map(([t, n]) => `<option value="${t}"${x.style === t ? ' selected' : ''}>${n}</option>`).join('')}${['soft','outline','solid','minimal'].includes(x.style) ? `<option value="${x.style}" selected>${x.style} (old)</option>` : ''}</select>` : ''}${x && x.kind === 'shape' ? `<select class="rsel" data-rfin="1" title="Shape finish">${FINISHES.map(([t, n]) => `<option value="${t}"${(x.finish || '') === t ? ' selected' : ''}>${n}</option>`).join('')}${!x.finish ? '<option selected value="">Classic</option>' : ''}</select>` : ''}${x && x.items ? `<button class="rb" data-ed-act="itemAdd" title="Add a line">＋ Line</button><button class="rb" data-ed-act="itemDel" title="Remove the last line" ${x.items.length > 1 ? '' : 'disabled'}>− Line</button>` : ''}${x && x.btype === 'grade' ? `<select class="rsel" data-rgrade="1" title="Highlighted grade">${GRADES.map(([g], i) => `<option value="${i}"${+(x.active ?? 2) === i ? ' selected' : ''}>Grade ${g}</option>`).join('')}</select>` : ''}${x && x.btype === 'progress' ? `<select class="rsel" data-rpct="1" title="Progress">${[0,10,20,30,40,50,60,70,80,90,100].map(p => `<option value="${p}"${+x.pct === p ? ' selected' : ''}>${p}%</option>`).join('')}</select>` : ''}${x && x.btype === 'icon' ? `<select class="rsel" data-ricon="1" title="Icon">${Object.entries(ICONS).map(([k2, [n]]) => `<option value="${k2}"${x.icon === k2 ? ' selected' : ''}>${n}</option>`).join('')}</select>` : ''}</div><span class="rl">Paragraph</span></div>
+    <div class="rg"><div class="rr">${['left','center','right','justify'].map(a => Bt(`data-al="${a}"`, `<svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="${a === 'left' ? 'M1 2h14M1 6h9M1 10h14M1 14h9' : a === 'center' ? 'M1 2h14M4 6h8M1 10h14M4 14h8' : a === 'right' ? 'M1 2h14M6 6h9M1 10h14M6 14h9' : 'M1 2h14M1 6h14M1 10h14M1 14h14'}" stroke="currentColor" stroke-width="1.6"/></svg>`, 'Align ' + a, s.al === a)).join('')}${Bt('data-ed-list="ul"','<svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><circle cx="2" cy="3" r="1.4" fill="currentColor"/><circle cx="2" cy="11" r="1.4" fill="currentColor"/><path d="M6 3h9M6 11h9" stroke="currentColor" stroke-width="1.6"/></svg>','Bulleted list', s.list === 'ul')}${Bt('data-ed-list="ol"','<svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><text x="0" y="5.5" font-size="5.5" font-weight="700" fill="currentColor">1</text><text x="0" y="13" font-size="5.5" font-weight="700" fill="currentColor">2</text><path d="M6 3h9M6 11h9" stroke="currentColor" stroke-width="1.6"/></svg>','Numbered list', s.list === 'ol')}</div><div class="rr">${M('fill','<span class="fillA" style="background:'+(s.bg || (x && x.kind !== 'arrow' ? (COL[x.color]||COL.teal)[1] : '#fff'))+'"></span>Fill','Shape fill')}${x && x.kind === 'card' ? `<select class="rsel" data-rsty="1" title="Card style">${CSTYLES.map(([t, n]) => `<option value="${t}"${x.style === t ? ' selected' : ''}>${n}</option>`).join('')}${['soft','outline','solid','minimal'].includes(x.style) ? `<option value="${x.style}" selected>${x.style} (old)</option>` : ''}</select>` : ''}${x && x.kind === 'shape' ? `<select class="rsel" data-rfin="1" title="Shape finish">${FINISHES.map(([t, n]) => `<option value="${t}"${(x.finish || '') === t ? ' selected' : ''}>${n}</option>`).join('')}${!x.finish ? '<option selected value="">Classic</option>' : ''}</select>` : ''}${x && x.items ? `<button class="rb" data-ed-act="itemAdd" title="Add a line">＋ Line</button><button class="rb" data-ed-act="itemDel" title="Remove the last line" ${x.items.length > 1 ? '' : 'disabled'}>− Line</button>` : ''}${x && x.btype === 'grade' ? `<select class="rsel" data-rgrade="1" title="Highlighted grade">${GRADES.map(([g], i) => `<option value="${i}"${+(x.active ?? 2) === i ? ' selected' : ''}>Grade ${g}</option>`).join('')}</select>` : ''}${x && x.btype === 'progress' ? `<select class="rsel" data-rpct="1" title="Progress">${[0,10,20,30,40,50,60,70,80,90,100].map(p => `<option value="${p}"${+x.pct === p ? ' selected' : ''}>${p}%</option>`).join('')}</select>` : ''}${x && x.btype === 'icon' ? `<select class="rsel" data-ricon="1" title="Icon">${Object.entries(ICONS).map(([k2, [n]]) => `<option value="${k2}"${x.icon === k2 ? ' selected' : ''}>${n}</option>`).join('')}</select>` : ''}</div><span class="rl">Paragraph</span></div>
     <div class="rg"><div class="rr">${Bt('data-ed-act="front"','⬒ Front','Bring to front')}${Bt('data-ed-act="back"','⬓ Back','Send to back')}${M('align','⫶ Align','Align on slide')}${(b.extras || []).some(z => z.id === selId && z.kind !== 'arrow') || (multi && ED.msel.some(id => (b.extras || []).some(z => z.id === id && z.kind !== 'arrow'))) ? Bt('data-ed-act="rotL"','⟲','Rotate left 15°') + Bt('data-ed-act="rotR"','⟳','Rotate right 15°') + Bt('data-ed-act="rot0"','⦵','Straighten (no rotation)') : ''}</div><div class="rr">${Bt('data-ed-act="dup"','⧉ Duplicate','Duplicate')}${Bt('data-ed-act="del"','✕ Delete','Delete (Del)')}${free ? `<button class="rb" data-ed-act="resetLayout" title="Put the slide parts back in their original layout">↺ Reset layout</button>` : ''}${hidden ? `<button class="rb" data-ed-act="unhide" title="Show deleted slide parts again">Show hidden</button>` : ''}</div><span class="rl">Arrange</span></div>
     ${multi ? `<div class="rg"><div class="rr"><span class="rhint"><b>${ED.msel.length} items selected</b></span></div><div class="rr"><span class="rhint">Formatting applies to all · Esc to clear</span></div><span class="rl">Selection</span></div>` : ''}<div class="rg"${multi ? ' hidden' : ''}><div class="rr">${has && b.voice != null ? (cued ? `<button class="rb" data-cuex="${esc(selId)}">Remove cue ${pinNo(b, selId)}</button>` : `<button class="rb" data-ed-cuehere="${esc(selId)}">+ Cue at cursor</button>`) : `<span class="rhint">${has ? 'Start a script to add cues' : 'Click anything on the slide to select it'}</span>`}</div><div class="rr">${has ? `<span class="rhint">${esc(itemLabel(b, selId))}${free ? ' · free layout' : ''}</span>` : `<span class="rhint">Drag to move · handles to resize · click text to type</span>`}</div><span class="rl">Selection</span></div>`;
   else if (tab === 'insert') row = insertRowHTML();
@@ -2606,7 +2628,7 @@ function ribClick(e){
     else if (d2.dscroll){ const r = $('rds'); if (r) r.scrollBy({ left: +d2.dscroll * r.clientWidth * 0.8, behavior:'smooth' }); return true; }
     else if (d2.edAddcard){ ED.cardStyle = d2.edAddcard; addExtra('card', ED.cardType || 'plain'); return true; }
     $('edTools').innerHTML = toolsHTML(bb); return true; }
-  const el = e.target.closest('[data-rib],[data-fmt],[data-fk],[data-al],[data-fc],[data-hl],[data-fl],[data-ed-tr]'); if (!el) return false; const d = el.dataset; const b = curB();
+  const el = e.target.closest('[data-rib],[data-fmt],[data-fk],[data-al],[data-fc],[data-hl],[data-fl],[data-ed-tr],[data-ed-list]'); if (!el) return false; const d = el.dataset; const b = curB();
   if (mselOn() && !ED.batch && !d.rib && d.edTr == null){ const tk = { bold:'b', italic:'i', underline:'u' }[d.fmt];
     if (tk){ const on = !((b.st || {})[ED.msel[0]] || {})[tk]; multiRun(() => boxStyle(s => { s[tk] = on || undefined; })); return true; } // one state for all, like PowerPoint
     multiRun(() => ribClick(e)); return true; }
@@ -2615,6 +2637,7 @@ function ribClick(e){
   if (d.fmt){ if (d.fmt === 'clear'){ if (!richCmd('removeFormat')) boxStyle(s => { ['ff','fk','b','i','u','c','al','bg'].forEach(k => delete s[k]); }); return true; }
     if (richCmd(d.fmt)) return true; const key = { bold:'b', italic:'i', underline:'u' }[d.fmt]; if (!key) return true;
     boxStyle((s, t) => { const cs = t && getComputedStyle(t.querySelector('.ted') || t); const cur = !!s[key]; s[key] = !cur; }); return true; }
+  if (d.edList){ const v = d.edList; boxStyle(s => { s.list = s.list === v ? undefined : v; }); return true; }
   if (d.fk){ boxStyle(s => { s.fk = Math.max(0.4, Math.min(4, (s.fk || 1) * +d.fk)); }); return true; }
   if (d.al){ boxStyle(s => { s.al = s.al === d.al ? undefined : d.al; }); return true; }
   if (d.fc != null){ ED.menu = ''; if (!richCmd('foreColor', d.fc || '#1B2A47')) boxStyle(s => { s.c = d.fc || undefined; }); else $('edTools').innerHTML = toolsHTML(b); return true; }
