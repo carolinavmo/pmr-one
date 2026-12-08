@@ -149,6 +149,7 @@ body[data-edtheme="clinic"] .edx .rail button.on,body[data-edtheme="lilac"] .edx
 .edx .cue{background:color-mix(in srgb,var(--lc) 16%,var(--kin));color:var(--kh);border:1px solid color-mix(in srgb,var(--lc) 55%,var(--kin));border-radius:4px;padding:0 4px 0 2px;cursor:grab;font:500 12px/1.65 Roboto,sans-serif}
 .edx .cue i{background:var(--lc);color:#111;border-radius:3px;min-width:17px;height:17px;font-weight:700}
 .edx .cue .cx{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:3px;border-radius:3px;color:var(--kd);font-weight:700;cursor:pointer;font-size:13px}
+.edx .cue.out{border-style:dashed}.edx .cue.out i{background:#33415C;color:#fff}
 .edx .cue .cx:hover{background:#C0392B;color:#fff}
 .edx .cue.on{background:var(--ka);border-color:var(--ka);color:var(--kat)}.edx .cue.on i{background:#fff;color:#111}.edx .cue.on .cx{color:var(--kat)}
 .edx .cue.bad{background:color-mix(in srgb,#D9534F 18%,var(--kin));border-color:#D9534F}.edx .cue.dragging{opacity:.4}
@@ -1119,6 +1120,9 @@ body.edmode{background:#E9EEF3}
 .ted{outline:none;border-radius:4px;cursor:text}.ted:hover{box-shadow:0 0 0 1px #9FB0C4}.ted:focus{box-shadow:0 0 0 2px #2A6F75;background:rgba(124,196,200,.12)}
 .edsel{box-shadow:0 0 0 3px #F0A83C!important}
 .pin{position:absolute;right:-11px;top:-11px;width:26px;height:26px;border-radius:13px;background:#1B2A47;color:#fff;border:2px solid #fff;font:800 12px Inter,sans-serif;display:flex;align-items:center;justify-content:center;z-index:4;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.fxo-fade{animation:fxoF var(--fd,.65s) var(--fe) forwards}.fxo-sink{animation:fxoSk var(--fd,.65s) var(--fe) forwards}.fxo-float{animation:fxoFl var(--fd,.65s) var(--fe) forwards}.fxo-left{animation:fxoL var(--fd,.65s) var(--fe) forwards}.fxo-right{animation:fxoR var(--fd,.65s) var(--fe) forwards}.fxo-shrink{animation:fxoSh var(--fd,.65s) var(--fe) forwards}.fxo-grow{animation:fxoG var(--fd,.65s) var(--fe) forwards}.fxo-blur{animation:fxoB var(--fd,.65s) var(--fe) forwards}.fxo-spin{animation:fxoSp var(--fd,.65s) var(--fe) forwards}.fxo-none{animation:fxoF 1ms forwards}
+@keyframes fxoF{to{opacity:0}}@keyframes fxoSk{to{opacity:0;transform:translateY(28px)}}@keyframes fxoFl{to{opacity:0;transform:translateY(-28px)}}@keyframes fxoL{to{opacity:0;transform:translateX(-64px)}}@keyframes fxoR{to{opacity:0;transform:translateX(64px)}}
+@keyframes fxoSh{to{opacity:0;transform:scale(.6)}}@keyframes fxoG{to{opacity:0;transform:scale(1.25)}}@keyframes fxoB{to{opacity:0;filter:blur(14px)}}@keyframes fxoSp{to{opacity:0;transform:rotate(18deg) scale(.6)}}
 .lst{display:block}.lst .lil{display:block;position:relative;padding-left:1.35em}.lst .lil+.lil{margin-top:.3em}
 .lst-ul .lil::before{content:'';position:absolute;left:.35em;top:.62em;width:.36em;height:.36em;border-radius:50%;background:var(--tc,#0E9AA6)}
 .lst-ol{counter-reset:lil}.lst-ol .lil{counter-increment:lil}.lst-ol .lil::before{content:counter(lil) '.';position:absolute;left:0;font-weight:700;color:var(--tc,#0E9AA6);font-variant-numeric:tabular-nums}
@@ -1908,6 +1912,12 @@ const libCallouts = () => `<div class="ptitle">Callouts</div><div class="igrid l
 const libText = () => `<div class="ptitle">Text boxes</div><div class="igrid lg">${TSTYLES.map(([t, n]) => `<button class="itile lib" data-ed-add="tbox:${t}">${PV(tboxHTML(Object.assign({ kind:'tbox', tstyle:t, color: t === 'question' ? 'navy' : 'teal' }, TBOX_DEF[t]), -1, 'p.'), 'tb')}<span>${n}</span></button>`).join('')}</div>`;
 const libBadges = () => `<div class="ptitle">Badges, labels and chips</div><div class="igrid lg">${BADGES.map(([t, n]) => `<button class="itile lib" data-ed-add="badge:${t}">${PV(badgeHTML(Object.assign({ kind:'badge', btype:t, color: t === 'stamp' ? 'red' : t === 'ribbon' ? 'amber' : 'teal' }, BADGE_DEF[t]), -1, 'p.'), 'bd')}<span>${n}</span></button>`).join('')}</div>`;
 
+/* Exit cues: ⟦out:ID⟧ in the script makes item ID leave at that point (after its entrance, if it has one).
+   The exit effect is b.fx['out:ID'] (default Fade out), its speed b.fxs['out:ID']; With/After previous work as for entrances. */
+const isOut = (id) => String(id).startsWith('out:');
+const baseId = (id) => isOut(id) ? String(id).slice(4) : id;
+const EXITS = [['fade','Fade out'],['sink','Sink down'],['float','Float up'],['left','Fly out left'],['right','Fly out right'],['shrink','Shrink'],['grow','Grow and fade'],['blur','Blur out'],['spin','Spin out'],['none','Cut (no motion)']];
+const fxoCls = (b, oid) => { const f = (b.fx || {})[oid] || 'fade', sp = (b.fxs || {})[oid]; return ' fxo-' + (EXITS.some(e => e[0] === f) ? f : 'fade') + (sp && sp !== 'normal' ? ' sp-' + sp : ''); };
 const FX = [['#','Basic'],['none','Cut (no motion)'],['fade','Fade'],['rise','Rise up'],['drop','Drop down'],['left','Slide from left'],['right','Slide from right'],['zoom','Scale up'],['zoomout','Scale down'],['pop','Pop'],['blur','Blur in'],
   ['#','Text'],['type','Typewriter (letters)'],['words','Write on (word by word)'],['track','Tracking in'],
   ['#','Reveal'],['wipe','Linear wipe'],['wipeup','Wipe up'],['wipedown','Wipe down'],['diag','Diagonal wipe'],['split','Split open'],['iris','Iris'],['unfold','Unfold'],['grow','Grow from left'],
@@ -2000,11 +2010,11 @@ function blockItems(b){
 }
 function extraLabel(x){ if (x.kind === 'callout') return (CALLOUTS.find(c => c[0] === x.ctype)?.[1] || 'Callout') + (x.text ? ' · ' + String(x.text).slice(0, 18) : ''); if (x.kind === 'tbox') return (TSTYLES.find(c => c[0] === x.tstyle)?.[1] || 'Text box'); if (x.kind === 'badge') return (BADGES.find(c => c[0] === x.btype)?.[1] || 'Badge') + (x.text ? ' · ' + String(x.text).slice(0, 14) : ''); if (x.kind === 'text') return ('Text · ' + String(x.text || '')).slice(0, 28); if (x.kind === 'card') return (x.title || CARD_TYPES.find(c=>c[0]===x.ctype)?.[1] || 'Card').slice(0,28); if (x.kind === 'shape') return (x.text || (x.shape === 'free' ? (x.closed ? 'Freeform shape' : 'Freeform line') : SHAPES[x.shape]?.[0]) || 'Shape').slice(0,28); if (x.kind === 'arrow') return 'Arrow'; if (x.kind === 'icon') return ICONS[x.icon]?.[0] || 'Icon'; if (x.kind === 'image') return 'Image' + (mediaOf(x)?.name ? ' · ' + mediaOf(x).name : ''); return x.kind; }
 function allItems(b){ return blockParts(b).concat(blockItems(b)).concat((b.extras||[]).map(x => ({ id:x.id, label: extraLabel(x) }))); }
-const itemLabel = (b, id) => allItems(b).find(x => x.id === id)?.label || 'Missing item';
+const itemLabel = (b, id) => isOut(id) ? 'Exit · ' + (allItems(b).find(x => x.id === baseId(id))?.label || 'Missing item') : allItems(b).find(x => x.id === id)?.label || 'Missing item';
 /* Animation start: items whose cues land on the same spot in the script enter together. Each can
    start With previous (same moment) or After previous (when the one before has finished), plus a
    delay in seconds. Stored per item in b.trig (with|after) and b.tdel (seconds). */
-function fxDur(b, id){ const sp = (b.fxs || {})[id] || 'normal'; const base = sp === 'fast' ? .3 : sp === 'slow' ? 1.2 : .65; const m = { none:0, bar:1.6, barup:1.6, bar2:2, tint:1.5, float:1.8, draw:1.5, type:1.5, words:1.5 }[fxOf(b, id)]; return base * (m ?? 1); }
+function fxDur(b, id){ const sp = (b.fxs || {})[id] || 'normal'; const base = sp === 'fast' ? .3 : sp === 'slow' ? 1.2 : .65; if (isOut(id)) return (b.fx || {})[id] === 'none' ? 0 : base; const m = { none:0, bar:1.6, barup:1.6, bar2:2, tint:1.5, float:1.8, draw:1.5, type:1.5, words:1.5 }[fxOf(b, id)]; return base * (m ?? 1); }
 function trigInfo(b){ const out = {}; if (b.voice == null) return out;
   voiceMeta(b).forEach(l => { let ps = 0, pe = 0; (l.cues || []).forEach((id, j) => { const tg = (b.trig || {})[id] || 'with'; let st = j === 0 ? 0 : tg === 'after' ? pe : ps; st += Math.max(0, +((b.tdel || {})[id] || 0)); out[id] = { start: st, first: j === 0 }; ps = st; pe = st + fxDur(b, id); }); });
   return out; }
@@ -2017,9 +2027,9 @@ function voiceMeta(b){
   parts.forEach((p, i) => {
     if (i % 2){ pending.push(p); return; }
     const ss = splitS(p.replace(/\s+/g,' '));
-    ss.forEach((t, si) => { let cues = []; if (si === 0 && pending.length){ cues = pending; cur = pending[pending.length-1]; pending = []; } m.push({ t, cues, cur, it: cur && /^i\d+$/.test(cur) ? +cur.slice(1) : -1 }); });
+    ss.forEach((t, si) => { let cues = []; if (si === 0 && pending.length){ cues = pending; const ins = pending.filter(p => !isOut(p)); if (ins.length) cur = ins[ins.length-1]; pending = []; } m.push({ t, cues, cur, it: cur && /^i\d+$/.test(cur) ? +cur.slice(1) : -1 }); });
   });
-  if (pending.length){ if (m.length){ const L = m[m.length-1]; L.cues = L.cues.concat(pending); L.cur = pending[pending.length-1]; L.it = /^i\d+$/.test(L.cur) ? +L.cur.slice(1) : -1; } else m.push({ t:'', cues:pending, cur:pending[pending.length-1], it:-1 }); }
+  if (pending.length){ if (m.length){ const L = m[m.length-1]; L.cues = L.cues.concat(pending); const ins = pending.filter(p => !isOut(p)); if (ins.length) L.cur = ins[ins.length-1]; L.it = /^i\d+$/.test(L.cur) ? +L.cur.slice(1) : -1; } else m.push({ t:'', cues:pending, cur:pending[pending.length-1], it:-1 }); }
   return m.length ? m : [{ t: b.title || 'Next slide.', cues:[], cur:null, it:-1 }];
 }
 function scriptFromSlide(b){
@@ -2080,8 +2090,9 @@ function extraInner(x, k, idx){
 function itemState(b, k, id){
   if (S.mode === 'edit'){ if (!isEd(k)) return ''; let c = ED.sel === id ? ' edsel' : ''; if (ED.preview && cueOrder(b).includes(id)) c += fxCls(b, id); else if (ED.flash === id) c += fxCls(b, id); return c; }
   if (S.mode !== 'narrate' || !b.voice || !NAR.active || +k !== S.i) return '';
-  const cued = cueOrder(b).includes(id); let c = cued ? ' cq' : '';
+  const cued = cueOrder(b).includes(id); let c = cued || cueOrder(b).includes('out:' + id) ? ' cq' : '';
   if (cued && !NAR.seenCues.has(id)) return ' hid cq';
+  const oid = 'out:' + id; if (NAR.seenCues.has(oid) && cueOrder(b).includes(oid)) return NAR.enter.has(oid) ? ' cq' + fxoCls(b, oid) + tdCls(b, oid) : ' hid cq';
   if (NAR.enter.has(id)) c += fxCls(b, id) + tdCls(b, id);
   if (NAR.spotOn && NAR.curCue) c += id === NAR.curCue ? ' spon' : ' spoff';
   return c;
@@ -2224,9 +2235,9 @@ const selExtra = () => (curB()?.extras || []).find(e => e.id === ED.sel);
 const TABS = [ // the Slides panel is gone: the slide column on the far left lists the slides
 ['script','Script','M4 6h16M4 10h16M4 14h10M4 18h7'],['voice','Voice','M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3'],['media','Media','M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4'],['generate','Generate','M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'],['check','Check','M5 12l4 4 10-10']];
 function scriptHTMLFromVoice(b){
-  return esc(String(b.voice||'')).replace(/⟦([^⟧]+)⟧/g, (_, id) => { const n = pinNo(b, id); const missing = !allItems(b).some(x => x.id === id); return chipHTML(b, id, n, missing); });
+  return esc(String(b.voice||'')).replace(/⟦([^⟧]+)⟧/g, (_, id) => { const n = pinNo(b, id); const missing = !allItems(b).some(x => x.id === baseId(id)); return chipHTML(b, id, n, missing); });
 }
-function chipHTML(b, id, n, missing){ return `<span class="cue${ED.sel === id ? ' on' : ''}${missing ? ' bad' : ''}" contenteditable="false" draggable="true" data-cue="${esc(id)}" style="--lc:${labelOf(n)}" title="Drag to move this cue · × to remove it"><i>${n}</i>${esc(itemLabel(b, id))}<b class="cx" data-cuex="${esc(id)}" role="button" aria-label="Remove cue">×</b></span>`; }
+function chipHTML(b, id, n, missing){ return `<span class="cue${ED.sel === id ? ' on' : ''}${missing ? ' bad' : ''}${isOut(id) ? ' out' : ''}" contenteditable="false" draggable="true" data-cue="${esc(id)}" style="--lc:${labelOf(n)}" title="Drag to move this cue · × to remove it"><i>${n}</i>${esc(itemLabel(b, id))}<b class="cx" data-cuex="${esc(id)}" role="button" aria-label="Remove cue">×</b></span>`; }
 function _unusedChip(){
 }
 function panelScript(b){
@@ -2238,7 +2249,7 @@ function panelScript(b){
   <div id="edScript" class="script" style="height:${ED.scriptH || 300}px" contenteditable="true" spellcheck="true" aria-label="Voice-over script. Type @ to add a cue.">${scriptHTMLFromVoice(b)}</div>
   <div class="cuemenu" id="cueMenu" hidden></div>
   ${long ? `<div class="tip amber">${long} sentence${long > 1 ? 's are' : ' is'} over 24 words. Shorter sentences are easier to follow and make better subtitles.</div>` : ''}
-  <div class="cuebar"><button class="btn-p sm2${ED.picking ? ' on' : ''}" data-ed-act="pickCue" title="Place the cursor in the text, press Add cue, then click the item on the slide">${ED.picking ? 'Cancel' : '⊕ Add cue'}</button>${missing.length ? `<span class="cuemiss" title="Not in the script yet, so they show from the start"><span>Not cued:</span>${missing.map(x => `<button class="chipbtn" data-ed-addcue="${esc(x.id)}">+ ${esc(x.label)}</button>`).join('')}</span>` : ''}<details class="cuehelp"><summary aria-label="How cues work" title="How cues work">?</summary><div class="howto"><b>Add</b> place the cursor in the text, press <b>Add cue</b>, then click the item on the slide. <b>Move</b> drag a cue chip in the text, or reorder layers in the timeline. <b>Remove</b> the × on a chip, or Backspace next to it.</div></details></div>`;
+  <div class="cuebar"><button class="btn-p sm2${ED.picking ? ' on' : ''}" data-ed-act="pickCue" title="Place the cursor in the text, press Add cue, then click the item on the slide">${ED.picking && ED.picking !== 'out' ? 'Cancel' : '⊕ Add cue'}</button><button class="sm sm2x${ED.picking === 'out' ? ' on' : ''}" data-ed-act="pickExit" title="Place the cursor in the text, press Add exit cue, then click the item that should leave there">${ED.picking === 'out' ? 'Cancel' : '⊖ Add exit cue'}</button>${missing.length ? `<span class="cuemiss" title="Not in the script yet, so they show from the start"><span>Not cued:</span>${missing.map(x => `<button class="chipbtn" data-ed-addcue="${esc(x.id)}">+ ${esc(x.label)}</button>`).join('')}</span>` : ''}<details class="cuehelp"><summary aria-label="How cues work" title="How cues work">?</summary><div class="howto"><b>Add</b> place the cursor in the text, press <b>Add cue</b>, then click the item on the slide. <b>Move</b> drag a cue chip in the text, or reorder layers in the timeline. <b>Remove</b> the × on a chip, or Backspace next to it.</div></details></div>`;
 }
 /* ElevenLabs voice generation (admin lecture editor). One generation per press: the MP3 is saved on
    the server like an uploaded recording, and every cue is timed from ElevenLabs' character
@@ -2560,6 +2571,9 @@ function nudge(dx, dy){
 }
 
 /* ribbon */
+function exitGroupHTML(b, id){ if (b.voice == null) return ''; const oid = 'out:' + id; const has = cueOrder(b).includes(oid); const cur = (b.fx || {})[oid] || 'fade';
+  if (!has) return `<div class="rg"><div class="rr"><button class="rb" data-ed-exithere="${esc(id)}" title="Adds an exit cue at the cursor in the script (or at the end)">⊖ Add exit cue</button></div><span class="rl">Exit</span></div>`;
+  return `<div class="rg"><div class="rr gal">${EXITS.map(([k, n]) => `<button class="gal1${cur === k ? ' on' : ''}" data-ed-fxo="${k}" title="${n}"><i class="fxi fxi-${k === 'sink' ? 'drop' : k === 'float' ? 'rise' : k === 'shrink' ? 'zoomout' : k === 'grow' ? 'zoom' : k}" aria-hidden="true"></i><span>${n}</span></button>`).join('')}</div><div class="rr">${SPEEDS.map(([k, n]) => `<button class="rb${((b.fxs||{})[oid] || 'normal') === k ? ' on' : ''}" data-ed-spo="${k}">${n}</button>`).join('')}<button class="rb" data-cuex="${esc(oid)}">Remove exit cue</button></div><span class="rl">Exit effect · cue ${pinNo(b, oid)}</span></div>`; }
 function startGroupHTML(b, id){
   if (b.voice == null || !cueOrder(b).includes(id)) return `<div class="rg"><div class="rr"><span class="rhint">Add a cue for this item in the script to choose when it starts.</span></div><span class="rl">Start</span></div>`;
   const ti = trigInfo(b)[id] || {}; const tg = (b.trig || {})[id] || 'with'; const dl = +((b.tdel || {})[id] || 0);
@@ -2593,7 +2607,7 @@ function ribbonHTML(b){
     ${multi ? `<div class="rg"><div class="rr"><span class="rhint"><b>${ED.msel.length} items selected</b></span></div><div class="rr"><span class="rhint">Formatting applies to all · Esc to clear</span></div><span class="rl">Selection</span></div>` : ''}<div class="rg"${multi ? ' hidden' : ''}><div class="rr">${has && b.voice != null ? (cued ? `<button class="rb" data-cuex="${esc(selId)}">Remove cue ${pinNo(b, selId)}</button>` : `<button class="rb" data-ed-cuehere="${esc(selId)}">+ Cue at cursor</button>`) : `<span class="rhint">${has ? 'Start a script to add cues' : 'Click anything on the slide to select it'}</span>`}</div><div class="rr">${has ? `<span class="rhint">${esc(itemLabel(b, selId))}${free ? ' · free layout' : ''}</span>` : `<span class="rhint">Drag to move · handles to resize · click text to type</span>`}</div><span class="rl">Selection</span></div>`;
   else if (tab === 'insert') row = insertRowHTML();
   else if (tab === 'animate') row = has ? startGroupHTML(b, selId) + `
-    <div class="rg grow"><div class="rr gal">${FX.map(([k, n]) => k === '#' ? `<span class="galh">${n}</span>` : `<button class="gal1${fxOf(b, selId) === k ? ' on' : ''}" data-ed-fx="${k}" title="${n}"><i class="fxi fxi-${k}" aria-hidden="true"></i><span>${n.replace(/ \(.*\)/,'')}</span></button>`).join('')}</div><span class="rl">Entrance effect · ${multi ? ED.msel.length + ' items' : esc(itemLabel(b, selId))}</span></div>
+    <div class="rg grow"><div class="rr gal">${FX.map(([k, n]) => k === '#' ? `<span class="galh">${n}</span>` : `<button class="gal1${fxOf(b, selId) === k ? ' on' : ''}" data-ed-fx="${k}" title="${n}"><i class="fxi fxi-${k}" aria-hidden="true"></i><span>${n.replace(/ \(.*\)/,'')}</span></button>`).join('')}</div><span class="rl">Entrance effect · ${multi ? ED.msel.length + ' items' : esc(itemLabel(b, selId))}</span></div>${multi ? '' : exitGroupHTML(b, selId)}
     <div class="rg"><div class="rr">${SPEEDS.map(([k, n]) => `<button class="rb${((b.fxs||{})[selId] || 'normal') === k ? ' on' : ''}" data-ed-sp="${k}">${n}</button>`).join('')}</div><div class="rr">${b.voice != null ? (cued ? `<button class="rb" data-cuex="${esc(selId)}">Remove cue ${pinNo(b, selId)}</button>` : `<button class="rb" data-ed-cuehere="${esc(selId)}">+ Cue at cursor</button>`) : ''}<button class="rb" data-ed-act="preview">${ED.preview ? '■ Stop' : '▶ Preview'}</button></div><span class="rl">Timing</span></div>`
     : `<div class="rg grow"><div class="rr"><span class="rhint">Select something on the slide to choose how it appears.</span><button class="rb" data-ed-act="preview">${ED.preview ? '■ Stop' : '▶ Preview slide'}</button></div><span class="rl">Animations</span></div>`;
   else if (tab === 'design') row = `
@@ -2709,17 +2723,18 @@ async function drawTlWave(){
   const W = cv.clientWidth || 300, H = cv.clientHeight || 30; cv.width = W * 2; cv.height = H * 2; const g = cv.getContext('2d'); const mx = Math.max(...peaks) || 1;
   g.fillStyle = getComputedStyle(cv).color || '#2D6FDB'; const full = audioFullOf(b); if (full && (b.aIn != null || b.aOut != null)){ const N = peaks.length; peaks = peaks.slice(Math.floor(clipIn(b) / full * N), Math.ceil((b.aOut ?? full) / full * N)); } peaks.forEach((p, i) => { const h = Math.max(2, p / mx * (cv.height - 6)); g.fillRect(i * cv.width / peaks.length, (cv.height - h) / 2, Math.max(1.5, cv.width / peaks.length - 1), h); });
 }
-let prevTimer = null, prevAudio = null;
+let prevTimer = null, prevAudio = null, prevExits = [];
 async function startPreview(){
   const b = curB(); if (!b || b.voice == null) return; stopPreview(true);
   const order = cueOrder(b), times = cueTimesFor(b); const dur = Math.max(1, b.audioDur || estDur(b));
   ED.preview = true; ED.previewDur = dur; edRefreshSlide();
   const sl = $('edSlide'); if (sl && b.trans && b.trans !== 'none'){ sl.classList.remove(...[...sl.classList].filter(c => c.startsWith('tr-'))); void sl.offsetWidth; sl.classList.add('tr-' + b.trans); }
-  const tg = trigInfo(b); order.forEach(id => { const t = (times[id]?.t || 0) + (tg[id]?.start || 0) + (b.trans ? 0.5 : 0); sl.querySelectorAll(`[data-item="${id}"],.xe[data-x="${id}"],svg.xa[data-x="${id}"]`).forEach(el => { el.style.animationDelay = t + 's'; el.querySelectorAll('.ln,.hd').forEach(p => p.style.animationDelay = t + 's'); }); });
+  const tg = trigInfo(b); order.forEach(id => { const t = (times[id]?.t || 0) + (tg[id]?.start || 0) + (b.trans ? 0.5 : 0);
+    if (isOut(id)){ const bid = baseId(id); prevExits.push(setTimeout(() => { if (!ED.preview) return; sl.querySelectorAll(`[data-item="${CSS.escape(bid)}"],.xe[data-x="${CSS.escape(bid)}"],svg.xa[data-x="${CSS.escape(bid)}"]`).forEach(el => { [...el.classList].forEach(c => { if (/^(fx|fxo|sp)-/.test(c)) el.classList.remove(c); }); el.style.animationDelay = '0s'; void el.offsetWidth; el.classList.add(...fxoCls(b, id).trim().split(' ')); }); }, t * 1000)); return; } sl.querySelectorAll(`[data-item="${id}"],.xe[data-x="${id}"],svg.xa[data-x="${id}"]`).forEach(el => { el.style.animationDelay = t + 's'; el.querySelectorAll('.ln,.hd').forEach(p => p.style.animationDelay = t + 's'); }); });
   if (b.audio){ try { const blob = await idb.get(b.audio); if (blob && ED.preview){ prevAudio = clipAudio(new Audio(URL.createObjectURL(blob)), b); prevAudio.play().catch(() => {}); } } catch(e){} }
   applyTextFx(sl); drawTlWave(); prevTimer = setTimeout(() => stopPreview(), (dur + 3) * 1000);
 }
-function stopPreview(quiet){ clearTimeout(prevTimer); if (prevAudio){ prevAudio.pause(); try { URL.revokeObjectURL(prevAudio.src); } catch(e){} prevAudio = null; } if (!ED.preview) return; ED.preview = false; const sl = $('edSlide'); if (sl) sl.className = 'eslide'; if (!quiet) edRefreshSlide(); }
+function stopPreview(quiet){ clearTimeout(prevTimer); prevExits.forEach(clearTimeout); prevExits = []; if (prevAudio){ prevAudio.pause(); try { URL.revokeObjectURL(prevAudio.src); } catch(e){} prevAudio = null; } if (!ED.preview) return; ED.preview = false; const sl = $('edSlide'); if (sl) sl.className = 'eslide'; if (!quiet) edRefreshSlide(); }
 function previewTrans(){ const b = curB(); const sl = $('edSlide'); if (!sl) return; sl.className = 'eslide'; void sl.offsetWidth; if (b.trans && b.trans !== 'none') sl.classList.add('tr-' + b.trans); }
 
 /* ---------- full editor ---------- */
@@ -2770,8 +2785,8 @@ function setMark(){
   let r = savedRange; if (!r || !ed.contains(r.startContainer)){ r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); }
   const m = document.createElement('span'); m.className = 'caretmark'; m.dataset.mark = '1'; m.contentEditable = 'false'; r.collapse(true); r.insertNode(m);
 }
-function startPick(){ const b = curB(); if (b.voice == null) return; ED.picking = true; setMark(); document.body.classList.add('picking'); const btn = document.querySelector('[data-ed-act="pickCue"]'); if (btn){ btn.textContent = 'Cancel'; btn.classList.add('on'); } $('edTools').innerHTML = toolsHTML(b); }
-function stopPick(){ ED.picking = false; document.body.classList.remove('picking'); document.querySelectorAll('[data-mark]').forEach(m => m.remove()); const btn = document.querySelector('[data-ed-act="pickCue"]'); if (btn){ btn.textContent = '⊕ Add cue'; btn.classList.remove('on'); } const t = $('edTools'); if (t) t.innerHTML = toolsHTML(curB()); }
+function startPick(out){ const b = curB(); if (b.voice == null) return; ED.picking = out ? 'out' : true; setMark(); document.body.classList.add('picking'); const btn = document.querySelector(out ? '[data-ed-act="pickExit"]' : '[data-ed-act="pickCue"]'); if (btn){ btn.textContent = 'Cancel'; btn.classList.add('on'); } $('edTools').innerHTML = toolsHTML(b); }
+function stopPick(){ ED.picking = false; document.body.classList.remove('picking'); document.querySelectorAll('[data-mark]').forEach(m => m.remove()); const btn = document.querySelector('[data-ed-act="pickCue"]'); if (btn){ btn.textContent = '⊕ Add cue'; btn.classList.remove('on'); } const xb = document.querySelector('[data-ed-act="pickExit"]'); if (xb){ xb.textContent = '⊖ Add exit cue'; xb.classList.remove('on'); } const t = $('edTools'); if (t) t.innerHTML = toolsHTML(curB()); }
 function placeCue(id, range){
   const b = curB(); const ed = $('edScript');
   if (!ed){ pushHist(); ensureVoice(b); b.voice = String(b.voice).replace(new RegExp('\\s?⟦' + escRe(id) + '⟧','g'), '').trim() + ` ⟦${id}⟧ `; save(); ED.picking = false; document.body.classList.remove('picking'); render(); return; }
@@ -2781,7 +2796,7 @@ function placeCue(id, range){
   const tmp = document.createElement('span'); tmp.dataset.tmp = '1'; r.collapse(true); r.insertNode(tmp);
   ed.querySelectorAll('.cue').forEach(c => { if (c.dataset.cue === id) c.remove(); }); ed.querySelectorAll('[data-mark]').forEach(m => m.remove());
   const chip = document.createElement('span'); chip.dataset.cue = id; tmp.replaceWith(chip); chip.after(document.createTextNode(' '));
-  pushHist(); b.voice = serScript(ed).replace(/ {2,}/g, ' '); save(); savedRange = null; ED.picking = false; document.body.classList.remove('picking'); ED.sel = id; ED.flash = id;
+  pushHist(); b.voice = serScript(ed).replace(/ {2,}/g, ' '); save(); savedRange = null; ED.picking = false; document.body.classList.remove('picking'); ED.sel = baseId(id); ED.flash = isOut(id) ? null : id; if (isOut(id)) ED.rib = 'animate';
   if ($('cueMenu')) $('cueMenu').hidden = true; edRefreshPanel(); edRefreshSlide(); ED.flash = null;
 }
 function removeCue(id){ const b = curB(); pushHist(); b.voice = String(b.voice||'').replace(new RegExp('\\s?⟦' + escRe(id) + '⟧','g'), ''); if (b.cueTimes) delete b.cueTimes[id]; save(); edRefreshPanel(); edRefreshSlide(); flash('Cue removed: that item now shows from the start of the slide.'); }
@@ -2878,6 +2893,7 @@ function edClick(e){
   if (d.edAct === 'addOpen'){ ED.addOpen = true; render(); fitFrames(); document.querySelector('.adddlg .lpt')?.focus(); return true; }
   if (d.edAct === 'addClose'){ ED.addOpen = false; render(); document.querySelector('.phadd, .addbtn')?.focus(); return true; }
   if (d.edAct === 'pickCue'){ ED.picking ? stopPick() : startPick(); return true; }
+  if (d.edAct === 'pickExit'){ ED.picking ? stopPick() : startPick(true); return true; }
   if (ED.picking && el && !e.target.closest('#edScript')) stopPick();
   if (d.edCuehere){ if (ED.tab === 'script' && $('edScript')) placeCue(d.edCuehere); else { pushHist(); ensureVoice(b); b.voice = String(b.voice).trim() + ` ⟦${d.edCuehere}⟧ `; save(); render(); } return true; }
   if (d.tlmv){ const [j, dd] = d.tlmv.split(':').map(Number); const o = cueOrder(b); const n = j + dd; if (n < 0 || n >= o.length) return true; [o[j], o[n]] = [o[n], o[j]]; reorderCues(o); return true; }
@@ -2887,7 +2903,7 @@ function edClick(e){
   if (d.edTab === 'slides'){ ED.addOpen = true; render(); fitFrames(); document.querySelector('.adddlg .lpt')?.focus(); return true; }
   if (d.edTab){ if (d.edTab === 'insert'){ ED.rib = 'insert'; ED.menu = 'insert'; $('edTools') && ($('edTools').innerHTML = toolsHTML(curB())); return true; } ED.tab = d.edTab; ED.menu = ''; render(); return true; }
   if (d.edSlide != null){ S.i = +d.edSlide; ED.sel = null; ED.menu = ''; if (ED.tap) tapStop(false); render(); return true; }
-  if (d.edPick){ ED.sel = d.edPick; edRefreshSlide(); edRefreshPanel(); return true; }
+  if (d.edPick){ if (isOut(d.edPick)){ ED.sel = baseId(d.edPick); ED.rib = 'animate'; } else ED.sel = d.edPick; edRefreshSlide(); edRefreshPanel(); return true; }
   if (d.edMenu){ ED.menu = ED.menu === d.edMenu ? '' : d.edMenu; $('edTools').innerHTML = toolsHTML(b); return true; }
   if (d.edAdd){ const [k, o] = d.edAdd.split(':'); addExtra(k, o); return true; }
   if (d.edCuenew){ const [k, o] = d.edCuenew.split(':'); addExtra(k, o); return true; }
@@ -2903,6 +2919,9 @@ function edClick(e){
   if (d.edSty && x){ pushHist(); x.style = d.edSty; save(); edRefreshSlide(); return true; }
   if (d.edFill && x){ pushHist(); x.fill = x.fill === 'solid' ? 'soft' : 'solid'; save(); edRefreshSlide(); return true; }
   if (d.edFs && x){ pushHist(); x.fs = Math.max(0.6, Math.min(2.2, (x.fs || 1) + 0.15 * +d.edFs)); save(); edRefreshSlide(); return true; }
+  if (d.edFxo && ED.sel){ pushHist(); b.fx = b.fx || {}; b.fx['out:' + ED.sel] = d.edFxo; save(); edRefreshSlide(); return true; }
+  if (d.edSpo && ED.sel){ pushHist(); b.fxs = b.fxs || {}; if (d.edSpo === 'normal') delete b.fxs['out:' + ED.sel]; else b.fxs['out:' + ED.sel] = d.edSpo; save(); edRefreshSlide(); return true; }
+  if (d.edExithere){ const oid = 'out:' + d.edExithere; if (ED.tab === 'script' && $('edScript')) placeCue(oid); else { pushHist(); ensureVoice(b); b.voice = String(b.voice).trim() + ` ⟦${oid}⟧ `; save(); render(); } return true; }
   if (d.edFx && ED.sel){ pushHist(); b.fx = b.fx || {}; b.fx[ED.sel] = d.edFx; ED.menu = ''; save(); ED.flash = ED.sel; edRefreshSlide(); ED.flash = null; return true; }
   if (d.edAlign && !x && ED.sel){ pushHist(); if (!b.pos || !b.pos[ED.sel]) freeze(b); const p = b.pos[ED.sel]; const { W, H } = frameInfo(); const a = d.edAlign; if (a === 'l') p.x = 0; if (a === 'c') p.x = Math.round((W - p.w)/2); if (a === 'r') p.x = Math.round(W - p.w); if (a === 't') p.y = 0; if (a === 'm') p.y = Math.round((H - p.h)/2); if (a === 'b') p.y = Math.round(H - p.h); ED.menu = ''; save(); edRefreshSlide(); return true; }
   if (d.edAlign && x && x.kind !== 'arrow'){ pushHist(); const a = d.edAlign; if (a === 'l') x.x = 3; if (a === 'c') x.x = (100 - x.w) / 2; if (a === 'r') x.x = 97 - x.w; if (a === 't') x.y = 3; if (a === 'm') x.y = (100 - x.h) / 2; if (a === 'b') x.y = 97 - x.h; ED.menu = ''; save(); edRefreshSlide(); return true; }
@@ -3063,7 +3082,7 @@ function edPointerDown(e){
   if (e.target.closest('.ctxbar')) return;
   if (ED.picking){ e.preventDefault(); const t = e.target.closest('[data-spot],[data-item],.xe[data-x]') || e.target.closest('.hit'); let id = null;
     if (t){ id = t.dataset.item || t.dataset.x || (t.dataset.spot != null ? 'i' + t.dataset.spot : null); }
-    if (id) placeCue(id); else flash('Click inside a part of the slide: the title, a text box, a card, a step or an item you added.'); return; }
+    if (id) placeCue(ED.picking === 'out' ? 'out:' + id : id); else flash('Click inside a part of the slide: the title, a text box, a card, a step or an item you added.'); return; }
   { const ro = e.target.closest('[data-rot]'); if (ro){ rotDrag(e, ro.closest('.xe')); return; } }
   { const pe = e.target.closest('.pin[data-pin]'); if (pe && !e.shiftKey && !e.ctrlKey && !e.metaKey){ pinDrag(e, pe); return; } }
   if (multiPointer(e, slide)) return;
@@ -3284,7 +3303,7 @@ const pickTopic = (j) => { stopSound(); dropAudio(); NAR.playing = false; NAR.ac
 document.addEventListener('click', (e) => {
   const el = e.target.closest('button'); const pic = e.target.closest('[data-edpic]');
   if (S.mode === 'edit' && !ED.advanced && ribClick(e)) return;
-  if (S.mode === 'edit' && !ED.advanced){ const cx = e.target.closest('[data-cuex]'); if (cx){ e.preventDefault(); removeCue(cx.dataset.cuex); return; } const cue = e.target.closest('.cue[data-cue]'); if (cue){ ED.sel = cue.dataset.cue; edRefreshSlide(); document.querySelectorAll('.cue').forEach(c => c.classList.toggle('on', c.dataset.cue === ED.sel)); return; } if (edClick(e)) return; if (!e.target.closest('#cueMenu,[data-ed-act="cueMenu"]') && $('cueMenu')) $('cueMenu').hidden = true; if (ED.menu && !e.target.closest('#edTools')){ ED.menu = ''; $('edTools').innerHTML = toolsHTML(curB()); } }
+  if (S.mode === 'edit' && !ED.advanced){ const cx = e.target.closest('[data-cuex]'); if (cx){ e.preventDefault(); removeCue(cx.dataset.cuex); return; } const cue = e.target.closest('.cue[data-cue]'); if (cue){ ED.sel = baseId(cue.dataset.cue); if (isOut(cue.dataset.cue)) ED.rib = 'animate'; edRefreshSlide(); document.querySelectorAll('.cue').forEach(c => c.classList.toggle('on', c.dataset.cue === ED.sel)); return; } if (edClick(e)) return; if (!e.target.closest('#cueMenu,[data-ed-act="cueMenu"]') && $('cueMenu')) $('cueMenu').hidden = true; if (ED.menu && !e.target.closest('#edTools')){ ED.menu = ''; $('edTools').innerHTML = toolsHTML(curB()); } }
   if (e.target.closest('[data-ed-back]')){ ED.advanced = false; render(); return; }
   if (!el && pic){ const r = pic.getBoundingClientRect(); const bi = pic.dataset.edpic.slice(1); const b = T().blocks[bi];
     if (!b.img && b.svg !== 'ac') return;
