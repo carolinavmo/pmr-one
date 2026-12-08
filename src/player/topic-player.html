@@ -712,7 +712,9 @@ body.narlight{background:#E9EEF3}
 body.dark{background:#0A111E}
 .wrap.full{grid-template-columns:minmax(0,1fr);max-width:1180px}
 .nar{display:flex;flex-direction:column;gap:14px;color:#fff}
-.narx{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start}
+.wrap.full:has(.narx){max-width:1720px}:fullscreen .wrap.full{max-width:none}
+.narx{display:flex;justify-content:center;align-items:flex-start;gap:20px}
+.narx>.nar{flex:none;min-width:0}.narx>.nmods{flex:0 0 280px}
 .nmods{background:#131C2C;border:1px solid #24324A;border-radius:12px;padding:12px;color:#fff;position:sticky;top:12px}
 .nmods h3{margin:0;padding:4px 8px 10px;font:700 11.5px Roboto,Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#A7B4C6}
 .nmods ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
@@ -728,7 +730,7 @@ body.dark{background:#0A111E}
 .narx.light .nmods button:hover{background:#F1F4F7}.narx.light .nmods button.on{background:#E2F3F4}
 .narx.light .nmods .mn{background:#EEF1F5;color:#526276}.narx.light .nmods .on .mn{background:#0B7A83;color:#fff}.narx.light .nmods .done .mn{background:#E2F3F4;color:#0B7A83}
 .narx.light .nmods small{color:#5F6979}.narx.light .nmods small em{color:#0B7A83}
-@media(max-width:900px){.narx{grid-template-columns:minmax(0,1fr)}.nmods{position:static}}
+@media(max-width:900px){.narx{flex-direction:column;align-items:stretch}.narx>.nar{width:auto!important}.narx>.nmods{flex:none}.nmods{position:static}}
 .ntop{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;color:#A7B4C6}.ntop b{color:#fff;font-weight:600}.ntop .sp{flex:1}
 .slide{position:relative}.slide .blk{color:var(--ink);min-height:min(60vh,540px);box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .badge{position:absolute;right:16px;top:16px;display:flex;align-items:center;gap:8px;background:#1B2A47;color:#fff;border-radius:24px;padding:6px 14px 6px 6px;font-size:12px;font-weight:600;z-index:2}
@@ -1466,13 +1468,17 @@ const frameHTML = (inner, fit, k) => { const [w, h] = sizeOf(); return `<div cla
 function fitFrames(){
   document.querySelectorAll('.fhost').forEach(host => {
     const f = host.firstElementChild; if (!f) return; const w = parseFloat(f.style.width), h = parseFloat(f.style.height);
-    const par = host.parentElement; const maxW = par.clientWidth || w; const fit = host.dataset.fit;
+    const par = host.parentElement; const fit = host.dataset.fit;
+    // Beside the module list the slide takes the room the list leaves, and the pair is centred.
+    const nx = fit === 'nar' && host.closest('.narx'), side = nx && getComputedStyle(nx).flexDirection === 'row';
+    const maxW = side ? nx.clientWidth - 300 : (par.clientWidth || w);
     const maxH = fit === 'thumb' ? 9999 : fit === 'edit' ? Math.max(260, innerHeight * 0.6) : fit === 'nar' ? Math.max(240, innerHeight - (document.fullscreenElement ? 190 : 260)) : Math.max(260, innerHeight - 170);
     let mh = maxH;
     // Embedded on the site: size the slide so slide + controls fit the visitor's screen (the lesson page's window, not the iframe); the iframe then grows to the player's height (siteReportHeight), so nothing is clipped or scrolls inside the frame.
     if (typeof SITE !== 'undefined' && SITE && SITE.viewer && !document.fullscreenElement && (fit === 'nar' || fit === 'pres')) { const chrome = document.body.offsetHeight - host.offsetHeight; let vh = innerHeight; try { vh = window.parent.innerHeight || vh; } catch (e) {} mh = Math.max(200, vh - chrome - 24); }
     const sc = Math.min(maxW / w, mh / h); f.style.transform = `scale(${sc})`; f.style.setProperty('--inv', (1/sc).toFixed(3));
     host.style.width = Math.floor(w * sc) + 'px'; host.style.height = Math.floor(h * sc) + 'px';
+    if (side) host.closest('.nar').style.width = Math.max(520, Math.floor(w * sc)) + 'px';
     const blk = f.querySelector('.blk'), c = f.querySelector('.fitc'); if (!blk || !c) return;
     const bk = f.dataset.k != null ? T().blocks[+f.dataset.k] : null; c.style.zoom = ''; if (bk && styleBlock(f, bk)){ f.dataset.z = c.style.zoom; return; } const cs = getComputedStyle(blk); const avail = blk.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     let z = 1; for (let i = 0; i < 5; i++){ const hh = c.getBoundingClientRect().height / sc; if (hh <= avail + 1) break; z = Math.max(0.4, z * avail / hh * 0.985); c.style.zoom = z; }
