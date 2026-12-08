@@ -70,6 +70,14 @@ body[data-edtheme="clinic"] .edx .rail button.on,body[data-edtheme="lilac"] .edx
 .edx .epanel{background:var(--k2);color:var(--kt);border-right:1px solid var(--kb);padding:12px 14px;gap:10px}
 .edx .ph{border-bottom:1px solid var(--kr);padding-bottom:8px}.edx .ph h3{font:500 11px Roboto,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--kd)}.edx .ph span{color:var(--kd);font-size:11px}
 .edx .ph:has(.phadd){align-items:center}.edx .phadd{flex:none;width:24px;height:24px;min-height:0;min-width:0;padding:0;display:grid;place-items:center;border-radius:7px;border:1px solid var(--kr);background:transparent;color:var(--kd);cursor:pointer}.edx .phadd:hover{background:var(--teal);border-color:var(--teal);color:#fff}.edx .phadd:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.sctx{position:fixed;z-index:9999;min-width:188px;padding:5px;display:flex;flex-direction:column;gap:1px;background:var(--kpop,#fff);color:var(--kt,#1B2A47);border:1px solid var(--kb,#DCE3EA);border-radius:10px;box-shadow:0 16px 40px rgba(0,0,0,.28);font:13px Roboto,system-ui,sans-serif}
+.sctx .sch{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--kd,#526276);padding:5px 9px 4px}
+.sctx button{all:unset;box-sizing:border-box;display:block;padding:7px 10px;border-radius:6px;cursor:pointer;color:inherit}
+.sctx button:hover,.sctx button:focus-visible{background:var(--k4,#EEF2F6)}.sctx button:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.sctx button[disabled]{opacity:.4;cursor:default;background:none}
+.sctx button.dz{color:#E5484D}.sctx button.dz:hover,.sctx button.dz:focus-visible{background:rgba(229,72,77,.14)}
+.sctx hr{border:0;border-top:1px solid var(--kr,#E3E8EE);margin:4px 2px}
+.lpt.on{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal)}
 .edx .pnote,.edx .pmeta,.edx .ptitle,.edx .tdim{color:var(--kd)}.edx .ptitle{font-size:10.5px;letter-spacing:.09em;font-weight:500}
 .edx .script{background:var(--kin);border:1px solid var(--kb);color:var(--kh);font:400 16px/2.05 Roboto,sans-serif;border-radius:6px}
 .edx .script:focus{border-color:var(--ka);box-shadow:0 0 0 2px var(--kas)}
@@ -1216,17 +1224,60 @@ const LAYOUT_SAMPLES = {
 // Layout tiles are divs (their previews contain buttons): Enter or Space picks one.
 // Clicking the dimmed backdrop closes the dialog.
 document.addEventListener('mousedown', (e) => { if (e.target.classList && e.target.classList.contains('addov')){ ED.addOpen = false; render(); } });
-document.addEventListener('keydown', (e) => { const t = e.target.closest && e.target.closest('.lpt[data-ed-snew]'); if (t && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); t.click(); } });
+document.addEventListener('keydown', (e) => { const t = e.target.closest && e.target.closest('.lpt[data-ed-snew], .lpt[data-ed-slay]'); if (t && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); t.click(); } });
+/* Right-click a slide (Slides panel or strip): new slide after, duplicate,
+   change layout, move, delete. Every change goes through the undo history. */
+function slideConvert(j, type){
+  const B = T().blocks, o = B[j]; if (!o || !SCH[type] || o.type === type) return;
+  const n = clone(SCH[type].d);
+  // Keep content whose field exists in the new layout with the same shape.
+  for (const key in n){ if (key === 'type' || o[key] == null) continue; const a = n[key], v = o[key];
+    if (typeof a === 'string' && typeof v === 'string' && v.trim()) n[key] = v;
+    else if (Array.isArray(a) && Array.isArray(v) && v.length){ const s0 = a[0];
+      if (s0 == null || (typeof s0 === 'string' && v.every(x => typeof x === 'string')) || (typeof s0 === 'object' && v.every(x => x && typeof x === 'object' && Object.keys(s0).every(kk => kk in x)))) n[key] = clone(v); } }
+  ['voice','voicePt','audio','audioName','audioDur','extras','trans'].forEach(key => { if (o[key] != null) n[key] = clone(o[key]); });
+  B[j] = n;
+}
+function closeSctx(){ document.getElementById('sctx')?.remove(); }
+function openSctx(j, x, y, from){
+  closeSctx(); const B = T().blocks; if (!B[j]) return;
+  const m = document.createElement('div'); m.id = 'sctx'; m.className = 'sctx'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'Slide ' + (j + 1) + ' options');
+  const it = (a, l, dis, cls) => '<button type="button" role="menuitem" data-sctx="' + a + '"' + (cls ? ' class="' + cls + '"' : '') + (dis ? ' disabled' : '') + '>' + l + '</button>';
+  m.innerHTML = '<div class="sch">Slide ' + (j + 1) + '</div>' + it('new', 'New slide after') + it('dup', 'Duplicate') + it('lay', 'Change layout…') + '<hr>' + it('up', 'Move up', j === 0) + it('down', 'Move down', j === B.length - 1) + '<hr>' + it('del', 'Delete slide', B.length < 1, 'dz');
+  (document.querySelector('.edx') || document.body).appendChild(m);
+  const r = m.getBoundingClientRect(); m.style.left = Math.max(6, Math.min(x, innerWidth - r.width - 6)) + 'px'; m.style.top = Math.max(6, Math.min(y, innerHeight - r.height - 6)) + 'px';
+  const items = () => [...m.querySelectorAll('button:not([disabled])')];
+  items()[0]?.focus();
+  const back = () => { closeSctx(); from?.isConnected && from.focus?.(); };
+  m.addEventListener('keydown', (e) => { e.stopPropagation(); const L = items(), i = L.indexOf(document.activeElement);
+    if (e.key === 'Escape' || e.key === 'Tab'){ e.preventDefault(); back(); }
+    else if (e.key === 'ArrowDown'){ e.preventDefault(); L[(i + 1) % L.length]?.focus(); }
+    else if (e.key === 'ArrowUp'){ e.preventDefault(); L[(i - 1 + L.length) % L.length]?.focus(); } });
+  m.addEventListener('click', (e) => { e.stopPropagation(); const a = e.target.closest('[data-sctx]')?.dataset.sctx; if (!a) return; closeSctx(); const B = T().blocks;
+    if (a === 'new'){ S.i = j; ED.addOpen = true; render(); fitFrames(); document.querySelector('.adddlg .lpt')?.focus(); }
+    else if (a === 'lay'){ S.i = j; ED.layFor = j; ED.addOpen = 'lay'; render(); fitFrames(); (document.querySelector('.adddlg .lpt.on') || document.querySelector('.adddlg .lpt'))?.focus(); }
+    else if (a === 'dup'){ pushHist(); const c = clone(B[j]); delete c.audio; delete c.cueTimes; delete c.audioName; B.splice(j + 1, 0, c); S.i = j + 1; save(); render(); }
+    else if (a === 'up' || a === 'down'){ const n = j + (a === 'up' ? -1 : 1); if (n < 0 || n >= B.length) return; pushHist(); [B[j], B[n]] = [B[n], B[j]]; S.i = n; save(); render(); }
+    else if (a === 'del'){ pushHist(); B.splice(j, 1); S.i = Math.max(0, Math.min(S.i > j ? S.i - 1 : S.i, B.length - 1)); ED.sel = null; save(); render(); } });
+}
+document.addEventListener('contextmenu', (e) => {
+  if (!document.body.classList.contains('edmode')) return;
+  const row = e.target.closest && e.target.closest('#edPanel [data-ed-slide], #edStrip [data-ed-slide]'); if (!row) return;
+  e.preventDefault(); const r = row.getBoundingClientRect();
+  const kb = !e.clientX && !e.clientY; openSctx(+row.dataset.edSlide, kb ? r.left + 24 : e.clientX, kb ? r.top + 24 : e.clientY, row);
+});
+document.addEventListener('pointerdown', (e) => { const m = document.getElementById('sctx'); if (m && !m.contains(e.target)) closeSctx(); }, true);
+window.addEventListener('blur', closeSctx); window.addEventListener('resize', closeSctx);
 /* "Add new slide": a dialog with every layout, opened from the Slides panel. */
 function addDialog(){
   if (!ED.addOpen) return '';
   const n = (T().blocks || []).length;
-  return `<div class="addov"><div class="adddlg" role="dialog" aria-modal="true" aria-labelledby="addTtl"><div class="addhd"><div><h3 id="addTtl">Add new slide</h3><span>${n ? `Choose a layout. It goes after slide ${S.i + 1}.` : 'Choose a layout for the first slide.'}</span></div><button class="mini" data-ed-act="addClose" aria-label="Close">✕</button></div>${layoutPicker()}</div></div>`;
+  return `<div class="addov"><div class="adddlg" role="dialog" aria-modal="true" aria-labelledby="addTtl"><div class="addhd"><div>${ED.addOpen === 'lay' ? `<h3 id="addTtl">Change layout</h3><span>Slide ${(ED.layFor ?? S.i) + 1}. The title, script and recording carry over; anything the new layout can't use starts from its template.</span>` : `<h3 id="addTtl">Add new slide</h3><span>${n ? `Choose a layout. It goes after slide ${S.i + 1}.` : 'Choose a layout for the first slide.'}</span>`}</div><button class="mini" data-ed-act="addClose" aria-label="Close">✕</button></div>${ED.addOpen === 'lay' ? layoutPicker('ed-slay', T().blocks[ED.layFor ?? S.i]?.type) : layoutPicker()}</div></div>`;
 }
-function layoutPicker(){
+function layoutPicker(attr = 'ed-snew', cur = ''){
   const was = ED.thumbing; ED.thumbing = true;
   try {
-    return `<div class="lpick">${Object.entries(SCH).map(([k, sc]) => { const b = Object.assign({ type:k }, LAYOUT_SAMPLES[k] || clone(sc.d)); return `<div class="lpt" role="button" tabindex="0" data-ed-snew="${k}" title="${esc(sc.hint)}"><span class="sthumb" aria-hidden="true">${frameHTML(`<article class="blk" style="animation:none">${blockHTML(b, 'pv')}</article>`, 'thumb')}</span><b>${esc(sc.label)}</b><span>${esc(sc.hint)}</span></div>`; }).join('')}</div>`;
+    return `<div class="lpick">${Object.entries(SCH).map(([k, sc]) => { const b = Object.assign({ type:k }, LAYOUT_SAMPLES[k] || clone(sc.d)); return `<div class="lpt${k === cur ? ' on' : ''}" role="button" tabindex="0" data-${attr}="${k}"${k === cur ? ' aria-current="true"' : ''} title="${esc(sc.hint)}"><span class="sthumb" aria-hidden="true">${frameHTML(`<article class="blk" style="animation:none">${blockHTML(b, 'pv')}</article>`, 'thumb')}</span><b>${esc(sc.label)}</b><span>${esc(sc.hint)}</span></div>`; }).join('')}</div>`;
   } finally { ED.thumbing = was; }
 }
 function blockHTML(b, k){ return tplChrome(b, k) + `<div class="fitc">${blockCore(b, k)}</div>` + extrasHTML(b, k); }
@@ -1872,8 +1923,7 @@ function panelSlides(){ ED.thumbing = true; try { return panelSlides0(); } final
 function panelSlides0(){
   const B = T().blocks;
   const st = (b) => `<span class="bdg ${b.audio ? 'ok' : b.voice ? 'mid' : 'no'}" title="${b.audio ? 'Your recording' : b.voice ? 'Computer voice reads your script' : 'No script'}">♪</span><span class="bdg ${b.voice ? (b.voicePt ? 'ok' : 'mid') : 'no'}" title="Subtitles">CC</span>`;
-  return `<div class="slist vthumbs">${B.map((b,j) => `<div class="srow vt${j === S.i ? ' on' : ''}" data-ed-slide="${j}" draggable="true" data-sdrag="${j}"><span class="sn">${j+1}</span><div class="vtw"><div class="sthumb" aria-hidden="true">${frameHTML(`<article class="blk" style="animation:none">${blockHTML(b, j)}</article>`, 'thumb', j)}</div><div class="vtm"><span class="sw"><b>${esc(b.title || b.q || 'Untitled')}</b><span>${esc(SCH[b.type]?.label || b.type)}${(b.extras||[]).length ? ` · ${(b.extras||[]).length} added` : ''}</span></span>${st(b)}</div></div><span class="sact"><button class="mini" data-ed-smv="${j}:-1" aria-label="Move up" ${j === 0 ? 'disabled' : ''}>↑</button><button class="mini" data-ed-smv="${j}:1" aria-label="Move down" ${j === B.length-1 ? 'disabled' : ''}>↓</button><button class="mini" data-ed-sdup="${j}" aria-label="Duplicate">⧉</button><button class="mini" data-ed-sdel="${j}" aria-label="Delete">✕</button></span></div>`).join('')}</div>
-  <button class="btn-p addbtn" data-ed-act="addOpen" aria-haspopup="dialog">+ Add new slide</button>`;
+  return `<div class="slist vthumbs">${B.map((b,j) => `<div class="srow vt${j === S.i ? ' on' : ''}" data-ed-slide="${j}" draggable="true" data-sdrag="${j}"><span class="sn">${j+1}</span><div class="vtw"><div class="sthumb" aria-hidden="true">${frameHTML(`<article class="blk" style="animation:none">${blockHTML(b, j)}</article>`, 'thumb', j)}</div><div class="vtm"><span class="sw"><b>${esc(b.title || b.q || 'Untitled')}</b><span>${esc(SCH[b.type]?.label || b.type)}${(b.extras||[]).length ? ` · ${(b.extras||[]).length} added` : ''}</span></span>${st(b)}</div></div><span class="sact"><button class="mini" data-ed-smv="${j}:-1" aria-label="Move up" ${j === 0 ? 'disabled' : ''}>↑</button><button class="mini" data-ed-smv="${j}:1" aria-label="Move down" ${j === B.length-1 ? 'disabled' : ''}>↓</button><button class="mini" data-ed-sdup="${j}" aria-label="Duplicate">⧉</button><button class="mini" data-ed-sdel="${j}" aria-label="Delete">✕</button></span></div>`).join('')}</div>`;
 }
 function panelInsert(){
   return `<div class="libnav">${[['lc','Cards'],['ls','Shapes'],['la','Arrows'],['lo','Callouts'],['lt','Text boxes'],['lb','Badges'],['li','Icons']].map(([id, n]) => `<button class="chipbtn" data-libgo="${id}">${n}</button>`).join('')}</div>
@@ -2327,12 +2377,12 @@ ${txt}`;
 /* ---------- editor events ---------- */
 function edClick(e){
   if (e.target.closest('select,option,label.tlopt')) return true;
-  const el = e.target.closest('button,[data-ed-snew],[data-ed-slide],[data-ed-pick],.srow'); const d = el ? el.dataset : {};
+  const el = e.target.closest('button,[data-ed-snew],[data-ed-slay],[data-ed-slide],[data-ed-pick],.srow'); const d = el ? el.dataset : {};
   const b = curB();
   if (ED.preview && !(d.edAct === 'preview')) stopPreview();
   if (ED.picking && d.edPick && !el.matches('button')){ placeCue(d.edPick); return true; }
   if (d.edAct === 'addOpen'){ ED.addOpen = true; render(); fitFrames(); document.querySelector('.adddlg .lpt')?.focus(); return true; }
-  if (d.edAct === 'addClose'){ ED.addOpen = false; render(); document.querySelector('.addbtn')?.focus(); return true; }
+  if (d.edAct === 'addClose'){ ED.addOpen = false; render(); document.querySelector('.phadd, .addbtn')?.focus(); return true; }
   if (d.edAct === 'pickCue'){ ED.picking ? stopPick() : startPick(); return true; }
   if (ED.picking && el && !e.target.closest('#edScript')) stopPick();
   if (d.edCuehere){ if (ED.tab === 'script' && $('edScript')) placeCue(d.edCuehere); else { pushHist(); ensureVoice(b); b.voice = String(b.voice).trim() + ` ⟦${d.edCuehere}⟧ `; save(); render(); } return true; }
@@ -2362,6 +2412,7 @@ function edClick(e){
   if (d.edSmv){ const [j, dd] = d.edSmv.split(':').map(Number); const B = T().blocks, n = j + dd; if (n < 0 || n >= B.length) return true; pushHist(); [B[j], B[n]] = [B[n], B[j]]; if (S.i === j) S.i = n; save(); render(); return true; }
   if (d.edSdup != null){ pushHist(); const B = T().blocks, j = +d.edSdup; const c = clone(B[j]); delete c.audio; delete c.cueTimes; delete c.audioName; B.splice(j+1, 0, c); S.i = j+1; save(); render(); return true; }
   if (d.edSdel != null){ const j = +d.edSdel; if (!el.dataset.sure){ el.dataset.sure = '1'; el.textContent = '?'; el.setAttribute('aria-label','Press again to delete'); return true; } pushHist(); T().blocks.splice(j, 1); S.i = Math.max(0, Math.min(S.i, T().blocks.length - 1)); save(); render(); return true; }
+  if (d.edSlay){ const j = ED.layFor ?? S.i; ED.addOpen = false; pushHist(); slideConvert(j, d.edSlay); S.i = j; ED.sel = null; save(); render(); return true; }
   if (d.edSnew){ ED.addOpen = false; pushHist(); const B = T().blocks; B.splice(B.length ? S.i + 1 : 0, 0, clone(SCH[d.edSnew].d)); S.i = B.length ? Math.min(S.i + 1, B.length - 1) : 0; ED.sel = null; save(); render(); return true; }
   if (d.edPlace){ addExtra('image', d.edPlace); return true; }
   if (d.edMdel){ pushHist(); T().media = (T().media || []).filter(m => m.id !== d.edMdel); T().blocks.forEach(bb => { (bb.extras||[]).filter(xx => xx.media === d.edMdel).forEach(xx => { bb.voice = String(bb.voice||'').replace(new RegExp('⟦' + xx.id + '⟧\\s?','g'), ''); }); bb.extras = (bb.extras||[]).filter(xx => xx.media !== d.edMdel); }); save(); render(); return true; }
@@ -2711,7 +2762,7 @@ document.addEventListener('keydown', (e) => {
     if (!inText && ED.sel && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key !== ' '){ const t = ctxEdit(); if (t){ e.preventDefault(); document.execCommand('insertText', false, e.key); } return; }
     if (!inText && ED.sel && e.key === 'Enter'){ if (ctxEdit()){ e.preventDefault(); } return; }
     if (!inText && ED.sel && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd'){ e.preventDefault(); dupSel(); return; }
-    if (e.key === 'Escape' && ED.addOpen){ ED.addOpen = false; render(); document.querySelector('.addbtn')?.focus(); return; }
+    if (e.key === 'Escape' && ED.addOpen){ ED.addOpen = false; render(); document.querySelector('.phadd, .addbtn')?.focus(); return; }
     if (e.key === 'Escape' && ED.picking){ stopPick(); return; }
     if (e.key === 'Escape' && ED.preview){ stopPreview(); return; }
     if (e.key === 'Escape'){ if ($('cueMenu')) $('cueMenu').hidden = true; ED.menu = ''; if (inText){ e.target.blur(); } else { ED.sel = null; } edRefreshSlide(); return; }
