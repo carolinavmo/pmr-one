@@ -1212,7 +1212,7 @@ body.edmode{background:#E9EEF3}
 .lst-ul .lil::before{content:'';position:absolute;left:.35em;top:.62em;width:.36em;height:.36em;border-radius:50%;background:var(--tc,#0E9AA6)}
 .lst-ol{counter-reset:lil}.lst-ol .lil{counter-increment:lil}.lst-ol .lil::before{content:counter(lil) '.';position:absolute;left:0;font-weight:700;color:var(--tc,#0E9AA6);font-variant-numeric:tabular-nums}
 .pin{translate:var(--pdx,0) var(--pdy,0)}.pin[data-pin]{cursor:grab;touch-action:none}.pin.pdrag{cursor:grabbing;z-index:9}
-.pin.on{background:#F0A83C;color:#1B2A47}.pin.none{background:#fff;color:#526276;border:2px dashed #9FB0C4}.pin.abs{right:auto;transform:translate(-50%,-50%)}
+.pin.on{background:#F0A83C;color:#1B2A47}.pin.none{background:#fff;color:#526276;border:2px dashed #9FB0C4}.eslide .pin.none,.edx .eslide .pin.none,.edx .eslide [data-item]:hover>.pin.none.part,.edx .eslide .edsel>.pin.none.part{display:none!important}.pin.abs{right:auto;transform:translate(-50%,-50%)}
 .xl{position:absolute;inset:0;pointer-events:none;z-index:3}
 .drawov{position:absolute;inset:0;z-index:300;cursor:crosshair;touch-action:none;background:rgba(14,154,166,.05);outline:3px dashed rgba(14,154,166,.7);outline-offset:-3px;border-radius:inherit}
 .drawsv{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.drawsv path{fill:none;stroke:#0E9AA6;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
@@ -1861,7 +1861,7 @@ const SHAPES = { rect:['Box','M3 3H97V97H3Z'], rounded:['Rounded','M15 3H85Q97 3
 const ARROWS = [['straight','Arrow','→'],['curved','Curved arrow','↷'],['double','Double arrow','↔'],['dashed','Dashed arrow','⇢'],['line','Line','—'],['connector','Connector','•—•'],
   ['block','Block arrow','➡'],['notched','Notched block','⮚'],['dblock','Double block','⬌'],['outline','Outline arrow','⇨'],['tapered','Tapered','➝'],['force','Force arrow','⬇'],['striped','Striped arrow','⇛'],['rounded','Rounded head','⟶'],
   ['sketch','Sketch arrow','↝'],['note','Handwritten note','✎'],['pointer','Pointer with dot','◦→'],['swoosh','Swoosh','⤻'],['labelled','Labelled arrow','→a'],['inhibit','Blocked / inhibits','⊣'],
-  ['uturn','U-turn','↶'],['cycle','Cycle','⟳'],['rotate','Rotation','↻'],['trend','Trend','↗'],['split','Split','⑂'],['merge','Merge','⑃'],['zigzag','Zig-zag','⚡'],['bracketa','Bracket arrow','↴'],['spring','Spring','〰'],
+  ['uturn','U-turn','↶'],['cycle','Cycle','⟳'],['rotate','Rotation','↻'],['trend','Trend','↗'],['split','Split','⑂'],['fork','Fork down','⤹⤸'],['fork3','Fork down (3)','⤹↓⤸'],['merge','Merge','⑃'],['zigzag','Zig-zag','⚡'],['bracketa','Bracket arrow','↴'],['spring','Spring','〰'],
   ['elbow','Elbow line','┐'],['relbow','Rounded elbow','╮'],['scurve','S-curve','∫'],['arc','Arc','⌒'],['steps','Step line','⌐'],['wavy','Wavy line','∿'],['dotted','Dotted path','⋯'],['dline','Double line','═'],
   ['opendots','Open circles','○—○'],['diamonds','Diamond ends','◆—◆'],['square','Square start','■→'],['dimension','Dimension line','|↔|'],['leader','Leader line','•⟋'],['timeline','Timeline','•—•—•'],['fan','Fan','⋲']];
 /* Arrow styles that show text (x.label): the default text each one starts with */
@@ -2289,6 +2289,13 @@ function arrowExtra(st, a, z, w, col, label){
     case 'leader': { const knee = [a[0] + (z[0] - a[0]) * .3, z[1]]; return { ln: line([a, knee, z]), lw: Math.max(1.5, w*.6), more: `<circle cx="${a[0]}" cy="${a[1]}" r="${w + 3}" fill="${col}"/><circle cx="${a[0]}" cy="${a[1]}" r="${w + 9}" fill="${col}" opacity=".16"/>` + txt([(knee[0] + z[0]) / 2, z[1] - 12 - w], lab, { weight: 700, fill: '#1B2A47' }) }; }
     case 'timeline': { const parts = lab.split('|').map(s => s.trim()).filter(Boolean); const k = Math.max(2, parts.length); const dots = parts.map((t, i) => { const q = P(L * i / (k - 1), 0); return `<circle cx="${q[0]}" cy="${q[1]}" r="${w + 4}" fill="${col}"/>` + txt([q[0], q[1] - 16 - w], t, { size: 11 + w, fill: '#1B2A47' }); }).join('');
       return { ln: line([a, z]), more: dots }; }
+    case 'fork': case 'fork3': { const d = Math.max(16, L*.1), s = Math.max(14, L*.07), r = Math.min(10 + w*2, d*.75, L/6), m = L/2, by = -d, ty = -d - s, tip = -hs*.15;
+      const C = (x, y) => p(P(x, y));
+      let ln = `M${C(m, ty)} L${C(m, by - r)} Q${C(m, by)} ${C(m - r, by)} L${C(r, by)} Q${C(0, by)} ${C(0, by + r)} L${C(0, tip)}`
+        + ` M${C(m, by - r)} Q${C(m, by)} ${C(m + r, by)} L${C(L - r, by)} Q${C(L, by)} ${C(L, by + r)} L${C(L, tip)}`;
+      let hd = fh(a, ang(P(0, by), a), hs) + ' ' + fh(z, ang(P(L, by), z), hs);
+      if (st === 'fork3'){ ln += ` M${C(m, by - r)} L${C(m, tip)}`; hd += ' ' + fh(P(m, 0), ang(P(m, by), P(m, 0)), hs); }
+      return { ln, hd, hdFill: true, hit: `M${C(0, 0)} L${C(0, by)} L${C(L, by)} L${C(L, 0)} M${C(m, ty)} L${C(m, by)}` }; }
     case 'fan': { const k = 4, spread = L*.55; return { ln: Array.from({ length: k }, (_, i) => line([a, P(L, -spread/2 + spread*i/(k - 1))])).join(' '), hd: Array.from({ length: k }, (_, i) => { const e = P(L, -spread/2 + spread*i/(k - 1)); return fh(e, ang(a, e), hs*.9); }).join(' '), hdFill: true, more: `<circle cx="${a[0]}" cy="${a[1]}" r="${w + 4}" fill="${col}"/>`, lw: Math.max(1.5, w*.7), hit: line([a, z]) }; }
   }
   return null;
@@ -2558,7 +2565,7 @@ function addExtra(kind, opt){
   else if (kind === 'badge'){ const d = clone(BADGE_DEF[opt] || BADGE_DEF.status); x = Object.assign({ id, kind, btype:opt, color: opt === 'stamp' ? 'red' : opt === 'ribbon' ? 'amber' : ED.cardColor, x:44, y:44 }, d); }
   else if (kind === 'icon') x = { id, kind, icon:opt, color:ED.cardColor, x:46, y:42, w:8, h:14 };
   else if (kind === 'text') x = { id, kind, text:'Click to edit text', x:30, y:42, w:40, h:14 };
-  else if (kind === 'arrow'){ x = { id, kind, style:opt, color:'navy', w:3, x1:35, y1:55, x2:62, y2:55 }; if (ALABEL[opt]) x.label = ALABEL[opt]; if (['cycle','rotate'].includes(opt)){ x.x1 = 42; x.x2 = 58; } if (['uturn','fan','split','merge','arc','swoosh'].includes(opt)){ x.y1 = 62; x.y2 = 62; } if (['elbow','relbow','scurve','steps'].includes(opt)){ x.y1 = 45; x.y2 = 65; } if (opt === 'note'){ x.color = 'red'; x.x1 = 38; x.y1 = 42; x.x2 = 58; x.y2 = 60; } }
+  else if (kind === 'arrow'){ x = { id, kind, style:opt, color:'navy', w:3, x1:35, y1:55, x2:62, y2:55 }; if (ALABEL[opt]) x.label = ALABEL[opt]; if (['cycle','rotate'].includes(opt)){ x.x1 = 42; x.x2 = 58; } if (['uturn','fan','split','merge','arc','swoosh'].includes(opt)){ x.y1 = 62; x.y2 = 62; } if (opt === 'fork' || opt === 'fork3'){ x.x1 = 25; x.x2 = 75; x.y1 = 66; x.y2 = 66; } if (['elbow','relbow','scurve','steps'].includes(opt)){ x.y1 = 45; x.y2 = 65; } if (opt === 'note'){ x.color = 'red'; x.x1 = 38; x.y1 = 42; x.x2 = 58; x.y2 = 60; } }
   else if (kind === 'image') x = { id, kind, media:opt, x:30, y:22, w:40, h:60 };
   b.extras.push(x);
   ensureVoice(b); b.voice = String(b.voice).trim() + ` ⟦${id}⟧ `;
