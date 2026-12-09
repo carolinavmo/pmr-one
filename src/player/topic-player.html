@@ -453,6 +453,18 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .ctxbar{position:absolute;z-index:40;display:flex;align-items:center;gap:3px;padding:4px 6px;background:#fff;border:1px solid #DCE3EA;border-radius:10px;box-shadow:0 10px 28px rgba(27,42,71,.22);font-family:Roboto,sans-serif;white-space:nowrap;animation:rdIn .16s var(--fe) both}
 .cxb{min-height:28px;min-width:28px;padding:0 7px;border:0;border-radius:6px;background:transparent;color:#1B2A47;font:500 12.5px Roboto,sans-serif;display:inline-flex;align-items:center;gap:2px}
 .cxb:hover{background:#EEF2F6}.cxb.on{background:rgba(45,111,219,.14);color:#2D6FDB}.cxb b,.cxb i,.cxb u{font-size:14px;font-family:Georgia,serif}.cxb sup{font-size:9px}
+.cxfs{display:inline-flex;align-items:center;border:1px solid #DCE3EA;border-radius:7px;height:28px;overflow:hidden}.cxfs .cxb{min-width:24px;min-height:26px;border-radius:0;padding:0 5px;font-size:15px}
+.cxnum{width:42px;height:26px;border:0;border-left:1px solid #DCE3EA;border-right:1px solid #DCE3EA;text-align:center;font:500 13px Roboto,sans-serif;color:#1B2A47;background:#fff;-moz-appearance:textfield;font-variant-numeric:tabular-nums}.cxnum::-webkit-inner-spin-button,.cxnum::-webkit-outer-spin-button,.cxnum::-webkit-calendar-picker-indicator{-webkit-appearance:none;display:none}.cxnum:focus{outline:2px solid #2D6FDB;outline-offset:-2px}
+.ctxbar.cxmin{padding:4px;gap:1px;border-radius:10px;border-color:#E3E8EE;box-shadow:0 10px 26px rgba(27,42,71,.2)}
+.cxmin .cxb{color:#334155}.cxmin .cxb:hover{background:#F1F4F8}.cxmin .cxb.on{background:#E6F4F8;color:#0F7A93}
+.cxmin .cxb.ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cxmin .cxb.del:hover{background:#FDECEC;color:#C0392B}
+.cxsw{width:18px;height:18px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}.cxcar{font-size:8px;color:#8C97A6;margin-left:1px}
+.cxmin .cxfs{border:0;background:#F4F6F9;border-radius:7px}.cxmin .cxnum{background:transparent;border:0}
+.cxmin .cxs{height:18px;background:#E6EAF0;margin:0 3px}
+.cxpop{position:absolute;left:0;top:calc(100% + 6px);background:#fff;border:1px solid #E3E8EE;border-radius:10px;box-shadow:0 12px 30px rgba(27,42,71,.22);padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:190px;z-index:2}
+.cxh{font:600 10.5px Roboto,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7A8697}
+.cxpop .cxsel{max-width:none;width:100%}.cxpop .cxdots{flex-wrap:wrap;gap:6px}.cxd.auto{background:#fff;color:#526276;font:700 10px Roboto,sans-serif;display:inline-flex;align-items:center;justify-content:center}
 .cxs{width:1px;height:20px;background:#DCE3EA;margin:0 3px;display:inline-block}
 .cxsel{height:28px;border:1px solid #DCE3EA;border-radius:6px;background:#fff;color:#1B2A47;font:13px Roboto,sans-serif;padding:0 4px;max-width:130px}
 .cxdots{display:inline-flex;gap:4px;align-items:center}.cxd{width:20px;height:20px;min-height:20px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #C9D3DD}.cxd.on{box-shadow:0 0 0 2px #1B2A47}.cxd:hover{transform:scale(1.12)}
@@ -2588,21 +2600,47 @@ function freeze(b){
 }
 
 /* floating context bar over the selection */
+/* Floating selection toolbar (minimal): icons only. Style and colour open small menus (ED.cxm = 'sty' | 'col'). */
+const CXI = {
+  sty:'<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="3"/></svg>',
+  edit:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l1-4 8-8 3 3-8 8-4 1z"/><path d="M11.5 5.5l3 3"/></svg>',
+  fmt:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 14h12"/><circle cx="8" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>',
+  dup:'<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="2"/><path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13H7"/></svg>',
+  del:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></svg>',
+};
+const TXTCOLS = ['#1B2A47','#2A6F75','#985807','#B3361C','#5B4A9E','#FFFFFF'];
 function ctxBarHTML(b){
   const id = ED.sel; if (!id) return ''; const x = (b.extras || []).find(z => z.id === id); const s = (b.st || {})[id] || {};
-  const btn = (attr, lab, title, on) => `<button class="cxb${on ? ' on' : ''}" ${attr} title="${title}" aria-label="${title}">${lab}</button>`;
+  const btn = (attr, lab, title, on, cls) => `<button class="cxb${cls ? ' ' + cls : ''}${on ? ' on' : ''}" ${attr} title="${title}" aria-label="${title}">${lab}</button>`;
   const sep = '<i class="cxs"></i>';
-  const dots = (x && x.kind !== 'image' && x.kind !== 'arrow' || (x && x.kind === 'arrow')) ? Object.keys(COL).map(c => `<button class="cxd${x.color === c ? ' on' : ''}" style="background:${COL[c][0]}" data-ed-col="${c}" title="Colour" aria-label="Colour ${c}"></button>`).join('') : '';
-  let parts = [];
-  if (x && x.kind === 'card') parts.push(`<select class="cxsel" data-rsty="1" title="Card style">${CSTYLES.map(([t, n]) => `<option value="${t}"${x.style === t ? ' selected' : ''}>${n}</option>`).join('')}${['soft','outline','solid','minimal'].includes(x.style) ? `<option value="${x.style}" selected>Classic</option>` : ''}</select><select class="cxsel" data-rctype="1" title="Card type">${CARD_TYPES.map(([t, n]) => `<option value="${t}"${x.ctype === t ? ' selected' : ''}>${n}</option>`).join('')}</select>`);
-  if (x && x.kind === 'shape') parts.push(`<select class="cxsel" data-rfin="1" title="Finish">${FINISHES.map(([t, n]) => `<option value="${t}"${(x.finish || '') === t ? ' selected' : ''}>${n}</option>`).join('')}${!x.finish ? '<option selected value="">Classic</option>' : ''}</select>`);
-  if (dots) parts.push(`<span class="cxdots">${dots}</span>`);
-  if (x && x.kind === 'shape') parts.push(btn('data-rib="home"', 'Format', 'Fill, border and transparency (in the panel on the right)'));
   const hasText = !x || !['image','arrow','icon'].includes(x.kind);
-  if (hasText) parts.push(btn('data-ctx-edit="1"', '✎ Edit text', 'Edit text (or just start typing)') + btn('data-fmt="bold"', '<b>B</b>', 'Bold', fmtShown(s, selTarget(), 'b')) + btn('data-fmt="italic"', '<i>I</i>', 'Italic', fmtShown(s, selTarget(), 'i')) + btn('data-fmt="underline"', '<u>U</u>', 'Underline', fmtShown(s, selTarget(), 'u')) + btn('data-fk="0.9"', 'A<sup>−</sup>', 'Smaller text') + btn('data-fk="1.1"', 'A<sup>+</sup>', 'Bigger text'));
-  if (!x) parts.push(`<span class="cxdots">${['#1B2A47','#2A6F75','#985807','#B3361C','#5B4A9E','#FFFFFF'].map(c => `<button class="cxd" style="background:${c}" data-fc="${c}" title="Text colour" aria-label="Text colour ${c}"></button>`).join('')}</span>`);
-  parts.push(btn('data-ed-act="dup"', '⧉', 'Duplicate (Ctrl+D)') + btn('data-ed-act="del"', '✕', 'Delete'));
-  return `<div class="ctxbar" id="ctxBar" role="toolbar" aria-label="Selection tools">${parts.join(sep)}</div>`;
+  const hasCol = x && x.kind !== 'image';
+  const hasSty = x && (x.kind === 'card' || x.kind === 'shape');
+  const t = selTarget(); const txtCol = s.c || (t ? getComputedStyle(t.querySelector('.ted') || t).color : '#1B2A47');
+  const swCol = hasCol ? (COL[x.color] || COL.navy)[0] : txtCol;
+  const caret = '<span class="cxcar" aria-hidden="true">▾</span>';
+  let parts = [];
+  let lead = '';
+  if (hasSty) lead += btn('data-cxm="sty" aria-haspopup="true" aria-expanded="' + (ED.cxm === 'sty') + '"', CXI.sty + caret, x.kind === 'card' ? 'Card style and type' : 'Shape finish', ED.cxm === 'sty', 'ic');
+  if (hasCol || hasText) lead += btn('data-cxm="col" aria-haspopup="true" aria-expanded="' + (ED.cxm === 'col') + '"', `<span class="cxsw" style="background:${swCol}"></span>` + caret, 'Colour', ED.cxm === 'col', 'ic');
+  if (lead) parts.push(lead);
+  if (hasText) parts.push(btn('data-fmt="bold"', '<b>B</b>', 'Bold (Ctrl+B)', fmtShown(s, t, 'b')) + btn('data-fmt="italic"', '<i>I</i>', 'Italic (Ctrl+I)', fmtShown(s, t, 'i')) + btn('data-fmt="underline"', '<u>U</u>', 'Underline (Ctrl+U)', fmtShown(s, t, 'u')) + `<span class="cxfs" role="group" aria-label="Font size"><button class="cxb" data-fsstep="-1" title="Smaller (1 px)" aria-label="Smaller text">−</button><input class="cxnum" type="number" inputmode="numeric" min="6" max="300" step="1" list="fsList2" data-rfs="1" value="${curFontPx()}" title="Font size in pixels: type a number and press Enter" aria-label="Font size"><datalist id="fsList2">${FSIZES.map(n => `<option value="${n}"></option>`).join('')}</datalist><button class="cxb" data-fsstep="1" title="Bigger (1 px)" aria-label="Bigger text">+</button></span>`);
+  let tail = '';
+  if (hasText) tail += btn('data-ctx-edit="1"', CXI.edit, 'Edit text (or just start typing)', false, 'ic');
+  if (x && x.kind === 'shape') tail += btn('data-rib="home"', CXI.fmt, 'Fill, border and transparency (panel on the right)', false, 'ic');
+  tail += btn('data-ed-act="dup"', CXI.dup, 'Duplicate (Ctrl+D)', false, 'ic') + btn('data-ed-act="del"', CXI.del, 'Delete (Del)', false, 'ic del');
+  parts.push(tail);
+  let pop = '';
+  if (ED.cxm === 'sty' && hasSty){
+    pop = x.kind === 'card'
+      ? `<label class="cxh">Style</label><select class="cxsel" data-rsty="1">${CSTYLES.map(([v, n]) => `<option value="${v}"${x.style === v ? ' selected' : ''}>${n}</option>`).join('')}${['soft','outline','solid','minimal'].includes(x.style) ? `<option value="${x.style}" selected>Classic</option>` : ''}</select><label class="cxh">Type</label><select class="cxsel" data-rctype="1">${CARD_TYPES.map(([v, n]) => `<option value="${v}"${x.ctype === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`
+      : `<label class="cxh">Finish</label><select class="cxsel" data-rfin="1">${FINISHES.map(([v, n]) => `<option value="${v}"${(x.finish || '') === v ? ' selected' : ''}>${n}</option>`).join('')}${!x.finish ? '<option selected value="">Classic</option>' : ''}</select>`;
+  }
+  if (ED.cxm === 'col'){
+    if (hasCol) pop += `<div class="cxh">${x.kind === 'arrow' || x.kind === 'icon' ? 'Colour' : 'Fill'}</div><div class="cxdots">${Object.keys(COL).map(c => `<button class="cxd${x.color === c ? ' on' : ''}" style="background:${COL[c][0]}" data-ed-col="${c}" title="${c}" aria-label="Colour ${c}"></button>`).join('')}</div>`;
+    if (hasText) pop += `<div class="cxh">Text</div><div class="cxdots">${TXTCOLS.map(c => `<button class="cxd${(s.c || '').toUpperCase() === c ? ' on' : ''}" style="background:${c}" data-fc="${c}" title="Text colour" aria-label="Text colour ${c}"></button>`).join('')}<button class="cxd auto" data-fc="" title="Automatic text colour" aria-label="Automatic text colour">A</button></div>`;
+  }
+  return `<div class="ctxbar cxmin" id="ctxBar" role="toolbar" aria-label="Selection tools">${parts.join(sep)}${pop ? `<div class="cxpop" role="menu">${pop}</div>` : ''}</div>`;
 }
 function placeCtx(){
   document.getElementById('ctxBar')?.remove(); const sl = $('edSlide'); if (!sl || !ED.sel || ED.picking || ED.preview) return;
@@ -2847,8 +2885,8 @@ function setZoom(z){
 function stepZoom(dir){ const z = ED.zoom || 1; setZoom(dir > 0 ? (ZOOMS.find(v => v > z + 1e-6) ?? z) : ([...ZOOMS].reverse().find(v => v < z - 1e-6) ?? z)); }
 document.addEventListener('wheel', (e) => { if (!(e.ctrlKey || e.metaKey) || S.mode !== 'edit' || !e.target.closest?.('#edSlide')) return; e.preventDefault(); stepZoom(e.deltaY < 0 ? 1 : -1); }, { passive:false });
 window.addEventListener('resize', () => fitSlide());
-function edRefreshSlide(){ if (ED.batch) return; const b = curB(); if (!b) return; const s = $('edSlide'); if (s) s.innerHTML = edSlideHTML(b); const t = $('edTools'); if (t) t.innerHTML = toolsHTML(b); const st = $('edStrip'); if (st) st.innerHTML = edStripHTML(); refreshSlideCol(); if (s) fitSlide(); /* fit after the slide column is rebuilt, so its thumbnails are sized too */ const tl = $('edTl'); if (tl) tl.innerHTML = timelineHTML(b); drawArrows(); applyTextFx($('edSlide')); drawTlWave(); showHandles(); const fi = document.querySelector('#edTools [data-rfs]'); if (fi) fi.value = curFontPx(); document.querySelectorAll('#edScript .cue[data-cue] .cl').forEach(c => { const id = c.parentElement.dataset.cue; if (!c.parentElement.classList.contains('bad')) c.textContent = cueFxName(b, id); }); }
-function selectQuiet(id){ ED.cue = null;
+function edRefreshSlide(){ if (ED.batch) return; const b = curB(); if (!b) return; const s = $('edSlide'); if (s) s.innerHTML = edSlideHTML(b); const t = $('edTools'); if (t) t.innerHTML = toolsHTML(b); const st = $('edStrip'); if (st) st.innerHTML = edStripHTML(); refreshSlideCol(); if (s) fitSlide(); /* fit after the slide column is rebuilt, so its thumbnails are sized too */ const tl = $('edTl'); if (tl) tl.innerHTML = timelineHTML(b); drawArrows(); applyTextFx($('edSlide')); drawTlWave(); showHandles(); document.querySelectorAll('#edTools [data-rfs], #ctxBar [data-rfs]').forEach(fi => { if (document.activeElement !== fi) fi.value = curFontPx(); }); document.querySelectorAll('#edScript .cue[data-cue] .cl').forEach(c => { const id = c.parentElement.dataset.cue; if (!c.parentElement.classList.contains('bad')) c.textContent = cueFxName(b, id); }); }
+function selectQuiet(id){ ED.cue = null; ED.cxm = null;
   const b = curB(); document.querySelectorAll('#edSlide .edsel').forEach(x => x.classList.remove('edsel')); document.querySelectorAll('#edSlide .pin.on').forEach(x => x.classList.remove('on'));
   const el = document.querySelector(`#edSlide [data-item="${CSS.escape(id)}"], #edSlide .xe[data-x="${CSS.escape(id)}"]`); if (el){ el.classList.add('edsel'); el.querySelector(':scope > .pin')?.classList.add('on'); }
   $('edTools').innerHTML = toolsHTML(b); const tl = $('edTl'); if (tl) tl.innerHTML = timelineHTML(b);
@@ -2984,6 +3022,8 @@ function edClick(e){
   if (d.edAct === 'addOpen'){ ED.addOpen = true; render(); fitFrames(); document.querySelector('.adddlg .lpt')?.focus(); return true; }
   if (d.edAct === 'addClose'){ ED.addOpen = false; render(); document.querySelector('.phadd, .addbtn')?.focus(); return true; }
   if (d.edAct === 'pickCue'){ ED.picking ? stopPick() : startPick(); return true; }
+  if (d.cxm){ ED.cxm = ED.cxm === d.cxm ? null : d.cxm; placeCtx(); return true; }
+  if (d.fsstep){ const inp = el.parentElement.querySelector('[data-rfs]'); const v = Math.max(6, Math.min(300, (Math.round(+inp.value) || curFontPx() || 16) + (+d.fsstep))); inp.value = v; inp.dispatchEvent(new Event('change', { bubbles:true })); return true; }
   if (d.edZoom){ d.edZoom === 'fit' ? setZoom(1) : stepZoom(d.edZoom === 'in' ? 1 : -1); return true; }
   if (d.edAct === 'pickExit'){ ED.picking ? stopPick() : startPick(true); return true; }
   if (ED.picking && el && !e.target.closest('#edScript')) stopPick();
