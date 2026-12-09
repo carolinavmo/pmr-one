@@ -346,33 +346,9 @@ body.edmoving,body.edmoving *{cursor:move!important}
 .hsplit{height:10px;margin:-6px 0 -4px;cursor:row-resize;display:flex;align-items:center;justify-content:center;position:relative;z-index:5}
 .hsplit i{width:44px;height:4px;border-radius:2px;background:var(--kb)}.hsplit:hover i,.hsplit.drag i{background:var(--ka)}
 #edTl{overflow:auto;border-radius:8px;flex:none}#edTl .tl{min-height:100%;box-sizing:border-box}
-/* Editing tools as a vertical panel to the right of the slide (wide screens) */
-@media (min-width:1100px){
-  .edx .emain{display:grid;grid-template-columns:minmax(0,1fr) 276px;grid-template-rows:auto auto auto;column-gap:14px;row-gap:10px;align-content:start}
-  .edx #edSlide{grid-column:1;grid-row:1;min-width:0}
-  .edx .zbar{grid-column:1;grid-row:1}
-  .edx #edTools{grid-column:2;grid-row:1;position:relative;contain:size;min-height:0;z-index:6}
-  .edx .emain>.hsplit{grid-column:1/-1;grid-row:2}.edx #edTl{grid-column:1/-1;grid-row:3}
-  .edx #edTools .rib{max-height:100%;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;scrollbar-width:thin}
-  .edx #edTools .rtabs{flex-wrap:wrap;padding:6px 6px 0;gap:0;position:sticky;top:0;background:var(--kpop);z-index:2}
-  .edx #edTools .rt{flex:1 1 auto;padding:0 6px;font-size:12px;white-space:nowrap}
-  .edx #edTools .rtabs .sp,.edx #edTools .rtabs [data-ed-act="undo"],.edx #edTools .rtabs [data-ed-act="redo"]{display:none}
-  .edx #edTools .rrow{flex-direction:column;align-items:stretch;min-height:0;overflow:visible;padding:2px 0}
-  .edx #edTools .rg{border-right:0;border-bottom:1px solid var(--kr);padding:10px 12px 24px}.edx #edTools .rg:last-child{border-bottom:0}
-  .edx #edTools .rr{flex-wrap:wrap;row-gap:4px}
-  .edx #edTools .rl{left:12px;right:auto;bottom:6px;text-align:left}
-  .edx #edTools .rr.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;padding:1px}
-  .edx #edTools .gal1{width:auto;min-width:0}
-  .edx #edTools .rr.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
-  .edx #edTools .rib1,.edx #edTools .rbig{min-width:0}
-  .edx #edTools .rhint{white-space:normal;max-width:none}
-  .edx #edTools .rsel.ff{flex:1;width:auto;min-width:0}
-  .edx #edTools .rib>*{flex:none}
-  .edx #edTools .rdrawer{flex-direction:column;border-radius:0}
-  .edx #edTools .rdh{flex-direction:row;flex-wrap:wrap;align-items:flex-end;min-width:0}
-  .edx #edTools .rds{gap:6px}
-  .edx #edTools .tmenu,.edx #edTools .tmenu.rmenu{left:auto;right:calc(100% + 10px);top:0;width:min(440px,52vw);max-width:none}
-}
+/* Editing tools: a horizontal ribbon above the slide on every screen size (PowerPoint style) */
+.edx #edTools .rrow{flex-wrap:wrap;overflow:visible;row-gap:6px;min-height:0}.edx #edTools .rg{min-height:66px}.edx #edTools .fmsw{max-width:200px;gap:3px}.edx #edTools .fmc{width:18px;height:18px;border-radius:4px}.edx #edTools .fmrow{margin-top:6px}
+.edx #edTools .fmsf .sfm{display:flex;flex-direction:row;flex-wrap:nowrap;gap:0 18px;align-items:flex-start}.edx #edTools .fmsf .sfh{flex-direction:column;align-items:flex-start;gap:6px;font-size:11px;width:auto}.edx #edTools .fmsf .sfg{gap:4px;width:176px}.edx #edTools .fmsf .sfrow{max-width:176px;flex-wrap:wrap;gap:3px}.edx #edTools .fmsf .sfsw{width:16px;height:16px;min-width:0;padding:0}.edx #edTools .fmsf .rsel{min-width:0;width:100%}.edx #edTools .fmsf .sfm{gap:0 12px}.edx #edTools .fmsf .sfr{gap:6px}
 #edTl .tlh{position:sticky;top:0;z-index:3}
 body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col-resize!important}body.splitting.sh,body.splitting.sh *{cursor:row-resize!important}
 
