@@ -360,7 +360,11 @@ body.edmoving,body.edmoving *{cursor:move!important}
 .fddg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}.fddg .fddi{justify-content:center;padding:6px 4px}
 .rslides .rr{align-items:stretch;gap:4px}.rslides .rcol{display:flex;flex-direction:column;gap:2px}.rslides .rcol .rb{justify-content:flex-start;gap:6px}
 .rb.rbig1{flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 8px;line-height:1.1;font-size:11.5px;text-align:center}.rb.rbig1 svg{width:28px;height:28px}
-.rarr .rr{gap:2px}.gal.nosel .gal1{opacity:.75}.edx #edTools .rr.big .rib1{min-width:54px;min-height:54px;padding:6px 3px 4px;gap:4px;font-size:11.5px;white-space:nowrap}.edx #edTools .rg:has(.rr.big){padding-left:6px;padding-right:6px}.rb.ric{padding:4px 6px}.fddb{display:inline-flex;align-items:center;gap:5px}.fddb em{font-style:normal;font-size:9px;opacity:.6}
+.rarr .rr{gap:2px}.gal.nosel .gal1{opacity:.75}
+.ig-slides{--gc:#4F9BC4}.ig-images{--gc:#33A89E}.ig-illustrations{--gc:#6F86D6}.ig-text{--gc:#33A89E}.ig-more{--gc:#8C97A8}
+.edx #edTools .rib1 .rtile{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:color-mix(in srgb,var(--gc,var(--ka)) 16%,transparent);border:1px solid color-mix(in srgb,var(--gc,var(--ka)) 42%,transparent);color:color-mix(in srgb,var(--gc,var(--ka)) 78%,var(--kt));transition:background .12s,border-color .12s}
+.edx #edTools .rib1:hover .rtile,.edx #edTools .rib1.on .rtile{background:color-mix(in srgb,var(--gc,var(--ka)) 28%,transparent);border-color:color-mix(in srgb,var(--gc,var(--ka)) 70%,transparent)}
+.edx #edTools .rr.big .rib1:has(.rtile){color:var(--kt)}.edx #edTools .rr.big .rib1.on:has(.rtile){background:transparent}.edx #edTools .rr.big .rib1{min-width:54px;min-height:54px;padding:6px 3px 4px;gap:4px;font-size:11.5px;white-space:nowrap}.edx #edTools .rg:has(.rr.big){padding-left:6px;padding-right:6px}.rb.ric{padding:4px 6px}.fddb{display:inline-flex;align-items:center;gap:5px}.fddb em{font-style:normal;font-size:9px;opacity:.6}
 .fchip{display:inline-block;width:15px;height:15px;border-radius:4px;border:1px solid rgba(127,140,160,.6);box-sizing:border-box}.fchip.none{background:repeating-linear-gradient(45deg,#fff 0 3px,#ddd 3px 6px)!important}
 .fca{font:700 15px Roboto,sans-serif;line-height:1;padding-bottom:1px;border-bottom:4px solid var(--c)}
 .edx .fddpop{position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--kpop);border:1px solid var(--kb);border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.28);padding:10px 12px;display:flex;flex-direction:column;gap:8px;width:max-content;max-width:280px}
@@ -3204,10 +3208,10 @@ const ric = (k, sz = 24) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 2
 const RITEMS = [['text','Text box','add:text:box'],['card','Card','drawer'],['diagram','Diagram','drawer'],['shape','Shape','drawer'],['arrow','Arrow','drawer'],['icon','Icon','drawer'],['callout','Callout','drawer'],['tstyle','Text style','drawer'],['badge','Badge','drawer'],['image','Image','tab:media'],['all','All items','menu:insert']];
 function insertRowHTML(){
   const btn = ([k, n, act]) => { const on = ED.drawer === k || (act === 'menu:insert' && ED.menu === 'insert'); const attr = act === 'drawer' ? `data-ed-drawer="${k}"` : act.startsWith('add:') ? `data-ed-add="${act.slice(4)}"` : act.startsWith('tab:') ? `data-ed-tab="${act.slice(4)}"` : `data-ed-menu="insert"`;
-    return `<button class="rib1${on ? ' on' : ''}" ${attr} aria-expanded="${act === 'drawer' ? on : 'false'}">${ric(k)}<span>${n}${act === 'drawer' || act.startsWith('menu') ? '<em>▾</em>' : ''}</span></button>`; };
+    return `<button class="rib1${on ? ' on' : ''}" ${attr} aria-expanded="${act === 'drawer' ? on : 'false'}"><span class="rtile">${ric(k, 20)}</span><span>${n}${act === 'drawer' || act.startsWith('menu') ? '<em>▾</em>' : ''}</span></button>`; };
   const by = (k) => RITEMS.find(r => r[0] === k);
-  const grp = (keys, label) => '<div class="rg"><div class="rr big">' + keys.map(k => btn(by(k))).join('') + '</div><span class="rl">' + label + '</span></div>';
-  return '<div class="rg"><div class="rr big"><button class="rib1" data-ed-act="addOpen" title="Add a new slide after this one">' + ric('slide') + '<span>New slide</span></button></div><span class="rl">Slides</span></div>'
+  const grp = (keys, label) => '<div class="rg ig-' + label.toLowerCase() + '"><div class="rr big">' + keys.map(k => btn(by(k))).join('') + '</div><span class="rl">' + label + '</span></div>';
+  return '<div class="rg ig-slides"><div class="rr big"><button class="rib1" data-ed-act="addOpen" title="Add a new slide after this one"><span class="rtile">' + ric('slide', 20) + '</span><span>New slide</span></button></div><span class="rl">Slides</span></div>'
     + grp(['image'], 'Images') + grp(['shape', 'arrow', 'icon', 'diagram'], 'Illustrations') + grp(['text', 'tstyle', 'callout', 'card', 'badge'], 'Text') + grp(['all'], 'More');
 }
 function drawerHTML(){
