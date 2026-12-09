@@ -310,12 +310,15 @@ body.edmode .wrap{max-width:none!important;padding:0}.wrap.full{max-width:1640px
 .tmenu.rmenu.m-fcol,.tmenu.rmenu.m-hil,.tmenu.rmenu.m-fill{display:block;width:auto;max-width:320px}
 .pal{display:grid;grid-template-columns:repeat(8,28px);gap:6px;padding:4px 2px 8px}.edx .tmenu .pc,.pc{width:28px;height:28px;min-height:28px;border-radius:6px;border:1px solid var(--kb);padding:0;display:flex;align-items:center;justify-content:center}.pc:hover{transform:scale(1.12)}.pc.auto{background:var(--kin)!important;font-weight:700;font-size:12px;color:var(--kh)}
 /* selection, handles, guides, free layout */
-.edx .eslide [data-item],.edx .eslide .xe{cursor:move}.edx .eslide .ted{cursor:text}
-.edx .eslide [data-item]:hover:not(.edsel),.edx .eslide .xe:hover:not(.edsel){outline:calc(1px*var(--inv,1)) dashed color-mix(in srgb,var(--ka) 70%,transparent);outline-offset:calc(2px*var(--inv,1))}
-.edx .eslide .marq{position:fixed;z-index:60;border:1px solid var(--ka);background:color-mix(in srgb,var(--ka) 12%,transparent);pointer-events:none;border-radius:2px}.edx .eslide .mhint{outline:calc(1.5px*var(--inv,1)) dashed var(--ka)!important;outline-offset:calc(2px*var(--inv,1))}.edx .eslide .msel{cursor:move}
+.edx .eslide [data-item],.edx .eslide .xe,.edx .eslide [data-item] *,.edx .eslide .xe *,.edx .eslide svg.xa .hit{cursor:default}
+.edx .eslide .ted{cursor:default}.edx .eslide .edsel .ted,.edx .eslide .ted:focus{cursor:text}.edx .eslide .ted{cursor:default}
+.edx .eslide [data-item]:hover:not(.edsel),.edx .eslide .xe:hover:not(.edsel){outline:calc(1.5px*var(--inv,1)) solid color-mix(in srgb,var(--ka) 75%,transparent);outline-offset:calc(2px*var(--inv,1))}
+.edx .eslide svg.xa:has(.hit:hover) .ln,.edx .eslide svg.xa:has(.hit:hover) .fb{filter:drop-shadow(0 0 calc(3px*var(--inv,1)) color-mix(in srgb,var(--ka) 80%,transparent))}
+.edx .eslide .marq{position:fixed;z-index:60;border:1px solid var(--ka);background:color-mix(in srgb,var(--ka) 12%,transparent);pointer-events:none;border-radius:2px}.edx .eslide .mhint{outline:calc(1.5px*var(--inv,1)) dashed var(--ka)!important;outline-offset:calc(2px*var(--inv,1))}.edx .eslide .msel{cursor:default}
+body.edmoving,body.edmoving *{cursor:move!important}
 .edx .eslide .edsel{box-shadow:none!important;outline:calc(1.5px*var(--inv,1)) solid var(--ka)!important;outline-offset:calc(2px*var(--inv,1))}
 .edx .xr{display:none!important}
-.roth{position:absolute;left:50%;top:calc(-30px*var(--inv,1));width:calc(13px*var(--inv,1));height:calc(13px*var(--inv,1));transform:translate(-50%,-50%);border-radius:50%;background:#fff;border:calc(1.5px*var(--inv,1)) solid var(--ka,#2D6FDB);z-index:8;cursor:grab;pointer-events:auto;box-sizing:border-box}
+.roth{position:absolute;left:50%;top:calc(-30px*var(--inv,1));width:calc(13px*var(--inv,1));height:calc(13px*var(--inv,1));transform:translate(-50%,-50%);border-radius:50%;background:#fff;border:calc(1.5px*var(--inv,1)) solid var(--ka,#2D6FDB);z-index:8;cursor:crosshair;pointer-events:auto;box-sizing:border-box}
 .roth::after{content:'';position:absolute;left:50%;top:100%;width:calc(1.5px*var(--inv,1));height:calc(13px*var(--inv,1));background:var(--ka,#2D6FDB);transform:translateX(-50%)}
 .rh{position:absolute;width:calc(11px*var(--inv,1));height:calc(11px*var(--inv,1));background:#fff;border:calc(1.5px*var(--inv,1)) solid var(--ka,#2D6FDB);border-radius:50%;z-index:8;transform:translate(-50%,-50%);box-sizing:border-box;pointer-events:auto}
 .rh-nw{left:0;top:0;cursor:nwse-resize!important}.rh-n{left:50%;top:0;cursor:ns-resize!important}.rh-ne{left:100%;top:0;cursor:nesw-resize!important}.rh-e{left:100%;top:50%;cursor:ew-resize!important}.rh-se{left:100%;top:100%;cursor:nwse-resize!important}.rh-s{left:50%;top:100%;cursor:ns-resize!important}.rh-sw{left:0;top:100%;cursor:nesw-resize!important}.rh-w{left:0;top:50%;cursor:ew-resize!important}
@@ -413,7 +416,7 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .dg-alerts .dat b{color:var(--dk)}.xdg .dat b{display:block;font-weight:700;font-size:1.05em}.xdg .dat > span{display:block;font-size:.85em;color:#3D4A5C;margin-top:.1em}
 .dg-alertbar .dal{background:#fff;border:1px solid #E3E8EE;box-shadow:0 .25em .8em rgba(15,30,50,.06);align-items:flex-start;padding:.8em 1em .8em 1.3em;position:relative}.dg-alertbar .dal::before{content:"";position:absolute;left:.7em;top:.8em;bottom:.8em;width:.28em;border-radius:2px;background:var(--dc)}
 .dg-alertbar .dai{flex:none;width:1.7em;height:1.7em;color:var(--dc);margin-left:.4em;display:flex}.dg-alertbar .dai svg{width:100%;height:100%}.dg-alertbar .dat b{font-size:1.15em}.dg-alertbar .dat > span{color:#5F6E84;margin-top:.35em}
-.edx .xdg .dgn,.edx .xdg .dal{cursor:pointer}.edx .xdg .dgn.on,.edx .xdg .dal.on{outline:2px solid #3CC8DC;outline-offset:3px;box-shadow:0 0 0 6px rgba(60,200,220,.18)}
+.edx .xdg .dgn,.edx .xdg .dal{cursor:default}.edx .eslide .edsel .xdg .dgn.on .ted{cursor:text}.edx .xdg .dgn.on,.edx .xdg .dal.on{outline:2px solid #3CC8DC;outline-offset:3px;box-shadow:0 0 0 6px rgba(60,200,220,.18)}
 .ctxbar .cxdg{display:inline-flex;gap:1px;padding:0 2px}.ctxbar .cxb[disabled]{opacity:.32;pointer-events:none}
 .cxpop .sfm{border:0;padding:0;margin:0;min-width:260px}.edx .cxpop .sfg>b,.edx .cxpop .sfh{color:#1B2A47}.edx .cxpop .sfr span,.edx .cxpop .sfr output{color:#5F6E84}.edx .cxpop .rsel{background:#fff;color:#1B2A47;border:1px solid #DCE3EA}.cxpop .sfrow{flex-wrap:wrap;max-width:280px}
 .cxout{width:100%;box-sizing:border-box;border:1px solid #DCE3EA;border-radius:6px;padding:6px 8px;font:12.5px/1.45 ui-monospace,Consolas,monospace;color:#1B2A47;resize:vertical;min-width:300px}.cxhint{margin:2px 0 0;font-size:11px;color:#6B7789;line-height:1.35;max-width:320px}
@@ -1215,13 +1218,13 @@ body.edmode{background:#E9EEF3}
 .drawsv{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.drawsv path{fill:none;stroke:#0E9AA6;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .drawtip{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:#14284A;color:#fff;font:500 22px Roboto,sans-serif;padding:10px 20px;border-radius:999px;pointer-events:none;white-space:nowrap;transition:opacity .2s}.drawov.on .drawtip{opacity:0}.drawsv .dvx circle{fill:#fff;stroke:#0E9AA6;stroke-width:2.5}.drawsv .dvx circle.first{fill:#0E9AA6}.drawov.closing .dvx circle.first{fill:#F0A83C;stroke:#F0A83C;r:10}
 .xe{position:absolute;pointer-events:auto;box-sizing:border-box}
-.edmode .xe{cursor:move}
+.edmode .xe{cursor:default}
 .xcard{width:100%;height:100%;border-radius:14px;padding:.7em .8em;display:flex;flex-direction:column;gap:.3em;overflow:hidden;box-sizing:border-box;font-size:1em}
 .xlab{font-size:.72em;font-weight:700;letter-spacing:.02em}.xt{font:800 1.15em/1.1 Barlow,Inter,sans-serif}.xt.big{font-size:2em;line-height:1}.xb{font-size:.86em;line-height:1.4;white-space:pre-line}.xb.serif{font-family:'Source Serif 4',Georgia,serif;font-size:.95em}
 .xsv{position:absolute;inset:0;width:100%;height:100%}.xst{position:absolute;inset:12%;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:1em;line-height:1.2}
 .ximg{width:100%;height:100%;object-fit:contain;border-radius:10px}.ximg.empty{display:flex;align-items:center;justify-content:center;background:#F0F3F6;font-size:12px;color:#526276}
-svg.xa{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}svg.xa .hit{pointer-events:stroke;cursor:pointer}
-.xh{position:absolute;width:14px;height:14px;border-radius:7px;background:#fff;border:2px solid #2F7FE0;transform:translate(-50%,-50%);pointer-events:auto;cursor:grab;z-index:5;opacity:.35}.xh.on{opacity:1}
+svg.xa{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}svg.xa .hit{pointer-events:stroke;cursor:default}
+.xh{position:absolute;width:14px;height:14px;border-radius:7px;background:#fff;border:2px solid #2F7FE0;transform:translate(-50%,-50%);pointer-events:auto;cursor:crosshair;z-index:5;opacity:.35}.xh.on{opacity:1}
 .xr{position:absolute;right:-6px;bottom:-6px;width:14px;height:14px;background:#fff;border:2px solid #2F7FE0;border-radius:3px;cursor:nwse-resize;opacity:0}
 .xe.edsel .xr{opacity:1}.xe.edsel{outline:1.5px solid #2F7FE0;outline-offset:4px}
 .xe.spoff,svg.xa.spoff{opacity:.35}.xe.spon{box-shadow:0 0 0 4px #F0A83C;border-radius:14px}
@@ -2448,8 +2451,9 @@ function drawArrows(){
     const dots = st === 'connector' ? `<circle cx="${a[0]}" cy="${a[1]}" r="${+w+3}" fill="${col}"/><circle cx="${z[0]}" cy="${z[1]}" r="${+w+3}" fill="${col}"/>` : '';
     const dash = ''; const ld = svg.dataset.ld || (st === 'dashed' ? 'dashed' : '');
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    const X = arrowExtra(st, a, z, +w, col, svg.dataset.label); if (X){ svg.innerHTML = `<path class="hit" data-x="${svg.dataset.x}" d="${X.hit || X.ln || X.fill}" stroke="transparent" stroke-width="${Math.max(18, X.hw || 0)}" fill="${X.fill && !X.ln ? 'transparent' : 'none'}"/>${X.fill ? `<path class="fb" d="${X.fill}" fill="${X.fillCol || col}" ${X.fillStroke ? `stroke="${col}" stroke-width="${w}" stroke-linejoin="round"` : ''}/>` : ''}${X.ln ? `<path class="ln" d="${X.ln}" pathLength="1" stroke="${col}" stroke-width="${X.lw || w}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${X.dash || ''}/>` : ''}${X.hd ? `<path class="hd" d="${X.hd}" ${X.hdFill ? `fill="${col}" stroke="none"` : `stroke="${col}" stroke-width="${X.lw || w}" fill="none" stroke-linecap="round" stroke-linejoin="round"`}/>` : ''}${X.more || ''}`; arrowDash(svg, +w, ld); return; }
-    svg.innerHTML = `<path class="hit" data-x="${svg.dataset.x}" d="${d}" stroke="transparent" stroke-width="18" fill="none"/><path class="ln" d="${d}" pathLength="1" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" ${dash}/>${heads ? `<path class="hd" d="${heads}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : ''}${dots}`; arrowDash(svg, +w, ld);
+    const inv = parseFloat(getComputedStyle(svg).getPropertyValue('--inv')) || 1, hw = Math.max(18, 22 * inv);
+    const X = arrowExtra(st, a, z, +w, col, svg.dataset.label); if (X){ svg.innerHTML = `<path class="hit" data-x="${svg.dataset.x}" d="${X.hit || X.ln || X.fill}" stroke="transparent" stroke-width="${Math.max(hw, X.hw || 0)}" fill="${X.fill && !X.ln ? 'transparent' : 'none'}"/>${X.fill ? `<path class="fb" d="${X.fill}" fill="${X.fillCol || col}" ${X.fillStroke ? `stroke="${col}" stroke-width="${w}" stroke-linejoin="round"` : ''}/>` : ''}${X.ln ? `<path class="ln" d="${X.ln}" pathLength="1" stroke="${col}" stroke-width="${X.lw || w}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${X.dash || ''}/>` : ''}${X.hd ? `<path class="hd" d="${X.hd}" ${X.hdFill ? `fill="${col}" stroke="none"` : `stroke="${col}" stroke-width="${X.lw || w}" fill="none" stroke-linecap="round" stroke-linejoin="round"`}/>` : ''}${X.more || ''}`; arrowDash(svg, +w, ld); return; }
+    svg.innerHTML = `<path class="hit" data-x="${svg.dataset.x}" d="${d}" stroke="transparent" stroke-width="${hw}" fill="none"/><path class="ln" d="${d}" pathLength="1" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" ${dash}/>${heads ? `<path class="hd" d="${heads}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : ''}${dots}`; arrowDash(svg, +w, ld);
   });
 }
 window.addEventListener('resize', () => drawArrows());
@@ -3578,8 +3582,8 @@ function edPointerDown(e){
   if (xe){ const id = xe.dataset.x; const x = b.extras.find(z => z.id === id); const ted = mvg ? null : e.target.closest('.ted');
     if (ED.sel === id && ted && document.activeElement === ted) return;
     const was = ED.sel; ED.sel = id; ED.menu = ''; if (was !== id) selectQuiet(id); const [sx, sy] = pct(e); const ox = x.x, oy = x.y; let moved = false; e.preventDefault();
-    track((ev) => { const [px, py] = pct(ev); if (!moved && Math.hypot(px - sx, py - sy) < 0.6) return; if (!moved){ pushHist(); moved = true; } x.x = Math.max(0, Math.min(100 - x.w, Math.round((ox + px - sx)*4)/4)); x.y = Math.max(0, Math.min(100 - x.h, Math.round((oy + py - sy)*4)/4)); xe.style.left = x.x + '%'; xe.style.top = x.y + '%'; },
-      (ev) => { if (moved){ save(); edRefreshSlide(); if (ED.tab === 'script' || ED.tab === 'voice') edRefreshPanel(); } else if (ted) caretInto(ted, ev); });
+    track((ev) => { const [px, py] = pct(ev); if (!moved && Math.hypot(px - sx, py - sy) < 0.6) return; if (!moved){ pushHist(); moved = true; } document.body.classList.add('edmoving'); x.x = Math.max(0, Math.min(100 - x.w, Math.round((ox + px - sx)*4)/4)); x.y = Math.max(0, Math.min(100 - x.h, Math.round((oy + py - sy)*4)/4)); xe.style.left = x.x + '%'; xe.style.top = x.y + '%'; },
+      (ev) => { document.body.classList.remove('edmoving'); if (moved){ save(); edRefreshSlide(); if (ED.tab === 'script' || ED.tab === 'voice') edRefreshPanel(); } else if (ted && was === id) caretInto(ted, ev); });
     return; }
   if (item){ const id = item.dataset.item; const ted = mvg ? null : e.target.closest('.ted');
     if (ED.sel === id && ted && document.activeElement === ted) return;
@@ -3587,8 +3591,8 @@ function edPointerDown(e){
     const sx = e.clientX, sy = e.clientY; let moved = false, p = null, o = null, el = item, k = 1;
     track((ev) => { if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return;
       if (!moved){ moved = true; pushHist(); if (!b.pos || !b.pos[id]){ freeze(b); edRefreshSlide(); } p = b.pos && b.pos[id]; if (!p) return; o = { ...p }; const fi = frameInfo(); k = fi.sc * fi.z; el = slide.querySelector(`[data-item="${CSS.escape(id)}"]`); }
-      if (!p) return; p.x = Math.round(o.x + (ev.clientX - sx) / k); p.y = Math.round(o.y + (ev.clientY - sy) / k); if (!ev.altKey) guidesFor(b, id, p); if (el){ el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; } },
-      (ev) => { document.querySelectorAll('#edSlide .guide').forEach(g => g.remove()); if (moved){ save(); edRefreshSlide(); } else if (ted) caretInto(ted, ev); });
+      if (!p) return; document.body.classList.add('edmoving'); p.x = Math.round(o.x + (ev.clientX - sx) / k); p.y = Math.round(o.y + (ev.clientY - sy) / k); if (!ev.altKey) guidesFor(b, id, p); if (el){ el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; } },
+      (ev) => { document.body.classList.remove('edmoving'); document.querySelectorAll('#edSlide .guide').forEach(g => g.remove()); if (moved){ save(); edRefreshSlide(); } else if (ted && was === id) caretInto(ted, ev); });
     return; }
   if (!e.target.closest('.ted') && ED.sel){ ED.sel = null; ED.menu = ''; setTimeout(edRefreshSlide, 0); }
 }
@@ -3902,6 +3906,8 @@ document.addEventListener('keydown', (e) => {
     if (!inText && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && document.querySelector('#edSlide') && !ED.addOpen){ const sl = document.querySelector('#edSlide'); e.preventDefault(); mselSet(selectable(sl).map(([i]) => i)); return; }
     if (!inText && dgSel() && !e.ctrlKey && !e.metaKey){ const op = (e.key === 'Delete' || e.key === 'Backspace') ? 'del' : e.key === 'Enter' ? 'after' : e.key === 'Tab' ? (e.shiftKey ? 'promote' : 'demote') : e.altKey && e.key === 'ArrowUp' ? 'up' : e.altKey && e.key === 'ArrowDown' ? 'down' : e.key === 'Escape' ? 'esc' : '';
       if (op){ e.preventDefault(); if (op === 'esc'){ ED.dgn = null; edRefreshSlide(); } else dgOp(op); return; } }
+    if (!inText && e.key === 'Tab' && !e.ctrlKey && !e.altKey && $('edSlide') && !dgSel()){ const ids = selectable($('edSlide')).map(([i]) => i); if (ids.length){ e.preventDefault(); const j = ids.indexOf(ED.sel); const n = ids[(j < 0 ? (e.shiftKey ? ids.length - 1 : 0) : j + (e.shiftKey ? -1 : 1) + ids.length) % ids.length]; ED.sel = n; ED.menu = ''; selectQuiet(n); edRefreshSlide(); if (ED.tab === 'script' || ED.tab === 'voice') edRefreshPanel(); return; } }
+    if (!inText && e.key === 'Escape' && ED.sel && !dgSel()){ e.preventDefault(); ED.sel = null; ED.menu = ''; ED.cxm = null; edRefreshSlide(); return; }
     if ((e.key === 'Delete' || e.key === 'Backspace') && !inText && ED.sel){ e.preventDefault(); if (ED.sel.startsWith('x')) delSel(); else { const b = curB(); pushHist(); b.hide = b.hide || {}; b.hide[ED.sel] = true; ED.sel = null; save(); edRefreshSlide(); } return; }
     if (!inText && ED.sel && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){ e.preventDefault(); const st = e.shiftKey ? 10 : 1; nudge(e.key === 'ArrowLeft' ? -st : e.key === 'ArrowRight' ? st : 0, e.key === 'ArrowUp' ? -st : e.key === 'ArrowDown' ? st : 0); return; }
     if (!inText && ED.sel && (e.ctrlKey || e.metaKey) && ['b','i','u'].includes(e.key.toLowerCase())){ e.preventDefault(); const k2 = { b:'b', i:'i', u:'u' }[e.key.toLowerCase()]; if (richCmd({ b:'bold', i:'italic', u:'underline' }[k2])){ edRefreshSlide(); return; } boxStyle((s, t) => { s[k2] = !fmtShown(s, t, k2); }); return; }
