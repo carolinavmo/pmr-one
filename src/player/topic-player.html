@@ -315,6 +315,8 @@ body.edmode .wrap{max-width:none!important;padding:0}.wrap.full{max-width:1640px
 .edx .eslide [data-item]:hover:not(.edsel),.edx .eslide .xe:hover:not(.edsel){outline:calc(1.5px*var(--inv,1)) solid color-mix(in srgb,var(--ka) 75%,transparent);outline-offset:calc(2px*var(--inv,1))}
 .edx .eslide svg.xa:has(.hit:hover) .ln,.edx .eslide svg.xa:has(.hit:hover) .fb{filter:drop-shadow(0 0 calc(3px*var(--inv,1)) color-mix(in srgb,var(--ka) 80%,transparent))}
 .edx .eslide .marq{position:fixed;z-index:60;border:1px solid var(--ka);background:color-mix(in srgb,var(--ka) 12%,transparent);pointer-events:none;border-radius:2px}.edx .eslide .mhint{outline:calc(1.5px*var(--inv,1)) dashed var(--ka)!important;outline-offset:calc(2px*var(--inv,1))}.edx .eslide .msel{cursor:default}
+.gframe{position:absolute;pointer-events:none;border:calc(1.5px*var(--inv,1)) dashed var(--ka,#2D6FDB);border-radius:4px;z-index:6}
+.sctx button kbd{margin-left:auto;padding-left:18px;font:400 11px Roboto,sans-serif;opacity:.6;background:none;border:0}.sctx button{display:flex;align-items:center}
 body.edmoving,body.edmoving *{cursor:move!important}
 .edx .eslide .edsel{box-shadow:none!important;outline:calc(1.5px*var(--inv,1)) solid var(--ka)!important;outline-offset:calc(2px*var(--inv,1))}
 .edx .xr{display:none!important}
@@ -1511,6 +1513,11 @@ function openSctx(j, x, y, from){
 }
 document.addEventListener('contextmenu', (e) => {
   if (!document.body.classList.contains('edmode')) return;
+  const sl = e.target.closest && e.target.closest('#edSlide');
+  if (sl && !ED.advanced){ const ce = e.target.closest('[contenteditable="true"]'); if (ce && ce.contains(document.activeElement) && !getSelection().isCollapsed) return; // keep the browser menu for copy / spelling while typing
+    e.preventDefault(); const id = topId(e.target.closest('.xe[data-x], .fitc [data-item]'));
+    if (id && !(mselOn() && ED.msel.includes(id)) && ED.sel !== id){ document.activeElement?.blur?.(); const g = grpOf(id); mselSet(g || [id]); }
+    openOctx(e.clientX, e.clientY); return; }
   const row = e.target.closest && e.target.closest('#edPanel [data-ed-slide], #edStrip [data-ed-slide], #edCol [data-ed-slide]'); if (!row) return;
   e.preventDefault(); const r = row.getBoundingClientRect();
   const kb = !e.clientX && !e.clientY; openSctx(+row.dataset.edSlide, kb ? r.left + 24 : e.clientX, kb ? r.top + 24 : e.clientY, row);
@@ -3445,7 +3452,7 @@ function edClick(e){
 /* multi-select: drag a box on an empty part of the slide, or Shift/Ctrl+click items */
 const mselOn = () => (ED.msel || []).length > 1 && ED.mkey === S.t + ':' + S.i; // only for the slide it was made on
 const selEl = (id) => document.querySelector(`#edSlide [data-item="${CSS.escape(id)}"], #edSlide .xe[data-x="${CSS.escape(id)}"]`);
-function mselMark(){ document.querySelectorAll('#edSlide .msel').forEach(x => x.classList.remove('msel', 'edsel')); if (!mselOn()) return; ED.msel.forEach(id => selEl(id)?.classList.add('msel', 'edsel')); }
+function mselMark(){ document.querySelectorAll('#edSlide .msel').forEach(x => x.classList.remove('msel', 'edsel')); $('edSlide')?.querySelector('.gframe')?.remove(); if (!mselOn()) return; setTimeout(grpFrame, 0); ED.msel.forEach(id => selEl(id)?.classList.add('msel', 'edsel')); }
 function mselSet(ids){ ids = [...new Set(ids)]; lastTextSel = null; if (ids.length > 1){ ED.msel = ids; ED.mkey = S.t + ':' + S.i; ED.sel = null; ED.menu = ''; edRefreshSlide(); flash(ids.length + ' items selected · drag to move them together, Delete removes them'); } else { ED.msel = []; ED.sel = ids[0] || null; ED.menu = ''; edRefreshSlide(); } if (ED.tab === 'script' || ED.tab === 'voice') edRefreshPanel(); }
 function selectable(slide){
   const out = [];
@@ -3453,14 +3460,49 @@ function selectable(slide){
   slide.querySelectorAll('.fitc [data-item]').forEach(el => { if (el.parentElement.closest('[data-item]') || el.offsetParent === null) return; out.push([el.dataset.item, el]); });
   return out;
 }
+/* Groups, PowerPoint style: b.groups = [[id, id, …], …] on the slide. Click selects the whole group, a second click picks one item. */
+const topId = (el) => { if (!el) return null; if (el.dataset.x) return el.dataset.x; let top = el; while (top.parentElement && top.parentElement.closest('.fitc [data-item]')) top = top.parentElement.closest('.fitc [data-item]'); return top.dataset.item; };
+function grpOf(id){ const b = curB(); const g = (b?.groups || []).find(g => g.includes(id)); if (!g) return null; const live = g.filter(i => selEl(i)); return live.length > 1 ? live : null; }
+function grpSelected(){ if (!mselOn()) return null; for (const g of (curB().groups || [])){ const live = g.filter(i => selEl(i)); if (live.length > 1 && live.length === ED.msel.length && live.every(i => ED.msel.includes(i))) return live; } return null; }
+const grpTouched = () => { const ids = mselOn() ? ED.msel : (ED.sel ? [ED.sel] : []); return (curB()?.groups || []).some(g => g.some(i => ids.includes(i))); };
+function grpMake(){ if (!mselOn() || grpSelected()) return; const b = curB(); pushHist(); const ids = ED.msel.slice();
+  b.groups = (b.groups || []).map(g => g.filter(i => !ids.includes(i))).filter(g => g.length > 1); b.groups.push(ids); save(); edRefreshSlide();
+  flash('Grouped ' + ids.length + ' items · click selects the group, click again for one item · Ctrl+Shift+G ungroups'); }
+function grpUngroup(){ if (!grpTouched()) return; const b = curB(); const ids = mselOn() ? ED.msel : [ED.sel]; pushHist();
+  b.groups = b.groups.filter(g => !g.some(i => ids.includes(i))); if (!b.groups.length) delete b.groups; save(); edRefreshSlide(); flash('Ungrouped'); }
+function grpFrame(){ const sl = $('edSlide'); sl?.querySelector('.gframe')?.remove(); const g = grpSelected(); if (!sl || !g) return;
+  const R = sl.getBoundingClientRect(), k = (R.width / sl.offsetWidth) || 1; let l = 1e9, t = 1e9, r = -1e9, bt = -1e9;
+  g.forEach(i => { const q = selEl(i)?.getBoundingClientRect(); if (!q) return; l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); bt = Math.max(bt, q.bottom); });
+  const d = document.createElement('div'); d.className = 'gframe'; Object.assign(d.style, { left: ((l - R.left) / k + sl.scrollLeft - 6) + 'px', top: ((t - R.top) / k + sl.scrollTop - 6) + 'px', width: ((r - l) / k + 12) + 'px', height: ((bt - t) / k + 12) + 'px' }); sl.appendChild(d); }
+function delAny(){ if (mselOn()) return mselDelete(); if (!ED.sel) return; if (ED.sel.startsWith('x')) return delSel(); const b = curB(); pushHist(); b.hide = b.hide || {}; b.hide[ED.sel] = true; ED.sel = null; save(); edRefreshSlide(); }
+function openOctx(x, y){
+  closeSctx(); const m = document.createElement('div'); m.id = 'sctx'; m.className = 'sctx'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'Selection options');
+  const it = (a, l, k, dis, cls) => '<button type="button" role="menuitem" data-octx="' + a + '"' + (cls ? ' class="' + cls + '"' : '') + (dis ? ' disabled' : '') + '><span>' + l + '</span>' + (k ? '<kbd>' + k + '</kbd>' : '') + '</button>';
+  const n = mselOn() ? ED.msel.length : (ED.sel ? 1 : 0);
+  m.innerHTML = '<div class="sch">' + (grpSelected() ? 'Group · ' + n + ' items' : n > 1 ? n + ' items selected' : n ? '1 item' : 'Slide') + '</div>'
+    + it('group', 'Group', 'Ctrl+G', !(mselOn() && !grpSelected())) + it('ungroup', 'Ungroup', 'Ctrl+Shift+G', !grpTouched()) + '<hr>'
+    + it('all', 'Select all', 'Ctrl+A') + '<hr>' + it('del', n > 1 ? 'Delete ' + n + ' items' : 'Delete', 'Del', !n, 'dz');
+  (document.querySelector('.edx') || document.body).appendChild(m);
+  const r = m.getBoundingClientRect(); m.style.left = Math.max(6, Math.min(x, innerWidth - r.width - 6)) + 'px'; m.style.top = Math.max(6, Math.min(y, innerHeight - r.height - 6)) + 'px';
+  const items = () => [...m.querySelectorAll('button:not([disabled])')]; items()[0]?.focus();
+  m.addEventListener('keydown', (e) => { e.stopPropagation(); const L = items(), i = L.indexOf(document.activeElement);
+    if (e.key === 'Escape' || e.key === 'Tab'){ e.preventDefault(); closeSctx(); }
+    else if (e.key === 'ArrowDown'){ e.preventDefault(); L[(i + 1) % L.length]?.focus(); }
+    else if (e.key === 'ArrowUp'){ e.preventDefault(); L[(i - 1 + L.length) % L.length]?.focus(); } });
+  m.addEventListener('click', (e) => { e.stopPropagation(); const a = e.target.closest('[data-octx]')?.dataset.octx; if (!a) return; closeSctx();
+    if (a === 'group') grpMake(); else if (a === 'ungroup') grpUngroup(); else if (a === 'del') delAny(); else if (a === 'all') mselSet(selectable($('edSlide')).map(([i]) => i)); });
+}
 function multiPointer(e, slide){
   const item = e.target.closest('.xe[data-x], .fitc [data-item]'); const onHandle = e.target.closest('[data-xh],[data-rh]');
   let id = item ? (item.dataset.x || item.dataset.item) : null;
   if (item && !item.dataset.x){ let top = item; while (top.parentElement && top.parentElement.closest('.fitc [data-item]')) top = top.parentElement.closest('.fitc [data-item]'); id = top.dataset.item; }
   // Shift / Ctrl / Cmd + click adds or removes an item.
   if (id && !onHandle && (e.shiftKey || e.ctrlKey || e.metaKey)){ e.preventDefault(); const cur = mselOn() ? ED.msel.slice() : (ED.sel ? [ED.sel] : []); const j = cur.indexOf(id); if (j >= 0) cur.splice(j, 1); else cur.push(id); document.activeElement?.blur?.(); mselSet(cur); return true; }
-  // Dragging one of the selected items moves them all.
-  if (mselOn() && id && ED.msel.includes(id) && !onHandle){ e.preventDefault(); groupDrag(e, slide); return true; }
+  // Dragging one of the selected items moves them all; a click (no drag) inside a selected group picks just that item.
+  if (mselOn() && id && ED.msel.includes(id) && !onHandle){ e.preventDefault(); groupDrag(e, slide, grpSelected() ? id : null); return true; }
+  // A grouped item selects (and drags) its whole group, unless an item of that group is already picked on its own.
+  const g = id && !onHandle && e.button === 0 ? grpOf(id) : null;
+  if (g && !g.includes(ED.sel)){ e.preventDefault(); document.activeElement?.blur?.(); ED.msel = g; ED.mkey = S.t + ':' + S.i; ED.sel = null; ED.menu = ''; lastTextSel = null; edRefreshSlide(); if (ED.tab === 'script' || ED.tab === 'voice') edRefreshPanel(); groupDrag(e, slide); return true; }
   if (mselOn()){ ED.msel = []; mselMark(); }
   // Box select from an empty part of the slide.
   if (!item && !onHandle && !e.target.closest('.ted,.hit,.ctxbar,button,input,select,textarea,a') && e.button === 0){
@@ -3477,7 +3519,7 @@ function multiPointer(e, slide){
   }
   return false;
 }
-function groupDrag(e, slide){
+function groupDrag(e, slide, drill){
   let b = curB(); const ids = ED.msel.slice(); const parts = ids.filter(i => !(b.extras || []).some(x => x.id === i));
   const blkEl = slide.querySelector('.edblk'); const Lr = blkEl.getBoundingClientRect(); const sx = e.clientX, sy = e.clientY; let moved = false, k = 1, o = {};
   const mv = (ev) => { if (!moved){ if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return; moved = true; pushHist();
@@ -3489,7 +3531,7 @@ function groupDrag(e, slide){
       if (x){ if (x.kind === 'arrow'){ x.x1 = q.x1 + dxp; x.x2 = q.x2 + dxp; x.y1 = q.y1 + dyp; x.y2 = q.y2 + dyp; } else { x.x = Math.round((q.x + dxp) * 4) / 4; x.y = Math.round((q.y + dyp) * 4) / 4; if (el){ el.style.left = x.x + '%'; el.style.top = x.y + '%'; } } }
       else { const p = b.pos[i]; p.x = Math.round(q.x + dx); p.y = Math.round(q.y + dy); if (el){ el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; } } });
     if (ids.some(i => (b.extras || []).some(x => x.id === i && x.kind === 'arrow'))) drawArrows(); };
-  const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); if (moved){ save(); edRefreshSlide(); } };
+  const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); if (moved){ save(); edRefreshSlide(); } else if (drill) mselSet([drill]); };
   document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up);
 }
 // Run a one-item action on every selected item as one undo step.
@@ -3570,7 +3612,13 @@ function edPointerDown(e){
       if (dir.includes('e')) p.w = Math.max(30, Math.round(o.w + dx)); if (dir.includes('s')) p.h = Math.max(16, Math.round(o.h + dy));
       if (dir.includes('w')){ const nx = Math.min(o.x + o.w - 30, Math.round(o.x + dx)); p.w = o.w - (nx - o.x); p.x = nx; } if (dir.includes('n')){ const ny = Math.min(o.y + o.h - 16, Math.round(o.y + dy)); p.h = o.h - (ny - o.y); p.y = ny; }
       const el = slide.querySelector(`[data-item="${CSS.escape(id)}"]`); if (el) Object.assign(el.style, { left:p.x+'px', top:p.y+'px', width:p.w+'px', minHeight:p.h+'px' }); }, () => { save(); edRefreshSlide(); }); return; }
-  if (hit){ ED.sel = hit.dataset.x; ED.menu = ''; edRefreshSlide(); if (ED.tab === 'script' || ED.tab === 'voice') edRefreshPanel(); return; }
+  if (hit){ const id = hit.dataset.x, was = ED.sel; ED.sel = id; ED.menu = ''; if (was !== id){ edRefreshSlide(); if (ED.tab === 'script' || ED.tab === 'voice') edRefreshPanel(); }
+    // Press on the line and drag: the whole arrow moves (Shift keeps it level or upright).
+    const x = (b.extras || []).find(z => z.id === id); if (!x || e.button) return; e.preventDefault(); const [sx, sy] = pct(e), o = { x1:x.x1, y1:x.y1, x2:x.x2, y2:x.y2 }; let moved = false; const r4 = (v) => Math.round(v * 4) / 4;
+    track((ev) => { const [px, py] = pct(ev); let dx = px - sx, dy = py - sy; if (!moved){ if (Math.hypot(dx, dy) < .5) return; moved = true; pushHist(); document.body.classList.add('edmoving'); slide.querySelectorAll('[data-xh]').forEach(q => q.style.display = 'none'); }
+      if (ev.shiftKey){ if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; } x.x1 = r4(o.x1 + dx); x.x2 = r4(o.x2 + dx); x.y1 = r4(o.y1 + dy); x.y2 = r4(o.y2 + dy); drawArrows(); },
+      () => { document.body.classList.remove('edmoving'); if (moved){ save(); edRefreshSlide(); } });
+    return; }
   const mvg = e.target.closest('[data-mvg]');
   if (xe && !mvg){ const x = b.extras.find(z => z.id === xe.dataset.x); const dn = x && x.kind === 'diagram' ? e.target.closest('.dgn,.dal') : null;
     if (x && x.kind === 'diagram' && !dn && ED.sel === x.id && ED.dgn != null){ ED.dgn = null; setTimeout(placeCtx, 0); xe.querySelectorAll('.xdg .on').forEach(o => o.classList.remove('on')); }
@@ -3910,6 +3958,7 @@ document.addEventListener('keydown', (e) => {
       if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){ e.preventDefault(); const st = e.shiftKey ? 10 : 1; mselNudge(e.key === 'ArrowLeft' ? -st : e.key === 'ArrowRight' ? st : 0, e.key === 'ArrowUp' ? -st : e.key === 'ArrowDown' ? st : 0); return; }
       if (e.key === 'Escape'){ ED.msel = []; edRefreshSlide(); return; }
     }
+    if (!inText && (e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'g' && $('edSlide')){ e.preventDefault(); e.shiftKey ? grpUngroup() : grpMake(); return; }
     if (!inText && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && document.querySelector('#edSlide') && !ED.addOpen){ const sl = document.querySelector('#edSlide'); e.preventDefault(); mselSet(selectable(sl).map(([i]) => i)); return; }
     if (!inText && dgSel() && !e.ctrlKey && !e.metaKey){ const op = (e.key === 'Delete' || e.key === 'Backspace') ? 'del' : e.key === 'Enter' ? 'after' : e.key === 'Tab' ? (e.shiftKey ? 'promote' : 'demote') : e.altKey && e.key === 'ArrowUp' ? 'up' : e.altKey && e.key === 'ArrowDown' ? 'down' : e.key === 'Escape' ? 'esc' : '';
       if (op){ e.preventDefault(); if (op === 'esc'){ ED.dgn = null; edRefreshSlide(); } else dgOp(op); return; } }
