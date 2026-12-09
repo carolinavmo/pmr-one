@@ -166,7 +166,7 @@ body[data-edtheme="clinic"] .edx .rail button.on,body[data-edtheme="lilac"] .edx
 .edx .cue .cx{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:3px;border-radius:3px;color:var(--kd);font-weight:700;cursor:pointer;font-size:13px}
 .edx .cue.out{border-style:dashed}
 .edx .cue .cx:hover{background:#C0392B;color:#fff}
-.edx .cue.on{background:var(--ka);border-color:var(--ka);color:var(--kat)}.edx .cue.on i{background:#fff;color:#111}.edx .cue.on .cx{color:var(--kat)}
+.edx .cue.on{background:#FFD43B;border-color:#E3B008;color:#1B1B1B;box-shadow:0 0 0 2px rgba(255,212,59,.35)}.edx .cue.on i{background:#1B1B1B;color:#FFD43B}.edx .cue.on .cx{color:#1B1B1B}
 .edx .cue.bad{background:color-mix(in srgb,#D9534F 18%,var(--kin));border-color:#D9534F}.edx .cue.dragging{opacity:.4}
 .caretmark{display:inline-block;width:2px;height:1.3em;vertical-align:-.25em;background:var(--ka);box-shadow:0 0 0 3px var(--kas);animation:blinkm 1s steps(1) infinite;margin:0 1px}
 @keyframes blinkm{50%{opacity:.25}}
@@ -211,7 +211,7 @@ body[data-edtheme="clinic"] .edx .rail button.on,body[data-edtheme="lilac"] .edx
 .edx .eslide .blk{color:var(--ink);font-size:1rem;box-shadow:0 0 0 1px var(--kb),0 14px 36px var(--slsh);border-radius:6px}
 .edx .eslide .edsel{box-shadow:0 0 0 calc(2px*var(--inv,1)) var(--ka)!important}
 .edx .xe.edsel{outline-color:var(--ka)}
-.edx .pin{background:var(--lc,#444);color:#111;border-color:#fff;border-radius:5px!important}.edx .pin.on{background:#fff;color:#111;box-shadow:0 0 0 calc(2px*var(--inv,1)) var(--ka)}.edx .pin.none{background:#fff;color:#777}
+.edx .pin{background:var(--lc,#444);color:#111;border-color:#fff;border-radius:50%!important}.edx .pin.on{background:#FFD43B;color:#1B1B1B;border-color:#1B1B1B;box-shadow:0 0 0 calc(3px*var(--inv,1)) rgba(255,212,59,.45);z-index:8}.edx .pin.none{background:#fff;color:#777}
 .edx .pin.none.part{opacity:0;transition:opacity .15s}.edx [data-item]:hover>.pin.none.part,.edx .edsel>.pin.none.part{opacity:1}
 .fitnote{margin-top:8px;font-size:12px;color:#9A5B00;background:#FFF4DF;border:1px solid #F3D29B;border-radius:6px;padding:5px 10px}
 body.picking .eslide,body.picking .eslide *{cursor:crosshair!important}
@@ -1164,7 +1164,7 @@ svg.xa{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer
 .xe.edsel .xr{opacity:1}.xe.edsel{outline:1.5px solid #2F7FE0;outline-offset:4px}
 .xe.spoff,svg.xa.spoff{opacity:.35}.xe.spon{box-shadow:0 0 0 4px #F0A83C;border-radius:14px}
 /* entrance effects for extras come from the motion block at the top (it honours the speed setting) */
-.eslide .pin{width:calc(26px*var(--inv,1));height:calc(26px*var(--inv,1));border-radius:50%;font-size:calc(12px*var(--inv,1));right:calc(-11px*var(--inv,1));top:calc(-11px*var(--inv,1))}.eslide .pin.abs{right:auto}.eslide .xh,.eslide .xr{width:calc(14px*var(--inv,1));height:calc(14px*var(--inv,1))}.eslide .xr{right:calc(-6px*var(--inv,1));bottom:calc(-6px*var(--inv,1))}.eslide .edsel{box-shadow:0 0 0 calc(3px*var(--inv,1)) #F0A83C!important}
+.eslide .pin{width:calc(18px*var(--inv,1));height:calc(18px*var(--inv,1));border-radius:50%;border-width:calc(1.5px*var(--inv,1));font-size:calc(10px*var(--inv,1));font-weight:700;right:calc(14px*var(--inv,1));top:calc(-9px*var(--inv,1));box-shadow:0 1px 3px rgba(0,0,0,.25)}.eslide .pin.abs{right:auto}.eslide .xh,.eslide .xr{width:calc(14px*var(--inv,1));height:calc(14px*var(--inv,1))}.eslide .xr{right:calc(-6px*var(--inv,1));bottom:calc(-6px*var(--inv,1))}.eslide .edsel{box-shadow:0 0 0 calc(3px*var(--inv,1)) #F0A83C!important}
 .advbar{display:flex;gap:12px;align-items:center;margin-bottom:12px;font-size:14px;color:#526276}
 @media(max-width:1000px){.edbody{grid-template-columns:64px minmax(0,1fr)}.emain{grid-column:1/-1}.rail{grid-row:span 2}}
 </style>
@@ -2291,7 +2291,8 @@ function scriptHTMLFromVoice(b){
 }
 /* What a cue chip in the script says: its effect ("Rise up", "Exit · Fade out"); the item's name is in the tooltip. */
 function cueFxName(b, id){ if (isOut(id)){ const f = (b.fx || {})[id] || 'fade'; return 'Exit · ' + ((EXITS.find(e => e[0] === f) || EXITS[0])[1]); } const f = fxOf(b, id); const e = FX.find(x => x[0] === f); return e ? e[1].replace(/ \(.*\)/, '') : 'Appear'; }
-function chipHTML(b, id, n, missing){ return `<span class="cue${ED.sel === id ? ' on' : ''}${missing ? ' bad' : ''}${isOut(id) ? ' out' : ''}" contenteditable="false" draggable="true" data-cue="${esc(id)}" style="--lc:${cueCol(id)}" title="${esc(itemLabel(b, id))} · drag to move this cue, × to remove it"><i>${n}</i><span class="cl">${missing ? 'Missing item' : esc(cueFxName(b, id))}</span><b class="cx" data-cuex="${esc(id)}" role="button" aria-label="Remove cue">×</b></span>`; }
+const chipOn = (id) => ED.cue && baseId(ED.cue) === ED.sel ? ED.cue === id : ED.sel === id;
+function chipHTML(b, id, n, missing){ return `<span class="cue${chipOn(id) ? ' on' : ''}${missing ? ' bad' : ''}${isOut(id) ? ' out' : ''}" contenteditable="false" draggable="true" data-cue="${esc(id)}" style="--lc:${cueCol(id)}" title="${esc(itemLabel(b, id))} · drag to move this cue, × to remove it"><i>${n}</i><span class="cl">${missing ? 'Missing item' : esc(cueFxName(b, id))}</span><b class="cx" data-cuex="${esc(id)}" role="button" aria-label="Remove cue">×</b></span>`; }
 function _unusedChip(){
 }
 function panelScript(b){
@@ -2507,7 +2508,7 @@ const FSIZES = [10,11,12,14,16,18,20,24,28,32,36,40,44,48,56,64,72,88];
 const PALETTE = ['#1B2A47','#2A3954','#526276','#9FB0C4','#FFFFFF','#2A6F75','#7CC4C8','#985807','#F0A83C','#B3361C','#D9534F','#5B4A9E','#2D6FDB','#3DAA77','#000000'];
 const HILITE = ['#FFF1A8','#CFE8E2','#F8D3CC','#E6E0F8','#D6E6FB','transparent'];
 let lastTextSel = null;
-document.addEventListener('selectionchange', () => { const s = getSelection(); if (!s.rangeCount) return; const r = s.getRangeAt(0); const n = r.commonAncestorContainer; const h = (n.nodeType === 1 ? n : n.parentElement)?.closest?.('#edSlide .ted'); if (h && !s.isCollapsed) lastTextSel = { ted: h, r: r.cloneRange() }; else if (h || !document.activeElement?.closest?.('.rib')) lastTextSel = h ? null : lastTextSel; });
+document.addEventListener('selectionchange', () => { const s = getSelection(); if (!s.rangeCount) return; const r = s.getRangeAt(0); const n = r.commonAncestorContainer; const h = (n.nodeType === 1 ? n : n.parentElement)?.closest?.('#edSlide .ted'); if (h && !s.isCollapsed) lastTextSel = { ted: h, r: r.cloneRange() }; else if (h || !document.activeElement?.closest?.('#edTools,#ctxBar')) lastTextSel = null; }); // kept only while you use the toolbar (font list, size box); clicking anywhere else forgets the old word selection
 function liveTextSel(){ const s = getSelection(); if (s.rangeCount && !s.isCollapsed){ const n = s.getRangeAt(0).commonAncestorContainer; const h = (n.nodeType === 1 ? n : n.parentElement)?.closest?.('#edSlide .ted'); if (h) return { ted: h, r: s.getRangeAt(0) }; } if (lastTextSel && lastTextSel.ted.isConnected && !lastTextSel.r.collapsed) return lastTextSel; return null; }
 function restoreSel(t){ t.ted.focus({ preventScroll:true }); const s = getSelection(); s.removeAllRanges(); s.addRange(t.r); }
 function richCmd(cmd, val){ const t = liveTextSel(); if (!t) return false; pushHist(); restoreSel(t); try { document.execCommand('styleWithCSS', false, true); } catch(e){} document.execCommand(cmd, false, val); lastTextSel = null; return true; }
@@ -2515,6 +2516,9 @@ function richSize(px){ const t = liveTextSel(); if (!t) return false; pushHist()
 const tplCache = new Map();
 function plainOf(html){ if (tplCache.has(html)) return tplCache.get(html); const t = document.createElement('template'); t.innerHTML = html.replace(/<br\s*\/?>/gi, '\n'); const v = t.content.textContent.replace(/\s+/g, ' ').trim(); tplCache.set(html, v); return v; }
 const OKSTYLE = ['color','background-color','font-size','font-family','font-weight','font-style','text-decoration','text-decoration-line'];
+/* The text's HTML without the box formatting styleEl put on it for display, so only formatting typed into the text is saved. */
+function ownHTML(el){ const c = el.cloneNode(true); const a = [...el.querySelectorAll('*')], b = [...c.querySelectorAll('*')];
+  a.forEach((e, i) => { const o = ST0.get(e), d = b[i]; if (!o || !d) return; ST_P.forEach(p => { d.style[p] = o[p] || ''; }); if (!d.getAttribute('style')) d.removeAttribute('style'); }); return c.innerHTML; }
 function sanitizeRich(html){
   const t = document.createElement('template'); t.innerHTML = html;
   const walk = (node) => { [...node.childNodes].forEach(n => {
@@ -2532,12 +2536,27 @@ function sanitizeRich(html){
 function richOf(k, rel, v){ const b = T().blocks[k]; const h = b && b.rich && b.rich[rel]; if (!h) return null; return plainOf(h) === String(v ?? '').replace(/\s+/g, ' ').trim() ? h : null; }
 
 /* box-level styles + free layout, applied after render */
+/* Box formatting (b.st[id]) is applied on top of the rendered item. It runs again on every fit (resize, zoom, panel
+   changes), so each run first puts back the element's own inline values; otherwise sizes multiplied again each time.
+   Words formatted on their own inside the text (colour, font, size, bold from the text toolbar) keep that formatting. */
+const ST_P = ['fontSize','fontFamily','fontWeight','fontStyle','textDecoration','color','textAlign','background','borderColor','zIndex'];
+const ST0 = new WeakMap();
 function styleEl(el, s){
   const els = [el, ...el.querySelectorAll('*')].filter(e => !e.closest('.pin,.rh,svg') || e === el);
+  const orig = els.map(e => { let o = ST0.get(e); if (!o){ o = {}; ST_P.forEach(p => o[p] = e.style[p]); ST0.set(e, o); } else ST_P.forEach(p => { if (e.style[p] !== o[p]) e.style[p] = o[p]; }); return o; });
   const base = els.map(e => parseFloat(getComputedStyle(e).fontSize)); const wt = els.map(e => parseInt(getComputedStyle(e).fontWeight) || 400);
-  // words bolded or un-bolded on their own inside the text keep their weight when the whole box is set bold or not
-  const own = els.map(e => e !== el && (e.matches('b,strong') || !!e.style.fontWeight));
-  els.forEach((e, i) => { if (s.fk && s.fk !== 1) e.style.fontSize = (base[i] * s.fk).toFixed(1) + 'px'; if (s.ff) e.style.fontFamily = `'${s.ff}', sans-serif`; if (s.b != null && !own[i]) e.style.fontWeight = s.b ? String(Math.max(700, wt[i] || 0)) : '400'; if (s.i != null) e.style.fontStyle = s.i ? 'italic' : 'normal'; if (s.u != null) e.style.textDecoration = s.u ? 'underline' : 'none'; if (s.c) e.style.color = s.c; if (s.al) e.style.textAlign = s.al; });
+  // only formatting typed into the text itself counts (spans inside a .ted), not the template's own inline styles
+  const inTed = els.map(e => e !== el && !e.classList.contains('ted') && !!e.closest('.ted'));
+  const own = (i, p) => inTed[i] && !!orig[i][p];
+  els.forEach((e, i) => {
+    if (s.fk && s.fk !== 1 && !own(i, 'fontSize')) e.style.fontSize = (base[i] * s.fk).toFixed(1) + 'px';
+    if (s.ff && !own(i, 'fontFamily')) e.style.fontFamily = `'${s.ff}', sans-serif`;
+    if (s.b != null && !own(i, 'fontWeight') && !(inTed[i] && e.matches('b,strong'))) e.style.fontWeight = s.b ? String(Math.max(700, wt[i] || 0)) : '400';
+    if (s.i != null && !own(i, 'fontStyle') && !(inTed[i] && e.matches('i,em'))) e.style.fontStyle = s.i ? 'italic' : 'normal';
+    if (s.u != null && !own(i, 'textDecoration') && !(inTed[i] && e.matches('u,s,strike'))) e.style.textDecoration = s.u ? 'underline' : 'none';
+    if (s.c && !own(i, 'color')) e.style.color = s.c;
+    if (s.al) e.style.textAlign = s.al;
+  });
   if (s.bg) el.style.background = s.bg; if (s.bc) el.style.borderColor = s.bc; if (s.z != null) el.style.zIndex = s.z;
   if (s.list) listify(el, s.list);
 }
@@ -2829,11 +2848,11 @@ function stepZoom(dir){ const z = ED.zoom || 1; setZoom(dir > 0 ? (ZOOMS.find(v 
 document.addEventListener('wheel', (e) => { if (!(e.ctrlKey || e.metaKey) || S.mode !== 'edit' || !e.target.closest?.('#edSlide')) return; e.preventDefault(); stepZoom(e.deltaY < 0 ? 1 : -1); }, { passive:false });
 window.addEventListener('resize', () => fitSlide());
 function edRefreshSlide(){ if (ED.batch) return; const b = curB(); if (!b) return; const s = $('edSlide'); if (s) s.innerHTML = edSlideHTML(b); const t = $('edTools'); if (t) t.innerHTML = toolsHTML(b); const st = $('edStrip'); if (st) st.innerHTML = edStripHTML(); refreshSlideCol(); if (s) fitSlide(); /* fit after the slide column is rebuilt, so its thumbnails are sized too */ const tl = $('edTl'); if (tl) tl.innerHTML = timelineHTML(b); drawArrows(); applyTextFx($('edSlide')); drawTlWave(); showHandles(); const fi = document.querySelector('#edTools [data-rfs]'); if (fi) fi.value = curFontPx(); document.querySelectorAll('#edScript .cue[data-cue] .cl').forEach(c => { const id = c.parentElement.dataset.cue; if (!c.parentElement.classList.contains('bad')) c.textContent = cueFxName(b, id); }); }
-function selectQuiet(id){
+function selectQuiet(id){ ED.cue = null;
   const b = curB(); document.querySelectorAll('#edSlide .edsel').forEach(x => x.classList.remove('edsel')); document.querySelectorAll('#edSlide .pin.on').forEach(x => x.classList.remove('on'));
   const el = document.querySelector(`#edSlide [data-item="${CSS.escape(id)}"], #edSlide .xe[data-x="${CSS.escape(id)}"]`); if (el){ el.classList.add('edsel'); el.querySelector(':scope > .pin')?.classList.add('on'); }
   $('edTools').innerHTML = toolsHTML(b); const tl = $('edTl'); if (tl) tl.innerHTML = timelineHTML(b);
-  document.querySelectorAll('#edScript .cue').forEach(c => c.classList.toggle('on', c.dataset.cue === id)); if (ED.tab === 'voice') edRefreshPanel(); showHandles();
+  document.querySelectorAll('#edScript .cue').forEach(c => c.classList.toggle('on', chipOn(c.dataset.cue))); if (ED.tab === 'voice') edRefreshPanel(); showHandles();
 }
 function edRefreshPanel(){ const p = $('edPanel'); if (!p) return; const b = curB(); const keep = p.querySelector('.ph')?.outerHTML || ''; p.innerHTML = keep + edPanel(b); edAfter(); }
 let scriptRO = null;
@@ -3378,7 +3397,7 @@ const pickTopic = (j) => { stopSound(); dropAudio(); NAR.playing = false; NAR.ac
 document.addEventListener('click', (e) => {
   const el = e.target.closest('button'); const pic = e.target.closest('[data-edpic]');
   if (S.mode === 'edit' && !ED.advanced && ribClick(e)) return;
-  if (S.mode === 'edit' && !ED.advanced){ const cx = e.target.closest('[data-cuex]'); if (cx){ e.preventDefault(); removeCue(cx.dataset.cuex); return; } const cue = e.target.closest('.cue[data-cue]'); if (cue){ ED.sel = baseId(cue.dataset.cue); if (isOut(cue.dataset.cue)) ED.rib = 'animate'; edRefreshSlide(); document.querySelectorAll('.cue').forEach(c => c.classList.toggle('on', c.dataset.cue === ED.sel)); return; } if (edClick(e)) return; if (!e.target.closest('#cueMenu,[data-ed-act="cueMenu"]') && $('cueMenu')) $('cueMenu').hidden = true; if (ED.menu && !e.target.closest('#edTools')){ ED.menu = ''; $('edTools').innerHTML = toolsHTML(curB()); } }
+  if (S.mode === 'edit' && !ED.advanced){ const cx = e.target.closest('[data-cuex]'); if (cx){ e.preventDefault(); removeCue(cx.dataset.cuex); return; } const cue = e.target.closest('.cue[data-cue]'); if (cue){ ED.cue = cue.dataset.cue; ED.sel = baseId(cue.dataset.cue); if (isOut(cue.dataset.cue)) ED.rib = 'animate'; edRefreshSlide(); document.querySelectorAll('#edScript .cue').forEach(c => c.classList.toggle('on', chipOn(c.dataset.cue))); document.querySelector('#edSlide .pin.on')?.scrollIntoView?.({ block:'nearest', inline:'nearest' }); return; } if (edClick(e)) return; if (!e.target.closest('#cueMenu,[data-ed-act="cueMenu"]') && $('cueMenu')) $('cueMenu').hidden = true; if (ED.menu && !e.target.closest('#edTools')){ ED.menu = ''; $('edTools').innerHTML = toolsHTML(curB()); } }
   if (e.target.closest('[data-ed-back]')){ ED.advanced = false; render(); return; }
   if (!el && pic){ const r = pic.getBoundingClientRect(); const bi = pic.dataset.edpic.slice(1); const b = T().blocks[bi];
     if (!b.img && b.svg !== 'ac') return;
@@ -3443,7 +3462,7 @@ document.addEventListener('change', (e) => { const el = e.target; if (!el.datase
   if (el.dataset.sfs){ const xs = fmtShapes(); if (!xs.length) return; pushHist(); xs.forEach(x => { x[el.dataset.sfs] = el.value; }); save(); edRefreshSlide(); } }, true);
 document.addEventListener('input', (e) => {
   const el = e.target;
-  if (el.dataset && el.dataset.ed){ const txt = el.innerText.replace(/\n+$/,''); setP(el.dataset.ed, txt); const ps = el.dataset.ed.split('.'); const bb = T().blocks[+ps[1]]; const rel = ps.slice(2).join('.'); if (bb){ const html = sanitizeRich(el.innerHTML); if (/<(b|i|u|s|strong|em|span|strike)\b/i.test(html)){ bb.rich = bb.rich || {}; bb.rich[rel] = html; tplCache.delete(html); } else if (bb.rich){ delete bb.rich[rel]; } } save(); return; }
+  if (el.dataset && el.dataset.ed){ const txt = el.innerText.replace(/\n+$/,''); setP(el.dataset.ed, txt); const ps = el.dataset.ed.split('.'); const bb = T().blocks[+ps[1]]; const rel = ps.slice(2).join('.'); if (bb){ const html = sanitizeRich(ownHTML(el)); if (/<(b|i|u|s|strong|em|span|strike)\b/i.test(html)){ bb.rich = bb.rich || {}; bb.rich[rel] = html; tplCache.delete(html); } else if (bb.rich){ delete bb.rich[rel]; } } save(); return; }
   if (el.id === 'edScript'){ clearTimeout(scriptTimer); scriptTimer = setTimeout(() => { const b = curB(); if (!b) return; b.voice = serScript(el); save(); edRefreshSlide(); }, 350); return; }
   if (el.dataset && el.dataset.edPt){ curB().voicePt = el.value; save(); return; }
   if (el.dataset && el.dataset.edAlt){ const m = (T().media||[]).find(x => x.id === el.dataset.edAlt); if (m){ m.alt = el.value; save(); } return; }
