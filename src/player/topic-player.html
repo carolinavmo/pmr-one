@@ -347,7 +347,15 @@ body.edmoving,body.edmoving *{cursor:move!important}
 .hsplit i{width:44px;height:4px;border-radius:2px;background:var(--kb)}.hsplit:hover i,.hsplit.drag i{background:var(--ka)}
 #edTl{overflow:auto;border-radius:8px;flex:none}#edTl .tl{min-height:100%;box-sizing:border-box}
 /* Editing tools: a horizontal ribbon above the slide on every screen size (PowerPoint style) */
-.edx #edTools .rrow{flex-wrap:wrap;overflow:visible;row-gap:6px;min-height:0}.edx #edTools .rg{min-height:66px}.edx #edTools .fmsw{max-width:200px;gap:3px}.edx #edTools .fmc{width:18px;height:18px;border-radius:4px}.edx #edTools .fmrow{margin-top:6px}
+.edx #edTools .rrow{flex-wrap:wrap;overflow:visible;row-gap:6px;min-height:0}
+.fdd{position:relative;display:inline-flex}.fddb{display:inline-flex;align-items:center;gap:5px}.fddb em{font-style:normal;font-size:9px;opacity:.6}
+.fchip{display:inline-block;width:15px;height:15px;border-radius:4px;border:1px solid rgba(127,140,160,.6);box-sizing:border-box}.fchip.none{background:repeating-linear-gradient(45deg,#fff 0 3px,#ddd 3px 6px)!important}
+.fca{font:700 15px Roboto,sans-serif;line-height:1;padding-bottom:1px;border-bottom:4px solid var(--c)}
+.edx .fddpop{position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--kpop);border:1px solid var(--kb);border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.28);padding:10px 12px;display:flex;flex-direction:column;gap:8px;width:max-content;max-width:280px}
+.fddh{font:600 11px Roboto,sans-serif;letter-spacing:.05em;text-transform:uppercase;opacity:.7}
+.fddpop .sfrow,.fddpop .fmsw{max-width:236px;flex-wrap:wrap;gap:4px;display:flex}.fddpop .fmc{width:22px;height:22px}
+.edx #edTools .fmg .sfr{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;width:auto;margin:0 4px 0 0}.edx #edTools .fmg .sfr span{width:auto}.edx #edTools .fmg .sfr input[type=range]{width:78px;flex:none}.edx #edTools .fmg .sfr output{min-width:30px;width:auto;font-size:11px;opacity:.75}.edx #edTools .fddpop .sfr{display:flex;align-items:center;gap:8px}.edx #edTools .fddpop .sfr input[type=range]{flex:1}
+.fmg .rr{align-items:center;gap:4px;flex-wrap:nowrap}.fsel{width:auto;min-width:0}.fddpop .fmsty{width:260px}.edx #edTools .rg{min-height:66px}.edx #edTools .fmsw{max-width:200px;gap:3px}.edx #edTools .fmc{width:18px;height:18px;border-radius:4px}.edx #edTools .fmrow{margin-top:6px}
 .edx #edTools .fmsf .sfm{display:flex;flex-direction:row;flex-wrap:nowrap;gap:0 18px;align-items:flex-start}.edx #edTools .fmsf .sfh{flex-direction:column;align-items:flex-start;gap:6px;font-size:11px;width:auto}.edx #edTools .fmsf .sfg{gap:4px;width:176px}.edx #edTools .fmsf .sfrow{max-width:176px;flex-wrap:wrap;gap:3px}.edx #edTools .fmsf .sfsw{width:16px;height:16px;min-width:0;padding:0}.edx #edTools .fmsf .rsel{min-width:0;width:100%}.edx #edTools .fmsf .sfm{gap:0 12px}.edx #edTools .fmsf .sfr{gap:6px}
 #edTl .tlh{position:sticky;top:0;z-index:3}
 body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col-resize!important}body.splitting.sh,body.splitting.sh *{cursor:row-resize!important}
@@ -1499,6 +1507,7 @@ function openSctx(j, x, y, from){
     else if (a === 'del'){ pushHist(); B.splice(j, 1); S.i = Math.max(0, Math.min(S.i > j ? S.i - 1 : S.i, B.length - 1)); ED.sel = null; save(); render(); } });
 }
 document.addEventListener('change', (e) => { const el = e.target; if (!el.dataset || !el.dataset.fci || S.mode !== 'edit') return; const c = el.value; if (!richCmd('foreColor', c)) boxStyle(s => { s.c = c; }); else edRefreshSlide(); });
+document.addEventListener('pointerdown', (e) => { if (!ED.fdd || (e.target.closest && e.target.closest('.fdd'))) return; ED.fdd = null; document.querySelectorAll('#edTools .fdd.open').forEach(x => { x.classList.remove('open'); x.querySelector('.fddpop')?.remove(); x.querySelector('.fddb')?.setAttribute('aria-expanded', 'false'); }); }, true);
 document.addEventListener('toggle', (e) => { if (e.target.classList?.contains('cuemiss')) ED.missOpen = e.target.open; }, true);
 document.addEventListener('contextmenu', (e) => {
   if (!document.body.classList.contains('edmode')) return;
@@ -3040,7 +3049,7 @@ function shapeFmtHTML(x){
 }
 function ribbonHTML(b){
   const multi = mselOn(); const x = multi ? (b.extras || []).find(z => ED.msel.includes(z.id) && z.kind === 'shape') : selExtra(); const selId = ED.sel || (multi ? ED.msel[0] : null); const s = (b.st || {})[selId] || {}; const has = !!selId; const dis = has ? '' : 'disabled';
-  if (selId !== ED.ribSeen){ ED.ribSeen = selId; if (selId && ED.rib !== 'animate') ED.rib = 'fmt'; }
+  if (selId !== ED.ribSeen){ ED.ribSeen = selId; ED.fdd = null; if (selId && ED.rib !== 'animate') ED.rib = 'fmt'; }
   if (ED.rib === 'fmt' && !has) ED.rib = 'home';
   const tab = ED.rib || 'home'; const free = !!(b.pos && Object.keys(b.pos).length); const hidden = Object.values(b.hide || {}).some(Boolean);
   const T2 = (id, n) => `<button class="rt${tab === id ? ' on' : ''}" data-rib="${id}">${n}</button>`;
@@ -3070,30 +3079,51 @@ function ribbonHTML(b){
   else if (tab === 'trans') row = `
     <div class="rg grow"><div class="rr gal">${TRANS.map(([k, n]) => k === '#' ? `<span class="galh">${n}</span>` : `<button class="gal1${(b.trans || '') === k ? ' on' : ''}" data-ed-tr="${k}" title="${n}"><i class="tri tri-${k || 'rise'}" aria-hidden="true"></i><span>${n}</span></button>`).join('')}</div><span class="rl">Transition into this slide</span></div>
     <div class="rg"><div class="rr"><button class="rb" data-ed-act="transAll">Apply to all slides</button></div><div class="rr"><button class="rb" data-ed-act="preview">▶ Preview</button></div><span class="rl">Timing</span></div>`;
-  if (tab === 'home' && x && x.kind === 'shape') row = shapeFmtHTML(x) + row;
   return `<div class="rib" role="toolbar" aria-label="Slide editing ribbon"><div class="rtabs">${has ? `<button class="rt ctx${tab === 'fmt' ? ' on' : ''}" data-rib="fmt" title="Colours and style of the selected item">Format</button>` : ''}${T2('home','Home')}${T2('insert','Insert')}${T2('animate','Animations')}${T2('trans','Transitions')}${T2('design','Design')}<span class="sp"></span><button class="rt" data-ed-act="undo" title="Undo (Ctrl+Z)" ${ED.hist.length ? '' : 'disabled'}>↶</button><button class="rt" data-ed-act="redo" title="Redo" ${ED.redo.length ? '' : 'disabled'}>↷</button></div><div class="rrow">${row}</div>${drawerHTML()}</div>`;
 }
 function fmtTabHTML(b, selId, multi){
   const ex = (b.extras || []).find(z => z.id === selId); const s = (b.st || {})[selId] || {}; const t = selTarget();
   const hasText = !ex || !['image','arrow','icon'].includes(ex.kind);
-  const G = (body, label) => '<div class="rg fmg">' + body + '<span class="rl">' + label + '</span></div>';
-  const cur = (s.c || (t ? getComputedStyle(t.querySelector('.ted') || t).color : '')).toLowerCase();
-  const hex = (c) => { const m = String(c).match(/\d+/g); return m && m.length >= 3 ? '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('') : (String(c).startsWith('#') ? c : '#1b2a47'); };
+  const G = (body, label) => '<div class="rg fmg"><div class="rr">' + body + '</div><span class="rl">' + label + '</span></div>';
+  // a compact dropdown: the button shows the current colour, the palette opens under it
+  const DD = (key, inner, title, body) => '<div class="fdd' + (ED.fdd === key ? ' open' : '') + '"><button class="rb fddb" data-fdd="' + key + '" title="' + title + '" aria-label="' + title + '" aria-haspopup="true" aria-expanded="' + (ED.fdd === key) + '">' + inner + '<em>▾</em></button>' + (ED.fdd === key ? '<div class="fddpop" role="menu">' + body + '</div>' : '') + '</div>';
+  const chip = (c, lab) => '<i class="fchip' + (c === 'none' || c === 'transparent' ? ' none' : '') + '" style="background:' + esc(c === 'none' ? 'transparent' : c) + '"></i>' + (lab ? '<span>' + lab + '</span>' : '');
+  const hex = (c) => { const m = String(c).match(/\d+/g); if (String(c).startsWith('#')) return /^#[0-9a-f]{6}$/i.test(c) ? c : '#1b2a47'; return m && m.length >= 3 ? '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('') : '#1b2a47'; };
+  const pick = (attr, val, lab) => '<label class="sfsw pick" title="Any colour"><input type="color" ' + attr + ' value="' + hex(val) + '" aria-label="' + lab + '"></label>';
+  const rng = (key, val, max, unit, lab, attr) => '<label class="sfr"><span>' + lab + '</span><input type="range" min="' + (key === 'w' ? 1 : 0) + '" max="' + max + '" step="' + (key === 'lw' || key === 'w' ? 0.5 : 1) + '" value="' + val + '" ' + (attr || 'data-sfi="' + key + '"') + '><output>' + val + unit + '</output></label>';
+  const dash = (cur) => '<select class="rsel fsel" data-sfs="ld" title="Line style" aria-label="Line style">' + [['solid','Solid'],['dashed','Dashed'],['dotted','Dotted']].map(([v, n]) => '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>';
+  const sw = (key, cur, lab) => '<div class="sfrow">' + SF_COLS.map(c => '<button class="sfsw' + (String(cur).toLowerCase() === c.toLowerCase() ? ' on' : '') + '" style="background:' + c + '" data-sf="' + key + ':' + c + '" title="' + c + '" aria-label="' + lab + ' ' + c + '"></button>').join('')
+    + (key === 'lc' && ex && ex.kind === 'arrow' ? '' : '<button class="sfsw none' + (cur === 'none' ? ' on' : '') + '" data-sf="' + key + ':none" title="None" aria-label="No ' + lab.toLowerCase() + '"></button>') + pick('data-sfi="' + key + '"', cur, 'Any ' + lab.toLowerCase() + ' colour') + '</div>';
   let out = '';
-  if (multi) out += G('<span class="rhint"><b>' + ED.msel.length + ' items selected</b> · changes apply to all of them</span>', 'Selection');
+  if (multi) out += G('<span class="rhint"><b>' + ED.msel.length + ' items</b> · changes apply to all</span>', 'Selection');
   if (hasText){
-    out += G('<div class="fmsw">' + PALETTE.map(c => '<button class="fmc' + (s.c && s.c.toLowerCase() === c.toLowerCase() ? ' on' : '') + '" data-fc="' + c + '" style="background:' + c + '" title="' + c + '" aria-label="Text colour ' + c + '"></button>').join('')
-      + '<button class="fmc auto' + (!s.c ? ' on' : '') + '" data-fc="" title="Automatic (the layout\'s own colour)" aria-label="Automatic text colour">A</button>'
-      + '<label class="fmc pick" title="Any colour"><input type="color" data-fci="1" value="' + hex(cur) + '" aria-label="Pick any text colour"></label></div>'
-      + '<div class="rr fmrow"><span class="fmcur"><i style="background:' + esc(cur || '#1b2a47') + '"></i>Aa</span>'
+    const cur = s.c || (t ? getComputedStyle(t.querySelector('.ted') || t).color : '#1B2A47');
+    const pal = '<div class="fmsw">' + PALETTE.map(c => '<button class="fmc' + (s.c && s.c.toLowerCase() === c.toLowerCase() ? ' on' : '') + '" data-fc="' + c + '" style="background:' + c + '" title="' + c + '" aria-label="Text colour ' + c + '"></button>').join('')
+      + '<button class="fmc auto' + (!s.c ? ' on' : '') + '" data-fc="" title="Automatic (the layout\'s own colour)" aria-label="Automatic text colour">A</button>' + '<label class="fmc pick" title="Any colour"><input type="color" data-fci="1" value="' + hex(cur) + '" aria-label="Pick any text colour"></label></div>';
+    out += G(DD('tc', '<span class="fca" style="--c:' + esc(cur) + '">A</span>', 'Text colour', '<div class="fddh">Text colour</div>' + pal)
       + '<button class="rb" data-fmt="bold" title="Bold (Ctrl+B)"><b>B</b></button><button class="rb" data-fmt="italic" title="Italic (Ctrl+I)"><i>I</i></button><button class="rb" data-fmt="underline" title="Underline (Ctrl+U)"><u>U</u></button>'
-      + '<span class="cxfs"><button class="rb" data-fsstep="-1" title="Smaller">−</button><input class="rsel fs" type="number" min="6" max="300" step="1" data-rfs="1" value="' + curFontPx() + '" aria-label="Font size"><button class="rb" data-fsstep="1" title="Bigger">+</button></span></div>',
-      'Text colour' + (t && liveTextSel && liveTextSel() ? ' · selected words' : ' · whole item'));
+      + '<span class="cxfs"><button class="rb" data-fsstep="-1" title="Smaller">−</button><input class="rsel fs" type="number" min="6" max="300" step="1" data-rfs="1" value="' + curFontPx() + '" aria-label="Font size"><button class="rb" data-fsstep="1" title="Bigger">+</button></span>', 'Text');
   }
-  if (ex && (ex.kind === 'shape' || ex.kind === 'arrow')) out += '<div class="rg fmg fmsf">' + (ex.kind === 'arrow' ? arrowFmtHTML(ex) : shapeFmtHTML(ex)) + '</div>';
-  else if (ex && ex.kind !== 'image') out += G('<div class="fmsw">' + Object.keys(COL).map(c => '<button class="fmc' + (ex.color === c ? ' on' : '') + '" style="background:' + COL[c][0] + '" data-ed-col="' + c + '" title="' + c + '" aria-label="Colour ' + c + '"></button>').join('') + '</div>', ex.kind === 'icon' ? 'Colour' : 'Fill colour');
-  else if (!ex) out += G('<div class="fmsw">' + ['#FFFFFF','#F4F7F9','#E6F1F2','#FBF0DD','#FDECE8','#EDE7F6','#E9EEF3','#1B2A47','#2A6F75','#985807','#B3361C','#5B4A9E'].map(c => '<button class="fmc" data-fl="' + c + '" style="background:' + c + '" title="' + c + '" aria-label="Fill ' + c + '"></button>').join('') + '<button class="fmc none" data-fl="transparent" title="No fill" aria-label="No fill"></button></div>', 'Box fill');
-  if (ex && ['card','shape','arrow','callout','diagram'].includes(ex.kind)) out += G('<div class="fmsty">' + styPopHTML(ex) + '</div>', ex.kind === 'arrow' ? 'Arrow style' : ex.kind === 'diagram' ? 'Diagram' : ex.kind === 'card' ? 'Card style' : ex.kind === 'callout' ? 'Callout' : 'Finish');
+  if (ex && ex.kind === 'arrow'){
+    const cur = ex.lc || (COL[ex.color] || COL.navy)[0], w = Number(ex.w) || 3, op = ex.op != null ? +ex.op : 100;
+    out += G(DD('lc', chip(cur, 'Colour'), 'Line colour', '<div class="fddh">Line colour</div>' + sw('lc', cur, 'Line')) + dash(ex.ld || (ex.style === 'dashed' ? 'dashed' : 'solid')) + '<button class="rb sfreset" data-sf="reset:1" title="Back to the arrow\'s own colour and style">Reset</button>', 'Line')
+      + G(rng('w', w, 12, 'px', 'Thickness', 'data-raw="1"') + rng('op', op, 100, '%', 'Opacity'), 'Size');
+  } else if (ex && ex.kind === 'shape'){
+    const L = shapeLook(ex);
+    out += G((L.open ? '' : DD('fc', chip(L.fc, 'Fill'), 'Fill colour and transparency', '<div class="fddh">Fill</div>' + sw('fc', L.fc, 'Fill') + rng('ft', +L.ft || 0, 100, '%', 'Transparency')))
+      + DD('lc', chip(L.lc, L.open ? 'Line' : 'Border'), (L.open ? 'Line' : 'Border') + ' colour', '<div class="fddh">' + (L.open ? 'Line' : 'Border') + '</div>' + sw('lc', L.lc, L.open ? 'Line' : 'Border')) + dash(L.ld)
+      + '<button class="rb sfreset" data-sf="reset:1" title="Back to the shape\'s style">Reset</button>', 'Shape')
+      + G(rng('lw', +L.lw || 0, 12, 'px', L.open ? 'Thickness' : 'Border') + rng('op', ex.op != null ? +ex.op : 100, 100, '%', 'Opacity') + (ex.shape === 'rounded' ? rng('rad', ex.rad ?? 26, 100, '%', 'Corners') : ''), 'Size');
+  } else if (ex && ex.kind !== 'image'){
+    const c0 = (COL[ex.color] || COL.navy)[0];
+    out += G(DD('col', chip(c0, ex.kind === 'icon' ? 'Colour' : 'Fill'), 'Colour', '<div class="fddh">Colour</div><div class="fmsw">' + Object.keys(COL).map(c => '<button class="fmc' + (ex.color === c ? ' on' : '') + '" style="background:' + COL[c][0] + '" data-ed-col="' + c + '" title="' + c + '" aria-label="Colour ' + c + '"></button>').join('') + '</div>'), 'Colour');
+  } else if (!ex){
+    out += G(DD('fl', chip(s.bg || '#FFFFFF', 'Fill'), 'Box fill', '<div class="fddh">Box fill</div><div class="fmsw">' + ['#FFFFFF','#F4F7F9','#E6F1F2','#FBF0DD','#FDECE8','#EDE7F6','#E9EEF3','#1B2A47','#2A6F75','#985807','#B3361C','#5B4A9E'].map(c => '<button class="fmc" data-fl="' + c + '" style="background:' + c + '" title="' + c + '" aria-label="Fill ' + c + '"></button>').join('') + '<button class="fmc none" data-fl="transparent" title="No fill" aria-label="No fill"></button></div>'), 'Box');
+  }
+  if (ex && ['card','shape','arrow','callout','diagram'].includes(ex.kind)){
+    const lab = ex.kind === 'arrow' ? 'Arrow' : ex.kind === 'diagram' ? 'Diagram' : ex.kind === 'card' ? 'Card' : ex.kind === 'callout' ? 'Callout' : 'Finish';
+    out += G(DD('sty', '<span>' + (ex.kind === 'diagram' ? 'Layout & boxes' : 'Style') + '</span>', lab + ' style', '<div class="fmsty">' + styPopHTML(ex) + '</div>'), lab);
+  }
   return out;
 }
 function ribbonMenus(b){
@@ -3377,6 +3407,7 @@ function edClick(e){
   if (d.edAct === 'addOpen'){ ED.addOpen = true; render(); fitFrames(); document.querySelector('.adddlg .lpt')?.focus(); return true; }
   if (d.edAct === 'addClose'){ ED.addOpen = false; render(); document.querySelector('.phadd, .addbtn')?.focus(); return true; }
   if (d.edAct === 'pickCue'){ ED.picking ? stopPick() : startPick(); return true; }
+  if (d.fdd){ ED.fdd = ED.fdd === d.fdd ? null : d.fdd; $('edTools').innerHTML = toolsHTML(curB()); return true; }
   if (d.dgop){ dgOp(d.dgop); return true; }
   if (d.cxm){ ED.cxm = ED.cxm === d.cxm ? null : d.cxm; placeCtx(); return true; }
   if (d.fsstep){ const inp = el.parentElement.querySelector('[data-rfs]'); const v = Math.max(6, Math.min(300, (Math.round(+inp.value) || curFontPx() || 16) + (+d.fsstep))); inp.value = v; inp.dispatchEvent(new Event('change', { bubbles:true })); return true; }
