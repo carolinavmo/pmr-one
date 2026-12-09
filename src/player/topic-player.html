@@ -176,7 +176,8 @@ body[data-edtheme="clinic"] .edx .rail button.on,body[data-edtheme="lilac"] .edx
 .edx .ta,.edx .alt,.edx select,.edx .opt select{background:var(--kin);color:var(--kh);border:1px solid var(--kb);border-radius:6px}
 .edx .pt summary{color:var(--kt)}
 .edx .cuebar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;position:relative}.edx .cuebar>.btn-p{min-height:30px;padding:0 12px}
-.edx .cuemiss{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11.5px;color:var(--kd);flex:1;min-width:0}.edx .cuemiss .chipbtn{min-height:24px;padding:0 8px;font-size:11.5px}
+.edx .cuemiss{flex:none}.edx .cuemiss>summary{list-style:none;display:flex;align-items:center;gap:4px;height:28px;padding:0 8px;border-radius:14px;cursor:pointer;color:#FF8A80;font:600 12px Roboto,sans-serif;border:1px solid rgba(224,69,58,.45);background:rgba(224,69,58,.12)}.edx .cuemiss>summary::-webkit-details-marker{display:none}.edx .cuemiss>summary:hover,.edx .cuemiss[open]>summary{background:rgba(224,69,58,.22)}
+.edx .cuemiss .misspop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:21;display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:8px;background:var(--k1);border:1px solid var(--kr);box-shadow:0 10px 24px rgba(0,0,0,.3)}.edx .cuemiss .missh{flex-basis:100%;font-size:11.5px;color:var(--kd)}.edx .cuemiss .chipbtn{min-height:26px;padding:0 9px;font-size:11.5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .edx .cuehelp{margin-left:auto}.edx .cuehelp>summary{list-style:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--kr);display:grid;place-items:center;font:600 12px Roboto,sans-serif;color:var(--kd);cursor:pointer}.edx .cuehelp>summary::-webkit-details-marker{display:none}
 .edx .cuehelp[open]>summary{background:var(--ka);color:var(--kat);border-color:var(--ka)}.edx .cuehelp .howto{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;box-shadow:0 10px 24px rgba(0,0,0,.25)}
 .edx .pt summary{min-height:28px;font-size:12px}.edx .pt .ta{min-height:56px}
@@ -315,6 +316,7 @@ body.edmode .wrap{max-width:none!important;padding:0}.wrap.full{max-width:1640px
 .edx .eslide [data-item]:hover:not(.edsel),.edx .eslide .xe:hover:not(.edsel){outline:calc(1.5px*var(--inv,1)) solid color-mix(in srgb,var(--ka) 75%,transparent);outline-offset:calc(2px*var(--inv,1))}
 .edx .eslide svg.xa:has(.hit:hover) .ln,.edx .eslide svg.xa:has(.hit:hover) .fb{filter:drop-shadow(0 0 calc(3px*var(--inv,1)) color-mix(in srgb,var(--ka) 80%,transparent))}
 .edx .eslide .marq{position:fixed;z-index:60;border:1px solid var(--ka);background:color-mix(in srgb,var(--ka) 12%,transparent);pointer-events:none;border-radius:2px}.edx .eslide .mhint{outline:calc(1.5px*var(--inv,1)) dashed var(--ka)!important;outline-offset:calc(2px*var(--inv,1))}.edx .eslide .msel{cursor:default}
+.edx .eslide svg.xa.msel .ln,.edx .eslide svg.xa.mhint,.edx .eslide svg.xa .ln.mhint{filter:drop-shadow(0 0 calc(2px*var(--inv,1)) var(--ka)) drop-shadow(0 0 calc(2px*var(--inv,1)) var(--ka))}
 .gframe{position:absolute;pointer-events:none;border:calc(1.5px*var(--inv,1)) dashed var(--ka,#2D6FDB);border-radius:4px;z-index:6}
 .sctx button kbd{margin-left:auto;padding-left:18px;font:400 11px Roboto,sans-serif;opacity:.6;background:none;border:0}.sctx button{display:flex;align-items:center}
 body.edmoving,body.edmoving *{cursor:move!important}
@@ -419,6 +421,15 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .dg-alertbar .dal{background:#fff;border:1px solid #E3E8EE;box-shadow:0 .25em .8em rgba(15,30,50,.06);align-items:flex-start;padding:.8em 1em .8em 1.3em;position:relative}.dg-alertbar .dal::before{content:"";position:absolute;left:.7em;top:.8em;bottom:.8em;width:.28em;border-radius:2px;background:var(--dc)}
 .dg-alertbar .dai{flex:none;width:1.7em;height:1.7em;color:var(--dc);margin-left:.4em;display:flex}.dg-alertbar .dai svg{width:100%;height:100%}.dg-alertbar .dat b{font-size:1.15em}.dg-alertbar .dat > span{color:#5F6E84;margin-top:.35em}
 .edx .xdg .dgn,.edx .xdg .dal{cursor:default}.edx .eslide .edsel .xdg .dgn.on .ted{cursor:text}.edx .xdg .dgn.on,.edx .xdg .dal.on{outline:2px solid #3CC8DC;outline-offset:3px;box-shadow:0 0 0 6px rgba(60,200,220,.18)}
+.rtabs .rt.ctx{color:var(--ka);font-weight:600}.rtabs .rt.ctx.on{box-shadow:inset 0 -2px 0 var(--ka)}
+.fmsw{display:flex;flex-wrap:wrap;gap:6px}.fmc{width:24px;height:24px;border-radius:6px;border:1px solid rgba(127,140,160,.45);cursor:pointer;padding:0;position:relative;box-sizing:border-box}
+.fmc:hover{transform:scale(1.08)}.fmc.on{outline:2px solid var(--ka);outline-offset:2px}.fmc.auto{background:#fff;color:#526276;font:700 11px Roboto,sans-serif}
+.fmc.none{background:repeating-linear-gradient(45deg,#fff 0 4px,#ddd 4px 8px)}.fmc.pick{background:conic-gradient(#e0453a,#f0a83c,#3daa77,#2d6fdb,#5b4a9e,#e0453a);overflow:hidden;display:inline-block}
+.fmc.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.fmrow{gap:4px;align-items:center;margin-top:8px}.fmcur{display:inline-flex;align-items:center;gap:5px;font:600 13px Roboto,sans-serif;margin-right:4px}.fmcur i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(127,140,160,.5)}
+.fmrow .cxfs{display:inline-flex;align-items:center;gap:2px;margin-left:auto}.fmrow .fs{width:52px}
+.fmsty{display:flex;flex-direction:column;gap:6px;min-width:0}.fmsty .cxh{font-size:11.5px;opacity:.8}.fmsty select,.fmsty textarea,.fmsty input[type=text]{width:100%;box-sizing:border-box}.fmsty .cxhint{font-size:11px;opacity:.7;margin:0;white-space:normal}
+.fmsf .sfm{border:0;padding:0;margin:0}
 .ctxbar .cxdg{display:inline-flex;gap:1px;padding:0 2px}.ctxbar .cxb[disabled]{opacity:.32;pointer-events:none}
 .cxpop .sfm{border:0;padding:0;margin:0;min-width:260px}.edx .cxpop .sfg>b,.edx .cxpop .sfh{color:#1B2A47}.edx .cxpop .sfr span,.edx .cxpop .sfr output{color:#5F6E84}.edx .cxpop .rsel{background:#fff;color:#1B2A47;border:1px solid #DCE3EA}.cxpop .sfrow{flex-wrap:wrap;max-width:280px}
 .cxout{width:100%;box-sizing:border-box;border:1px solid #DCE3EA;border-radius:6px;padding:6px 8px;font:12.5px/1.45 ui-monospace,Consolas,monospace;color:#1B2A47;resize:vertical;min-width:300px}.cxhint{margin:2px 0 0;font-size:11px;color:#6B7789;line-height:1.35;max-width:320px}
@@ -1511,11 +1522,13 @@ function openSctx(j, x, y, from){
     else if (a === 'up' || a === 'down'){ const n = j + (a === 'up' ? -1 : 1); if (n < 0 || n >= B.length) return; pushHist(); [B[j], B[n]] = [B[n], B[j]]; S.i = n; save(); render(); }
     else if (a === 'del'){ pushHist(); B.splice(j, 1); S.i = Math.max(0, Math.min(S.i > j ? S.i - 1 : S.i, B.length - 1)); ED.sel = null; save(); render(); } });
 }
+document.addEventListener('change', (e) => { const el = e.target; if (!el.dataset || !el.dataset.fci || S.mode !== 'edit') return; const c = el.value; if (!richCmd('foreColor', c)) boxStyle(s => { s.c = c; }); else edRefreshSlide(); });
+document.addEventListener('toggle', (e) => { if (e.target.classList?.contains('cuemiss')) ED.missOpen = e.target.open; }, true);
 document.addEventListener('contextmenu', (e) => {
   if (!document.body.classList.contains('edmode')) return;
   const sl = e.target.closest && e.target.closest('#edSlide');
   if (sl && !ED.advanced){ const ce = e.target.closest('[contenteditable="true"]'); if (ce && ce.contains(document.activeElement) && !getSelection().isCollapsed) return; // keep the browser menu for copy / spelling while typing
-    e.preventDefault(); const id = topId(e.target.closest('.xe[data-x], .fitc [data-item]'));
+    e.preventDefault(); const id = topId(e.target.closest('.xe[data-x], .fitc [data-item], svg.xa[data-x]'));
     if (id && !(mselOn() && ED.msel.includes(id)) && ED.sel !== id){ document.activeElement?.blur?.(); const g = grpOf(id); mselSet(g || [id]); }
     openOctx(e.clientX, e.clientY); return; }
   const row = e.target.closest && e.target.closest('#edPanel [data-ed-slide], #edStrip [data-ed-slide], #edCol [data-ed-slide]'); if (!row) return;
@@ -2634,7 +2647,7 @@ function panelScript(b){
   <div id="edScript" class="script" style="height:${ED.scriptH || 300}px" contenteditable="true" spellcheck="true" aria-label="Voice-over script. Type @ to add a cue.">${scriptHTMLFromVoice(b)}</div>
   <div class="cuemenu" id="cueMenu" hidden></div>
   ${long ? `<div class="tip amber">${long} sentence${long > 1 ? 's are' : ' is'} over 24 words. Shorter sentences are easier to follow and make better subtitles.</div>` : ''}
-  <div class="cuebar"><button class="btn-p sm2${ED.picking ? ' on' : ''}" data-ed-act="pickCue" title="Place the cursor in the text, press Add cue, then click the item on the slide">${ED.picking && ED.picking !== 'out' ? 'Cancel' : '⊕ Add cue'}</button><button class="sm sm2x${ED.picking === 'out' ? ' on' : ''}" data-ed-act="pickExit" title="Place the cursor in the text, press Add exit cue, then click the item that should leave there">${ED.picking === 'out' ? 'Cancel' : '⊖ Add exit cue'}</button>${missing.length ? `<span class="cuemiss" title="Not in the script yet, so they show from the start"><span>Not cued:</span>${missing.map(x => `<button class="chipbtn" data-ed-addcue="${esc(x.id)}">+ ${esc(x.label)}</button>`).join('')}</span>` : ''}<details class="cuehelp"><summary aria-label="How cues work" title="How cues work">?</summary><div class="howto"><b>Add</b> place the cursor in the text, press <b>Add cue</b>, then click the item on the slide. <b>Move</b> drag a cue chip in the text, or reorder layers in the timeline. <b>Remove</b> the × on a chip, or Backspace next to it.</div></details></div>`;
+  <div class="cuebar"><button class="btn-p sm2${ED.picking ? ' on' : ''}" data-ed-act="pickCue" title="Place the cursor in the text, press Add cue, then click the item on the slide">${ED.picking && ED.picking !== 'out' ? 'Cancel' : '⊕ Add cue'}</button><button class="sm sm2x${ED.picking === 'out' ? ' on' : ''}" data-ed-act="pickExit" title="Place the cursor in the text, press Add exit cue, then click the item that should leave there">${ED.picking === 'out' ? 'Cancel' : '⊖ Add exit cue'}</button>${missing.length ? `<details class="cuemiss"${ED.missOpen ? ' open' : ''}><summary title="${missing.length} item${missing.length > 1 ? 's' : ''} not cued yet: click to see which" aria-label="${missing.length} items not cued yet"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3 22 20H2Z" fill="#E0453A" stroke="#E0453A" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.25" fill="#fff"/></svg><b>${missing.length}</b></summary><div class="misspop"><div class="missh">Not cued yet · they show from the start. Click one to cue it at the cursor.</div>${missing.map(x => `<button class="chipbtn" data-ed-addcue="${esc(x.id)}">+ ${esc(x.label)}</button>`).join('')}</div></details>` : ''}<details class="cuehelp"><summary aria-label="How cues work" title="How cues work">?</summary><div class="howto"><b>Add</b> place the cursor in the text, press <b>Add cue</b>, then click the item on the slide. <b>Move</b> drag a cue chip in the text, or reorder layers in the timeline. <b>Remove</b> the × on a chip, or Backspace next to it.</div></details></div>`;
 }
 /* ElevenLabs voice generation (admin lecture editor). One generation per press: the MP3 is saved on
    the server like an uploaded recording, and every cue is timed from ElevenLabs' character
@@ -2929,6 +2942,14 @@ const CXI = {
   del:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></svg>',
 };
 const TXTCOLS = ['#1B2A47','#2A6F75','#985807','#B3361C','#5B4A9E','#FFFFFF'];
+function styPopHTML(x){
+  return x.kind === 'diagram' ? `<label class="cxh">Layout</label><select class="cxsel" data-rdt="1">${DIAGRAMS.map(([v, n]) => `<option value="${v}"${x.dtype === v ? ' selected' : ''}>${n}</option>`).join('')}</select><label class="cxh">Boxes: one per line, indent 2 spaces for the level below</label><textarea class="cxout" data-rdout="1" rows="9" spellcheck="false" aria-label="Diagram boxes as an outline">${esc(outlineOf(x.nodes))}</textarea><p class="cxhint">Or click a box on the slide to add, delete, move or re-level it. Title | second line · add #red #green #amber #teal #navy #grey to colour a box · * marks a key box · @icon picks an icon</p>`
+      : x.kind === 'arrow' ? `<label class="cxh">Style</label><select class="cxsel" data-rast="1">${ARROWS.map(([v, n]) => `<option value="${v}"${(x.style || 'straight') === v ? ' selected' : ''}>${n}</option>`).join('')}</select>${ALABEL[x.style] ? `<label class="cxh">${x.style === 'timeline' ? 'Points (separate with |)' : 'Text'}</label><input class="cxtxt" type="text" data-ralab="1" value="${esc(x.label ?? ALABEL[x.style])}" aria-label="Arrow text">` : ''}`
+      : x.kind === 'callout' ? `<label class="cxh">Callout</label><select class="cxsel" data-rcot="1">${CALLOUTS.map(([v, n]) => `<option value="${v}"${x.ctype === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`
+      : x.kind === 'card'
+      ? `<label class="cxh">Style</label><select class="cxsel" data-rsty="1">${CSTYLES.map(([v, n]) => `<option value="${v}"${x.style === v ? ' selected' : ''}>${n}</option>`).join('')}${['soft','outline','solid','minimal'].includes(x.style) ? `<option value="${x.style}" selected>Classic</option>` : ''}</select><label class="cxh">Type</label><select class="cxsel" data-rctype="1">${CARD_TYPES.map(([v, n]) => `<option value="${v}"${x.ctype === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`
+      : `<label class="cxh">Finish</label><select class="cxsel" data-rfin="1">${FINISHES.map(([v, n]) => `<option value="${v}"${(x.finish || '') === v ? ' selected' : ''}>${n}</option>`).join('')}${!x.finish ? '<option selected value="">Classic</option>' : ''}</select>`;
+}
 function ctxBarHTML(b){
   const id = ED.sel; if (!id) return ''; const x = (b.extras || []).find(z => z.id === id); const s = (b.st || {})[id] || {};
   const btn = (attr, lab, title, on, cls) => `<button class="cxb${cls ? ' ' + cls : ''}${on ? ' on' : ''}" ${attr} title="${title}" aria-label="${title}">${lab}</button>`;
@@ -2956,12 +2977,7 @@ function ctxBarHTML(b){
   parts.push(tail);
   let pop = '';
   if (ED.cxm === 'sty' && hasSty){
-    pop = x.kind === 'diagram' ? `<label class="cxh">Layout</label><select class="cxsel" data-rdt="1">${DIAGRAMS.map(([v, n]) => `<option value="${v}"${x.dtype === v ? ' selected' : ''}>${n}</option>`).join('')}</select><label class="cxh">Boxes: one per line, indent 2 spaces for the level below</label><textarea class="cxout" data-rdout="1" rows="9" spellcheck="false" aria-label="Diagram boxes as an outline">${esc(outlineOf(x.nodes))}</textarea><p class="cxhint">Or click a box on the slide to add, delete, move or re-level it. Title | second line · add #red #green #amber #teal #navy #grey to colour a box · * marks a key box · @icon picks an icon</p>`
-      : x.kind === 'arrow' ? `<label class="cxh">Style</label><select class="cxsel" data-rast="1">${ARROWS.map(([v, n]) => `<option value="${v}"${(x.style || 'straight') === v ? ' selected' : ''}>${n}</option>`).join('')}</select>${ALABEL[x.style] ? `<label class="cxh">${x.style === 'timeline' ? 'Points (separate with |)' : 'Text'}</label><input class="cxtxt" type="text" data-ralab="1" value="${esc(x.label ?? ALABEL[x.style])}" aria-label="Arrow text">` : ''}`
-      : x.kind === 'callout' ? `<label class="cxh">Callout</label><select class="cxsel" data-rcot="1">${CALLOUTS.map(([v, n]) => `<option value="${v}"${x.ctype === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`
-      : x.kind === 'card'
-      ? `<label class="cxh">Style</label><select class="cxsel" data-rsty="1">${CSTYLES.map(([v, n]) => `<option value="${v}"${x.style === v ? ' selected' : ''}>${n}</option>`).join('')}${['soft','outline','solid','minimal'].includes(x.style) ? `<option value="${x.style}" selected>Classic</option>` : ''}</select><label class="cxh">Type</label><select class="cxsel" data-rctype="1">${CARD_TYPES.map(([v, n]) => `<option value="${v}"${x.ctype === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`
-      : `<label class="cxh">Finish</label><select class="cxsel" data-rfin="1">${FINISHES.map(([v, n]) => `<option value="${v}"${(x.finish || '') === v ? ' selected' : ''}>${n}</option>`).join('')}${!x.finish ? '<option selected value="">Classic</option>' : ''}</select>`;
+    pop = styPopHTML(x);
   }
   if (ED.cxm === 'fmt' && x && (x.kind === 'shape' || x.kind === 'arrow')) pop = x.kind === 'arrow' ? arrowFmtHTML(x) : shapeFmtHTML(x);
   if (ED.cxm === 'col'){
@@ -3048,6 +3064,8 @@ function shapeFmtHTML(x){
 }
 function ribbonHTML(b){
   const multi = mselOn(); const x = multi ? (b.extras || []).find(z => ED.msel.includes(z.id) && z.kind === 'shape') : selExtra(); const selId = ED.sel || (multi ? ED.msel[0] : null); const s = (b.st || {})[selId] || {}; const has = !!selId; const dis = has ? '' : 'disabled';
+  if (selId !== ED.ribSeen){ ED.ribSeen = selId; if (selId && ED.rib !== 'animate') ED.rib = 'fmt'; }
+  if (ED.rib === 'fmt' && !has) ED.rib = 'home';
   const tab = ED.rib || 'home'; const free = !!(b.pos && Object.keys(b.pos).length); const hidden = Object.values(b.hide || {}).some(Boolean);
   const T2 = (id, n) => `<button class="rt${tab === id ? ' on' : ''}" data-rib="${id}">${n}</button>`;
   const Bt = (attr, lab, title, on) => `<button class="rb${on ? ' on' : ''}" ${attr} title="${title}" aria-label="${title}" ${dis}>${lab}</button>`;
@@ -3060,6 +3078,7 @@ function ribbonHTML(b){
     <div class="rg"><div class="rr">${['left','center','right','justify'].map(a => Bt(`data-al="${a}"`, `<svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="${a === 'left' ? 'M1 2h14M1 6h9M1 10h14M1 14h9' : a === 'center' ? 'M1 2h14M4 6h8M1 10h14M4 14h8' : a === 'right' ? 'M1 2h14M6 6h9M1 10h14M6 14h9' : 'M1 2h14M1 6h14M1 10h14M1 14h14'}" stroke="currentColor" stroke-width="1.6"/></svg>`, 'Align ' + a, s.al === a)).join('')}${Bt('data-ed-list="ul"','<svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><circle cx="2" cy="3" r="1.4" fill="currentColor"/><circle cx="2" cy="11" r="1.4" fill="currentColor"/><path d="M6 3h9M6 11h9" stroke="currentColor" stroke-width="1.6"/></svg>','Bulleted list', s.list === 'ul')}${Bt('data-ed-list="ol"','<svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><text x="0" y="5.5" font-size="5.5" font-weight="700" fill="currentColor">1</text><text x="0" y="13" font-size="5.5" font-weight="700" fill="currentColor">2</text><path d="M6 3h9M6 11h9" stroke="currentColor" stroke-width="1.6"/></svg>','Numbered list', s.list === 'ol')}</div><div class="rr">${M('fill','<span class="fillA" style="background:'+(s.bg || (x && x.kind !== 'arrow' ? (COL[x.color]||COL.teal)[1] : '#fff'))+'"></span>Fill','Shape fill')}${x && x.kind === 'card' ? `<select class="rsel" data-rsty="1" title="Card style">${CSTYLES.map(([t, n]) => `<option value="${t}"${x.style === t ? ' selected' : ''}>${n}</option>`).join('')}${['soft','outline','solid','minimal'].includes(x.style) ? `<option value="${x.style}" selected>${x.style} (old)</option>` : ''}</select>` : ''}${x && x.kind === 'shape' ? `<select class="rsel" data-rfin="1" title="Shape finish">${FINISHES.map(([t, n]) => `<option value="${t}"${(x.finish || '') === t ? ' selected' : ''}>${n}</option>`).join('')}${!x.finish ? '<option selected value="">Classic</option>' : ''}</select>` : ''}${x && x.items ? `<button class="rb" data-ed-act="itemAdd" title="Add a line">＋ Line</button><button class="rb" data-ed-act="itemDel" title="Remove the last line" ${x.items.length > 1 ? '' : 'disabled'}>− Line</button>` : ''}${x && x.btype === 'grade' ? `<select class="rsel" data-rgrade="1" title="Highlighted grade">${GRADES.map(([g], i) => `<option value="${i}"${+(x.active ?? 2) === i ? ' selected' : ''}>Grade ${g}</option>`).join('')}</select>` : ''}${x && x.btype === 'progress' ? `<select class="rsel" data-rpct="1" title="Progress">${[0,10,20,30,40,50,60,70,80,90,100].map(p => `<option value="${p}"${+x.pct === p ? ' selected' : ''}>${p}%</option>`).join('')}</select>` : ''}${x && x.btype === 'icon' ? `<select class="rsel" data-ricon="1" title="Icon">${Object.entries(ICONS).map(([k2, [n]]) => `<option value="${k2}"${x.icon === k2 ? ' selected' : ''}>${n}</option>`).join('')}</select>` : ''}</div><span class="rl">Paragraph</span></div>
     <div class="rg"><div class="rr">${Bt('data-ed-act="front"','⬒ Front','Bring to front')}${Bt('data-ed-act="back"','⬓ Back','Send to back')}${M('align','⫶ Align','Align on slide')}${(b.extras || []).some(z => z.id === selId && z.kind !== 'arrow') || (multi && ED.msel.some(id => (b.extras || []).some(z => z.id === id && z.kind !== 'arrow'))) ? Bt('data-ed-act="rotL"','⟲','Rotate left 15°') + Bt('data-ed-act="rotR"','⟳','Rotate right 15°') + Bt('data-ed-act="rot0"','⦵','Straighten (no rotation)') : ''}</div><div class="rr">${Bt('data-ed-act="copy"','⎘ Copy','Copy (Ctrl+C)')}<button class="rb" data-ed-act="paste" title="Paste (Ctrl+V)"${ED.clip ? '' : ' disabled'}>📋 Paste</button>${Bt('data-ed-act="dup"','⧉ Duplicate','Duplicate')}${Bt('data-ed-act="del"','✕ Delete','Delete (Del)')}${free ? `<button class="rb" data-ed-act="resetLayout" title="Put the slide parts back in their original layout">↺ Reset layout</button>` : ''}${hidden ? `<button class="rb" data-ed-act="unhide" title="Show deleted slide parts again">Show hidden</button>` : ''}</div><span class="rl">Arrange</span></div>
     ${multi ? `<div class="rg"><div class="rr"><span class="rhint"><b>${ED.msel.length} items selected</b></span></div><div class="rr"><span class="rhint">Formatting applies to all · Esc to clear</span></div><span class="rl">Selection</span></div>` : ''}<div class="rg"${multi ? ' hidden' : ''}><div class="rr">${has && b.voice != null ? (cued ? `<button class="rb" data-cuex="${esc(selId)}">Remove cue ${pinNo(b, selId)}</button>` : `<button class="rb" data-ed-cuehere="${esc(selId)}">+ Cue at cursor</button>`) : `<span class="rhint">${has ? 'Start a script to add cues' : 'Click anything on the slide to select it'}</span>`}</div><div class="rr">${has ? `<span class="rhint">${esc(itemLabel(b, selId))}${free ? ' · free layout' : ''}</span>` : `<span class="rhint">Drag to move · handles to resize · click text to type</span>`}</div><span class="rl">Selection</span></div>`;
+  else if (tab === 'fmt') row = fmtTabHTML(b, selId, multi);
   else if (tab === 'insert') row = insertRowHTML();
   else if (tab === 'animate') row = has ? startGroupHTML(b, selId) + `
     <div class="rg grow"><div class="rr gal">${FX.map(([k, n]) => k === '#' ? `<span class="galh">${n}</span>` : `<button class="gal1${fxOf(b, selId) === k ? ' on' : ''}" data-ed-fx="${k}" title="${n}"><i class="fxi fxi-${k}" aria-hidden="true"></i><span>${n.replace(/ \(.*\)/,'')}</span></button>`).join('')}</div><span class="rl">Entrance effect · ${multi ? ED.msel.length + ' items' : esc(itemLabel(b, selId))}</span></div>${multi ? '' : exitGroupHTML(b, selId)}
@@ -3076,7 +3095,30 @@ function ribbonHTML(b){
     <div class="rg grow"><div class="rr gal">${TRANS.map(([k, n]) => k === '#' ? `<span class="galh">${n}</span>` : `<button class="gal1${(b.trans || '') === k ? ' on' : ''}" data-ed-tr="${k}" title="${n}"><i class="tri tri-${k || 'rise'}" aria-hidden="true"></i><span>${n}</span></button>`).join('')}</div><span class="rl">Transition into this slide</span></div>
     <div class="rg"><div class="rr"><button class="rb" data-ed-act="transAll">Apply to all slides</button></div><div class="rr"><button class="rb" data-ed-act="preview">▶ Preview</button></div><span class="rl">Timing</span></div>`;
   if (tab === 'home' && x && x.kind === 'shape') row = shapeFmtHTML(x) + row;
-  return `<div class="rib" role="toolbar" aria-label="Slide editing ribbon"><div class="rtabs">${T2('home','Home')}${T2('insert','Insert')}${T2('animate','Animations')}${T2('trans','Transitions')}${T2('design','Design')}<span class="sp"></span><button class="rt" data-ed-act="undo" title="Undo (Ctrl+Z)" ${ED.hist.length ? '' : 'disabled'}>↶</button><button class="rt" data-ed-act="redo" title="Redo" ${ED.redo.length ? '' : 'disabled'}>↷</button></div><div class="rrow">${row}</div>${drawerHTML()}</div>`;
+  return `<div class="rib" role="toolbar" aria-label="Slide editing ribbon"><div class="rtabs">${has ? `<button class="rt ctx${tab === 'fmt' ? ' on' : ''}" data-rib="fmt" title="Colours and style of the selected item">Format</button>` : ''}${T2('home','Home')}${T2('insert','Insert')}${T2('animate','Animations')}${T2('trans','Transitions')}${T2('design','Design')}<span class="sp"></span><button class="rt" data-ed-act="undo" title="Undo (Ctrl+Z)" ${ED.hist.length ? '' : 'disabled'}>↶</button><button class="rt" data-ed-act="redo" title="Redo" ${ED.redo.length ? '' : 'disabled'}>↷</button></div><div class="rrow">${row}</div>${drawerHTML()}</div>`;
+}
+function fmtTabHTML(b, selId, multi){
+  const ex = (b.extras || []).find(z => z.id === selId); const s = (b.st || {})[selId] || {}; const t = selTarget();
+  const hasText = !ex || !['image','arrow','icon'].includes(ex.kind);
+  const G = (body, label) => '<div class="rg fmg">' + body + '<span class="rl">' + label + '</span></div>';
+  const cur = (s.c || (t ? getComputedStyle(t.querySelector('.ted') || t).color : '')).toLowerCase();
+  const hex = (c) => { const m = String(c).match(/\d+/g); return m && m.length >= 3 ? '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('') : (String(c).startsWith('#') ? c : '#1b2a47'); };
+  let out = '';
+  if (multi) out += G('<span class="rhint"><b>' + ED.msel.length + ' items selected</b> · changes apply to all of them</span>', 'Selection');
+  if (hasText){
+    out += G('<div class="fmsw">' + PALETTE.map(c => '<button class="fmc' + (s.c && s.c.toLowerCase() === c.toLowerCase() ? ' on' : '') + '" data-fc="' + c + '" style="background:' + c + '" title="' + c + '" aria-label="Text colour ' + c + '"></button>').join('')
+      + '<button class="fmc auto' + (!s.c ? ' on' : '') + '" data-fc="" title="Automatic (the layout\'s own colour)" aria-label="Automatic text colour">A</button>'
+      + '<label class="fmc pick" title="Any colour"><input type="color" data-fci="1" value="' + hex(cur) + '" aria-label="Pick any text colour"></label></div>'
+      + '<div class="rr fmrow"><span class="fmcur"><i style="background:' + esc(cur || '#1b2a47') + '"></i>Aa</span>'
+      + '<button class="rb" data-fmt="bold" title="Bold (Ctrl+B)"><b>B</b></button><button class="rb" data-fmt="italic" title="Italic (Ctrl+I)"><i>I</i></button><button class="rb" data-fmt="underline" title="Underline (Ctrl+U)"><u>U</u></button>'
+      + '<span class="cxfs"><button class="rb" data-fsstep="-1" title="Smaller">−</button><input class="rsel fs" type="number" min="6" max="300" step="1" data-rfs="1" value="' + curFontPx() + '" aria-label="Font size"><button class="rb" data-fsstep="1" title="Bigger">+</button></span></div>',
+      'Text colour' + (t && liveTextSel && liveTextSel() ? ' · selected words' : ' · whole item'));
+  }
+  if (ex && (ex.kind === 'shape' || ex.kind === 'arrow')) out += '<div class="rg fmg fmsf">' + (ex.kind === 'arrow' ? arrowFmtHTML(ex) : shapeFmtHTML(ex)) + '</div>';
+  else if (ex && ex.kind !== 'image') out += G('<div class="fmsw">' + Object.keys(COL).map(c => '<button class="fmc' + (ex.color === c ? ' on' : '') + '" style="background:' + COL[c][0] + '" data-ed-col="' + c + '" title="' + c + '" aria-label="Colour ' + c + '"></button>').join('') + '</div>', ex.kind === 'icon' ? 'Colour' : 'Fill colour');
+  else if (!ex) out += G('<div class="fmsw">' + ['#FFFFFF','#F4F7F9','#E6F1F2','#FBF0DD','#FDECE8','#EDE7F6','#E9EEF3','#1B2A47','#2A6F75','#985807','#B3361C','#5B4A9E'].map(c => '<button class="fmc" data-fl="' + c + '" style="background:' + c + '" title="' + c + '" aria-label="Fill ' + c + '"></button>').join('') + '<button class="fmc none" data-fl="transparent" title="No fill" aria-label="No fill"></button></div>', 'Box fill');
+  if (ex && ['card','shape','arrow','callout','diagram'].includes(ex.kind)) out += G('<div class="fmsty">' + styPopHTML(ex) + '</div>', ex.kind === 'arrow' ? 'Arrow style' : ex.kind === 'diagram' ? 'Diagram' : ex.kind === 'card' ? 'Card style' : ex.kind === 'callout' ? 'Callout' : 'Finish');
+  return out;
 }
 function ribbonMenus(b){
   const s = (b.st || {})[ED.sel] || {}; const selId = ED.sel;
@@ -3451,12 +3493,15 @@ function edClick(e){
 }
 /* multi-select: drag a box on an empty part of the slide, or Shift/Ctrl+click items */
 const mselOn = () => (ED.msel || []).length > 1 && ED.mkey === S.t + ':' + S.i; // only for the slide it was made on
-const selEl = (id) => document.querySelector(`#edSlide [data-item="${CSS.escape(id)}"], #edSlide .xe[data-x="${CSS.escape(id)}"]`);
+const selEl = (id) => document.querySelector(`#edSlide [data-item="${CSS.escape(id)}"], #edSlide .xe[data-x="${CSS.escape(id)}"], #edSlide svg.xa[data-x="${CSS.escape(id)}"]`);
+// The box an item really covers (an arrow's svg spans the whole slide, so use its drawn line).
+const selRect = (id) => { const el = selEl(id); if (!el) return null; return (el.matches('svg.xa') ? (el.querySelector('.ln') || el) : el).getBoundingClientRect(); };
 function mselMark(){ document.querySelectorAll('#edSlide .msel').forEach(x => x.classList.remove('msel', 'edsel')); $('edSlide')?.querySelector('.gframe')?.remove(); if (!mselOn()) return; setTimeout(grpFrame, 0); ED.msel.forEach(id => selEl(id)?.classList.add('msel', 'edsel')); }
 function mselSet(ids){ ids = [...new Set(ids)]; lastTextSel = null; if (ids.length > 1){ ED.msel = ids; ED.mkey = S.t + ':' + S.i; ED.sel = null; ED.menu = ''; edRefreshSlide(); flash(ids.length + ' items selected · drag to move them together, Delete removes them'); } else { ED.msel = []; ED.sel = ids[0] || null; ED.menu = ''; edRefreshSlide(); } if (ED.tab === 'script' || ED.tab === 'voice') edRefreshPanel(); }
 function selectable(slide){
   const out = [];
   slide.querySelectorAll('.xe[data-x]').forEach(el => out.push([el.dataset.x, el]));
+  slide.querySelectorAll('svg.xa[data-x]').forEach(el => { const ln = el.querySelector('.ln'); if (ln) out.push([el.dataset.x, ln]); });
   slide.querySelectorAll('.fitc [data-item]').forEach(el => { if (el.parentElement.closest('[data-item]') || el.offsetParent === null) return; out.push([el.dataset.item, el]); });
   return out;
 }
@@ -3472,7 +3517,7 @@ function grpUngroup(){ if (!grpTouched()) return; const b = curB(); const ids = 
   b.groups = b.groups.filter(g => !g.some(i => ids.includes(i))); if (!b.groups.length) delete b.groups; save(); edRefreshSlide(); flash('Ungrouped'); }
 function grpFrame(){ const sl = $('edSlide'); sl?.querySelector('.gframe')?.remove(); const g = grpSelected(); if (!sl || !g) return;
   const R = sl.getBoundingClientRect(), k = (R.width / sl.offsetWidth) || 1; let l = 1e9, t = 1e9, r = -1e9, bt = -1e9;
-  g.forEach(i => { const q = selEl(i)?.getBoundingClientRect(); if (!q) return; l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); bt = Math.max(bt, q.bottom); });
+  g.forEach(i => { const q = selRect(i); if (!q) return; l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); bt = Math.max(bt, q.bottom); });
   const d = document.createElement('div'); d.className = 'gframe'; Object.assign(d.style, { left: ((l - R.left) / k + sl.scrollLeft - 6) + 'px', top: ((t - R.top) / k + sl.scrollTop - 6) + 'px', width: ((r - l) / k + 12) + 'px', height: ((bt - t) / k + 12) + 'px' }); sl.appendChild(d); }
 function delAny(){ if (mselOn()) return mselDelete(); if (!ED.sel) return; if (ED.sel.startsWith('x')) return delSel(); const b = curB(); pushHist(); b.hide = b.hide || {}; b.hide[ED.sel] = true; ED.sel = null; save(); edRefreshSlide(); }
 function openOctx(x, y){
@@ -3493,7 +3538,7 @@ function openOctx(x, y){
     if (a === 'group') grpMake(); else if (a === 'ungroup') grpUngroup(); else if (a === 'del') delAny(); else if (a === 'all') mselSet(selectable($('edSlide')).map(([i]) => i)); });
 }
 function multiPointer(e, slide){
-  const item = e.target.closest('.xe[data-x], .fitc [data-item]'); const onHandle = e.target.closest('[data-xh],[data-rh]');
+  const item = e.target.closest('.xe[data-x], .fitc [data-item], svg.xa[data-x]'); const onHandle = e.target.closest('[data-xh],[data-rh]');
   let id = item ? (item.dataset.x || item.dataset.item) : null;
   if (item && !item.dataset.x){ let top = item; while (top.parentElement && top.parentElement.closest('.fitc [data-item]')) top = top.parentElement.closest('.fitc [data-item]'); id = top.dataset.item; }
   // Shift / Ctrl / Cmd + click adds or removes an item.
@@ -3519,6 +3564,13 @@ function multiPointer(e, slide){
   }
   return false;
 }
+function arrowSync(x){ const sv = document.querySelector('#edSlide svg.xa[data-x="' + CSS.escape(x.id) + '"]'); if (sv) sv.dataset.a = [x.x1, x.y1, x.x2, x.y2].join(',');
+  [[1, x.x1, x.y1], [2, x.x2, x.y2]].forEach(([n, l, t]) => { const hd = document.querySelector('#edSlide [data-xh="' + CSS.escape(x.id) + ':' + n + '"]'); if (hd){ hd.style.left = l + '%'; hd.style.top = t + '%'; } }); }
+// The floating toolbar and the group frame ride along with whatever is being dragged.
+let dragDeco = null;
+function decoFollow(dxPx, dyPx){ const sl = $('edSlide'); if (!sl) return; if (!dragDeco){ const k = (sl.getBoundingClientRect().width / sl.offsetWidth) || 1; dragDeco = { k, els: [...sl.querySelectorAll('#ctxBar, .gframe')] }; }
+  dragDeco.els.forEach(el => { el.style.translate = (dxPx / dragDeco.k) + 'px ' + (dyPx / dragDeco.k) + 'px'; }); }
+function decoReset(){ (dragDeco?.els || []).forEach(el => { el.style.translate = ''; }); dragDeco = null; }
 function groupDrag(e, slide, drill){
   let b = curB(); const ids = ED.msel.slice(); const parts = ids.filter(i => !(b.extras || []).some(x => x.id === i));
   const blkEl = slide.querySelector('.edblk'); const Lr = blkEl.getBoundingClientRect(); const sx = e.clientX, sy = e.clientY; let moved = false, k = 1, o = {};
@@ -3528,10 +3580,11 @@ function groupDrag(e, slide, drill){
       ids.forEach(i => { const x = (b.extras || []).find(z => z.id === i); o[i] = x ? { ...x } : (b.pos && b.pos[i] ? { ...b.pos[i] } : null); }); }
     const dxp = (ev.clientX - sx) / Lr.width * 100, dyp = (ev.clientY - sy) / Lr.height * 100, dx = (ev.clientX - sx) / k, dy = (ev.clientY - sy) / k;
     ids.forEach(i => { const q = o[i]; if (!q) return; const x = (b.extras || []).find(z => z.id === i); const el = selEl(i);
-      if (x){ if (x.kind === 'arrow'){ x.x1 = q.x1 + dxp; x.x2 = q.x2 + dxp; x.y1 = q.y1 + dyp; x.y2 = q.y2 + dyp; } else { x.x = Math.round((q.x + dxp) * 4) / 4; x.y = Math.round((q.y + dyp) * 4) / 4; if (el){ el.style.left = x.x + '%'; el.style.top = x.y + '%'; } } }
+      if (x){ if (x.kind === 'arrow'){ x.x1 = q.x1 + dxp; x.x2 = q.x2 + dxp; x.y1 = q.y1 + dyp; x.y2 = q.y2 + dyp; arrowSync(x); } else { x.x = Math.round((q.x + dxp) * 4) / 4; x.y = Math.round((q.y + dyp) * 4) / 4; if (el){ el.style.left = x.x + '%'; el.style.top = x.y + '%'; } } }
       else { const p = b.pos[i]; p.x = Math.round(q.x + dx); p.y = Math.round(q.y + dy); if (el){ el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; } } });
+    document.body.classList.add('edmoving'); decoFollow(ev.clientX - sx, ev.clientY - sy);
     if (ids.some(i => (b.extras || []).some(x => x.id === i && x.kind === 'arrow'))) drawArrows(); };
-  const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); if (moved){ save(); edRefreshSlide(); } else if (drill) mselSet([drill]); };
+  const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.body.classList.remove('edmoving'); decoReset(); if (moved){ save(); edRefreshSlide(); } else if (drill) mselSet([drill]); };
   document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up);
 }
 // Run a one-item action on every selected item as one undo step.
@@ -3543,7 +3596,7 @@ const isShape = (id, x) => x && x.kind === 'shape';
 function mselAlign(a){ let b = curB(); const ids = ED.msel.slice(); const parts = ids.filter(i => !(b.extras || []).some(x => x.id === i));
   pushHist(); if (parts.some(i => !b.pos || !b.pos[i])){ freeze(b); ED.batch = false; edRefreshSlide(); }
   const slide = $('edSlide'), blkEl = slide && slide.querySelector('.edblk'); if (!blkEl) return; const Lr = blkEl.getBoundingClientRect(); const fi = frameInfo(); const k = fi.sc * fi.z;
-  const R = ids.map(i => [i, selEl(i)?.getBoundingClientRect()]).filter(([, r]) => r);
+  const R = ids.map(i => [i, selRect(i)]).filter(([, r]) => r);
   const U = { l: Math.min(...R.map(([, r]) => r.left)), r: Math.max(...R.map(([, r]) => r.right)), t: Math.min(...R.map(([, r]) => r.top)), b: Math.max(...R.map(([, r]) => r.bottom)) };
   const shift = {}; const set = (i, dx, dy) => { shift[i] = [dx, dy]; };
   if (a === 'dh' || a === 'dv'){ const h = a === 'dh'; const S2 = R.slice().sort((p, q) => h ? p[1].left - q[1].left : p[1].top - q[1].top); if (S2.length < 3){ flash('Select at least 3 items to distribute them.'); return; }
@@ -3615,9 +3668,9 @@ function edPointerDown(e){
   if (hit){ const id = hit.dataset.x, was = ED.sel; ED.sel = id; ED.menu = ''; if (was !== id){ edRefreshSlide(); if (ED.tab === 'script' || ED.tab === 'voice') edRefreshPanel(); }
     // Press on the line and drag: the whole arrow moves (Shift keeps it level or upright).
     const x = (b.extras || []).find(z => z.id === id); if (!x || e.button) return; e.preventDefault(); const [sx, sy] = pct(e), o = { x1:x.x1, y1:x.y1, x2:x.x2, y2:x.y2 }; let moved = false; const r4 = (v) => Math.round(v * 4) / 4;
-    track((ev) => { const [px, py] = pct(ev); let dx = px - sx, dy = py - sy; if (!moved){ if (Math.hypot(dx, dy) < .5) return; moved = true; pushHist(); document.body.classList.add('edmoving'); slide.querySelectorAll('[data-xh]').forEach(q => q.style.display = 'none'); }
-      if (ev.shiftKey){ if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; } x.x1 = r4(o.x1 + dx); x.x2 = r4(o.x2 + dx); x.y1 = r4(o.y1 + dy); x.y2 = r4(o.y2 + dy); drawArrows(); },
-      () => { document.body.classList.remove('edmoving'); if (moved){ save(); edRefreshSlide(); } });
+    track((ev) => { const [px, py] = pct(ev); let dx = px - sx, dy = py - sy; if (!moved){ if (Math.hypot(dx, dy) < .5) return; moved = true; pushHist(); document.body.classList.add('edmoving'); }
+      if (ev.shiftKey){ if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; } x.x1 = r4(o.x1 + dx); x.x2 = r4(o.x2 + dx); x.y1 = r4(o.y1 + dy); x.y2 = r4(o.y2 + dy); arrowSync(x); drawArrows(); decoFollow(ev.clientX - e.clientX, ev.clientY - e.clientY); },
+      () => { document.body.classList.remove('edmoving'); decoReset(); if (moved){ save(); edRefreshSlide(); } });
     return; }
   const mvg = e.target.closest('[data-mvg]');
   if (xe && !mvg){ const x = b.extras.find(z => z.id === xe.dataset.x); const dn = x && x.kind === 'diagram' ? e.target.closest('.dgn,.dal') : null;
@@ -3637,8 +3690,8 @@ function edPointerDown(e){
   if (xe){ const id = xe.dataset.x; const x = b.extras.find(z => z.id === id); const ted = mvg ? null : e.target.closest('.ted');
     if (ED.sel === id && ted && document.activeElement === ted) return;
     const was = ED.sel; ED.sel = id; ED.menu = ''; if (was !== id) selectQuiet(id); const [sx, sy] = pct(e); const ox = x.x, oy = x.y; let moved = false; e.preventDefault();
-    track((ev) => { const [px, py] = pct(ev); if (!moved && Math.hypot(px - sx, py - sy) < 0.6) return; if (!moved){ pushHist(); moved = true; } document.body.classList.add('edmoving'); x.x = Math.max(0, Math.min(100 - x.w, Math.round((ox + px - sx)*4)/4)); x.y = Math.max(0, Math.min(100 - x.h, Math.round((oy + py - sy)*4)/4)); xe.style.left = x.x + '%'; xe.style.top = x.y + '%'; },
-      (ev) => { document.body.classList.remove('edmoving'); if (moved){ save(); edRefreshSlide(); if (ED.tab === 'script' || ED.tab === 'voice') edRefreshPanel(); } else if (ted && was === id) caretInto(ted, ev); });
+    track((ev) => { const [px, py] = pct(ev); if (!moved && Math.hypot(px - sx, py - sy) < 0.6) return; if (!moved){ pushHist(); moved = true; } document.body.classList.add('edmoving'); x.x = Math.max(0, Math.min(100 - x.w, Math.round((ox + px - sx)*4)/4)); x.y = Math.max(0, Math.min(100 - x.h, Math.round((oy + py - sy)*4)/4)); xe.style.left = x.x + '%'; xe.style.top = x.y + '%'; decoFollow(ev.clientX - e.clientX, ev.clientY - e.clientY); },
+      (ev) => { document.body.classList.remove('edmoving'); decoReset(); if (moved){ save(); edRefreshSlide(); if (ED.tab === 'script' || ED.tab === 'voice') edRefreshPanel(); } else if (ted && was === id) caretInto(ted, ev); });
     return; }
   if (item){ const id = item.dataset.item; const ted = mvg ? null : e.target.closest('.ted');
     if (ED.sel === id && ted && document.activeElement === ted) return;
@@ -3646,8 +3699,8 @@ function edPointerDown(e){
     const sx = e.clientX, sy = e.clientY; let moved = false, p = null, o = null, el = item, k = 1;
     track((ev) => { if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return;
       if (!moved){ moved = true; pushHist(); if (!b.pos || !b.pos[id]){ freeze(b); edRefreshSlide(); } p = b.pos && b.pos[id]; if (!p) return; o = { ...p }; const fi = frameInfo(); k = fi.sc * fi.z; el = slide.querySelector(`[data-item="${CSS.escape(id)}"]`); }
-      if (!p) return; document.body.classList.add('edmoving'); p.x = Math.round(o.x + (ev.clientX - sx) / k); p.y = Math.round(o.y + (ev.clientY - sy) / k); if (!ev.altKey) guidesFor(b, id, p); if (el){ el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; } },
-      (ev) => { document.body.classList.remove('edmoving'); document.querySelectorAll('#edSlide .guide').forEach(g => g.remove()); if (moved){ save(); edRefreshSlide(); } else if (ted && was === id) caretInto(ted, ev); });
+      if (!p) return; document.body.classList.add('edmoving'); p.x = Math.round(o.x + (ev.clientX - sx) / k); p.y = Math.round(o.y + (ev.clientY - sy) / k); if (!ev.altKey) guidesFor(b, id, p); if (el){ el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; } decoFollow(ev.clientX - sx, ev.clientY - sy); },
+      (ev) => { document.body.classList.remove('edmoving'); decoReset(); document.querySelectorAll('#edSlide .guide').forEach(g => g.remove()); if (moved){ save(); edRefreshSlide(); } else if (ted && was === id) caretInto(ted, ev); });
     return; }
   if (!e.target.closest('.ted') && ED.sel){ ED.sel = null; ED.menu = ''; setTimeout(edRefreshSlide, 0); }
 }
@@ -3886,7 +3939,7 @@ document.addEventListener('click', (e) => {
 });
 // Shape format sliders and colour pickers update the slide live; one undo step per drag.
 function sfLive(){ const b = curB(), s = $('edSlide'); if (!b || !s) return;
-  const bar = $('ctxBar'); if (bar && bar.contains(document.activeElement)){ fmtShapes().forEach(x => {
+  const bar = $('ctxBar'), rib = $('edTools'); if ((bar && bar.contains(document.activeElement)) || (rib && rib.contains(document.activeElement))){ fmtShapes().forEach(x => {
     const opa = x.op != null && +x.op < 100 ? String(Math.max(0, +x.op) / 100) : '';
     if (x.kind === 'arrow'){ const sv = s.querySelector('svg.xa[data-x="' + CSS.escape(x.id) + '"]'); if (sv){ sv.dataset.color = x.lc || (COL[x.color] || COL.navy)[0]; if (x.ld) sv.dataset.ld = x.ld; sv.style.opacity = opa; drawArrows(); } return; }
     const el = s.querySelector('.xe[data-x="' + CSS.escape(x.id) + '"]'); if (!el) return; el.style.opacity = opa; const tmp = document.createElement('div'); tmp.innerHTML = extraInner(x, S.i, b.extras.indexOf(x)); const nv = tmp.querySelector('svg'), ov = el.querySelector('svg'); if (nv && ov) ov.replaceWith(nv); }); return; } s.innerHTML = edSlideHTML(b); fitSlide(); applyTextFx(s); showHandles(); }
