@@ -3526,7 +3526,13 @@ function edClick(e){
   if (d.edAct === 'drawShape' || d.edAct === 'drawCurve' || d.edAct === 'drawPoly'){ ED.menu = ''; startDraw(d.edAct === 'drawCurve' ? 'curve' : d.edAct === 'drawPoly' ? 'poly' : 'scribble'); return true; }
   if (d.edAct === 'addOpen'){ ED.addOpen = true; render(); fitFrames(); document.querySelector('.adddlg .lpt')?.focus(); return true; }
   if (d.edAct === 'addClose'){ ED.addOpen = false; render(); document.querySelector('.phadd, .addbtn')?.focus(); return true; }
-  if (d.edAct === 'pickCue'){ ED.picking ? stopPick() : startPick(); return true; }
+  if (d.edAct === 'pickCue'){ if (ED.picking){ stopPick(); return true; }
+    /* Something already selected (an item or a whole group): add its cue straight away, at the cursor in the script
+       (or at the end); drag the chip to move it. Nothing selected: pick an item on the slide as before. */
+    const gs = mselOn() ? grpSelected() : null; const target = gs ? (gs.find(i => cueOrder(b).includes(i)) || gs[0]) : (!mselOn() && ED.sel ? ED.sel : null);
+    if (target && b.voice != null){ const was = cueOrder(b).includes(target); placeCue(target); if (gs){ ED.sel = null; ED.msel = gs.slice(); edRefreshSlide(); const t = $('edTools'); if (t) t.innerHTML = toolsHTML(curB()); }
+      flash((gs ? 'Group cue ' : 'Cue ') + (was ? 'moved' : 'added') + ' in the script. Drag it to where it should play.'); return true; }
+    startPick(); return true; }
   if (d.fdd){ ED.fdd = ED.fdd === d.fdd ? null : d.fdd; $('edTools').innerHTML = toolsHTML(curB()); return true; }
   if (d.dgop){ dgOp(d.dgop); return true; }
   if (d.cxm){ ED.cxm = ED.cxm === d.cxm ? null : d.cxm; placeCtx(); return true; }
