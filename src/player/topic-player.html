@@ -3538,7 +3538,7 @@ function timelineHTML(b){
   const tgi = trigInfo(b); const startCell = (id) => { const ti = tgi[id] || {}; const tg = (b.trig || {})[id] || 'with'; const dl = +((b.tdel || {})[id] || 0);
     return `<span class="tlst">${ti.first ? '<span class="tdim" title="First item at this point in the script">At its cue</span>' : `<select class="tsel" data-ed-tgsel="${esc(id)}" aria-label="Start"><option value="with"${tg === 'with' ? ' selected' : ''}>With previous</option><option value="after"${tg === 'after' ? ' selected' : ''}>After previous</option></select>`}<label class="tdl" title="Delay"><input type="number" min="0" max="10" step="0.1" value="${dl}" data-ed-dlsel="${esc(id)}" aria-label="Delay in seconds">s</label></span>`; };
   const rows = order.map((id, j) => { const c = cueCol(id), t = (times[id]?.t || 0) + (tgi[id]?.start || 0); return `<div class="tlrow${ED.sel === id ? ' on' : ''}${allItems(b).some(x => x.id === id) ? '' : ' bad'}" draggable="true" data-tl="${esc(id)}" data-tlj="${j}" data-ed-pick="${esc(id)}">
-    <span class="grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span><span class="lab" style="background:${c}"></span><span class="no">${j+1}</span><span class="nm" title="${esc(itemLabel(b,id))}">${esc(itemLabel(b,id))}</span>
+    <span class="grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span><span class="lab" style="background:${c}"></span><span class="no">${j+1}</span>${(() => { const g = (b.groups || []).find(g => g.includes(String(id).replace(/^out:/, ''))); const nm = g ? 'Group: ' + g.map(m => itemLabel(b, m)).join(' + ') : itemLabel(b, id); return `<span class="nm" title="${esc(nm)}">${esc(nm)}</span>`; })()}
     <select class="tsel" data-ed-fxsel="${esc(id)}" aria-label="Animation">${fxOpts(id)}</select><select class="tsel" data-ed-spsel="${esc(id)}" aria-label="Speed">${spOpts(id)}</select>${startCell(id)}
     <span class="trk"><span class="bar" style="left:${Math.min(99, t/dur*100)}%;background:${c}40;border-color:${c}"><i class="kf" style="color:${c}">◆</i><em>${fmtT(t)}${times[id]?.set ? '' : ' est.'}</em></span><i class="phd"></i></span>
     <span class="tlact"><button class="tlb" data-tlmv="${j}:-1" aria-label="Earlier" ${j ? '' : 'disabled'}>↑</button><button class="tlb" data-tlmv="${j}:1" aria-label="Later" ${j < order.length-1 ? '' : 'disabled'}>↓</button><button class="tlb x" data-cuex="${esc(id)}" aria-label="Remove cue" title="Remove cue">×</button></span></div>`; }).join('');
@@ -3637,6 +3637,10 @@ function startPick(out){ const b = curB(); if (b.voice == null) return; ED.picki
 function stopPick(){ ED.picking = false; document.body.classList.remove('picking'); document.querySelectorAll('[data-mark]').forEach(m => m.remove()); const btn = document.querySelector('[data-ed-act="pickCue"]'); if (btn){ btn.textContent = '⊕ Add cue'; btn.classList.remove('on'); } const xb = document.querySelector('[data-ed-act="pickExit"]'); if (xb){ xb.textContent = '⊖ Add exit cue'; xb.classList.remove('on'); } const t = $('edTools'); if (t) t.innerHTML = toolsHTML(curB()); }
 function placeCue(id, range){
   const b = curB(); const ed = $('edScript');
+  /* a grouped item moves its group's one cue (the member that holds it), and no other member keeps its own */
+  { const p = String(id).startsWith('out:') ? 'out:' : '', raw = String(id).slice(p.length); const g = (b.groups || []).find(g => g.includes(raw));
+    if (g){ const o = cueOrder(b); const lead = g.find(m => o.includes(p + m)) || raw; id = p + lead;
+      const drop = g.filter(m => m !== lead).map(m => p + m).filter(c => o.includes(c)); if (drop.length){ drop.forEach(c => { b.voice = String(b.voice).replace(new RegExp('\\s?⟦' + escRe(c) + '⟧', 'g'), ''); ed?.querySelectorAll('.cue').forEach(x => { if (x.dataset.cue === c) x.remove(); }); }); } } }
   if (!ed){ pushHist(); ensureVoice(b); b.voice = String(b.voice).replace(new RegExp('\\s?⟦' + escRe(id) + '⟧','g'), '').trim() + ` ⟦${id}⟧ `; save(); ED.picking = false; document.body.classList.remove('picking'); render(); return; }
   let r = range; const mark = ed.querySelector('[data-mark]');
   if (!r && mark){ r = document.createRange(); r.setStartBefore(mark); r.collapse(true); }
@@ -3754,7 +3758,7 @@ function edClick(e){
     if (d.edAct === 'del'){ mselDelete(); return true; }
     if (d.edAlign){ mselAlign(d.edAlign); return true; }
     if (d.sf){ multiRun(() => edClick(e), isShape); return true; }
-    if (d.edSp || d.edFx || d.edCol || d.edTrig || ['front','back','dup','rotL','rotR','rot0'].includes(d.edAct)){ multiRun(() => edClick(e)); return true; }
+    if (d.edSp || d.edFx || d.edCol || d.edTrig || ['front','back','dup','rotL','rotR','rot0'].includes(d.edAct)){ const gs = (d.edFx || d.edSp) && grpSelected(); const merged = gs && grpMergeCues(b, gs); multiRun(() => edClick(e)); if (merged){ save(); render(); mselSet(gs); } return true; }
   }
   if (ED.preview && !(d.edAct === 'preview')) stopPreview();
   if (ED.picking && d.edPick && !el.matches('button')){ placeCue(d.edPick); return true; }
@@ -3880,8 +3884,16 @@ function grpOf(id){ const b = curB(); const g = (b?.groups || []).find(g => g.in
 function grpSelected(){ if (!mselOn()) return null; for (const g of (curB().groups || [])){ const live = g.filter(i => selEl(i)); if (live.length > 1 && live.length === ED.msel.length && live.every(i => ED.msel.includes(i))) return live; } return null; }
 const grpTouched = () => { const ids = mselOn() ? ED.msel : (ED.sel ? [ED.sel] : []); return (curB()?.groups || []).some(g => g.some(i => ids.includes(i))); };
 function grpMake(){ if (!mselOn() || grpSelected()) return; const b = curB(); pushHist(); const ids = ED.msel.slice();
-  b.groups = (b.groups || []).map(g => g.filter(i => !ids.includes(i))).filter(g => g.length > 1); b.groups.push(ids); save(); edRefreshSlide();
-  flash('Grouped ' + ids.length + ' items · click selects the group, click again for one item · Ctrl+Shift+G ungroups'); }
+  b.groups = (b.groups || []).map(g => g.filter(i => !ids.includes(i))).filter(g => g.length > 1); b.groups.push(ids);
+  const merged = grpMergeCues(b, ids); save(); if (merged){ render(); mselSet(ids); } else edRefreshSlide();
+  flash((merged ? 'Grouped · the items now share one cue and animate together' : 'Grouped ' + ids.length + ' items') + ' · click selects the group, click again for one item · Ctrl+Shift+G ungroups'); }
+/* A group has one cue: keep the earliest member's cue (entrance and exit), drop the rest. The group then
+   takes that member's effect and speed for every member. Returns true if the script changed. */
+function grpMergeCues(b, ids){ if (b.voice == null) return false; const o = cueOrder(b); let changed = false;
+  ['', 'out:'].forEach(p => { const cued = o.filter(c => ids.some(i => p + i === c)); if (cued.length < 2) return; const keep = cued[0];
+    cued.slice(1).forEach(c => { b.voice = String(b.voice).replace(new RegExp('\\s?⟦' + escRe(c) + '⟧', 'g'), ''); changed = true; });
+    if (!p){ const k = keep; ids.forEach(i => { if (i === k) return; b.fx = b.fx || {}; if (b.fx[k]) b.fx[i] = b.fx[k]; b.fxs = b.fxs || {}; if (b.fxs[k]) b.fxs[i] = b.fxs[k]; else delete b.fxs[i]; }); } });
+  return changed; }
 function grpUngroup(){ if (!grpTouched()) return; const b = curB(); const ids = mselOn() ? ED.msel : [ED.sel]; pushHist();
   b.groups = b.groups.filter(g => !g.some(i => ids.includes(i))); if (!b.groups.length) delete b.groups; save(); edRefreshSlide(); flash('Ungrouped'); }
 function grpFrame(){ const sl = $('edSlide'); sl?.querySelector('.gframe')?.remove(); const g = grpSelected(); if (!sl || !g) return;
