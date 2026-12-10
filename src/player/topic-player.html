@@ -2293,7 +2293,7 @@ function fitFrames(){
     let mh = maxH;
     // Embedded on the site: size the slide so slide + controls fit the visitor's screen (the lesson page's window, not the iframe); the iframe then grows to the player's height (siteReportHeight), so nothing is clipped or scrolls inside the frame.
     if (typeof SITE !== 'undefined' && SITE && SITE.viewer && !document.fullscreenElement && (fit === 'nar' || fit === 'pres')) { const chrome = document.body.offsetHeight - host.offsetHeight; let vh = innerHeight, bar = 0; try { vh = window.parent.innerHeight || vh; if (window.parent !== window){ const hd = window.parent.document.querySelector('header'); const ps = hd && getComputedStyle(hd).position; if (ps === 'sticky' || ps === 'fixed') bar = hd.getBoundingClientRect().height; const fe = window.frameElement; if (fe) bar = Math.max(bar, Math.min(fe.getBoundingClientRect().top + window.parent.scrollY, bar + 120)); } } catch (e) {} mh = Math.max(200, vh - bar - chrome - 24); }
-    let sc = Math.min(maxW / w, mh / h); if (fit === 'edit'){ sc *= (ED.zoom || 1); const zp = $('edZoomPct'); if (zp) zp.textContent = Math.round(sc * 100) + '%'; } f.style.transform = `scale(${sc})`; f.style.setProperty('--inv', (1/sc).toFixed(3));
+    let sc = Math.min(maxW / w, mh / h); if (fit === 'edit'){ /* while zoomed in, keep the fitted size fixed: scrollbars or a ribbon change would otherwise re-fit the slide and jump the view */ if ((ED.zoom || 1) > 1 && ED.zbase) sc = ED.zbase; else ED.zbase = sc; sc *= (ED.zoom || 1); const zp = $('edZoomPct'); if (zp) zp.textContent = Math.round(sc * 100) + '%'; } f.style.transform = `scale(${sc})`; f.style.setProperty('--inv', (1/sc).toFixed(3));
     host.style.width = Math.floor(w * sc) + 'px'; host.style.height = Math.floor(h * sc) + 'px'; if (fit !== 'thumb') FIT_LAST[fit] = [host.style.width, host.style.height];
     if (side) host.closest('.nar').style.width = Math.max(520, Math.floor(w * sc) + 28) + 'px';
     const blk = f.querySelector('.blk'), c = f.querySelector('.fitc'); if (!blk || !c) return;
@@ -3631,13 +3631,16 @@ async function drawTlWave(){
   g.fillStyle = getComputedStyle(cv).color || '#2D6FDB'; const full = audioFullOf(b); if (full && (b.aIn != null || b.aOut != null)){ const N = peaks.length; peaks = peaks.slice(Math.floor(clipIn(b) / full * N), Math.ceil((b.aOut ?? full) / full * N)); } peaks.forEach((p, i) => { const h = Math.max(2, p / mx * (cv.height - 6)); g.fillRect(i * cv.width / peaks.length, (cv.height - h) / 2, Math.max(1.5, cv.width / peaks.length - 1), h); });
 }
 let prevTimer = null, prevAudio = null, prevExits = [];
+/* the items a cue moves: the cued item plus the rest of its group (members follow their group's cue) */
+function cueMembers(b, id){ const g = (b.groups || []).find(g => g.includes(id)); return g ? g.filter(m => m === id || cueLead(b, m) === id) : [id]; }
+const cueSel = (b, id) => cueMembers(b, id).map(m => `[data-item="${CSS.escape(m)}"],.xe[data-x="${CSS.escape(m)}"],svg.xa[data-x="${CSS.escape(m)}"]`).join(',');
 async function startPreview(){
   const b = curB(); if (!b || b.voice == null) return; stopPreview(true);
   const order = cueOrder(b), times = cueTimesFor(b); const dur = Math.max(1, b.audioDur || estDur(b));
   ED.preview = true; ED.previewDur = dur; edRefreshSlide();
   const sl = $('edSlide'); if (sl && b.trans && b.trans !== 'none'){ sl.classList.remove(...[...sl.classList].filter(c => c.startsWith('tr-'))); void sl.offsetWidth; sl.classList.add('tr-' + b.trans); }
   const tg = trigInfo(b); order.forEach(id => { const t = (times[id]?.t || 0) + (tg[id]?.start || 0) + (b.trans ? 0.5 : 0);
-    if (isOut(id)){ const bid = baseId(id); prevExits.push(setTimeout(() => { if (!ED.preview) return; sl.querySelectorAll(`[data-item="${CSS.escape(bid)}"],.xe[data-x="${CSS.escape(bid)}"],svg.xa[data-x="${CSS.escape(bid)}"]`).forEach(el => { [...el.classList].forEach(c => { if (/^(fx|fxo|sp)-/.test(c)) el.classList.remove(c); }); el.style.animationDelay = '0s'; void el.offsetWidth; el.classList.add(...fxoCls(b, id).trim().split(' ')); }); }, t * 1000)); return; } sl.querySelectorAll(`[data-item="${id}"],.xe[data-x="${id}"],svg.xa[data-x="${id}"]`).forEach(el => { el.style.animationDelay = t + 's'; el.querySelectorAll('.ln,.hd').forEach(p => p.style.animationDelay = t + 's'); }); });
+    if (isOut(id)){ const bid = baseId(id); prevExits.push(setTimeout(() => { if (!ED.preview) return; sl.querySelectorAll(cueSel(b, bid)).forEach(el => { [...el.classList].forEach(c => { if (/^(fx|fxo|sp)-/.test(c)) el.classList.remove(c); }); el.style.animationDelay = '0s'; void el.offsetWidth; el.classList.add(...fxoCls(b, id).trim().split(' ')); }); }, t * 1000)); return; } sl.querySelectorAll(cueSel(b, id)).forEach(el => { el.style.animationDelay = t + 's'; el.querySelectorAll('.ln,.hd').forEach(p => p.style.animationDelay = t + 's'); }); });
   if (b.audio){ try { const blob = await idb.get(b.audio); if (blob && ED.preview){ prevAudio = clipAudio(new Audio(URL.createObjectURL(blob)), b); prevAudio.play().catch(() => {}); } } catch(e){} }
   applyTextFx(sl); drawTlWave(); prevTimer = setTimeout(() => stopPreview(), (dur + 3) * 1000);
 }
@@ -3664,6 +3667,7 @@ function edHTML(){
 function fitSlide(){ fitFrames(); }
 /* Zoom the editing canvas: 1 = fit the slide to the window. Keeps the middle of the view in place. */
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4];
+addEventListener('resize', () => { ED.zbase = null; });
 function setZoom(z){
   const sl = $('edSlide'); if (!sl) return; z = Math.max(ZOOMS[0], Math.min(ZOOMS[ZOOMS.length-1], z)); if (z === (ED.zoom || 1)) return;
   const cx = (sl.scrollLeft + sl.clientWidth / 2) / Math.max(1, sl.scrollWidth), cy = (sl.scrollTop + sl.clientHeight / 2) / Math.max(1, sl.scrollHeight);
