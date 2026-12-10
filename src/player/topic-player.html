@@ -316,6 +316,8 @@ body.edmode .wrap{max-width:none!important;padding:0}.wrap.full{max-width:1640px
 .gal1{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:76px;min-height:56px;padding:7px 4px 5px;border:1px solid var(--kr);background:var(--kin);border-radius:6px;font:500 11px Roboto,sans-serif;color:var(--kt)}
 .gal1:hover{border-color:var(--kb);background:var(--k1)}.gal1.on{border-color:var(--ka);background:var(--kas);color:var(--kh)}.gal1 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .gal1 .fxi{width:24px;height:16px}
+.rg .rsel[data-mpre]{width:112px}.rg.grow:has(+ .rg .mprot){min-width:150px}#edTools .rg:has(.mprot) ~ .rg .rhint{max-width:118px;white-space:normal;line-height:1.25}
+.mprot{align-items:center;gap:6px}.mprot input[type=range]{width:84px;accent-color:var(--ka)}.mprot .mpdeg{width:54px}.mprot .rhint{margin:0}
 .mpath{position:absolute;inset:0;z-index:60;pointer-events:none}.mpath svg{position:absolute;left:0;top:0;overflow:visible}
 .mpath .mpl{fill:none;stroke:#0E9AA6;stroke-width:3;stroke-dasharray:9 7;stroke-linecap:round}.mpath .mpg{fill:none;stroke:#0E9AA6;stroke-width:1.2;stroke-dasharray:3 5;opacity:.55}.mpath .mpe{fill:#0E9AA6}
 .mpath .mph{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;pointer-events:auto;cursor:move;box-shadow:0 1px 4px rgba(0,0,0,.35);border:3px solid #fff}.mpath .mph::before{content:"";position:absolute;inset:-12px;border-radius:50%}.mpath .mph:hover{transform:scale(1.15)}.mpath .mph.s{background:#2A6F75}.mpath .mph.c{background:#fff;border-color:#0E9AA6;width:16px;height:16px;margin:-8px 0 0 -8px}
@@ -2339,11 +2341,14 @@ const MP_PRESETS = [['arcl','Arc from left',{ sx:-340, sy:-150, cx:-330, cy:60 }
 const MP_DONE = new Set();
 function mpCtlHTML(b, id, multi){ const p = mpOf(b, id);
   return '<div class="rg"><div class="rr"><select class="rsel" data-mpre="1" aria-label="Path shape" title="Start from a ready-made path, then drag the handles on the slide"><option value="">Path shape…</option>' + MP_PRESETS.map(([k, n]) => '<option value="' + k + '">' + n + '</option>').join('') + '</select>'
-    + '<button class="rb' + (p.fade ? ' on' : '') + '" data-mpfade="1" title="Fade in while it moves">Fade</button></div><div class="rr"><select class="rsel" data-mpturn="1" aria-label="Spin on the way" title="Spin on the way in">' + [[0,'No spin'],[90,'Quarter turn'],[180,'Half turn'],[360,'Full turn'],[-360,'Full turn back']].map(([v, n]) => '<option value="' + v + '"' + ((+p.turn || 0) === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>'
-    + '<span class="rhint">' + (multi ? 'Applies to the whole selection' : 'Drag the dots on the slide') + '</span></div><span class="rl">Motion path</span></div>'; }
+    + '<button class="rb' + (p.fade ? ' on' : '') + '" data-mpfade="1" title="Fade in while it moves">Fade</button><button class="rb' + (p.face ? ' on' : '') + '" data-mpface="1" title="Turn with the direction of travel, like a car on a road; it ends upright">Face path</button></div>'
+    + '<div class="rr mprot"><span class="rhint">Spin</span><input type="range" min="-720" max="720" step="15" value="' + (+p.turn || 0) + '" data-mpturn="1" aria-label="Spin on the way in, in degrees" title="Spin on the way in: right is clockwise, left is anticlockwise"><input class="rin mpdeg" type="number" min="-1440" max="1440" step="5" value="' + (+p.turn || 0) + '" data-mpturn="1" aria-label="Spin in degrees">°'
+    + '</div><span class="rl" title="' + (multi ? 'Applies to the whole selection' : 'Drag the two dots on the slide to shape the path') + '">Motion path</span></div>'; }
+/* the Spin slider shows its value in the degrees box while it is dragged */
+document.addEventListener('input', (e) => { const t = e.target; if (t && t.matches && t.matches('.mprot input[type=range]')){ const box = t.parentElement.querySelector('.mpdeg'); if (box) box.value = t.value; } });
 /* apply a change to the path of the selected item(s), then replay it */
 function mpSet(fn){ const b = curB(); const ids = mselOn() ? ED.msel.slice() : (ED.sel ? [ED.sel] : []); if (!ids.length) return; pushHist(); b.fxp = b.fxp || {};
-  ids.forEach(id => { const p = mpOf(b, id); fn(p); b.fxp[id] = { sx: Math.round(p.sx), sy: Math.round(p.sy), cx: Math.round(p.cx), cy: Math.round(p.cy), fade: p.fade ? 1 : 0, turn: +p.turn || 0 }; });
+  ids.forEach(id => { const p = mpOf(b, id); fn(p); b.fxp[id] = { sx: Math.round(p.sx), sy: Math.round(p.sy), cx: Math.round(p.cx), cy: Math.round(p.cy), fade: p.fade ? 1 : 0, turn: +p.turn || 0, face: p.face ? 1 : 0 }; });
   save(); const L = cueLead(b, ids[0]); ED.flash = ids.length > 1 ? null : ids[0]; edRefreshSlide(); ED.flash = null; if (ids.length > 1) mpReplay(ids); }
 function mpReplay(ids){ const b = curB(); ids.forEach(id => { const el = document.querySelector('#edSlide [data-item="' + CSS.escape(id) + '"], #edSlide .xe[data-x="' + CSS.escape(id) + '"]'); if (!el) return; const c = (fxCls(b, cueLead(b, id)).trim().split(/\s+/)); el.classList.remove(...c); void el.offsetWidth; el.classList.add(...c); setTimeout(() => el.classList.remove(...c), 2600); }); }
 /* On the slide, while the Animations tab is open: the path drawn dashed from a ghost start to the item, a start dot and a curve dot to drag. */
@@ -2355,12 +2360,13 @@ function mpOverlay(el){ const b = curB(); const id = ED.sel; const fr = el.close
       + '<span class="mph s" data-mph="s" title="Start: drag to where the item comes from" style="left:' + S0[0] + 'px;top:' + S0[1] + 'px"></span><span class="mph c" data-mph="c" title="Curve: drag to bend the path" style="left:' + C[0] + 'px;top:' + C[1] + 'px"></span>'; };
   draw();
   ov.addEventListener('pointerdown', (e) => { const hd = e.target.closest('[data-mph]'); if (!hd) return; e.preventDefault(); e.stopPropagation(); const k = hd.dataset.mph; pushHist(); b.fxp = b.fxp || {}; const p0 = mpOf(b, id);
-    const mv = (ev) => { let x = (ev.clientX - fb.left) / sc - ex, y = (ev.clientY - fb.top) / sc - ey; x = Math.max(-1400, Math.min(1400, x)); y = Math.max(-900, Math.min(900, y)); const p = Object.assign({}, p0); if (k === 's'){ p.sx = x; p.sy = y; } else { p.cx = x; p.cy = y; } b.fxp[id] = { sx: Math.round(p.sx), sy: Math.round(p.sy), cx: Math.round(p.cx), cy: Math.round(p.cy), fade: p.fade ? 1 : 0, turn: +p.turn || 0 }; draw(); };
+    const mv = (ev) => { let x = (ev.clientX - fb.left) / sc - ex, y = (ev.clientY - fb.top) / sc - ey; x = Math.max(-1400, Math.min(1400, x)); y = Math.max(-900, Math.min(900, y)); const p = Object.assign({}, p0); if (k === 's'){ p.sx = x; p.sy = y; } else { p.cx = x; p.cy = y; } b.fxp[id] = { sx: Math.round(p.sx), sy: Math.round(p.sy), cx: Math.round(p.cx), cy: Math.round(p.cy), fade: p.fade ? 1 : 0, turn: +p.turn || 0, face: p.face ? 1 : 0 }; draw(); };
     const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); save(); ED.flash = id; edRefreshSlide(); ED.flash = null; };
     document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); }); }
-function mpCls(b, id){ const p = mpOf(b, id); const v = [p.sx, p.sy, p.cx, p.cy, p.fade ? 1 : 0, +p.turn || 0].map(n => Math.round(+n || 0)); const nm = 'fxp-' + v.join('_').replace(/-/g, 'm');
+function mpCls(b, id){ const p = mpOf(b, id); const v = [p.sx, p.sy, p.cx, p.cy, p.fade ? 1 : 0, +p.turn || 0, p.face ? 1 : 0].map(n => Math.round(+n || 0)); const nm = 'fxp-' + v.join('_').replace(/-/g, 'm');
   if (!MP_DONE.has(nm)){ MP_DONE.add(nm); let st = document.getElementById('fxPaths'); if (!st){ st = document.createElement('style'); st.id = 'fxPaths'; document.head.appendChild(st); }
-    const fr = []; for (let i = 0; i <= 16; i++){ const q = i / 16, t = 1 - Math.pow(1 - q, 3), u = 1 - t; const x = u*u*v[0] + 2*u*t*v[2], y = u*u*v[1] + 2*u*t*v[3]; const r = v[5] * u;
+    const fr = []; for (let i = 0; i <= 16; i++){ const q = i / 16, t = 1 - Math.pow(1 - q, 3), u = 1 - t; const x = u*u*v[0] + 2*u*t*v[2], y = u*u*v[1] + 2*u*t*v[3]; let r = v[5] * u;
+      if (v[6]){ const tg = (s) => { const dx = 2*(1-s)*(v[2]-v[0]) + 2*s*(0-v[2]), dy = 2*(1-s)*(v[3]-v[1]) + 2*s*(0-v[3]); return Math.atan2(dy, dx) * 180 / Math.PI; }; let d = tg(t) - tg(1); while (d > 180) d -= 360; while (d < -180) d += 360; r -= d; }
       fr.push((q*100).toFixed(2) + '%{transform:translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)' + (r ? ' rotate(' + (-r).toFixed(1) + 'deg)' : '') + (v[4] ? ';opacity:' + Math.min(1, q * 4).toFixed(2) : '') + '}'); }
     st.textContent += '@keyframes ' + nm + '{' + fr.join('') + '}.' + nm + '{animation:' + nm + ' calc(var(--fd,.65s) * 1.7) linear backwards}'; }
   return ' ' + nm; }
@@ -2867,7 +2873,8 @@ function copySel(cut){
     const st0 = (b.st || {})[id]; items.push({ look: st0 ? { st: clone(st0) } : null, x: { kind:'text', text, x: pc((r.left - R.left) / R.width * 100), y: pc((r.top - R.top) / R.height * 100), w: pc(Math.max(8, r.width / R.width * 100)), h: pc(Math.max(6, r.height / R.height * 100)) } });
   });
   if (!items.length){ flash('Nothing to copy here.'); return; }
-  ED.clip = { items, from: S.t + ':' + S.i, n: 0 };
+  items.forEach(it => { if (it.x.kind === 'image'){ const m = mediaOf(it.x); if (m) it.media = clone(m); } });
+  ED.clip = { items, from: S.t + ':' + S.i, n: 0, key: uid('c') }; clipWrite(ED.clip);
   if (cut){ if (mselOn()) mselDelete(); else if (ED.sel.startsWith('x')) delSel(); else { pushHist(); b.hide = b.hide || {}; b.hide[ED.sel] = true; ED.sel = null; save(); edRefreshSlide(); } flash(items.length > 1 ? items.length + ' items cut' : 'Cut'); }
   else flash(items.length > 1 ? items.length + ' items copied' : 'Copied');
   const t = $('edTools'); if (t && !cut) t.innerHTML = toolsHTML(b);
@@ -2887,18 +2894,32 @@ function pasteImageFile(file){ const b = curB(); if (!b || S.mode !== 'edit') re
 const clipImage = (e) => { const it = [...(e.clipboardData?.items || [])].find(i => i.kind === 'file' && i.type.startsWith('image/')); return it ? it.getAsFile() : null; };
 document.addEventListener('paste', (e) => {
   if (S.mode === 'edit' && document.getElementById('edSlide')){ const tg = e.target; const inField = tg && tg.closest && (tg.closest('input,textarea,select') || tg.closest('#edScript'));
-    const img = !inField && clipImage(e); const txt = e.clipboardData && e.clipboardData.getData('text/plain');
+    const txt = e.clipboardData && e.clipboardData.getData('text/plain');
+    if (!inField && clipAdopt(txt)){ e.preventDefault(); ED.clipWait = 0; pasteClip(); return; }
+    const img = !inField && clipImage(e);
     if (img && !(txt && tg.closest && tg.closest('[contenteditable="true"]'))){ e.preventDefault(); ED.clipWait = 0; pasteImageFile(img); return; }
     if (ED.clipWait && Date.now() - ED.clipWait < 400 && !(tg.closest && tg.closest('[contenteditable="true"],input,textarea'))){ e.preventDefault(); ED.clipWait = 0; pasteClip(); return; } }
   const t = e.target && e.target.closest ? e.target.closest('[contenteditable="true"],[contenteditable=""]') : null; if (!t) return;
   const txt = e.clipboardData && e.clipboardData.getData('text/plain'); if (txt == null) return;
   e.preventDefault(); document.execCommand('insertText', false, txt.split(String.fromCharCode(13,10)).join(String.fromCharCode(10)));
 }, true);
-function pasteClip(){
-  const b = curB(); const C = ED.clip; if (!b || !C || !C.items.length) return; pushHist(); b.extras = b.extras || [];
-  const same = C.from === S.t + ':' + S.i; if (same) C.n++; else { C.from = S.t + ':' + S.i; C.n = 0; } const off = C.n * 3;
+/* Slide items on the system clipboard: a marked JSON text, so Ctrl+V works across slides, tabs and lectures,
+   and a copy made here always wins over whatever was on the clipboard before. */
+const CLIP_PFX = 'pmr-atlas-slide-items:';
+function clipWrite(C){ const txt = CLIP_PFX + JSON.stringify({ v: 1, key: C.key, from: (T().slug || T().id || '') + '|' + C.from, items: C.items });
+  const hnd = (e) => { e.clipboardData.setData('text/plain', txt); e.preventDefault(); }; document.addEventListener('copy', hnd, true); let ok = false; try { ok = document.execCommand('copy'); } catch(err){} document.removeEventListener('copy', hnd, true);
+  if (!ok && navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {}); }
+function clipAdopt(txt){ if (!txt || !txt.startsWith(CLIP_PFX)) return false; let P; try { P = JSON.parse(txt.slice(CLIP_PFX.length)); } catch(err){ return false; } if (!P || !Array.isArray(P.items) || !P.items.length) return false;
+  if (!ED.clip || ED.clip.key !== P.key){ const [tp, fr] = String(P.from || '').split('|'); ED.clip = { items: P.items, from: tp === String(T().slug || T().id || '') ? fr : '', n: 0, key: P.key }; } return true; }
+/* bring the pictures of pasted image items into this lecture's media if they come from another one */
+function clipMedia(items){ const T0 = T(); T0.media = T0.media || []; items.forEach(it => { if (it.media && it.x.kind === 'image' && !T0.media.some(m => m.id === it.x.media)) T0.media.push(clone(it.media)); }); }
+function pasteClip(at){
+  const b = curB(); const C = ED.clip; if (!b || !C || !C.items.length) return; pushHist(); b.extras = b.extras || []; clipMedia(C.items);
+  const same = C.from === S.t + ':' + S.i; if (same) C.n++; else { C.from = S.t + ':' + S.i; C.n = 0; } let off = C.n * 3;
+  /* right-click > Paste: put the items where the menu was opened */
+  let ax = 0, ay = 0; if (at){ const xs = C.items.map(it => it.x.kind === 'arrow' ? Math.min(it.x.x1, it.x.x2) : (it.x.x || 0)), ys = C.items.map(it => it.x.kind === 'arrow' ? Math.min(it.x.y1, it.x.y2) : (it.x.y || 0)); ax = at.x - Math.min(...xs); ay = at.y - Math.min(...ys); off = 0; }
   const ids = C.items.map(it => { const c = clone(it.x); c.id = uid('x');
-    if (c.kind === 'arrow'){ c.x1 += off; c.x2 += off; c.y1 += off; c.y2 += off; } else { c.x = Math.max(0, Math.min(100 - (c.w || 10), (c.x || 0) + off)); c.y = Math.max(0, Math.min(100 - (c.h || 10), (c.y || 0) + off)); }
+    if (c.kind === 'arrow'){ c.x1 += off + ax; c.x2 += off + ax; c.y1 += off + ay; c.y2 += off + ay; } else { c.x = Math.max(0, Math.min(100 - (c.w || 10), (c.x || 0) + off + ax)); c.y = Math.max(0, Math.min(100 - (c.h || 10), (c.y || 0) + off + ay)); }
     b.extras.push(c); putLook(b, c.id, it.look || (it.fx || it.fxs ? { fx: it.fx, fxs: it.fxs } : null)); liftNew(b, c.id);
     return c.id; });
   save(); if (ids.length > 1){ ED.sel = null; ED.msel = ids; ED.mkey = S.t + ':' + S.i; } else { ED.msel = []; ED.sel = ids[0]; } render();
@@ -3848,6 +3869,7 @@ function edClick(e){
   if (d.edSpo && ED.sel){ pushHist(); b.fxs = b.fxs || {}; if (d.edSpo === 'normal') delete b.fxs['out:' + ED.sel]; else b.fxs['out:' + ED.sel] = d.edSpo; save(); edRefreshSlide(); return true; }
   if (d.edExithere){ const oid = 'out:' + d.edExithere; if (ED.tab === 'script' && $('edScript')) placeCue(oid); else { pushHist(); ensureVoice(b); b.voice = String(b.voice).trim() + ` ⟦${oid}⟧ `; save(); render(); } return true; }
   if (d.mpfade){ mpSet(p => { p.fade = !p.fade; }); return true; }
+  if (d.mpface){ mpSet(p => { p.face = !p.face; }); return true; }
   if (d.edFx && ED.sel){ pushHist(); b.fx = b.fx || {}; b.fx[ED.sel] = d.edFx; ED.menu = ''; save(); ED.flash = ED.sel; edRefreshSlide(); ED.flash = null; return true; }
   if (d.edAlign && !x && ED.sel){ pushHist(); if (!b.pos || !b.pos[ED.sel]) freeze(b); const p = b.pos[ED.sel]; const { W, H } = frameInfo(); const a = d.edAlign; if (a === 'l') p.x = 0; if (a === 'c') p.x = Math.round((W - p.w)/2); if (a === 'r') p.x = Math.round(W - p.w); if (a === 't') p.y = 0; if (a === 'm') p.y = Math.round((H - p.h)/2); if (a === 'b') p.y = Math.round(H - p.h); ED.menu = ''; save(); edRefreshSlide(); return true; }
   if (d.edAlign && x && x.kind !== 'arrow'){ pushHist(); const a = d.edAlign; if (a === 'l') x.x = 3; if (a === 'c') x.x = (100 - x.w) / 2; if (a === 'r') x.x = 97 - x.w; if (a === 't') x.y = 3; if (a === 'm') x.y = (100 - x.h) / 2; if (a === 'b') x.y = 97 - x.h; ED.menu = ''; save(); edRefreshSlide(); return true; }
@@ -3942,12 +3964,15 @@ function grpFrame(){ const sl = $('edSlide'); sl?.querySelector('.gframe')?.remo
   g.forEach(i => { const q = selRect(i); if (!q) return; l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); bt = Math.max(bt, q.bottom); });
   const d = document.createElement('div'); d.className = 'gframe'; Object.assign(d.style, { left: ((l - R.left) / k + sl.scrollLeft - 6) + 'px', top: ((t - R.top) / k + sl.scrollTop - 6) + 'px', width: ((r - l) / k + 12) + 'px', height: ((bt - t) / k + 12) + 'px' }); sl.appendChild(d); }
 function delAny(){ if (mselOn()) return mselDelete(); if (!ED.sel) return; if (ED.sel.startsWith('x')) return delSel(); const b = curB(); pushHist(); b.hide = b.hide || {}; b.hide[ED.sel] = true; ED.sel = null; save(); edRefreshSlide(); }
+/* where the menu was opened, in % of the slide (for Paste) */
+function octxAt(x, y){ const fr = document.querySelector('#edSlide .frame'); if (!fr) return null; const r = fr.getBoundingClientRect(); if (x < r.left || x > r.right || y < r.top || y > r.bottom) return null; return { x: Math.round((x - r.left) / r.width * 1000) / 10, y: Math.round((y - r.top) / r.height * 1000) / 10 }; }
 function openOctx(x, y){
   closeSctx(); const m = document.createElement('div'); m.id = 'sctx'; m.className = 'sctx'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'Selection options');
   const it = (a, l, k, dis, cls) => '<button type="button" role="menuitem" data-octx="' + a + '"' + (cls ? ' class="' + cls + '"' : '') + (dis ? ' disabled' : '') + '><span>' + l + '</span>' + (k ? '<kbd>' + k + '</kbd>' : '') + '</button>';
   const n = mselOn() ? ED.msel.length : (ED.sel ? 1 : 0);
   m.innerHTML = '<div class="sch">' + (grpSelected() ? 'Group · ' + n + ' items' : n > 1 ? n + ' items selected' : n ? '1 item' : 'Slide') + '</div>'
     + it('group', 'Group', 'Ctrl+G', !(mselOn() && !grpSelected())) + it('ungroup', 'Ungroup', 'Ctrl+Shift+G', !grpTouched()) + '<hr>'
+    + it('cut', 'Cut', 'Ctrl+X', !n) + it('copy', 'Copy', 'Ctrl+C', !n) + it('paste', 'Paste', 'Ctrl+V') + it('dup', 'Duplicate', 'Ctrl+D', !n) + '<hr>'
     + it('all', 'Select all', 'Ctrl+A') + '<hr>' + it('del', n > 1 ? 'Delete ' + n + ' items' : 'Delete', 'Del', !n, 'dz');
   (document.querySelector('.edx') || document.body).appendChild(m);
   const r = m.getBoundingClientRect(); m.style.left = Math.max(6, Math.min(x, innerWidth - r.width - 6)) + 'px'; m.style.top = Math.max(6, Math.min(y, innerHeight - r.height - 6)) + 'px';
@@ -3957,7 +3982,10 @@ function openOctx(x, y){
     else if (e.key === 'ArrowDown'){ e.preventDefault(); L[(i + 1) % L.length]?.focus(); }
     else if (e.key === 'ArrowUp'){ e.preventDefault(); L[(i - 1 + L.length) % L.length]?.focus(); } });
   m.addEventListener('click', (e) => { e.stopPropagation(); const a = e.target.closest('[data-octx]')?.dataset.octx; if (!a) return; closeSctx();
-    if (a === 'group') grpMake(); else if (a === 'ungroup') grpUngroup(); else if (a === 'del') delAny(); else if (a === 'all') mselSet(selectable($('edSlide')).map(([i]) => i)); });
+    if (a === 'group') grpMake(); else if (a === 'ungroup') grpUngroup(); else if (a === 'del') delAny(); else if (a === 'all') mselSet(selectable($('edSlide')).map(([i]) => i));
+    else if (a === 'cut' || a === 'copy') copySel(a === 'cut'); else if (a === 'dup') dupSel();
+    else if (a === 'paste'){ const at = octxAt(x, y); const go = () => { if (ED.clip) pasteClip(at); else flash('Copy an item first (Ctrl+C), then paste it here.'); };
+      if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(t => { clipAdopt(t); go(); }, go); else go(); } });
 }
 function multiPointer(e, slide){
   const item = e.target.closest('.xe[data-x], .fitc [data-item], svg.xa[data-x]'); const onHandle = e.target.closest('[data-xh],[data-rh]');
@@ -4418,7 +4446,7 @@ document.addEventListener('change', (e) => {
   if (el.dataset && el.dataset.edTgsel){ const b = curB(); pushHist(); b.trig = b.trig || {}; if (el.value === 'with') delete b.trig[el.dataset.edTgsel]; else b.trig[el.dataset.edTgsel] = el.value; save(); edRefreshSlide(); return; }
   if (el.dataset && el.dataset.edDlsel){ const b = curB(); pushHist(); b.tdel = b.tdel || {}; const v = Math.max(0, Math.min(10, Math.round((+el.value || 0) * 10) / 10)); if (v) b.tdel[el.dataset.edDlsel] = v; else delete b.tdel[el.dataset.edDlsel]; save(); edRefreshSlide(); return; }
   if (el.dataset && el.dataset.mpre){ const pr = MP_PRESETS.find(q => q[0] === el.value); if (pr) mpSet(p => Object.assign(p, pr[2])); return; }
-  if (el.dataset && el.dataset.mpturn){ mpSet(p => { p.turn = +el.value || 0; }); return; }
+  if (el.dataset && el.dataset.mpturn){ const v = Math.max(-1440, Math.min(1440, Math.round(+el.value || 0))); mpSet(p => { p.turn = v; }); return; }
   if (el.dataset && el.dataset.edSpsel){ const b = curB(); pushHist(); b.fxs = b.fxs || {}; b.fxs[el.dataset.edSpsel] = el.value; save(); ED.flash = el.dataset.edSpsel; edRefreshSlide(); ED.flash = null; return; }
   if (el.dataset && el.dataset.rff){ const v = el.value; if (!v) return; if (mselOn()){ multiRun(() => boxStyle(s => { s.ff = v; })); return; } if (!richCmd('fontName', v)) boxStyle(s => { s.ff = v; }); else $('edTools').innerHTML = toolsHTML(curB()); return; }
   if (el.dataset && el.dataset.xsz){ setXsz(el.dataset.xsz, +el.value); return; }
@@ -4472,6 +4500,7 @@ document.addEventListener('keydown', (e) => {
     if (!inText && ED.sel && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key !== ' '){ const t = ctxEdit(); if (t){ e.preventDefault(); document.execCommand('insertText', false, e.key); } return; }
     if (!inText && ED.sel && e.key === 'Enter'){ if (ctxEdit()){ e.preventDefault(); } return; }
     if (!inText && ED.sel && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd'){ e.preventDefault(); dupSel(); return; }
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'c' && e.target.isContentEditable && e.target.closest && e.target.closest('#edSlide') && getSelection().isCollapsed && (ED.sel || mselOn())){ e.preventDefault(); copySel(false); return; }
     if (!inText && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && document.querySelector('#edSlide') && !ED.addOpen && !getSelection().toString()){ const k3 = e.key.toLowerCase();
       if ((k3 === 'c' || k3 === 'x') && (ED.sel || mselOn())){ e.preventDefault(); copySel(k3 === 'x'); return; }
       /* let the paste event decide: an image copied outside wins over items copied here; if no paste event comes, paste the items */
