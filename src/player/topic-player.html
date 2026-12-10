@@ -1892,7 +1892,14 @@ const clipIn = (b) => b.aIn || 0;
 const audioFullOf = (b) => b.audioFull || (b.aIn == null && b.aOut == null ? b.audioDur : 0) || 0;
 function clipAudio(a, b){ const i = clipIn(b), o = b.aOut; let done = false;
   if (i){ const seek = () => { try { a.currentTime = i; } catch(e){} }; if (a.readyState >= 1) seek(); else a.addEventListener('loadedmetadata', seek, { once:true }); }
-  if (o != null) a.addEventListener('timeupdate', () => { if (!done && a.currentTime >= o){ done = true; a.pause(); a.dispatchEvent(new Event('ended')); } });
+  /* Stop exactly at the cut. 'timeupdate' only fires about every 250 ms, which let the first word of the next slide's
+     piece (split slides share one recording) be heard at the end of this one; a frame loop and a timer close that gap. */
+  if (o != null){ let raf = 0, tmo = 0;
+    const stop = () => { if (done || a.currentTime < o - 0.02) return false; done = true; a.pause(); cancelAnimationFrame(raf); clearTimeout(tmo); a.dispatchEvent(new Event('ended')); return true; };
+    const loop = () => { raf = 0; if (a.paused || done || stop()) return; raf = requestAnimationFrame(loop); };
+    const arm = () => { if (done || a.paused) return; stop(); if (!raf) raf = requestAnimationFrame(loop); clearTimeout(tmo); const left = (o - a.currentTime) / (a.playbackRate || 1); if (left < 1.5) tmo = setTimeout(stop, Math.max(0, left * 1000 - 15)); };
+    a.addEventListener('play', () => { if (a.currentTime < o - 0.05) done = false; });
+    a.addEventListener('playing', arm); a.addEventListener('timeupdate', arm); a.addEventListener('seeked', arm); }
   return a; }
 // Remove a stored recording only once no slide uses it any more (split slides share one file).
 function dropKey(key){ if (!key || urlKey(key)) return; setTimeout(() => { if (!TOPICS.some(t => (t.blocks || []).some(x => x.audio === key))) idb.del(key).catch(() => {}); }, 0); }
@@ -3222,7 +3229,14 @@ function panelCheck(){
 }
 
 /* ---------- tool bar ---------- */
-function toolsHTML(b){ if (ED.picking) return toolsHTMLOld(b); const mm = Object.assign(toolsMenusOld(b), ribbonMenus(b)); return ribbonHTML(b) + (ED.menu && mm[ED.menu] ? `<div class="tmenu rmenu m-${ED.menu}">${mm[ED.menu]}</div>` : ''); }
+/* The ribbon keeps the tallest height it has had (until the window width changes), so picking another item never
+   moves the slide under the pointer: a second click lands on what you aimed at. */
+let ribMH = 0, ribW = 0;
+function ribHold(){ const t = $('edTools'); if (!t) return; const r = t.querySelector('.rib'); if (!r) return;
+  if (t.offsetWidth !== ribW){ ribW = t.offsetWidth; ribMH = 0; t.style.minHeight = ''; }
+  const d = r.querySelector('.rdrawer'); const inflow = d && getComputedStyle(d).position !== 'absolute' ? d.offsetHeight : 0;
+  ribMH = Math.max(ribMH, r.offsetHeight - inflow); t.style.minHeight = ribMH + 'px'; }
+function toolsHTML(b){ queueMicrotask(ribHold); if (ED.picking) return toolsHTMLOld(b); const mm = Object.assign(toolsMenusOld(b), ribbonMenus(b)); return ribbonHTML(b) + (ED.menu && mm[ED.menu] ? `<div class="tmenu rmenu m-${ED.menu}">${mm[ED.menu]}</div>` : ''); }
 function toolsMenusOld(b){ const r = toolsHTMLOld(b, true); return r; }
 function toolsHTMLOld(b, menusOnly){
   const x = selExtra(); const selId = ED.sel; const isItem = selId && selId.startsWith('i');
@@ -3573,8 +3587,9 @@ function fmtTabHTML(b, selId, multi){
     if (ex.kind === 'diagram') out += G(dgOpsHTML(ex) || '<span class="rhint">Click a box in the diagram to add, move or delete boxes.</span>', 'Diagram box');
   }
   if (hasText){
-    const cur = s.c || (t ? getComputedStyle(t.querySelector('.ted') || t).color : '#1B2A47');
-    const pal = colorGridHTML('text', s.c, '<button class="cgauto' + (!s.c ? ' on' : '') + '" data-fc="" title="The layout\'s own colour">Automatic</button>');
+    const cur = s.c || (t ? getComputedStyle(t.querySelector('.ted [style*="color"]') || t.querySelector('.ted') || t).color : '#1B2A47');
+    const own = !s.c && t && t.querySelector('.ted [style*="color"], .ted font[color]'); // letters carrying their own colour (pasted)
+    const pal = colorGridHTML('text', s.c, '<button class="cgauto' + (!s.c && !own ? ' on' : '') + '" data-fc="" title="The layout\'s own colour">Automatic</button>');
     out += G(DD('tc', '<span class="fca" style="--c:' + esc(cur) + '">A</span>', 'Text colour', '<div class="fddh">Text colour</div>' + pal)
       + '<button class="rb" data-fmt="bold" title="Bold (Ctrl+B)"><b>B</b></button><button class="rb" data-fmt="italic" title="Italic (Ctrl+I)"><i>I</i></button><button class="rb" data-fmt="underline" title="Underline (Ctrl+U)"><u>U</u></button>'
       + '<span class="cxfs"><button class="rb" data-fsstep="-1" title="Smaller">−</button><input class="rsel fs" type="number" min="6" max="300" step="1" data-rfs="1" value="' + curFontPx() + '" aria-label="Font size"><button class="rb" data-fsstep="1" title="Bigger">+</button></span>', 'Text');
