@@ -365,6 +365,9 @@ body.edmoving,body.edmoving *{cursor:move!important}
 .rslides .rr{align-items:stretch;gap:4px}.rslides .rcol{display:flex;flex-direction:column;gap:2px}.rslides .rcol .rb{justify-content:flex-start;gap:6px}
 .rb.rbig1{flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 8px;line-height:1.1;font-size:11.5px;text-align:center}.rb.rbig1 svg{width:28px;height:28px}
 .rarr .rr{gap:2px}.gal.nosel .gal1{opacity:.75}
+.edx #edTools .rdrawer{flex-direction:column;align-items:stretch;gap:4px;background:var(--k1)!important;padding:0 10px 8px}
+.edx #edTools .rdrawer .rdh{flex-direction:row;align-items:center;gap:10px;position:sticky;top:0;z-index:2;background:var(--k1);padding:8px 0 6px;border-bottom:1px solid var(--kr)}.edx #edTools .rdrawer .rdh .sp{flex:1}.edx #edTools .rdrawer .dn{color:var(--kt)}.edx #edTools .rdrawer .rdh .dots{display:flex;gap:5px;flex-wrap:wrap}
+.rds .rdsec{flex:0 0 100%;font:600 11px Roboto,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--kd);padding:8px 4px 2px;border-top:1px solid var(--kr)}.rds .rdsec:first-child{border-top:0;padding-top:2px}
 /* Roboto is the default for every text on a slide (a font picked in the ribbon is inline and still wins) */
 .frame,.frame :not(code):not(kbd):not(pre):not(samp),.blk,.blk :not(code):not(kbd):not(pre):not(samp){font-family:Roboto,'Helvetica Neue',Arial,sans-serif}
 .edx #edScript .cue{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;margin:0 1px;vertical-align:1px;gap:0}
@@ -428,7 +431,24 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .xcd .ct{font:800 1.15em/1.15 Barlow,Inter,sans-serif}.xcd .ct.big{font-size:2.4em;line-height:1;color:var(--c)}
 .xcd .cb{font-size:.82em;line-height:1.45;white-space:pre-line;color:#3A4A60}.xcd .cb.serif{font-family:'Source Serif 4',Georgia,serif;font-size:.9em}
 .xcd .cl{font:700 .66em Roboto,sans-serif;letter-spacing:.08em;color:var(--c)}
-.s-a1{background:var(--t);border-radius:16px}.s-a1 .cg{width:1.9em;height:1.9em;border-radius:.6em;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font:700 .8em Roboto,sans-serif;flex:none}
+.s-a1{background:var(--t);border-radius:16px}
+.xcd .cl,.s-a2 .chd,.s-d2 .cv,.xcd .ctag{text-transform:uppercase}
+/* empty card text only takes room while its card is selected, so an unselected card looks exactly as it will when presenting */
+.edx .eslide .xe:not(.edsel) .xcd :is(.cl,.chd,.cpill,.cv,.ctag,.ct,.cb):has(>.ted:empty){display:none}
+.s-n1{background:#fff;border-top:3px solid var(--c);border-radius:6px;box-shadow:0 0 0 1px #DDE2E9,0 2px 8px rgba(27,42,71,.06);padding:.8em 1em}
+.s-n1 .ct,.s-n3 .ct,.s-n4 .ct,.s-n5 .ct,.s-n6 .ct{font-family:Roboto,'Helvetica Neue',Arial,sans-serif;font-weight:700}
+.s-n3{background:var(--t);border-radius:10px;padding:0;gap:0}
+.s-n3 .chd{padding:.75em 1em .65em;border-bottom:2px dashed #fff;display:flex;flex-direction:column;gap:.2em}
+.s-n3 .cbd{padding:.65em 1em .8em;display:flex;flex-direction:column;gap:.3em}
+.s-n4{background:#14284A;border-radius:10px;padding:.9em 1.05em}
+.s-n4 .cl{color:color-mix(in srgb,var(--c) 45%,#fff)}
+.s-n4 .ct,.s-n4 .ct.big{color:color-mix(in srgb,var(--c) 35%,#fff)}
+.s-n4 .cb{color:#DCE8F2}
+.s-n5{position:relative;padding:.6em .8em .6em 2.6em;background:transparent;overflow:visible}
+.s-n5 .cq{position:absolute;left:.15em;top:-.12em;font:700 3.4em/1 Georgia,serif;color:color-mix(in srgb,var(--c) 55%,#fff)}
+.s-n5 .cb{font-style:italic}
+.s-n6{position:relative;border:1.5px solid var(--c);border-radius:8px;background:#fff;padding:1.25em 1em .8em;overflow:visible}
+.s-n6 .ctag{position:absolute;top:-.85em;left:.8em;background:var(--c);color:#fff;font:700 .64em Roboto,sans-serif;letter-spacing:.07em;padding:.3em .75em;border-radius:4px;white-space:nowrap}.s-a1 .cg{width:1.9em;height:1.9em;border-radius:.6em;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font:700 .8em Roboto,sans-serif;flex:none}
 .s-a2{background:#fff;border:1px solid #E3E9EF;border-radius:14px;padding:0;gap:0;box-shadow:0 2px 8px rgba(27,42,71,.08)}.s-a2 .chd{background:var(--c);color:#fff;padding:.5em .85em;font:600 .66em Roboto,sans-serif;letter-spacing:.07em}.s-a2 .cbd{padding:.7em .85em;display:flex;flex-direction:column;gap:.3em}
 .s-a3{background:linear-gradient(140deg,var(--t),color-mix(in srgb,var(--t) 55%,#D9ECF7));border-radius:18px}.s-a3 .ct{color:var(--c)}
 .s-a4{border:1.5px solid color-mix(in srgb,var(--c) 40%,#fff);background:color-mix(in srgb,var(--c) 4%,#fff);border-radius:14px;padding-top:1.2em;overflow:visible;position:relative}.s-a4 .cpill{position:absolute;top:-.8em;left:.8em;background:var(--c);color:#fff;font:700 .64em Roboto,sans-serif;border-radius:999px;padding:.3em .8em;white-space:nowrap}
@@ -1973,7 +1993,7 @@ function editorHTML(){
 /* ---------- new editor (script + slide with pins) ---------- */
 const THEMES = [['charcoal','Charcoal','#2A2D33','#F3F5F7'],['charlift','Charcoal lift','#2A2D33','#3E434C'],['slatelt','Slate light','#4A576D','#F4F6F9'],['charwhite','Charcoal white','#16181B','#FFFFFF'],['charnavy','Charcoal navy','#0F1B33','#F3F5F7'],['charcyan','Charcoal cyan','#16181B','#4FC3E0'],['studio','Studio','#F7F8FA','#2D6FDB'],['paper','Paper','#FAF7F1','#2A6F75'],['clinic','Clinic','#FFFFFF','#1B2A47'],['lilac','Lilac','#F8F7FC','#6B4EE6'],['slate','Slate','#4A576D','#7CC4C8'],['graphite','Graphite','#232323','#2D8CEB'],['ocean','Ocean','#13233A','#4FC3E0'],['deepcyan','Deep cyan','#0F2A30','#3FD0D8'],['midnight','Midnight blue','#161C2E','#5B8DEF'],['cyanlt','Cyan light','#F3FAFC','#0E8FB0'],['bluelt','Blue light','#F4F7FD','#1F5FBF'],['mist','Mist','#EEF3F7','#2A6F75']];
 const GEN_TH = ['ocean','deepcyan','midnight','cyanlt','bluelt','mist'];
-const ED = { drawer:null, cardType:'plain', pw: (() => { try { return +localStorage.getItem('tp-pw') || 340; } catch(e){ return 340; } })(), th: (() => { try { return +localStorage.getItem('tp-th') || 0; } catch(e){ return 0; } })(), tab0:1, scriptH: (() => { try { return +localStorage.getItem('tp-script-h') || 300; } catch(e){ return 300; } })(), theme: (() => { try { if (!localStorage.getItem('tp-ed-theme-v2')){ localStorage.setItem('tp-ed-theme-v2', '1'); localStorage.setItem('tp-ed-theme', 'charcoal'); } return localStorage.getItem('tp-ed-theme') || 'charcoal'; } catch(e){ return 'charcoal'; } })(), picking:false, preview:false, flash:null, tab:'script', sel:null, menu:'', advanced:false, cardStyle:'a1', shapeFin:'flat', cardColor:'teal', hist:[], redo:[], tap:null, peaks:{}, msg:'' };
+const ED = { drawer:null, cardType:'plain', pw: (() => { try { return +localStorage.getItem('tp-pw') || 340; } catch(e){ return 340; } })(), th: (() => { try { return +localStorage.getItem('tp-th') || 0; } catch(e){ return 0; } })(), tab0:1, scriptH: (() => { try { return +localStorage.getItem('tp-script-h') || 300; } catch(e){ return 300; } })(), theme: (() => { try { if (!localStorage.getItem('tp-ed-theme-v2')){ localStorage.setItem('tp-ed-theme-v2', '1'); localStorage.setItem('tp-ed-theme', 'charcoal'); } return localStorage.getItem('tp-ed-theme') || 'charcoal'; } catch(e){ return 'charcoal'; } })(), picking:false, preview:false, flash:null, tab:'script', sel:null, menu:'', advanced:false, cardStyle:'n1', shapeFin:'flat', cardColor:'teal', hist:[], redo:[], tap:null, peaks:{}, msg:'' };
 const COL_BASE = { teal:['#2A6F75','#E6F1F2'], amber:['#985807','#FBF0DD'], navy:['#1B2A47','#E9EEF3'], lilac:['#5B4A9E','#EDE7F6'], red:['#B3361C','#FDECE8'], cyan:['#0E8FB0','#E1F4F9'], blue:['#1F5FBF','#E6EEFA'], green:['#2F8A5B','#E4F3EA'], slate:['#526276','#EDF0F4'], gold:['#D99A1E','#FDF0D5'], yellow:['#F2B705','#FFF6D1'] };
 /* Any colour can be an item colour: "c_1f5fbf" resolves to that hex and a pale tint of it. */
 const COL = new Proxy(COL_BASE, { get(t, k){ if (k in t) return t[k]; if (typeof k === 'string' && /^c_[0-9a-f]{6}$/i.test(k)){ const c = '#' + k.slice(2).toUpperCase(); return [c, cmix(c, '#FFFFFF', .88)]; } return undefined; } });
@@ -2016,7 +2036,9 @@ const ARROWS = [['straight','Arrow','→'],['curved','Curved arrow','↷'],['dou
 const ALABEL = { labelled:'causes', note:'look here!', dimension:'8 mm', leader:'Label', timeline:'Day 0|2 wk|6 wk|3 mo' };
 const ICONS = { bone:['Bone','M7 4a2 2 0 0 0-2 3 2 2 0 0 0 3 2l7 7a2 2 0 0 0 2 3 2 2 0 0 0 3-2 2 2 0 0 0-2-3l-7-7a2 2 0 0 0-2-3'], joint:['Joint','M4 8h7a3 3 0 0 1 0 6H4M20 10h-6a3 3 0 0 0 0 6h6'], muscle:['Muscle','M4 14c3-6 8-8 16-6-2 6-8 10-16 6z'], nerve:['Nerve','M3 12c3-4 5 4 8 0s5 4 10 0'], spine:['Spine','M12 3v18M9 5h6M9 9h6M9 13h6M9 17h6'], xray:['X-ray','M4 4h16v16H4zM8 8h8M12 8v8M9 16h6'], stetho:['Stethoscope','M6 3v6a4 4 0 0 0 8 0V3M10 13v3a4 4 0 0 0 8 0v-2M18 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4'], injection:['Injection','M18 3l3 3M15 6l3 3M4 20l5-5M7 13l4 4 8-8-4-4z'], pill:['Pill','M8 16l8-8a4 4 0 0 1 6 6l-8 8a4 4 0 0 1-6-6zM12 12l4 4'], walk:['Walking aid','M8 3v18M8 7h6l2 14M8 13h7'], exercise:['Exercise','M4 10v4M7 7v10M17 7v10M20 10v4M7 12h10'], warning:['Warning','M12 3l10 18H2zM12 10v5M12 18h.01'], clip:['Clipboard','M8 4h8v3H8zM6 6h12v15H6zM9 12h6M9 16h4'], check:['Tick','M5 12l4 4 10-10'], cross:['Cross','M6 6l12 12M18 6L6 18'], heart:['Heart','M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z'] };
 /* ---------- Insert library v3: card styles, shape finishes, callouts, text boxes, badges ---------- */
-const CSTYLES = [['a1','Soft tint'],['a2','Header strip'],['a3','Pastel'],['a4','Outlined'],['a5','Side tab'],['b1','Editorial'],['d2','Split block'],['d3','Poster'],['d6','Stacked']];
+/* gallery shows CARD_GALLERY only; the older styles stay so cards already on slides keep their look */
+const CARD_GALLERY = ['n1','n3','n4','n5','n6'];
+const CSTYLES = [['n1','Top line'],['n3','Ticket'],['n4','Dark'],['n5','Quote'],['n6','Tag on border'],['a1','Soft tint'],['a2','Header strip'],['a3','Pastel'],['a4','Outlined'],['a5','Side tab'],['b1','Editorial'],['d2','Split block'],['d3','Poster'],['d6','Stacked']];
 const FINISHES = [['flat','Flat tint'],['line','Line'],['dashed','Dashed'],['offset','Offset shadow'],['duo','Duotone']];
 const CALLOUTS = [['hl','Highlighter'],['ul','Underline marker'],['speech','Speech bubble'],['hotspot','Numbered hotspot'],['sticky','Sticky note'],['warn','Warning box'],
   ['box','Rounded callout'],['filled','Filled callout'],['cloud','Thought cloud'],['oval','Oval speech'],['side','Side-tab callout'],['badgec','Badge callout'],['glass','Glass callout'],
@@ -2041,16 +2063,23 @@ function cardV3(x, k, P){
   const big = x.ctype === 'number' || x.ctype === 'takeaway'; const ed = isEd(k);
   const T2 = (x.title || (ed && !['pearl','case'].includes(x.ctype))) ? `<b class="ct${big ? ' big' : ''}">${E(k, P+'title', x.title || '')}</b>` : '';
   const B2 = (x.text || ed) ? `<span class="cb${x.ctype === 'pearl' || x.ctype === 'case' ? ' serif' : ''}">${E(k, P+'text', x.text || '')}</span>` : '';
-  const L = `<span class="cl">${esc(lab.toUpperCase())}</span>`; const box = (cls, inner) => `<div class="xcd s-${cls}" style="${colVars(x)};font-size:${x.fs || 1}em">${inner}</div>`;
+  /* the label (e.g. CLINICAL PEARL) is editable text too: x.label overrides the type's default; uppercase comes from CSS */
+  const labT = x.label != null ? x.label : CARD_GALLERY.includes(x.style) ? (CARD_LABEL[x.ctype] || '').replace(/^[◆!★] /, '') : lab; const LT = (labT || ed) ? E(k, P+'label', labT) : '';
+  const L = LT ? `<span class="cl">${LT}</span>` : ''; const box = (cls, inner) => `<div class="xcd s-${cls}" style="${colVars(x)};font-size:${x.fs || 1}em">${inner}</div>`;
   switch (x.style){
     case 'a1': return box('a1', `<span class="cg">${esc(glyph)}</span>${T2}${B2}`);
-    case 'a2': return box('a2', `<span class="chd">${esc(lab.toUpperCase())}</span><div class="cbd">${T2}${B2}</div>`);
+    case 'a2': return box('a2', `${LT ? `<span class="chd">${LT}</span>` : ''}<div class="cbd">${T2}${B2}</div>`);
     case 'a3': return box('a3', `${L}${T2}${B2}`);
-    case 'a4': return box('a4', `<span class="cpill">${esc(lab)}</span>${T2}${B2}`);
+    case 'a4': return box('a4', `${LT ? `<span class="cpill">${LT}</span>` : ''}${T2}${B2}`);
     case 'a5': return box('a5', `<span class="ctab">${esc(glyph)}</span><div class="cbd">${T2}${B2}</div>`);
     case 'b1': return box('b1', `${L}${T2}${B2}`);
-    case 'd2': return box('d2', `<span class="cv">${esc(lab.toUpperCase())}</span><div class="cbd">${T2}${B2}</div>`);
+    case 'd2': return box('d2', `${LT ? `<span class="cv">${LT}</span>` : ''}<div class="cbd">${T2}${B2}</div>`);
     case 'd3': return box('d3', `${(x.title || ed) ? `<b class="ct poster">${E(k, P+'title', x.title || '')}</b>` : ''}${B2}`);
+    case 'n1': return box('n1', `${L}${T2}${B2}`);
+    case 'n3': return box('n3', `<div class="chd">${L}${T2}</div><div class="cbd">${B2}</div>`);
+    case 'n4': return box('n4', `${L}${T2}${B2}`);
+    case 'n5': return box('n5', `<span class="cq" aria-hidden="true">“</span>${L}${T2}${B2}`);
+    case 'n6': return box('n6', `${LT ? `<span class="ctag">${LT}</span>` : ''}${T2}${B2}`);
     case 'd6': return box('d6', `<span class="cbk"></span><div class="cfr">${T2}${B2}</div>`);
   }
   return null;
@@ -2159,7 +2188,7 @@ function badgeHTML(x, k, P){
 /* previews for the insert menus (rendered with the real code, not editable) */
 const PV = (inner, cls='') => `<span class="ipv ${cls}">${inner}</span>`;
 function libCards(){
-  const sty = CSTYLES.map(([s, n]) => `<button class="${ED.cardStyle === s ? 'on' : ''}" data-ed-csty="${s}">${n}</button>`).join('');
+  const sty = CSTYLES.filter(([s]) => CARD_GALLERY.includes(s)).map(([s, n]) => `<button class="${ED.cardStyle === s ? 'on' : ''}" data-ed-csty="${s}">${n}</button>`).join('');
   const sw = Object.keys(COL).map(c => `<button class="dot${ED.cardColor === c ? ' on' : ''}" style="background:${COL[c][0]}" data-ed-ccol="${c}" aria-label="${c}"></button>`).join('');
   const tiles = CARD_TYPES.map(([t, n]) => { const d = CARD_DEF[t] || CARD_DEF.plain; const x = { kind:'card', ctype:t, style:ED.cardStyle, color: t === 'redflag' ? 'red' : ED.cardColor, title:d[0], text:d[1] }; return `<button class="itile lib" data-ed-add="card:${t}">${PV(cardV3(x, -1, 'p.') || '', 'card')}<span>${n}</span></button>`; }).join('');
   return `<div class="ptitle">Cards</div><div class="segwrap"><span class="seg4 wide">${sty}</span><span class="dots">${sw}</span></div><div class="igrid lg">${tiles}</div>`;
@@ -3040,7 +3069,8 @@ function styleEl(el, s){
   const orig = els.map(e => { let o = ST0.get(e); if (!o){ o = {}; ST_P.forEach(p => o[p] = e.style[p]); ST0.set(e, o); } else ST_P.forEach(p => { if (e.style[p] !== o[p]) e.style[p] = o[p]; }); return o; });
   const base = els.map(e => parseFloat(getComputedStyle(e).fontSize)); const wt = els.map(e => parseInt(getComputedStyle(e).fontWeight) || 400);
   // only formatting typed into the text itself counts (spans inside a .ted), not the template's own inline styles
-  const inTed = els.map(e => e !== el && !e.classList.contains('ted') && !!e.closest('.ted'));
+  /* the text element is .ted while editing and .tx when presenting: formatting typed inside it wins in both */
+  const inTed = els.map(e => e !== el && !e.classList.contains('ted') && !e.classList.contains('tx') && !!e.closest('.ted,.tx'));
   const own = (i, p) => inTed[i] && !!orig[i][p];
   els.forEach((e, i) => {
     if (s.fk && s.fk !== 1 && !own(i, 'fontSize')) e.style.fontSize = (base[i] * s.fk).toFixed(1) + 'px';
@@ -3338,7 +3368,7 @@ function ribClick(e){
     if (d2.edDrawer){ ED.drawer = ED.drawer === d2.edDrawer ? null : d2.edDrawer; ED.menu = ''; }
     else if (d2.drawerClose){ ED.drawer = null; }
     else if (d2.dscroll){ const r = $('rds'); if (r) r.scrollBy({ left: +d2.dscroll * r.clientWidth * 0.8, behavior:'smooth' }); return true; }
-    else if (d2.edAddcard){ ED.cardStyle = d2.edAddcard; addExtra('card', ED.cardType || 'plain'); return true; }
+    else if (d2.edAddcard){ const [st, ty] = d2.edAddcard.split(':'); ED.cardStyle = st; if (ty) ED.cardType = ty; addExtra('card', ty || ED.cardType || 'plain'); return true; }
     $('edTools').innerHTML = toolsHTML(bb); return true; }
   const el = e.target.closest('[data-rib],[data-fmt],[data-fk],[data-al],[data-tva],[data-tsh],[data-tls],[data-tlh],[data-tind],[data-tcols],[data-tcase],[data-fc],[data-hl],[data-fl],[data-ed-tr],[data-ed-list]'); if (!el) return false; const d = el.dataset; const b = curB();
   if (mselOn() && !ED.batch && !d.rib && d.edTr == null){ const tk = { bold:'b', italic:'i', underline:'u' }[d.fmt];
@@ -3383,9 +3413,9 @@ function drawerHTML(){
   const k = ED.drawer; if (!k || (ED.rib || 'home') !== 'insert') return '';
   const tile = (attr, inner, n, on) => `<button class="dtile${on ? ' on' : ''}" ${attr} title="${esc(n)}"><span class="dpv">${inner}</span><span class="dn">${esc(n)}</span></button>`;
   let label = '', ctrl = '', tiles = '';
-  if (k === 'card'){ label = 'Cards'; const ty = ED.cardType || 'plain'; const d = CARD_DEF[ty] || CARD_DEF.plain;
-    ctrl = `<label class="dctl">Type <select class="rsel" data-dtype="1">${CARD_TYPES.map(([t, n]) => `<option value="${t}"${t === ty ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`;
-    tiles = CSTYLES.map(([st, n]) => tile(`data-ed-addcard="${st}"`, cardV3({ kind:'card', ctype:ty, style:st, color: ty === 'redflag' ? 'red' : ED.cardColor, title:d[0], text:d[1] }, -1, 'p.') || '', n, ED.cardStyle === st)).join(''); }
+  if (k === 'card'){ label = 'Cards';
+    /* every card type in every style: one row per style, no type to pick first */
+    tiles = CSTYLES.filter(([st]) => CARD_GALLERY.includes(st)).map(([st, sn]) => `<div class="rdsec">${esc(sn)}</div>` + CARD_TYPES.map(([ty, n]) => { const d = CARD_DEF[ty] || CARD_DEF.plain; return tile(`data-ed-addcard="${st}:${ty}"`, cardV3({ kind:'card', ctype:ty, style:st, color: ty === 'redflag' ? 'red' : ED.cardColor, title:d[0], text:d[1] }, -1, 'p.') || '', n); }).join('')).join(''); }
   else if (k === 'shape'){ label = 'Shapes'; ctrl = `<label class="dctl">Finish <select class="rsel" data-dfin="1">${FINISHES.map(([f, n]) => `<option value="${f}"${ED.shapeFin === f ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`;
     tiles = tile('data-ed-act="drawCurve"', `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18C6 6 10 4 12 10s6 6 9-4"/></svg>`, 'Curve') + tile('data-ed-act="drawPoly"', `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19L5 8l6 3 3-6 6 9-5 5z"/></svg>`, 'Freeform: shape') + tile('data-ed-act="drawShape"', `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c3-6 6 2 9-3s4-8 8-6M16 4l4 4"/></svg>`, 'Freeform: scribble') + Object.entries(SHAPES).filter(([s2]) => s2 !== 'highlight').map(([s2, [n]]) => tile(`data-ed-add="shape:${s2}"`, shapeV3({ kind:'shape', shape:s2, finish:ED.shapeFin, color:ED.cardColor }, -1, 'p.'), n)).join(''); }
   else if (k === 'diagram'){ label = 'Diagrams'; tiles = DIAGRAMS.map(([a, n]) => tile(`data-ed-add="diagram:${a}"`, dgSvg(a, COL[ED.cardColor][0]), n)).join(''); }
@@ -3395,7 +3425,7 @@ function drawerHTML(){
   else if (k === 'tstyle'){ label = 'Text styles'; tiles = TSTYLES.map(([t, n]) => tile(`data-ed-add="tbox:${t}"`, tboxHTML(Object.assign({ kind:'tbox', tstyle:t, color: t === 'question' ? 'navy' : ED.cardColor }, TBOX_DEF[t]), -1, 'p.'), n)).join(''); }
   else if (k === 'badge'){ label = 'Badges'; tiles = BADGES.map(([t, n]) => tile(`data-ed-add="badge:${t}"`, badgeHTML(Object.assign({ kind:'badge', btype:t, color: t === 'stamp' ? 'red' : t === 'ribbon' ? 'amber' : ED.cardColor }, BADGE_DEF[t]), -1, 'p.'), n)).join(''); }
   const dots = Object.keys(COL).map(c => `<button class="dot${ED.cardColor === c ? ' on' : ''}" style="background:${COL[c][0]}" data-ed-ccol="${c}" aria-label="Colour ${c}"></button>`).join('');
-  return `<div class="rdrawer" role="region" aria-label="${label}"><div class="rdh"><b>${label}</b>${ctrl}</div><div class="rds" id="rds">${tiles}</div><div class="rdc"><span class="dots">${dots}</span><button class="rb" data-drawer-close="1" aria-label="Close">✕</button></div></div>`;
+  return `<div class="rdrawer" role="region" aria-label="${label}"><div class="rdh"><b>${label}</b>${ctrl}<span class="sp"></span><span class="dots">${dots}</span><button class="rb" data-drawer-close="1" aria-label="Close">✕</button></div><div class="rds" id="rds">${tiles}</div></div>`;
 }
 
 /* ---------- timeline (layers) ---------- */
