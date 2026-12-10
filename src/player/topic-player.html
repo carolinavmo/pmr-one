@@ -2213,6 +2213,9 @@ const tdCls = (b, id) => { const t = trigInfo(b)[id]; const n = t ? Math.min(100
 (() => { const st = document.createElement('style'); st.textContent = Array.from({ length: 100 }, (_, i) => `.td${i + 1}{animation-delay:${(i + 1) / 10}s!important}`).join(''); document.head.appendChild(st); })();
 function cueOrder(b){ const out = []; String(b.voice||'').replace(/⟦([^⟧]+)⟧/g, (_, id) => { if (!out.includes(id)) out.push(id); return ''; }); return out; }
 const pinNo = (b, id) => cueOrder(b).indexOf(id) + 1;
+/* Groups share a cue: an item with no cue of its own, grouped with an item that has one, appears with it
+   (same moment, effect and timing). Returns the id whose cue drives this item. */
+function cueLead(b, id){ const o = cueOrder(b); if (o.includes(id) || o.includes('out:' + id)) return id; const g = (b.groups || []).find(g => g.includes(id)); if (!g) return id; return g.find(m => o.includes(m)) || id; }
 function voiceMeta(b){
   const parts = String(b.voice||'').split(/⟦([^⟧]+)⟧/); const m = []; let pending = [], cur = null;
   parts.forEach((p, i) => {
@@ -2280,13 +2283,14 @@ function extraInner(x, k, idx){
   return '';
 }
 function itemState(b, k, id){
-  if (S.mode === 'edit'){ if (!isEd(k)) return ''; let c = ED.sel === id ? ' edsel' : ''; if (ED.preview && cueOrder(b).includes(id)) c += fxCls(b, id); else if (ED.flash === id) c += fxCls(b, id); return c; }
+  if (S.mode === 'edit'){ if (!isEd(k)) return ''; let c = ED.sel === id ? ' edsel' : ''; const L = cueLead(b, id); if (ED.preview && cueOrder(b).includes(L)) c += fxCls(b, L); else if (ED.flash === id) c += fxCls(b, id); return c; }
   if (S.mode !== 'narrate' || !b.voice || !NAR.active || +k !== S.i) return '';
-  const cued = cueOrder(b).includes(id); let c = cued || cueOrder(b).includes('out:' + id) ? ' cq' : '';
-  if (cued && !NAR.seenCues.has(id)) return ' hid cq';
-  const oid = 'out:' + id; if (NAR.seenCues.has(oid) && cueOrder(b).includes(oid)) return NAR.enter.has(oid) ? ' cq' + fxoCls(b, oid) + tdCls(b, oid) : ' hid cq';
-  if (NAR.enter.has(id)) c += fxCls(b, id) + tdCls(b, id);
-  if (NAR.spotOn && NAR.curCue) c += id === NAR.curCue ? ' spon' : ' spoff';
+  const L = cueLead(b, id); // a grouped item follows its group's cue
+  const cued = cueOrder(b).includes(L); let c = cued || cueOrder(b).includes('out:' + L) ? ' cq' : '';
+  if (cued && !NAR.seenCues.has(L)) return ' hid cq';
+  const oid = 'out:' + L; if (NAR.seenCues.has(oid) && cueOrder(b).includes(oid)) return NAR.enter.has(oid) ? ' cq' + fxoCls(b, oid) + tdCls(b, oid) : ' hid cq';
+  if (NAR.enter.has(L)) c += fxCls(b, L) + tdCls(b, L);
+  if (NAR.spotOn && NAR.curCue) c += L === NAR.curCue ? ' spon' : ' spoff';
   return c;
 }
 /* Cue badges can be dragged out of the way; b.pinp[id] = [dx, dy] in slide pixels from the badge's usual corner. Double-click a badge to put it back. */
@@ -2622,7 +2626,7 @@ function makeFree(P, r, closed, poly){
   const d = poly ? 'M' + N.map(q => f1(q[0]) + ' ' + f1(q[1])).join('L') + (closed ? 'Z' : '') : smoothPath(N, closed);
   pushHist(); b.extras = b.extras || [];
   const x = { id: uid('x'), kind:'shape', shape:'free', d, closed, finish: ED.shapeFin, color: ED.cardColor, fill:'soft', text:'', x: x0 / r.width * 100, y: y0 / r.height * 100, w: W / r.width * 100, h: H / r.height * 100 };
-  b.extras.push(x); ED.sel = x.id; save(); edRefreshSlide();
+  b.extras.push(x); liftNew(b, x.id); ED.sel = x.id; save(); edRefreshSlide();
 }
 window.addEventListener('keydown', (e) => { if (!DRAW || !document.getElementById('drawOv')) return;
   if (e.key === 'Enter'){ e.preventDefault(); e.stopImmediatePropagation(); DRAW.finish(false); }
@@ -2643,12 +2647,12 @@ function addExtra(kind, opt){
   else if (kind === 'text') x = { id, kind, text:'Click to edit text', x:30, y:42, w:40, h:14 };
   else if (kind === 'arrow'){ x = { id, kind, style:opt, color:'navy', w:3, x1:35, y1:55, x2:62, y2:55 }; if (ALABEL[opt]) x.label = ALABEL[opt]; if (['cycle','rotate'].includes(opt)){ x.x1 = 42; x.x2 = 58; } if (['uturn','fan','split','merge','arc','swoosh'].includes(opt)){ x.y1 = 62; x.y2 = 62; } if (opt === 'fork' || opt === 'fork3'){ x.x1 = 25; x.x2 = 75; x.y1 = 66; x.y2 = 66; } if (['elbow','relbow','scurve','steps'].includes(opt)){ x.y1 = 45; x.y2 = 65; } if (opt === 'note'){ x.color = 'red'; x.x1 = 38; x.y1 = 42; x.x2 = 58; x.y2 = 60; } }
   else if (kind === 'image') x = { id, kind, media:opt, x:30, y:22, w:40, h:60 };
-  b.extras.push(x); // no automatic cue: the item is visible from the start until you cue it
+  b.extras.push(x); liftNew(b, id); // no automatic cue: the item is visible from the start until you cue it
   b.fx = b.fx || {}; b.fx[id] = kind === 'arrow' ? 'draw' : kind === 'image' ? 'fade' : kind === 'badge' ? 'pop' : kind === 'tbox' ? 'rise' : 'zoom';
   ED.sel = id; ED.menu = ''; save(); render();
 }
 function delSel(){ const b = curB(); if (!b || !ED.sel || !ED.sel.startsWith('x')) return; pushHist(); b.extras = (b.extras||[]).filter(x => x.id !== ED.sel); b.voice = String(b.voice||'').replace(new RegExp('⟦' + ED.sel + '⟧\\s?','g'), ''); if (b.fx) delete b.fx[ED.sel]; if (b.cueTimes) delete b.cueTimes[ED.sel]; ED.sel = null; save(); render(); }
-function dupSel(){ const b = curB(); const x = (b.extras||[]).find(e => e.id === ED.sel); if (!x) return; pushHist(); const c = clone(x); c.id = uid('x'); if (c.kind === 'arrow'){ c.y1 += 6; c.y2 += 6; } else { c.x = Math.min(90, c.x + 3); c.y = Math.min(90, c.y + 4); } const look = itemLook(b, x.id); b.extras.push(c); putLook(b, c.id, look); ED.sel = c.id; save(); render(); }
+function dupSel(){ const b = curB(); const x = (b.extras||[]).find(e => e.id === ED.sel); if (!x) return; pushHist(); const c = clone(x); c.id = uid('x'); if (c.kind === 'arrow'){ c.y1 += 6; c.y2 += 6; } else { c.x = Math.min(90, c.x + 3); c.y = Math.min(90, c.y + 4); } const look = itemLook(b, x.id); b.extras.push(c); putLook(b, c.id, look); liftNew(b, c.id); ED.sel = c.id; save(); render(); }
 const selExtra = () => (curB()?.extras || []).find(e => e.id === ED.sel);
 /* Copy / cut / paste slide items (Ctrl+C / Ctrl+X / Ctrl+V, or the Copy and Paste buttons). Items you added
    paste as exact copies with their animation; the slide's own parts (title, text, cards) paste as a text box
@@ -2661,6 +2665,8 @@ function putLook(b, id, L){ if (!L) return; const idx = (b.extras || []).findInd
   if (idx >= 0 && L.rich && Object.keys(L.rich).length){ b.rich = b.rich || {}; Object.entries(L.rich).forEach(([k, v]) => { b.rich['extras.' + idx + '.' + k] = v; }); }
   if (L.st && Object.keys(L.st).length){ b.st = b.st || {}; b.st[id] = clone(L.st); }
   [['fx', 'fx'], ['fxs', 'fxs'], ['trig', 'trig'], ['tdel', 'tdel']].forEach(([k, bk]) => { if (L[k] != null){ b[bk] = b[bk] || {}; b[bk][id] = L[k]; } }); }
+/* Slide parts brought to front carry a z-index; new items go above the highest one so they are never hidden. */
+function liftNew(b, id){ const zs = Object.values(b.st || {}).map(v => +(v && v.z) || 0); const top = Math.max(0, ...zs); if (top > 0){ b.st = b.st || {}; (b.st[id] = b.st[id] || {}).z = top + 1; } }
 function copySel(cut){
   const b = curB(); if (!b) return; const ids = mselOn() ? ED.msel.slice() : (ED.sel ? [ED.sel] : []); if (!ids.length) return;
   const sl = $('edSlide'); const items = [];
@@ -2683,7 +2689,7 @@ function pasteClip(){
   const same = C.from === S.t + ':' + S.i; if (same) C.n++; else { C.from = S.t + ':' + S.i; C.n = 0; } const off = C.n * 3;
   const ids = C.items.map(it => { const c = clone(it.x); c.id = uid('x');
     if (c.kind === 'arrow'){ c.x1 += off; c.x2 += off; c.y1 += off; c.y2 += off; } else { c.x = Math.max(0, Math.min(100 - (c.w || 10), (c.x || 0) + off)); c.y = Math.max(0, Math.min(100 - (c.h || 10), (c.y || 0) + off)); }
-    b.extras.push(c); putLook(b, c.id, it.look || (it.fx || it.fxs ? { fx: it.fx, fxs: it.fxs } : null));
+    b.extras.push(c); putLook(b, c.id, it.look || (it.fx || it.fxs ? { fx: it.fx, fxs: it.fxs } : null)); liftNew(b, c.id);
     return c.id; });
   save(); if (ids.length > 1){ ED.sel = null; ED.msel = ids; ED.mkey = S.t + ':' + S.i; } else { ED.msel = []; ED.sel = ids[0]; } render();
   flash(ids.length > 1 ? ids.length + ' items pasted' : 'Pasted');
@@ -2705,7 +2711,7 @@ function panelScript(b){
   if (b.voice == null) return `<p class="pnote">This slide has no voice-over script yet. Start from the slide’s text (cues are placed for you), then edit it.</p><button class="btn-p" data-ed-act="startScript">Start script from this slide</button><p class="pnote">Without a script, the narrated mode reads the slide text automatically.</p>`;
   const words = String(b.voice).replace(/⟦[^⟧]+⟧/g,'').split(/\s+/).filter(Boolean).length;
   const long = voiceMeta(b).filter(l => l.t.split(/\s+/).length > 24).length;
-  const missing = allItems(b).filter(x => !cueOrder(b).includes(x.id));
+  const missing = allItems(b).filter(x => !cueOrder(b).includes(cueLead(b, x.id)));
   return `<div class="prow"><span class="pmeta">${words} words · about ${fmtT(words/2.5).replace(/\.\d$/,'')}</span><span class="sp"></span><button class="sm" data-ed-act="readAloud">▶ Read aloud</button></div>
   <div id="edScript" class="script" style="height:${ED.scriptH || 300}px" contenteditable="true" spellcheck="true" aria-label="Voice-over script. Type @ to add a cue.">${scriptHTMLFromVoice(b)}</div>
   <div class="cuemenu" id="cueMenu" hidden></div>
@@ -3129,13 +3135,14 @@ function shapeFmtHTML(x){
 }
 function ribbonHTML(b){
   const multi = mselOn(); const x = multi ? (b.extras || []).find(z => ED.msel.includes(z.id) && z.kind === 'shape') : selExtra(); const selId = ED.sel || (multi ? ED.msel[0] : null); const s = (b.st || {})[selId] || {}; const has = !!selId; const dis = has ? '' : 'disabled';
-  if (selId !== ED.ribSeen){ ED.ribSeen = selId; ED.fdd = null; if (selId && ED.rib !== 'animate') ED.rib = 'fmt'; }
+  if (selId !== ED.ribSeen){ ED.ribSeen = selId; ED.fdd = null; const sx = selId && (b.extras || []).find(z => z.id === selId); const txtOnly = selId && !multi && (!sx || sx.kind === 'text' || sx.kind === 'tbox');
+    if (selId && ED.rib !== 'animate') ED.rib = txtOnly ? (ED.rib === 'fmt' ? 'home' : ED.rib) : 'fmt'; }
   if (ED.rib === 'fmt' && !has) ED.rib = 'home';
   const tab = ED.rib || 'home'; const free = !!(b.pos && Object.keys(b.pos).length); const hidden = Object.values(b.hide || {}).some(Boolean);
   const T2 = (id, n) => `<button class="rt${tab === id ? ' on' : ''}" data-rib="${id}">${n}</button>`;
   const Bt = (attr, lab, title, on) => `<button class="rb${on ? ' on' : ''}" ${attr} title="${title}" aria-label="${title}" ${dis}>${lab}</button>`;
   const M = (id, lab, title) => `<button class="rb dd${ED.menu === id ? ' open' : ''}" data-ed-menu="${id}" title="${title}" ${dis}>${lab}<em>▾</em></button>`;
-  const cued = has && b.voice != null && cueOrder(b).includes(selId);
+  const gsel = multi ? grpSelected() : null; const cueId = gsel ? (gsel.find(i => cueOrder(b).includes(i)) || gsel[0]) : selId; const cued = has && b.voice != null && cueOrder(b).includes(cueId);
   let row = '';
   const RI = (d) => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
   const rotOk = (b.extras || []).some(z => z.id === selId && z.kind !== 'arrow') || (multi && ED.msel.some(id => (b.extras || []).some(z => z.id === id && z.kind !== 'arrow')));
@@ -3156,7 +3163,7 @@ function ribbonHTML(b){
   else if (tab === 'insert') row = insertRowHTML();
   else if (tab === 'animate') row = '<div class="rg"><div class="rr"><button class="rb rbig1" data-ed-act="preview" title="Play this slide\'s animations">' + RI(ED.preview ? 'M6 6h12v12H6z' : 'M7 4l13 8-13 8z') + '<span>' + (ED.preview ? 'Stop' : 'Preview') + '</span></button></div><span class="rl">Preview</span></div>' + `
     <div class="rg grow"><div class="galw"><div class="rr gal${has ? '' : ' nosel'}">${FX.map(([k, n]) => k === '#' ? `<span class="galh">${n}</span>` : `<button class="gal1${has && fxOf(b, selId) === k ? ' on' : ''}" data-ed-fx="${k}" title="${n}${has ? '' : ' · select an item on the slide first'}"><i class="fxi fxi-${k}" aria-hidden="true"></i><span>${n.replace(/ \(.*\)/,'')}</span></button>`).join('')}</div><span class="galctl"><button class="galb" data-galstep="-1" title="Previous row" aria-label="Previous row">▲</button><button class="galb" data-galstep="1" title="Next row" aria-label="Next row">▼</button><button class="galb" data-galstep="x" title="Show all" aria-label="Show all">☰</button></span></div><span class="rl">${has ? 'Entrance effect · ' + (multi ? ED.msel.length + ' items' : esc(itemLabel(b, selId))) : 'Entrance effects · select an item on the slide to apply one'}</span></div>`
-    + (has ? (multi ? '' : exitGroupHTML(b, selId)) + startGroupHTML(b, selId) + `<div class="rg"><div class="rr">${SPEEDS.map(([k, n]) => `<button class="rb${((b.fxs||{})[selId] || 'normal') === k ? ' on' : ''}" data-ed-sp="${k}">${n}</button>`).join('')}</div><div class="rr">${b.voice != null ? (cued ? `<button class="rb" data-cuex="${esc(selId)}">Remove cue ${pinNo(b, selId)}</button>` : `<button class="rb" data-ed-cuehere="${esc(selId)}">+ Cue at cursor</button>`) : ''}</div><span class="rl">Timing</span></div>` : '');
+    + (has ? (multi ? '' : exitGroupHTML(b, selId)) + startGroupHTML(b, selId) + `<div class="rg"><div class="rr">${SPEEDS.map(([k, n]) => `<button class="rb${((b.fxs||{})[selId] || 'normal') === k ? ' on' : ''}" data-ed-sp="${k}">${n}</button>`).join('')}</div><div class="rr">${b.voice != null ? (multi && !gsel ? `<span class="rhint">Group the items (Ctrl+G) to give them one cue</span>` : cued ? `<button class="rb" data-cuex="${esc(cueId)}">Remove ${gsel ? "group " : ""}cue ${pinNo(b, cueId)}</button>` : `<button class="rb" data-ed-cuehere="${esc(cueId)}" title="${gsel ? "The whole group appears at this cue" : "Add a cue at the cursor in the script"}">+ Cue ${gsel ? "group " : ""}at cursor</button>`) : ''}</div><span class="rl">Timing</span></div>` : '');
   else if (tab === 'design') row = `
     <div class="rg grow"><div class="rr dsn">
       <label class="dfl"><span>Title</span><input class="rin" id="edTitle" data-path="title" value="${esc(T().title)}"></label>
@@ -3289,7 +3296,7 @@ function timelineHTML(b){
   const trSel = `<label class="tlopt">Transition in <select class="tsel" data-ed-trans="1">${TRANS.filter(([k]) => k !== '#').map(([k,n]) => `<option value="${k}"${(b.trans||'') === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label><button class="tlbtn" data-ed-act="transAll" title="Use this transition on every slide">All slides</button>`;
   if (b.voice == null) return `<div class="tl"><div class="tlh"><b>Timeline</b><span class="tdim">Start a script to sequence this slide.</span><span class="sp"></span>${trSel}</div></div>`;
   const order = cueOrder(b), times = cueTimesFor(b), dur = Math.max(1, b.audioDur || estDur(b));
-  const uncued = allItems(b).filter(x => !order.includes(x.id));
+  const uncued = allItems(b).filter(x => !order.includes(cueLead(b, x.id)));
   const step = dur > 40 ? 10 : dur > 16 ? 5 : dur > 6 ? 2 : 1; const ticks = []; for (let t = 0; t <= dur; t += step) ticks.push(`<span style="left:${t/dur*100}%">${t}s</span>`);
   const fxOpts = (id) => FX.filter(([k]) => k !== '#').map(([k,n]) => `<option value="${k}"${fxOf(b,id) === k ? ' selected' : ''}>${n}</option>`).join('');
   const spOpts = (id) => SPEEDS.map(([k,n]) => `<option value="${k}"${((b.fxs||{})[id] || 'normal') === k ? ' selected' : ''}>${n}</option>`).join('');
@@ -3603,7 +3610,7 @@ function edClick(e){
   else if (act === 'resetLayout'){ pushHist(); delete b.pos; delete b.fz; save(); edRefreshSlide(); }
   else if (act === 'unhide'){ pushHist(); delete b.hide; save(); edRefreshSlide(); }
   else if ((act === 'front' || act === 'back') && ED.sel && !ED.sel.startsWith('x')){ pushHist(); b.st = b.st || {}; const zs = Object.values(b.st).map(v => v.z || 0); const s2 = b.st[ED.sel] = b.st[ED.sel] || {}; s2.z = act === 'front' ? Math.max(1, ...zs) + 1 : Math.min(0, ...zs) - 1; save(); edRefreshSlide(); }
-  else if (act === 'front' || act === 'back'){ const xs = b.extras || []; const i = xs.findIndex(e => e.id === ED.sel); if (i >= 0){ pushHist(); const [it] = xs.splice(i, 1); act === 'front' ? xs.push(it) : xs.unshift(it); save(); edRefreshSlide(); } }
+  else if (act === 'front' || act === 'back'){ const xs = b.extras || []; const i = xs.findIndex(e => e.id === ED.sel); if (i >= 0){ pushHist(); const [it] = xs.splice(i, 1); act === 'front' ? xs.push(it) : xs.unshift(it); b.st = b.st || {}; const zs = Object.entries(b.st).filter(([k]) => k !== it.id).map(([, v]) => +(v && v.z) || 0); const s2 = b.st[it.id] = b.st[it.id] || {}; if (act === 'front') { if (Math.max(0, ...zs) > 0) s2.z = Math.max(...zs) + 1; else delete s2.z; } else { if (Math.min(0, ...zs) < 0) s2.z = Math.min(...zs) - 1; else delete s2.z; } save(); edRefreshSlide(); } }
   else if (act === 'genCopy'){ ED.genText = $('genText').value; const r = genRequest(); navigator.clipboard?.writeText(r).then(() => { ED.genMsg = 'Copied. Paste it into a chat with Claude, then paste the answer below.'; edRefreshPanel(); }, () => { ED.genMsg = 'Copy failed: select your text and copy it manually.'; edRefreshPanel(); }); }
   else if (act === 'genAdd'){ let arr; try { const raw = $('genAns').value.trim().replace(/^```(json)?/,'').replace(/```$/,''); arr = JSON.parse(raw); if (!Array.isArray(arr)) arr = arr.blocks; } catch(err){ ED.genMsg = 'That answer is not valid JSON. Copy Claude’s whole reply.'; edRefreshPanel(); return true; }
     const ok = (arr || []).filter(s => s && SCH[s.type]).map(s => { delete s.svg; delete s.img; delete s.audio; if (s.voice != null) s.voice = String(s.voice); return s; });
