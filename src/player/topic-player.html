@@ -1767,7 +1767,9 @@ function metaOf(b){
 }
 function syncReveal(){
   const b = T().blocks[S.i]; if (!b) return; const m = metaOf(b); let mx = -1;
-  if (b.voice != null && String(b.voice).trim()){ const L = Math.min(NAR.line, m.length-1); NAR.seenCues = new Set(); let cur = null; for (let q = 0; q <= L; q++){ (m[q].cues||[]).forEach(id => NAR.seenCues.add(id)); if (m[q].cur) cur = m[q].cur; } NAR.curCue = cur; NAR.enter = new Set(m[L]?.cues || []); NAR.cur = cur && /^i\d+$/.test(cur) ? +cur.slice(1) : -1; NAR.spot = NAR.cur >= 0 ? NAR.cur : 0; NAR.shown = 999; return; }
+  if (b.voice != null && String(b.voice).trim()){ const L = Math.min(NAR.line, m.length-1); NAR.seenCues = new Set(); let cur = null; for (let q = 0; q <= L; q++){ (m[q].cues||[]).forEach(id => NAR.seenCues.add(id)); if (m[q].cur) cur = m[q].cur; } NAR.curCue = cur; NAR.enter = new Set(m[L]?.cues || []);
+    /* when each cue fired: an animation keeps its class until it has had time to finish, even after the narration moves to the next sentence (otherwise slow, delayed or path effects are cut off and snap) */
+    if (NAR.entK !== S.i){ NAR.entK = S.i; NAR.entT = {}; } const now = performance.now(); Object.keys(NAR.entT).forEach(id => { if (!NAR.seenCues.has(id)) delete NAR.entT[id]; }); NAR.enter.forEach(id => { if (!NAR.entT[id]) NAR.entT[id] = now; }); NAR.cur = cur && /^i\d+$/.test(cur) ? +cur.slice(1) : -1; NAR.spot = NAR.cur >= 0 ? NAR.cur : 0; NAR.shown = 999; return; }
   NAR.curCue = null; NAR.enter = new Set();
   for (let k = 0; k <= Math.min(NAR.line, m.length-1); k++) mx = Math.max(mx, m[k].it);
   NAR.shown = mx + 1; NAR.cur = m[Math.min(NAR.line, m.length-1)]?.it ?? -1; NAR.spot = NAR.cur >= 0 ? NAR.cur : Math.max(0, mx);
@@ -2408,6 +2410,8 @@ function fxDur(b, id){ const sp = (b.fxs || {})[id] || 'normal'; const base = sp
 function trigInfo(b){ const out = {}; if (b.voice == null) return out;
   voiceMeta(b).forEach(l => { let ps = 0, pe = 0; (l.cues || []).forEach((id, j) => { const tg = (b.trig || {})[id] || 'with'; let st = j === 0 ? 0 : tg === 'after' ? pe : ps; st += Math.max(0, +((b.tdel || {})[id] || 0)); out[id] = { start: st, first: j === 0 }; ps = st; pe = st + fxDur(b, id); }); });
   return out; }
+/* how long (ms) an item's animation can take: its delay plus its effect at its speed, with room for the slow and path effects */
+const fxSpan = (b, id) => { const t = trigInfo(b)[id]; const sp = (b.fxs || {})[id]; const base = sp === 'slow' ? 1.2 : sp === 'fast' ? 0.45 : 0.65; const f = String(id).startsWith('out:') ? (b.fx || {})[id] : fxOf(b, id); const k = f === 'path' ? 1.7 : /^(type|words|track|draw)$/.test(f || '') ? 6 : 1.6; return ((t ? t.start : 0) + base * k) * 1000 + 400; };
 const tdCls = (b, id) => { const t = trigInfo(b)[id]; const n = t ? Math.min(100, Math.round(t.start * 10)) : 0; return n > 0 ? ' td' + n : ''; };
 (() => { const st = document.createElement('style'); st.textContent = Array.from({ length: 100 }, (_, i) => `.td${i + 1}{animation-delay:${(i + 1) / 10}s!important}`).join(''); document.head.appendChild(st); })();
 function cueOrder(b){ const out = []; String(b.voice||'').replace(/⟦([^⟧]+)⟧/g, (_, id) => { if (!out.includes(id)) out.push(id); return ''; }); return out; }
@@ -2487,8 +2491,9 @@ function itemState(b, k, id){
   const L = cueLead(b, id); // a grouped item follows its group's cue
   const cued = cueOrder(b).includes(L); let c = cued || cueOrder(b).includes('out:' + L) ? ' cq' : '';
   if (cued && !NAR.seenCues.has(L)) return ' hid cq';
-  const oid = 'out:' + L; if (NAR.seenCues.has(oid) && cueOrder(b).includes(oid)) return NAR.enter.has(oid) ? ' cq' + fxoCls(b, oid) + tdCls(b, oid) : ' hid cq';
-  if (NAR.enter.has(L)) c += fxCls(b, L) + tdCls(b, L);
+  const live = (id) => NAR.enter.has(id) || (NAR.entT && NAR.entT[id] && performance.now() - NAR.entT[id] < fxSpan(b, id));
+  const oid = 'out:' + L; if (NAR.seenCues.has(oid) && cueOrder(b).includes(oid)) return live(oid) ? ' cq' + fxoCls(b, oid) + tdCls(b, oid) : ' hid cq';
+  if (live(L)) c += fxCls(b, L) + tdCls(b, L);
   if (NAR.spotOn && NAR.curCue) c += L === NAR.curCue ? ' spon' : ' spoff';
   return c;
 }
