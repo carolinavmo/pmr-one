@@ -1768,9 +1768,11 @@ function metaOf(b){
 function syncReveal(){
   const b = T().blocks[S.i]; if (!b) return; const m = metaOf(b); let mx = -1;
   if (b.voice != null && String(b.voice).trim()){ const L = Math.min(NAR.line, m.length-1); NAR.seenCues = new Set(); let cur = null; for (let q = 0; q <= L; q++){ (m[q].cues||[]).forEach(id => NAR.seenCues.add(id)); if (m[q].cur) cur = m[q].cur; } NAR.curCue = cur; NAR.enter = new Set(m[L]?.cues || []);
+    /* the spotlight lights every item cued at the same moment as the current one, not just the last of them */
+    NAR.curSet = new Set(); for (let q = L; q >= 0; q--){ const ins = (m[q].cues || []).filter(id => !isOut(id)); if (ins.length){ ins.forEach(id => NAR.curSet.add(id)); break; } }
     /* when each cue fired: an animation keeps its class until it has had time to finish, even after the narration moves to the next sentence (otherwise slow, delayed or path effects are cut off and snap) */
     if (NAR.entK !== S.i){ NAR.entK = S.i; NAR.entT = {}; } const now = performance.now(); Object.keys(NAR.entT).forEach(id => { if (!NAR.seenCues.has(id)) delete NAR.entT[id]; }); NAR.enter.forEach(id => { if (!NAR.entT[id]) NAR.entT[id] = now; }); NAR.cur = cur && /^i\d+$/.test(cur) ? +cur.slice(1) : -1; NAR.spot = NAR.cur >= 0 ? NAR.cur : 0; NAR.shown = 999; return; }
-  NAR.curCue = null; NAR.enter = new Set();
+  NAR.curCue = null; NAR.curSet = null; NAR.enter = new Set();
   for (let k = 0; k <= Math.min(NAR.line, m.length-1); k++) mx = Math.max(mx, m[k].it);
   NAR.shown = mx + 1; NAR.cur = m[Math.min(NAR.line, m.length-1)]?.it ?? -1; NAR.spot = NAR.cur >= 0 ? NAR.cur : Math.max(0, mx);
 }
@@ -2438,9 +2440,25 @@ function scriptFromSlide(b){
 const ensureVoice = (b) => { if (b.voice == null || !String(b.voice).trim()) b.voice = scriptFromSlide(b); };
 
 /* timing: line start times (seconds) for a slide with a recording */
+/* Cue times for a slide with a recording. A cue with no saved time (added after the voice was generated) is placed
+   from the ElevenLabs letter timings kept at generation (exact), or else between its nearest timed neighbours by
+   its position in the script (estimate). Returns { t: {id: seconds}, est: Set of estimated ids }. */
+function cueClock(b, dur){
+  const own = b.cueTimes || {}, t = {}, est = new Set(); if (!b.audio) return { t: Object.assign({}, own), est };
+  const g = genText(b), ids = Object.keys(g.cues); if (!ids.length) return { t: Object.assign({}, own), est };
+  const al = b.align && b.align.a === b.audio && b.align.h === strHash(g.text) ? b.align.s : null, off0 = clipIn(b);
+  const D = dur || b.audioDur || estDur(b); let known = ids.filter(id => own[id] != null).map(id => [g.cues[id], +own[id]]).sort((p, q) => p[0] - q[0]);
+  /* ignore saved times that no longer fit the script (left over from an earlier wording): out of order, or far from where the words sit */
+  { let last = -1; known = known.filter(k => { const ok = k[1] >= last && k[1] <= D + 1 && Math.abs(k[1] / D - k[0] / Math.max(1, g.text.length)) < 0.3; if (ok) last = k[1]; return ok; }); }
+  ids.forEach(id => { if (own[id] != null){ t[id] = +own[id]; return; } const o = g.cues[id];
+    if (al && al.length){ let i = Math.min(al.length - 1, Math.round(o * al.length / Math.max(1, g.text.length))); while (i < al.length - 1 && /\s/.test(g.text[i] || '')) i++; t[id] = Math.max(0, Math.round((al[i] - off0) * 100) / 100); return; }
+    let a = [0, 0], z = [g.text.length, D]; known.forEach(k => { if (k[0] <= o && k[0] >= a[0]) a = k; if (k[0] >= o && k[0] <= z[0]) z = k; });
+    t[id] = Math.round((a[1] + (z[1] - a[1]) * (z[0] > a[0] ? (o - a[0]) / (z[0] - a[0]) : 0)) * 100) / 100; est.add(id); });
+  return { t, est };
+}
 function lineStarts(b, m, dur){
   const n = m.length, chars = m.map(l => Math.max(1, l.t.length)), anchors = [[0, 0]];
-  m.forEach((l, k) => { const tms = l.cues.map(id => b.cueTimes?.[id]).filter(v => v != null); if (tms.length && k > 0) anchors.push([k, Math.min(...tms)]); });
+  const ck = cueClock(b, dur).t; m.forEach((l, k) => { const tms = l.cues.map(id => ck[id]).filter(v => v != null); if (tms.length && k > 0) anchors.push([k, Math.min(...tms)]); });
   anchors.push([n, dur || 0]); anchors.sort((a,b2) => a[0]-b2[0]);
   const st = new Array(n).fill(0);
   for (let a = 0; a < anchors.length - 1; a++){
@@ -2450,7 +2468,7 @@ function lineStarts(b, m, dur){
   return st;
 }
 const fmtT = (s) => { s = Math.max(0, s || 0); const mm = Math.floor(s/60), ss = (s - mm*60); return `${mm}:${ss < 10 ? '0' : ''}${ss.toFixed(1)}`; };
-function cueTimesFor(b){ const m = voiceMeta(b); const st = lineStarts(b, m, b.audioDur || estDur(b)); const out = {}; m.forEach((l,k) => l.cues.forEach(id => { out[id] = { t: b.cueTimes?.[id] ?? st[k], set: b.cueTimes?.[id] != null }; })); return out; }
+function cueTimesFor(b){ const m = voiceMeta(b), dur = b.audioDur || estDur(b); const st = lineStarts(b, m, dur), ck = cueClock(b, dur); const out = {}; m.forEach((l,k) => l.cues.forEach(id => { const c = ck.t[id]; out[id] = { t: c ?? st[k], set: c != null && !ck.est.has(id) }; })); return out; }
 const estDur = (b) => Math.max(3, voiceMeta(b).reduce((x,l) => x + l.t.split(/\s+/).filter(Boolean).length, 0) / 2.5);
 
 /* media */
@@ -2485,6 +2503,11 @@ function extraInner(x, k, idx){
   if (x.kind === 'image'){ const m = mediaOf(x); return m ? `<img src="${esc(m.src)}" alt="${esc(m.alt || '')}" class="ximg">` : `<div class="ximg empty">Image missing</div>`; }
   return '';
 }
+/* Spotlight: lit when cued with the current item, or when it holds a lit item (a picture stays bright while a shape or label drawn on it is the one being talked about). */
+function spotLit(b, id){ const cur = NAR.curSet && NAR.curSet.size ? NAR.curSet : new Set([NAR.curCue]); if (cur.has(id)) return true;
+  const xs = b.extras || [], box = (x) => x.kind === 'arrow' ? [Math.min(x.x1, x.x2), Math.min(x.y1, x.y2), Math.abs(x.x2 - x.x1), Math.abs(x.y2 - x.y1)] : [+x.x, +x.y, +x.w, +x.h];
+  const me = xs.find(x => x.id === id); if (!me || me.kind === 'arrow') return false; const [x0, y0, w0, h0] = box(me);
+  return xs.some(o => o.id !== id && cur.has(cueLead(b, o.id)) && (() => { const [x, y, w, hh] = box(o); const cx = x + w / 2, cy = y + hh / 2; return cx >= x0 && cx <= x0 + w0 && cy >= y0 && cy <= y0 + h0 && w * hh < w0 * h0; })()); }
 function itemState(b, k, id){
   if (S.mode === 'edit'){ if (!isEd(k)) return ''; let c = ED.sel === id ? ' edsel' : ''; const L = cueLead(b, id); if (ED.preview && cueOrder(b).includes(L)) c += fxCls(b, L); else if (ED.flash === id) c += fxCls(b, id); return c; }
   if (S.mode !== 'narrate' || !b.voice || !NAR.active || +k !== S.i) return '';
@@ -2494,7 +2517,7 @@ function itemState(b, k, id){
   const live = (id) => NAR.enter.has(id) || (NAR.entT && NAR.entT[id] && performance.now() - NAR.entT[id] < fxSpan(b, id));
   const oid = 'out:' + L; if (NAR.seenCues.has(oid) && cueOrder(b).includes(oid)) return live(oid) ? ' cq' + fxoCls(b, oid) + tdCls(b, oid) : ' hid cq';
   if (live(L)) c += fxCls(b, L) + tdCls(b, L);
-  if (NAR.spotOn && NAR.curCue) c += L === NAR.curCue ? ' spon' : ' spoff';
+  if (NAR.spotOn && NAR.curCue) c += spotLit(b, L) ? ' spon' : ' spoff';
   return c;
 }
 /* Cue badges can be dragged out of the way; b.pinp[id] = [dx, dy] in slide pixels from the badge's usual corner. Double-click a badge to put it back. */
@@ -3008,7 +3031,7 @@ async function genVoice(idxs){
       // Cue times from the character timings (first spoken character at or after each cue).
       if (starts.length){ const ct = {}; const ch = al.characters || [];
         Object.entries(g.cues).forEach(([id, off]) => { let i = Math.round(off * (starts.length / Math.max(1, g.text.length))); while (i < starts.length - 1 && /\s/.test(ch[i] || '')) i++; const tt = starts[Math.min(i, starts.length - 1)]; if (tt != null) ct[id] = Math.round(tt * 100) / 100; });
-        live.cueTimes = ct; }
+        live.cueTimes = ct; live.align = { a: live.audio, h: live.genHash, s: starts.map(v => Math.round(v * 100) / 100) }; }
       save();
     }
     msg = todo.length === 1 ? 'Voice generated and synced.' : todo.length + ' slides generated and synced.';
