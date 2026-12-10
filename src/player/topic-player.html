@@ -448,6 +448,10 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .s-s2 .carw{flex:none;align-self:center;position:relative;width:1em;height:1.7em}
 .s-s2 .carw::before{content:'';position:absolute;left:50%;top:0;bottom:.5em;width:.18em;transform:translateX(-50%);background:var(--c)}
 .s-s2 .carw::after{content:'';position:absolute;left:50%;bottom:0;transform:translateX(-50%);border-left:.38em solid transparent;border-right:.38em solid transparent;border-top:.6em solid var(--c)}
+.s-s3{flex-direction:row}
+.s-s3 .carw{width:1.7em;height:1em}
+.s-s3 .carw::before{left:0;right:.5em;top:50%;bottom:auto;width:auto;height:.18em;transform:translateY(-50%)}
+.s-s3 .carw::after{left:auto;right:0;top:50%;bottom:auto;transform:translateY(-50%);border:0;border-top:.38em solid transparent;border-bottom:.38em solid transparent;border-left:.6em solid var(--c)}
 .s-s1 .ct,.s-s2 .ct{font:700 1.25em/1.2 Roboto,'Helvetica Neue',Arial,sans-serif;color:#1B2A47}
 .s-s1 .ct.big,.s-s2 .ct.big{font-size:2em;color:var(--c)}
 .s-s1 .cb,.s-s2 .cb{text-align:center}
@@ -2062,8 +2066,8 @@ const ALABEL = { labelled:'causes', note:'look here!', dimension:'8 mm', leader:
 const ICONS = { bone:['Bone','M7 4a2 2 0 0 0-2 3 2 2 0 0 0 3 2l7 7a2 2 0 0 0 2 3 2 2 0 0 0 3-2 2 2 0 0 0-2-3l-7-7a2 2 0 0 0-2-3'], joint:['Joint','M4 8h7a3 3 0 0 1 0 6H4M20 10h-6a3 3 0 0 0 0 6h6'], muscle:['Muscle','M4 14c3-6 8-8 16-6-2 6-8 10-16 6z'], nerve:['Nerve','M3 12c3-4 5 4 8 0s5 4 10 0'], spine:['Spine','M12 3v18M9 5h6M9 9h6M9 13h6M9 17h6'], xray:['X-ray','M4 4h16v16H4zM8 8h8M12 8v8M9 16h6'], stetho:['Stethoscope','M6 3v6a4 4 0 0 0 8 0V3M10 13v3a4 4 0 0 0 8 0v-2M18 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4'], injection:['Injection','M18 3l3 3M15 6l3 3M4 20l5-5M7 13l4 4 8-8-4-4z'], pill:['Pill','M8 16l8-8a4 4 0 0 1 6 6l-8 8a4 4 0 0 1-6-6zM12 12l4 4'], walk:['Walking aid','M8 3v18M8 7h6l2 14M8 13h7'], exercise:['Exercise','M4 10v4M7 7v10M17 7v10M20 10v4M7 12h10'], warning:['Warning','M12 3l10 18H2zM12 10v5M12 18h.01'], clip:['Clipboard','M8 4h8v3H8zM6 6h12v15H6zM9 12h6M9 16h4'], check:['Tick','M5 12l4 4 10-10'], cross:['Cross','M6 6l12 12M18 6L6 18'], heart:['Heart','M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z'] };
 /* ---------- Insert library v3: card styles, shape finishes, callouts, text boxes, badges ---------- */
 /* gallery shows CARD_GALLERY only; the older styles stay so cards already on slides keep their look */
-const CARD_GALLERY = ['s1','s2','n1','n3','n4','n5','n6','r2','r7','r8'];
-const CSTYLES = [['s1','Simple box'],['s2','Box with arrow'],['n1','Top line'],['n3','Ticket'],['n4','Dark'],['n5','Quote'],['n6','Tag on border'],['r2','Margin note'],['r7','Offset shadow'],['r8','Centred'],['a1','Soft tint'],['a2','Header strip'],['a3','Pastel'],['a4','Outlined'],['a5','Side tab'],['b1','Editorial'],['d2','Split block'],['d3','Poster'],['d6','Stacked']];
+const CARD_GALLERY = ['s1','s2','s3','n1','n3','n4','n5','n6','r2','r7','r8'];
+const CSTYLES = [['s1','Simple box'],['s2','Box with arrow'],['s3','Box with side arrow'],['n1','Top line'],['n3','Ticket'],['n4','Dark'],['n5','Quote'],['n6','Tag on border'],['r2','Margin note'],['r7','Offset shadow'],['r8','Centred'],['a1','Soft tint'],['a2','Header strip'],['a3','Pastel'],['a4','Outlined'],['a5','Side tab'],['b1','Editorial'],['d2','Split block'],['d3','Poster'],['d6','Stacked']];
 const FINISHES = [['flat','Flat tint'],['line','Line'],['dashed','Dashed'],['offset','Offset shadow'],['duo','Duotone']];
 const CALLOUTS = [['hl','Highlighter'],['ul','Underline marker'],['speech','Speech bubble'],['hotspot','Numbered hotspot'],['sticky','Sticky note'],['warn','Warning box'],
   ['box','Rounded callout'],['filled','Filled callout'],['cloud','Thought cloud'],['oval','Oval speech'],['side','Side-tab callout'],['badgec','Badge callout'],['glass','Glass callout'],
@@ -2102,6 +2106,7 @@ function cardV3(x, k, P){
     case 'd3': return box('d3', `${(x.title || ed) ? `<b class="ct poster">${E(k, P+'title', x.title || '')}</b>` : ''}${B2}`);
     case 's1': return box('s1', `${T2}${B2}`);
     case 's2': return box('s2', `<div class="cbox">${T2}${B2}</div><span class="carw" aria-hidden="true"></span>`);
+    case 's3': return box('s2 s-s3', `<div class="cbox">${T2}${B2}</div><span class="carw" aria-hidden="true"></span>`);
     case 'n1': return box('n1', `${L}${T2}${B2}`);
     case 'n3': return box('n3', `<div class="chd">${L}${T2}</div><div class="cbd">${B2}</div>`);
     case 'n4': return box('n4', `${L}${T2}${B2}`);
@@ -2830,7 +2835,22 @@ function copySel(cut){
 }
 /* Pasting into any editable text keeps the destination's style: only the plain text is inserted,
    never the source's fonts, sizes or colours. */
+/* Paste an image from outside (screenshot, browser, Word...) straight onto the slide: resized like uploads,
+   kept in the topic's media, placed in the middle at its own proportions and selected. */
+function pasteImageFile(file){ const b = curB(); if (!b || S.mode !== 'edit') return;
+  const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => { const sc = Math.min(1, 1400 / im.width); const c = document.createElement('canvas'); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    const png = /png|gif|webp/.test(file.type); const src = png ? c.toDataURL('image/webp', .9) : c.toDataURL('image/jpeg', .85);
+    pushHist(); const T0 = T(); T0.media = T0.media || []; const mid = uid('m'); T0.media.push({ id: mid, src, alt: '', name: (file.name || 'Pasted image').replace(/[.][^.]+$/, '') });
+    let w = 40, hh = w * (im.height / im.width) * (16 / 9); if (hh > 80){ w = w * 80 / hh; hh = 80; } w = Math.round(w * 4) / 4; hh = Math.round(hh * 4) / 4;
+    const id = uid('x'); b.extras = b.extras || []; b.extras.push({ id, kind:'image', media: mid, x: Math.round((100 - w) / 2 * 4) / 4, y: Math.round((100 - hh) / 2 * 4) / 4, w, h: hh });
+    b.fx = b.fx || {}; b.fx[id] = 'fade'; ED.sel = id; ED.msel = []; save(); edRefreshSlide(); if (ED.tab === 'script' || ED.tab === 'voice') edRefreshPanel(); flash('Image pasted'); };
+    im.src = rd.result; }; rd.readAsDataURL(file); }
+const clipImage = (e) => { const it = [...(e.clipboardData?.items || [])].find(i => i.kind === 'file' && i.type.startsWith('image/')); return it ? it.getAsFile() : null; };
 document.addEventListener('paste', (e) => {
+  if (S.mode === 'edit' && document.getElementById('edSlide')){ const tg = e.target; const inField = tg && tg.closest && (tg.closest('input,textarea,select') || tg.closest('#edScript'));
+    const img = !inField && clipImage(e); const txt = e.clipboardData && e.clipboardData.getData('text/plain');
+    if (img && !(txt && tg.closest && tg.closest('[contenteditable="true"]'))){ e.preventDefault(); ED.clipWait = 0; pasteImageFile(img); return; }
+    if (ED.clipWait && Date.now() - ED.clipWait < 400 && !(tg.closest && tg.closest('[contenteditable="true"],input,textarea'))){ e.preventDefault(); ED.clipWait = 0; pasteClip(); return; } }
   const t = e.target && e.target.closest ? e.target.closest('[contenteditable="true"],[contenteditable=""]') : null; if (!t) return;
   const txt = e.clipboardData && e.clipboardData.getData('text/plain'); if (txt == null) return;
   e.preventDefault(); document.execCommand('insertText', false, txt.split(String.fromCharCode(13,10)).join(String.fromCharCode(10)));
@@ -3770,7 +3790,7 @@ function edClick(e){
   if (d.edCuenew){ const [k, o] = d.edCuenew.split(':'); addExtra(k, o); return true; }
   if (d.edCueins){ insertCueAtCaret(d.edCueins); return true; }
   if (d.edAddcue){ pushHist(); ensureVoice(b); b.voice = String(b.voice).trim() + ` ⟦${d.edAddcue}⟧ `; save(); render(); return true; }
-  if (d.edCcol){ ED.cardColor = d.edCcol; if (ED.menu) $('edTools').innerHTML = toolsHTML(b); else edRefreshPanel(); return true; }
+  if (d.edCcol){ ED.cardColor = d.edCcol; const dr = document.querySelector('.rdrawer'); const st = dr ? dr.scrollTop : 0; if (ED.menu || ED.drawer) $('edTools').innerHTML = toolsHTML(b); const dr2 = document.querySelector('.rdrawer'); if (dr2) dr2.scrollTop = st; edRefreshPanel(); return true; }
   if (d.edSfin){ ED.shapeFin = d.edSfin; if (ED.menu) $('edTools').innerHTML = toolsHTML(b); else edRefreshPanel(); return true; }
   if (d.libgo){ const t = document.getElementById(d.libgo); t && t.scrollIntoView({ block:'start', behavior:'smooth' }); return true; }
   if (d.edCsty){ ED.cardStyle = d.edCsty; if (ED.menu) $('edTools').innerHTML = toolsHTML(b); else edRefreshPanel(); return true; }
@@ -4399,7 +4419,8 @@ document.addEventListener('keydown', (e) => {
     if (!inText && ED.sel && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd'){ e.preventDefault(); dupSel(); return; }
     if (!inText && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && document.querySelector('#edSlide') && !ED.addOpen && !getSelection().toString()){ const k3 = e.key.toLowerCase();
       if ((k3 === 'c' || k3 === 'x') && (ED.sel || mselOn())){ e.preventDefault(); copySel(k3 === 'x'); return; }
-      if (k3 === 'v' && ED.clip){ e.preventDefault(); pasteClip(); return; } }
+      /* let the paste event decide: an image copied outside wins over items copied here; if no paste event comes, paste the items */
+      if (k3 === 'v' && ED.clip){ const t0 = ED.clipWait = Date.now(); setTimeout(() => { if (ED.clipWait === t0){ ED.clipWait = 0; pasteClip(); } }, 250); return; } }
     if (e.key === 'Escape' && ED.addOpen){ ED.addOpen = false; render(); document.querySelector('.phadd, .addbtn')?.focus(); return; }
     if (e.key === 'Escape' && ED.picking){ stopPick(); return; }
     if (e.key === 'Escape' && ED.preview){ stopPreview(); return; }
