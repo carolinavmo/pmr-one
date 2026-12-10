@@ -361,6 +361,21 @@ body.edmoving,body.edmoving *{cursor:move!important}
 .rslides .rr{align-items:stretch;gap:4px}.rslides .rcol{display:flex;flex-direction:column;gap:2px}.rslides .rcol .rb{justify-content:flex-start;gap:6px}
 .rb.rbig1{flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 8px;line-height:1.1;font-size:11.5px;text-align:center}.rb.rbig1 svg{width:28px;height:28px}
 .rarr .rr{gap:2px}.gal.nosel .gal1{opacity:.75}
+.cgw{display:flex;flex-direction:column;gap:4px;padding:2px;width:max-content;max-width:100%}
+.cgh{font:500 10.5px Roboto,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--kd);margin-top:4px}
+.cgg{display:flex;gap:4px}.cgcol{display:flex;flex-direction:column}.cgr{display:flex;gap:4px;flex-wrap:wrap;max-width:224px}
+.edx .cgc,.cgc{width:18px;height:18px;min-width:0;min-height:0!important;padding:0;border:1px solid rgba(0,0,0,.14);border-radius:0;cursor:pointer;flex:none}
+.cgcol .cgc:first-child{margin-bottom:4px}.cgcol .cgc+.cgc+.cgc{border-top:0}
+.edx .cgc:hover,.cgc:hover{outline:2px solid var(--ka);outline-offset:1px;position:relative;z-index:1}
+.edx .cgc.on,.cgc.on{outline:2px solid var(--kh,#000);outline-offset:1px;position:relative;z-index:2}
+.cgf{display:flex;flex-direction:column;gap:2px;margin-top:6px;border-top:1px solid var(--kr);padding-top:6px}
+.edx .cgauto,.edx .cgmore,.cgauto,.cgmore{display:flex;align-items:center;gap:8px;padding:5px 6px;min-height:0;border:0;border-radius:6px;background:transparent;color:var(--kt);font:500 12.5px Roboto,sans-serif;cursor:pointer;position:relative;text-align:left;width:100%}
+.cgauto:hover,.cgmore:hover,.cgauto.on{background:var(--kas)}
+.cgmore input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.cgwheel{width:16px;height:16px;border-radius:50%;flex:none;background:conic-gradient(#E5484D,#F28C38,#3DAA77,#22A7C9,#1F5FBF,#6B4EE6,#E5484D)}
+.cgauto::before{content:'';width:16px;height:16px;border-radius:3px;flex:none;background:var(--kt)}.cgauto.none::before{background:linear-gradient(135deg,transparent 45%,#E5484D 45%,#E5484D 55%,transparent 55%),var(--k3);border:1px solid var(--kb)}
+.thcus{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 8px 2px 3px;border:1px solid var(--kb);border-radius:999px;font:500 12px Roboto,sans-serif;color:var(--kt)}.thcus.on{border-color:var(--ka);box-shadow:0 0 0 1px var(--ka)}
+.thci{position:relative;width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.2);overflow:hidden;cursor:pointer;flex:none}.thci input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
 .ig-slides{--gc:#4F9BC4}.ig-images{--gc:#33A89E}.ig-illustrations{--gc:#6F86D6}.ig-text{--gc:#33A89E}.ig-more{--gc:#8C97A8}
 .edx #edTools .rib1 .rtile{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:color-mix(in srgb,var(--gc,var(--ka)) 16%,transparent);border:1px solid color-mix(in srgb,var(--gc,var(--ka)) 42%,transparent);color:color-mix(in srgb,var(--gc,var(--ka)) 78%,var(--kt));transition:background .12s,border-color .12s}
 .edx #edTools .rib1:hover .rtile,.edx #edTools .rib1.on .rtile{background:color-mix(in srgb,var(--gc,var(--ka)) 28%,transparent);border-color:color-mix(in srgb,var(--gc,var(--ka)) 70%,transparent)}
@@ -1522,6 +1537,9 @@ function openSctx(j, x, y, from){
     else if (a === 'up' || a === 'down'){ const n = j + (a === 'up' ? -1 : 1); if (n < 0 || n >= B.length) return; pushHist(); [B[j], B[n]] = [B[n], B[j]]; S.i = n; save(); render(); }
     else if (a === 'del'){ pushHist(); B.splice(j, 1); S.i = Math.max(0, Math.min(S.i > j ? S.i - 1 : S.i, B.length - 1)); ED.sel = null; save(); render(); } });
 }
+document.addEventListener('change', (e) => { const el = e.target; if (el.type === 'color' && el.closest && el.closest('.cgw')) cgRemember(el.value);
+  if (el.dataset && el.dataset.coli && S.mode === 'edit'){ const t = document.createElement('button'); t.dataset.edCol = colKeyOf(el.value); t.hidden = true; el.closest('.cgw').appendChild(t); t.click(); t.remove(); return; } });
+document.addEventListener('click', (e) => { const c = e.target.closest && e.target.closest('.cgc'); if (c) cgRemember(c.style.backgroundColor ? rgb2hx((c.style.backgroundColor.match(/\d+/g) || []).slice(0, 3).map(Number)) : ''); }, true);
 document.addEventListener('change', (e) => { const el = e.target; if (!el.dataset || !el.dataset.fci || S.mode !== 'edit') return; const c = el.value; if (!richCmd('foreColor', c)) boxStyle(s => { s.c = c; }); else edRefreshSlide(); });
 document.addEventListener('pointerdown', (e) => { if (!ED.fdd || (e.target.closest && e.target.closest('.fdd'))) return; ED.fdd = null; document.querySelectorAll('#edTools .fdd.open').forEach(x => { x.classList.remove('open'); x.querySelector('.fddpop')?.remove(); x.querySelector('.fddb')?.setAttribute('aria-expanded', 'false'); }); }, true);
 document.addEventListener('click', (e) => { const g = e.target.closest && e.target.closest('[data-galstep]'); if (!g) return; e.preventDefault(); e.stopPropagation(); const w = g.closest('.galw'), gal = w?.querySelector('.gal'); if (!gal) return;
@@ -1878,9 +1896,37 @@ function editorHTML(){
 }
 
 /* ---------- new editor (script + slide with pins) ---------- */
-const THEMES = [['charcoal','Charcoal','#2A2D33','#F3F5F7'],['charlift','Charcoal lift','#2A2D33','#3E434C'],['slatelt','Slate light','#4A576D','#F4F6F9'],['charwhite','Charcoal white','#16181B','#FFFFFF'],['charnavy','Charcoal navy','#0F1B33','#F3F5F7'],['charcyan','Charcoal cyan','#16181B','#4FC3E0'],['studio','Studio','#F7F8FA','#2D6FDB'],['paper','Paper','#FAF7F1','#2A6F75'],['clinic','Clinic','#FFFFFF','#1B2A47'],['lilac','Lilac','#F8F7FC','#6B4EE6'],['slate','Slate','#4A576D','#7CC4C8'],['graphite','Graphite','#232323','#2D8CEB']];
+const THEMES = [['charcoal','Charcoal','#2A2D33','#F3F5F7'],['charlift','Charcoal lift','#2A2D33','#3E434C'],['slatelt','Slate light','#4A576D','#F4F6F9'],['charwhite','Charcoal white','#16181B','#FFFFFF'],['charnavy','Charcoal navy','#0F1B33','#F3F5F7'],['charcyan','Charcoal cyan','#16181B','#4FC3E0'],['studio','Studio','#F7F8FA','#2D6FDB'],['paper','Paper','#FAF7F1','#2A6F75'],['clinic','Clinic','#FFFFFF','#1B2A47'],['lilac','Lilac','#F8F7FC','#6B4EE6'],['slate','Slate','#4A576D','#7CC4C8'],['graphite','Graphite','#232323','#2D8CEB'],['ocean','Ocean','#13233A','#4FC3E0'],['deepcyan','Deep cyan','#0F2A30','#3FD0D8'],['midnight','Midnight blue','#161C2E','#5B8DEF'],['cyanlt','Cyan light','#F3FAFC','#0E8FB0'],['bluelt','Blue light','#F4F7FD','#1F5FBF'],['mist','Mist','#EEF3F7','#2A6F75']];
+const GEN_TH = ['ocean','deepcyan','midnight','cyanlt','bluelt','mist'];
 const ED = { drawer:null, cardType:'plain', pw: (() => { try { return +localStorage.getItem('tp-pw') || 340; } catch(e){ return 340; } })(), th: (() => { try { return +localStorage.getItem('tp-th') || 0; } catch(e){ return 0; } })(), tab0:1, scriptH: (() => { try { return +localStorage.getItem('tp-script-h') || 300; } catch(e){ return 300; } })(), theme: (() => { try { if (!localStorage.getItem('tp-ed-theme-v2')){ localStorage.setItem('tp-ed-theme-v2', '1'); localStorage.setItem('tp-ed-theme', 'charcoal'); } return localStorage.getItem('tp-ed-theme') || 'charcoal'; } catch(e){ return 'charcoal'; } })(), picking:false, preview:false, flash:null, tab:'script', sel:null, menu:'', advanced:false, cardStyle:'a1', shapeFin:'flat', cardColor:'teal', hist:[], redo:[], tap:null, peaks:{}, msg:'' };
-const COL = { teal:['#2A6F75','#E6F1F2'], amber:['#985807','#FBF0DD'], navy:['#1B2A47','#E9EEF3'], lilac:['#5B4A9E','#EDE7F6'], red:['#B3361C','#FDECE8'] };
+const COL_BASE = { teal:['#2A6F75','#E6F1F2'], amber:['#985807','#FBF0DD'], navy:['#1B2A47','#E9EEF3'], lilac:['#5B4A9E','#EDE7F6'], red:['#B3361C','#FDECE8'], cyan:['#0E8FB0','#E1F4F9'], blue:['#1F5FBF','#E6EEFA'], green:['#2F8A5B','#E4F3EA'], slate:['#526276','#EDF0F4'] };
+/* Any colour can be an item colour: "c_1f5fbf" resolves to that hex and a pale tint of it. */
+const COL = new Proxy(COL_BASE, { get(t, k){ if (k in t) return t[k]; if (typeof k === 'string' && /^c_[0-9a-f]{6}$/i.test(k)){ const c = '#' + k.slice(2).toUpperCase(); return [c, cmix(c, '#FFFFFF', .88)]; } return undefined; } });
+function hx2(h){ h = String(h || '').replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16) || 0); }
+function rgb2hx(a){ return '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase(); }
+function cmix(a, b, t){ const A = hx2(a), B = hx2(b); return rgb2hx(A.map((v, i) => v + (B[i] - v) * t)); }
+function clum(h){ const [r, g, b] = hx2(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; }
+/* PowerPoint-style colour menu built on the course palette: theme colours with lighter/darker shades, standard colours,
+   recent colours and "More colours…" (the system picker). mode: 'text' (data-fc), 'item' (data-ed-col), 'sf:<key>' (data-sf). */
+const CG_COLS = [['#FFFFFF','White'],['#1B2A47','Navy'],['#526276','Slate'],['#2A6F75','Teal'],['#0E8FB0','Cyan'],['#1F5FBF','Blue'],['#5B4A9E','Lilac'],['#2F8A5B','Green'],['#B3361C','Red'],['#985807','Amber']];
+const CG_STD = ['#000000','#7F8A99','#E5484D','#F28C38','#3DAA77','#22A7C9','#4C8EF0','#123A75','#6B4EE6','#D6336C'];
+function cgShades(c){ const K = '#000000', W = '#FFFFFF';
+  if (c === W) return [[c, ''], [cmix(c, K, .05), 'darker 5%'], [cmix(c, K, .15), 'darker 15%'], [cmix(c, K, .25), 'darker 25%'], [cmix(c, K, .35), 'darker 35%'], [cmix(c, K, .5), 'darker 50%']];
+  return [[c, ''], [cmix(c, W, .8), 'lighter 80%'], [cmix(c, W, .6), 'lighter 60%'], [cmix(c, W, .4), 'lighter 40%'], [cmix(c, K, .25), 'darker 25%'], [cmix(c, K, .5), 'darker 50%']]; }
+function cgRecent(){ try { return JSON.parse(localStorage.getItem('tp-recent-cols') || '[]').filter(c => /^#[0-9A-F]{6}$/i.test(c)); } catch(e){ return []; } }
+function cgRemember(c){ if (!/^#[0-9a-f]{6}$/i.test(c)) return; c = c.toUpperCase(); const r = cgRecent().filter(x => x !== c); r.unshift(c); try { localStorage.setItem('tp-recent-cols', JSON.stringify(r.slice(0, 10))); } catch(e){} }
+function colKeyOf(c){ c = String(c).toUpperCase(); const k = Object.keys(COL_BASE).find(k => COL_BASE[k][0].toUpperCase() === c); return k || 'c_' + c.slice(1).toLowerCase(); }
+function colorGridHTML(mode, cur, extra){
+  const cu = String(cur || '').toUpperCase(); const sfk = mode.startsWith('sf:') ? mode.slice(3) : '';
+  const attr = (c) => mode === 'text' ? 'data-fc="' + c + '"' : sfk ? 'data-sf="' + sfk + ':' + c + '"' : 'data-ed-col="' + colKeyOf(c) + '"';
+  const cell = (c, n) => '<button class="cgc' + (cu && cu === c.toUpperCase() ? ' on' : '') + '" ' + attr(c) + ' style="background:' + c + '" title="' + n + '" aria-label="' + n + '"></button>';
+  const cols = mode === 'item' ? CG_COLS.slice(1) : CG_COLS; const rec = cgRecent();
+  const inp = mode === 'text' ? 'data-fci="1"' : sfk ? 'data-sfi="' + sfk + '"' : 'data-coli="1"';
+  return '<div class="cgw"><div class="cgh">Theme colours</div><div class="cgg">' + cols.map(([c, n]) => '<span class="cgcol">' + cgShades(c).map(([s, l]) => cell(s, n + (l ? ', ' + l : ''))).join('') + '</span>').join('') + '</div>'
+    + '<div class="cgh">Standard colours</div><div class="cgr">' + CG_STD.map(c => cell(c, c)).join('') + '</div>'
+    + (rec.length ? '<div class="cgh">Recent colours</div><div class="cgr">' + rec.map(c => cell(c, c)).join('') + '</div>' : '')
+    + '<div class="cgf">' + (extra || '') + '<label class="cgmore"><span class="cgwheel" aria-hidden="true"></span>More colours…<input type="color" ' + inp + ' value="' + (/^#[0-9a-f]{6}$/i.test(cur) ? cur : '#2A6F75') + '" aria-label="Pick any colour"></label></div></div>';
+}
 const CARD_TYPES = [['plain','Plain','Aa'],['number','Big number','83%'],['pearl','Clinical pearl','◆'],['redflag','Red flag','!'],['definition','Definition','“ ”'],['checklist','Checklist','✓'],['steps','Steps','1·2'],['takeaway','Key takeaway','★'],['case','Case note','Pt.'],['exam','Exam test','✋']];
 const CARD_DEF = { plain:['Title','Short explanation.'], number:['83%','what the number means'], pearl:['','A practical tip for the exam or clinic.'], redflag:['Refer if:','• first warning sign\n• second warning sign'], definition:['Term','What it means, in one line.'], checklist:['Checklist','✓ first step\n✓ second step\n✓ third step'], steps:['Steps','1. first\n2. second\n3. third'], takeaway:['The one line to remember.',''], case:['','Age, sex, story in two lines.'], exam:['Test name','How: …\nPositive: …'] };
 const CARD_LABEL = { pearl:'◆ Clinical pearl', redflag:'! Red flag', definition:'Definition', checklist:'', steps:'', takeaway:'★ Key takeaway', case:'Case', exam:'Exam test' };
@@ -1914,7 +1960,7 @@ const BADGE_DEF = { status:{ text:'Stable', w:10, h:7 }, dot:{ text:'Watch', w:1
   code:{ title:'ICD-10', text:'S43.1', w:15, h:7 }, progress:{ text:'Week 4 of 6', pct:60, w:24, h:7 }, icon:{ icon:'check', w:5, h:9 }, counter:{ title:'Questions', text:'3', w:14, h:7 } };
 const GRADES = [['I','#CFE8E2','#134E48'],['II','#9ED3D6','#134E48'],['III','#F6D9A8','#4A3005'],['IV','#F2B98E','#4A2205'],['V','#E8836E','#FFFFFF'],['VI','#B3361C','#FFFFFF']];
 Object.assign(SHAPES, { hexagon:['Hexagon','M28 6H72L96 50L72 94H28L4 50Z'], arch:['Arch','M8 96V50A42 42 0 0 1 92 50V96Z'], shield:['Shield','M50 4L92 18V50C92 74 72 90 50 96C28 90 8 74 8 50V18Z'], burst:['Burst','M50 2L60 24L84 14L78 38L98 50L78 62L84 86L60 76L50 98L40 76L16 86L22 62L2 50L22 38L16 14L40 24Z'], blob:['Blob','M52 6C78 4 96 26 92 50C88 76 70 94 46 92C20 90 4 72 8 46C12 22 28 8 52 6Z'], parallel:['Parallelogram','M24 14H96L76 86H4Z'], plus:['Plus','M36 4H64V36H96V64H64V96H36V64H4V36H36Z'], cloud:['Cloud','M28 82C12 82 4 70 8 58C10 48 20 42 30 44C32 26 48 16 64 22C76 26 82 36 82 46C94 48 98 60 94 70C90 78 82 82 74 82Z'], ring:['Ring','M50 4A46 46 0 1 1 49.9 4ZM50 30A20 20 0 1 0 50.1 30Z'] });
-const colVars = (x) => { const k = x.color || 'teal'; const [c, t] = COL[k] || COL.teal; const c2 = k === 'amber' ? '#1B2A47' : '#F0A83C'; const fg = k === 'amber' ? '#1B2A47' : '#FFFFFF'; return `--c:${c};--t:${t};--c2:${c2};--fg:${fg}`; };
+const colVars = (x) => { const k = x.color || 'teal'; const [c, t] = COL[k] || COL.teal; const c2 = k === 'amber' ? '#1B2A47' : '#F0A83C'; const fg = k === 'amber' || clum(c) > .45 ? '#1B2A47' : '#FFFFFF'; return `--c:${c};--t:${t};--c2:${c2};--fg:${fg}`; };
 function cardV3(x, k, P){
   const ty = CARD_TYPES.find(z => z[0] === x.ctype) || CARD_TYPES[0]; const glyph = ty[2]; const lab = (CARD_LABEL[x.ctype] || ty[1]).replace(/^[◆!★] /, '');
   const big = x.ctype === 'number' || x.ctype === 'takeaway'; const ed = isEd(k);
@@ -2996,8 +3042,8 @@ function ctxBarHTML(b){
   }
   if (ED.cxm === 'fmt' && x && (x.kind === 'shape' || x.kind === 'arrow')) pop = x.kind === 'arrow' ? arrowFmtHTML(x) : shapeFmtHTML(x);
   if (ED.cxm === 'col'){
-    if (hasCol) pop += `<div class="cxh">${x.kind === 'arrow' || x.kind === 'icon' ? 'Colour' : 'Fill'}</div><div class="cxdots">${Object.keys(COL).map(c => `<button class="cxd${x.color === c ? ' on' : ''}" style="background:${COL[c][0]}" data-ed-col="${c}" title="${c}" aria-label="Colour ${c}"></button>`).join('')}</div>`;
-    if (hasText) pop += `<div class="cxh">Text</div><div class="cxdots">${TXTCOLS.map(c => `<button class="cxd${(s.c || '').toUpperCase() === c ? ' on' : ''}" style="background:${c}" data-fc="${c}" title="Text colour" aria-label="Text colour ${c}"></button>`).join('')}<button class="cxd auto" data-fc="" title="Automatic text colour" aria-label="Automatic text colour">A</button></div>`;
+    if (hasCol) pop += `<div class="cxh">${x.kind === 'arrow' || x.kind === 'icon' ? 'Colour' : 'Fill'}</div>` + colorGridHTML('item', (COL[x.color] || COL.teal)[0]);
+    if (hasText) pop += '<div class="cxh">Text</div>' + colorGridHTML('text', s.c, '<button class="cgauto' + (!s.c ? ' on' : '') + '" data-fc="" title="The layout\'s own colour">Automatic</button>');
   }
   return `<div class="ctxbar cxmin" id="ctxBar" role="toolbar" aria-label="Selection tools">${parts.join(sep)}${pop ? `<div class="cxpop" role="menu">${pop}</div>` : ''}</div>`;
 }
@@ -3111,7 +3157,7 @@ function ribbonHTML(b){
     <div class="rg grow"><div class="rr dsn">
       <label class="dfl"><span>Title</span><input class="rin" id="edTitle" data-path="title" value="${esc(T().title)}"></label>
       <label class="dfl"><span>Slide size</span><select class="rsel" data-ed-size="1">${Object.entries(SIZES).map(([k2,[w,h,n]]) => `<option value="${k2}"${sizeKey() === k2 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
-      <div class="dfl"><span>Editor theme</span><span class="thsw" role="group" aria-label="Editor theme">${THEMES.map(([id,n,bg,ac]) => `<button class="sw${ED.theme === id ? ' on' : ''}" data-ed-theme="${id}" title="${n} theme" aria-label="${n} theme" style="background:linear-gradient(135deg,${bg} 50%,${ac} 50%)"></button>`).join('')}</span></div>
+      <div class="dfl"><span>Editor theme</span><span class="thsw" role="group" aria-label="Editor theme">${THEMES.map(([id,n,bg,ac]) => `<button class="sw${ED.theme === id ? ' on' : ''}" data-ed-theme="${id}" title="${n} theme" aria-label="${n} theme" style="background:linear-gradient(135deg,${bg} 50%,${ac} 50%)"></button>`).join('')}${(() => { const c = edCustom(); return `<span class="thcus${ED.theme === 'custom' ? ' on' : ''}" title="Your own theme: pick a background and an accent colour"><label class="thci" style="background:${c.bg}" title="Background colour"><input type="color" data-thc="bg" value="${c.bg}" aria-label="Custom theme background colour"></label><label class="thci" style="background:${c.ac}" title="Accent colour"><input type="color" data-thc="ac" value="${c.ac}" aria-label="Custom theme accent colour"></label><span>Custom</span></span>`; })()}</span></div>
       <button class="rb" data-ed-act="advanced">Advanced form</button>
     </div><span class="rl">Design</span></div>`;
   else if (tab === 'trans') row = '<div class="rg"><div class="rr"><button class="rb rbig1" data-ed-act="preview" title="Play this slide\'s animations">' + RI(ED.preview ? 'M6 6h12v12H6z' : 'M7 4l13 8-13 8z') + '<span>' + (ED.preview ? 'Stop' : 'Preview') + '</span></button></div><span class="rl">Preview</span></div>' + `
@@ -3130,14 +3176,12 @@ function fmtTabHTML(b, selId, multi){
   const pick = (attr, val, lab) => '<label class="sfsw pick" title="Any colour"><input type="color" ' + attr + ' value="' + hex(val) + '" aria-label="' + lab + '"></label>';
   const rng = (key, val, max, unit, lab, attr) => '<label class="sfr"><span>' + lab + '</span><input type="range" min="' + (key === 'w' ? 1 : 0) + '" max="' + max + '" step="' + (key === 'lw' || key === 'w' ? 0.5 : 1) + '" value="' + val + '" ' + (attr || 'data-sfi="' + key + '"') + '><output>' + val + unit + '</output></label>';
   const dash = (cur) => '<select class="rsel fsel" data-sfs="ld" title="Line style" aria-label="Line style">' + [['solid','Solid'],['dashed','Dashed'],['dotted','Dotted']].map(([v, n]) => '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>';
-  const sw = (key, cur, lab) => '<div class="sfrow">' + SF_COLS.map(c => '<button class="sfsw' + (String(cur).toLowerCase() === c.toLowerCase() ? ' on' : '') + '" style="background:' + c + '" data-sf="' + key + ':' + c + '" title="' + c + '" aria-label="' + lab + ' ' + c + '"></button>').join('')
-    + (key === 'lc' && ex && ex.kind === 'arrow' ? '' : '<button class="sfsw none' + (cur === 'none' ? ' on' : '') + '" data-sf="' + key + ':none" title="None" aria-label="No ' + lab.toLowerCase() + '"></button>') + pick('data-sfi="' + key + '"', cur, 'Any ' + lab.toLowerCase() + ' colour') + '</div>';
+  const sw = (key, cur, lab) => colorGridHTML('sf:' + key, /^#[0-9a-f]{6}$/i.test(cur) ? cur : hex(cur), key === 'lc' && ex && ex.kind === 'arrow' ? '' : '<button class="cgauto none' + (cur === 'none' ? ' on' : '') + '" data-sf="' + key + ':none">No ' + lab.toLowerCase() + '</button>');
   let out = '';
   if (multi) out += G('<span class="rhint"><b>' + ED.msel.length + ' items</b> · changes apply to all</span>', 'Selection');
   if (hasText){
     const cur = s.c || (t ? getComputedStyle(t.querySelector('.ted') || t).color : '#1B2A47');
-    const pal = '<div class="fmsw">' + PALETTE.map(c => '<button class="fmc' + (s.c && s.c.toLowerCase() === c.toLowerCase() ? ' on' : '') + '" data-fc="' + c + '" style="background:' + c + '" title="' + c + '" aria-label="Text colour ' + c + '"></button>').join('')
-      + '<button class="fmc auto' + (!s.c ? ' on' : '') + '" data-fc="" title="Automatic (the layout\'s own colour)" aria-label="Automatic text colour">A</button>' + '<label class="fmc pick" title="Any colour"><input type="color" data-fci="1" value="' + hex(cur) + '" aria-label="Pick any text colour"></label></div>';
+    const pal = colorGridHTML('text', s.c, '<button class="cgauto' + (!s.c ? ' on' : '') + '" data-fc="" title="The layout\'s own colour">Automatic</button>');
     out += G(DD('tc', '<span class="fca" style="--c:' + esc(cur) + '">A</span>', 'Text colour', '<div class="fddh">Text colour</div>' + pal)
       + '<button class="rb" data-fmt="bold" title="Bold (Ctrl+B)"><b>B</b></button><button class="rb" data-fmt="italic" title="Italic (Ctrl+I)"><i>I</i></button><button class="rb" data-fmt="underline" title="Underline (Ctrl+U)"><u>U</u></button>'
       + '<span class="cxfs"><button class="rb" data-fsstep="-1" title="Smaller">−</button><input class="rsel fs" type="number" min="6" max="300" step="1" data-rfs="1" value="' + curFontPx() + '" aria-label="Font size"><button class="rb" data-fsstep="1" title="Bigger">+</button></span>', 'Text');
@@ -3154,7 +3198,7 @@ function fmtTabHTML(b, selId, multi){
       + G(rng('lw', +L.lw || 0, 12, 'px', L.open ? 'Thickness' : 'Border') + rng('op', ex.op != null ? +ex.op : 100, 100, '%', 'Opacity') + (ex.shape === 'rounded' ? rng('rad', ex.rad ?? 26, 100, '%', 'Corners') : ''), 'Size');
   } else if (ex && ex.kind !== 'image'){
     const c0 = (COL[ex.color] || COL.navy)[0];
-    out += G(DD('col', chip(c0, ex.kind === 'icon' ? 'Colour' : 'Fill'), 'Colour', '<div class="fddh">Colour</div><div class="fmsw">' + Object.keys(COL).map(c => '<button class="fmc' + (ex.color === c ? ' on' : '') + '" style="background:' + COL[c][0] + '" data-ed-col="' + c + '" title="' + c + '" aria-label="Colour ' + c + '"></button>').join('') + '</div>'), 'Colour');
+    out += G(DD('col', chip(c0, ex.kind === 'icon' ? 'Colour' : 'Fill'), 'Colour', '<div class="fddh">Colour</div>' + colorGridHTML('item', c0)), 'Colour');
   } else if (!ex){
     out += G(DD('fl', chip(s.bg || '#FFFFFF', 'Fill'), 'Box fill', '<div class="fddh">Box fill</div><div class="fmsw">' + ['#FFFFFF','#F4F7F9','#E6F1F2','#FBF0DD','#FDECE8','#EDE7F6','#E9EEF3','#1B2A47','#2A6F75','#985807','#B3361C','#5B4A9E'].map(c => '<button class="fmc" data-fl="' + c + '" style="background:' + c + '" title="' + c + '" aria-label="Fill ' + c + '"></button>').join('') + '<button class="fmc none" data-fl="transparent" title="No fill" aria-label="No fill"></button></div>'), 'Box');
   }
@@ -3167,7 +3211,7 @@ function fmtTabHTML(b, selId, multi){
 function ribbonMenus(b){
   const s = (b.st || {})[ED.sel] || {}; const selId = ED.sel;
   return {
-    fcol: `<div class="mh">Text colour</div><div class="pal">${PALETTE.map(c => `<button class="pc" data-fc="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}<button class="pc auto" data-fc="" title="Automatic">A</button></div>`,
+    fcol: `<div class="mh">Text colour</div>${colorGridHTML('text', '', '<button class="cgauto" data-fc="">Automatic</button>')}`,
     hil: `<div class="mh">Highlight</div><div class="pal">${HILITE.map(c => `<button class="pc" data-hl="${c}" style="background:${c === 'transparent' ? 'repeating-linear-gradient(45deg,#fff 0 4px,#ddd 4px 8px)' : c}" aria-label="${c === 'transparent' ? 'No highlight' : c}"></button>`).join('')}</div>`,
     fill: `<div class="mh">Fill</div><div class="pal">${['#FFFFFF','#F4F7F9','#E6F1F2','#FBF0DD','#FDECE8','#EDE7F6','#E9EEF3','#1B2A47','#2A6F75','#985807','#B3361C','#5B4A9E','transparent'].map(c => `<button class="pc" data-fl="${c}" style="background:${c === 'transparent' ? 'repeating-linear-gradient(45deg,#fff 0 4px,#ddd 4px 8px)' : c}" aria-label="${c}"></button>`).join('')}<button class="pc auto" data-fl="" title="Default">↺</button></div>${selExtra() && selExtra().kind !== 'image' ? `<div class="mh">Theme colour</div><div class="pal">${Object.keys(COL).map(c => `<button class="pc" data-ed-col="${c}" style="background:${COL[c][0]}" aria-label="${c}"></button>`).join('')}</div>` : ''}`,
     align: (mselOn() ? '<div class="mh">Align selected items to each other</div>' : '') + [['l','Left'],['c','Centre'],['r','Right'],['t','Top'],['m','Middle'],['b','Bottom']].concat(mselOn() ? [['dh','Distribute horizontally'],['dv','Distribute vertically']] : []).map(([k,n]) => `<button data-ed-align="${k}"><i>⫶</i>${n}</button>`).join(''),
@@ -3433,6 +3477,17 @@ ${txt}`;
 
 /* ---------- editor events ---------- */
 function fddClose(){ ED.fdd = null; document.querySelectorAll('#edTools .fdd.open').forEach(x => { x.classList.remove('open'); x.querySelector('.fddpop')?.remove(); }); }
+/* Themes made from two colours (a background and an accent): the generated ones and the user's custom theme. */
+const TV_KEYS = ['body','k1','k2','k3','k4','kin','kpop','kb','kr','kt','kh','kd','ka','kat','kas','kcv','kdot','rail','railt','railh','railon','trk','wave','slsh'];
+function edCustom(){ try { const c = JSON.parse(localStorage.getItem('tp-ed-custom')); if (c && c.bg && c.ac) return c; } catch(e){} return { bg:'#1E2A33', ac:'#4FC3E0' }; }
+function themeVars(bg, ac){ const K = '#000000', W = '#FFFFFF', m = cmix, a = hx2(ac);
+  if (clum(bg) < .3) return { body:bg, k1:m(bg,K,.25), k2:m(bg,K,.05), k3:m(bg,W,.06), k4:m(bg,W,.12), kin:m(bg,K,.15), kpop:m(bg,W,.04), kb:m(bg,W,.18), kr:m(bg,W,.06), kt:m(bg,W,.88), kh:W, kd:m(bg,W,.58), ka:ac, kat: clum(ac) > .3 ? m(ac,K,.85) : W, kas:'rgba(' + a.join(',') + ',.2)', kcv:m(bg,W,.03), kdot:m(bg,W,.13), rail:m(bg,K,.25), railt:m(bg,W,.58), railh:m(bg,W,.04), railon:W, trk:m(bg,K,.15), wave:m(bg,K,.45), slsh:'rgba(0,0,0,.45)' };
+  return { body:m(bg,K,.12), k1:m(bg,K,.05), k2:bg, k3:W, k4:m(bg,K,.08), kin:W, kpop:W, kb:m(bg,K,.15), kr:m(bg,K,.08), kt:m(bg,K,.8), kh:m(bg,K,.9), kd:m(bg,K,.55), ka:ac, kat: clum(ac) > .45 ? m(ac,K,.85) : W, kas:'rgba(' + a.join(',') + ',.12)', kcv:m(bg,K,.08), kdot:m(bg,K,.16), rail:m(bg,K,.05), railt:m(bg,K,.6), railh:m(bg,K,.1), railon:m(bg,K,.9), trk:m(bg,K,.06), wave:m(bg,K,.82), slsh:'rgba(20,30,50,.16)' }; }
+function applyGenTheme(){ const st = document.body.style; let pair = null;
+  if (ED.theme === 'custom'){ const c = edCustom(); pair = [c.bg, c.ac]; } else if (GEN_TH.includes(ED.theme)){ const t = THEMES.find(z => z[0] === ED.theme); if (t) pair = [t[2], t[3]]; }
+  if (!pair){ TV_KEYS.forEach(k => st.removeProperty('--' + k)); return; }
+  const v = themeVars(pair[0], pair[1]); TV_KEYS.forEach(k => st.setProperty('--' + k, v[k])); }
+document.addEventListener('input', (e) => { const el = e.target; if (!el.dataset || !el.dataset.thc) return; const c = edCustom(); c[el.dataset.thc] = el.value; try { localStorage.setItem('tp-ed-custom', JSON.stringify(c)); localStorage.setItem('tp-ed-theme', 'custom'); } catch(err){} ED.theme = 'custom'; document.body.dataset.edtheme = 'custom'; applyGenTheme(); const l = el.closest('label'); if (l) l.style.background = el.value; el.closest('.thcus')?.classList.add('on'); document.querySelectorAll('.thsw .sw.on').forEach(s => s.classList.remove('on')); });
 function edClick(e){
   if (e.target.closest('select,option,label.tlopt')) return true;
   if (e.target.closest('.fddi')) setTimeout(fddClose, 0);
@@ -3920,7 +3975,7 @@ function render(){ if (ED.batch) return; setTimeout(syncUndo);
   $('next').textContent = more ? 'Reveal next' : S.i >= B.length - 1 ? 'Finish' : 'Next';
   $('sample').style.display = t.sample && !nar ? '' : 'none';
   document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x.dataset.mode === S.mode));
-  document.body.dataset.edtheme = ED.theme; fitFrames(); applyTextFx(); if (edm && !ED.advanced){ edAfter(); showHandles(); }
+  document.body.dataset.edtheme = ED.theme; applyGenTheme(); fitFrames(); applyTextFx(); if (edm && !ED.advanced){ edAfter(); showHandles(); }
 }
 
 const go = (d) => {
