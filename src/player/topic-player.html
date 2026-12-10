@@ -389,7 +389,10 @@ body.edmoving,body.edmoving *{cursor:move!important}
 .shA{font-weight:700;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.35)}.cspA{letter-spacing:.12em;font-size:.9em;font-weight:600}
 .fddi.on{background:var(--kas);color:var(--ka)}
 .rsep{width:1px;align-self:stretch;margin:3px 4px;background:var(--kr)}
-[data-tva] > .xtext{display:flex;flex-direction:column}[data-tva] > .xtext > *{width:100%}
+[data-tva] > .xtext{display:flex;flex-direction:column}
+/* a text box's text area fills the box: full width always, full height unless the text is aligned to the middle or bottom */
+.xtext>.ted,.xtext>.tx{display:block;width:100%;box-sizing:border-box}
+.xe:not([data-tva]) > .xtext > .ted,[data-tva="top"] > .xtext > .ted{min-height:100%}[data-tva] > .xtext > *{width:100%}
 [data-tva="top"] > .xtext,[data-tva="top"] .xtb{justify-content:flex-start}[data-tva="middle"] > .xtext,[data-tva="middle"] .xtb{justify-content:center}[data-tva="bottom"] > .xtext,[data-tva="bottom"] .xtb{justify-content:flex-end}
 [data-tva="top"] .xst{align-items:flex-start}[data-tva="middle"] .xst{align-items:center}[data-tva="bottom"] .xst{align-items:flex-end}
 [data-tha="left"] .xst{justify-content:flex-start}[data-tha="right"] .xst{justify-content:flex-end}[data-tha="center"] .xst{justify-content:center}[data-tha="justify"] .xst > *{width:100%}
@@ -3938,7 +3941,7 @@ function edPointerDown(e){
   const b = curB(); const blkEl = slide.querySelector('.edblk'); if (!blkEl) return; const Lr = blkEl.getBoundingClientRect();
   const pct = (ev) => [ (ev.clientX - Lr.left) / Lr.width * 100, (ev.clientY - Lr.top) / Lr.height * 100 ];
   const track = (mv, up) => { const u = (ev) => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', u); up(ev); }; document.addEventListener('pointermove', mv); document.addEventListener('pointerup', u); };
-  const caretInto = (ted, ev) => { const t2 = slide.querySelector(`[data-ed="${ted.dataset.ed}"]`) || ted; t2.focus({ preventScroll:true }); const r = caretAt(ev.clientX, ev.clientY); if (r && t2.contains(r.startContainer)){ const s = getSelection(); s.removeAllRanges(); s.addRange(r); } };
+  const caretInto = (ted, ev) => { const t2 = slide.querySelector(`[data-ed="${ted.dataset.ed}"]`) || ted; t2.focus({ preventScroll:true }); const r = caretAt(ev.clientX, ev.clientY); const s = getSelection(); s.removeAllRanges(); if (r && t2.contains(r.startContainer)) s.addRange(r); else { const r2 = document.createRange(); r2.selectNodeContents(t2); r2.collapse(false); s.addRange(r2); } };
   const h = e.target.closest('[data-xh]'), rh = e.target.closest('[data-rh]'), xe = e.target.closest('.xe'), hit = e.target.closest('.hit'), item = e.target.closest('[data-item]');
   if (h){ const [id, which] = h.dataset.xh.split(':'); const x = b.extras.find(z => z.id === id); ED.sel = id; pushHist(); e.preventDefault();
     track((ev) => { const [px, py] = pct(ev); x['x'+which] = Math.max(0, Math.min(100, Math.round(px*2)/2)); x['y'+which] = Math.max(0, Math.min(100, Math.round(py*2)/2)); edRefreshSlide(); }, () => { save(); edRefreshSlide(); }); return; }
@@ -3980,7 +3983,7 @@ function edPointerDown(e){
     if (ED.sel === id && ted && document.activeElement === ted) return;
     const was = ED.sel; ED.sel = id; ED.menu = ''; if (was !== id) selectQuiet(id); const [sx, sy] = pct(e); const ox = x.x, oy = x.y; let moved = false; e.preventDefault();
     track((ev) => { const [px, py] = pct(ev); if (!moved && Math.hypot(px - sx, py - sy) < 0.6) return; if (!moved){ pushHist(); moved = true; } document.body.classList.add('edmoving'); x.x = Math.max(0, Math.min(100 - x.w, Math.round((ox + px - sx)*4)/4)); x.y = Math.max(0, Math.min(100 - x.h, Math.round((oy + py - sy)*4)/4)); xe.style.left = x.x + '%'; xe.style.top = x.y + '%'; decoFollow(ev.clientX - e.clientX, ev.clientY - e.clientY); },
-      (ev) => { document.body.classList.remove('edmoving'); decoReset(); if (moved){ save(); edRefreshSlide(); if (ED.tab === 'script' || ED.tab === 'voice') edRefreshPanel(); } else if (ted && was === id) caretInto(ted, ev); });
+      (ev) => { document.body.classList.remove('edmoving'); decoReset(); if (moved){ save(); edRefreshSlide(); if (ED.tab === 'script' || ED.tab === 'voice') edRefreshPanel(); } else if (was === id){ const tt = ted || (x.kind === 'text' ? xe.querySelector('.xtext>.ted') : null); if (tt) caretInto(tt, ev); } });
     return; }
   if (item){ const id = item.dataset.item; const ted = mvg ? null : e.target.closest('.ted');
     if (ED.sel === id && ted && document.activeElement === ted) return;
