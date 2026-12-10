@@ -361,6 +361,8 @@ body.edmoving,body.edmoving *{cursor:move!important}
 .rslides .rr{align-items:stretch;gap:4px}.rslides .rcol{display:flex;flex-direction:column;gap:2px}.rslides .rcol .rb{justify-content:flex-start;gap:6px}
 .rb.rbig1{flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 8px;line-height:1.1;font-size:11.5px;text-align:center}.rb.rbig1 svg{width:28px;height:28px}
 .rarr .rr{gap:2px}.gal.nosel .gal1{opacity:.75}
+.edx #edTools .rib{position:relative}
+.edx #edTools .rdrawer{position:absolute;left:0;right:0;top:100%;z-index:60;margin-top:2px;border:1px solid var(--kb);border-radius:10px;background:var(--kpop);box-shadow:0 18px 44px rgba(0,0,0,.38);max-height:min(62vh,540px);overflow:auto}
 .edx #edTools .cxdg{display:inline-flex;gap:2px}.edx #edTools .cxdg .cxb{color:var(--kt)}.edx #edTools .cxdg .cxb:hover{background:var(--kas)}.edx #edTools .cxdg .cxb[disabled]{opacity:.35}
 .cgw{display:flex;flex-direction:column;gap:4px;padding:2px;width:max-content;max-width:100%}
 .cgh{font:500 10.5px Roboto,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--kd);margin-top:4px}
@@ -3493,9 +3495,13 @@ function applyGenTheme(){ const st = document.body.style; let pair = null;
   if (!pair){ TV_KEYS.forEach(k => st.removeProperty('--' + k)); return; }
   const v = themeVars(pair[0], pair[1]); TV_KEYS.forEach(k => st.setProperty('--' + k, v[k])); }
 document.addEventListener('input', (e) => { const el = e.target; if (!el.dataset || !el.dataset.thc) return; const c = edCustom(); c[el.dataset.thc] = el.value; try { localStorage.setItem('tp-ed-custom', JSON.stringify(c)); localStorage.setItem('tp-ed-theme', 'custom'); } catch(err){} ED.theme = 'custom'; document.body.dataset.edtheme = 'custom'; applyGenTheme(); const l = el.closest('label'); if (l) l.style.background = el.value; el.closest('.thcus')?.classList.add('on'); document.querySelectorAll('.thsw .sw.on').forEach(s => s.classList.remove('on')); });
+/* The Insert gallery floats over the slide (like PowerPoint): it closes when you insert something or click elsewhere. */
+function drawerClose(){ if (!ED.drawer) return; ED.drawer = null; const t = $('edTools'), b = curB(); if (t && b) t.innerHTML = toolsHTML(b); }
+document.addEventListener('pointerdown', (e) => { if (!ED.drawer || !e.target.closest) return; if (e.target.closest('.rdrawer, [data-ed-drawer]')) return; drawerClose(); }, true);
 function edClick(e){
   if (e.target.closest('select,option,label.tlopt')) return true;
   if (e.target.closest('.fddi')) setTimeout(fddClose, 0);
+  if (e.target.closest('.rdrawer [data-ed-add], .rdrawer [data-ed-addcard], .rdrawer .dtile[data-ed-act]')) setTimeout(drawerClose, 0);
   if (e.target.closest('[data-ed-fx]') && !ED.sel && !mselOn()){ flash('Select an item on the slide first, then pick its animation'); return true; }
   { const a = e.target.closest('[data-ed-act]')?.dataset.edAct;
     if (a === 'slideDup'){ const B = T().blocks; if (!B[S.i]) return true; pushHist(); const c = clone(B[S.i]); delete c.audio; delete c.cueTimes; delete c.audioName; B.splice(S.i + 1, 0, c); S.i += 1; ED.sel = null; save(); render(); return true; }
