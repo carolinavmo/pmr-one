@@ -2443,6 +2443,8 @@ function arrowExtra(st, a, z, w, col, label){
   const p = (q) => q[0].toFixed(1) + ' ' + q[1].toFixed(1); const poly = (arr) => 'M' + arr.map(p).join('L') + 'Z'; const line = (arr) => 'M' + arr.map(p).join('L');
   const ang = (q1, q2) => Math.atan2(q2[1]-q1[1], q2[0]-q1[0]);
   const fh = (q, an, s) => poly([q, [q[0] - s*Math.cos(an - .42), q[1] - s*Math.sin(an - .42)], [q[0] - s*Math.cos(an + .42), q[1] - s*Math.sin(an + .42)]]);
+  /* stealth head: slim, with a notch at the back so the line tucks into it */
+  const sh = (q, an, s) => poly([q, [q[0] - s*Math.cos(an - .36), q[1] - s*Math.sin(an - .36)], [q[0] - s*.62*Math.cos(an), q[1] - s*.62*Math.sin(an)], [q[0] - s*Math.cos(an + .36), q[1] - s*Math.sin(an + .36)]]);
   const oh = (q, an, s) => line([[q[0] - s*Math.cos(an - .5), q[1] - s*Math.sin(an - .5)], q, [q[0] - s*Math.cos(an + .5), q[1] - s*Math.sin(an + .5)]]);
   const hs = 10 + w*2.2; const txt = (q, t, o = {}) => `<text x="${q[0].toFixed(1)}" y="${q[1].toFixed(1)}" text-anchor="${o.anchor || 'middle'}" dominant-baseline="middle" font-family="${o.font || 'Roboto,sans-serif'}" font-size="${o.size || 13 + w}" font-weight="${o.weight || 500}" fill="${o.fill || col}" stroke="#fff" stroke-width="${o.halo ?? 4}" paint-order="stroke" stroke-linejoin="round">${esc(t)}</text>`;
   const lab = label != null && label !== '' ? label : (ALABEL[st] || '');
@@ -2499,12 +2501,12 @@ function arrowExtra(st, a, z, w, col, label){
     case 'leader': { const knee = [a[0] + (z[0] - a[0]) * .3, z[1]]; return { ln: line([a, knee, z]), lw: Math.max(1.5, w*.6), more: `<circle cx="${a[0]}" cy="${a[1]}" r="${w + 3}" fill="${col}"/><circle cx="${a[0]}" cy="${a[1]}" r="${w + 9}" fill="${col}" opacity=".16"/>` + txt([(knee[0] + z[0]) / 2, z[1] - 12 - w], lab, { weight: 700, fill: '#1B2A47' }) }; }
     case 'timeline': { const parts = lab.split('|').map(s => s.trim()).filter(Boolean); const k = Math.max(2, parts.length); const dots = parts.map((t, i) => { const q = P(L * i / (k - 1), 0); return `<circle cx="${q[0]}" cy="${q[1]}" r="${w + 4}" fill="${col}"/>` + txt([q[0], q[1] - 16 - w], t, { size: 11 + w, fill: '#1B2A47' }); }).join('');
       return { ln: line([a, z]), more: dots }; }
-    case 'fork': case 'fork3': { const d = Math.max(16, L*.1), s = Math.max(14, L*.07), r = Math.min(10 + w*2, d*.75, L/6), m = L/2, by = -d, ty = -d - s, tip = -hs*.15;
+    case 'fork': case 'fork3': { const fs = 7 + w*1.8, d = Math.max(16, Math.min(L*.06, 30)) + fs*.6, s = Math.max(12, Math.min(L*.05, 26)), r = Math.min(9 + w*2, d*.6, L/6), m = L/2, by = -d, ty = -d - s, tip = -fs*.55;
       const C = (x, y) => p(P(x, y));
       let ln = `M${C(m, ty)} L${C(m, by - r)} Q${C(m, by)} ${C(m - r, by)} L${C(r, by)} Q${C(0, by)} ${C(0, by + r)} L${C(0, tip)}`
         + ` M${C(m, ty)} L${C(m, by - r)} Q${C(m, by)} ${C(m + r, by)} L${C(L - r, by)} Q${C(L, by)} ${C(L, by + r)} L${C(L, tip)}`;
-      let hd = fh(a, ang(P(0, by), a), hs) + ' ' + fh(z, ang(P(L, by), z), hs);
-      if (st === 'fork3'){ ln += ` M${C(m, ty)} L${C(m, tip)}`; hd += ' ' + fh(P(m, 0), ang(P(m, by), P(m, 0)), hs); }
+      let hd = sh(a, ang(P(0, by), a), fs) + ' ' + sh(z, ang(P(L, by), z), fs);
+      if (st === 'fork3'){ ln += ` M${C(m, ty)} L${C(m, tip)}`; hd += ' ' + sh(P(m, 0), ang(P(m, by), P(m, 0)), fs); }
       return { ln, par: true, hd, hdFill: true, hit: `M${C(0, 0)} L${C(0, by)} L${C(L, by)} L${C(L, 0)} M${C(m, ty)} L${C(m, by)}` }; }
     case 'fan': { const k = 4, spread = L*.55; return { par: true, ln: Array.from({ length: k }, (_, i) => line([a, P(L, -spread/2 + spread*i/(k - 1))])).join(' '), hd: Array.from({ length: k }, (_, i) => { const e = P(L, -spread/2 + spread*i/(k - 1)); return fh(e, ang(a, e), hs*.9); }).join(' '), hdFill: true, more: `<circle cx="${a[0]}" cy="${a[1]}" r="${w + 4}" fill="${col}"/>`, lw: Math.max(1.5, w*.7), hit: line([a, z]) }; }
   }
@@ -2669,7 +2671,7 @@ function drawArrows(){
     const dash = ''; const ld = svg.dataset.ld || (st === 'dashed' ? 'dashed' : '');
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const inv = parseFloat(getComputedStyle(svg).getPropertyValue('--inv')) || 1, hw = Math.max(18, 22 * inv);
-    const X = arrowExtra(st, a, z, +w, col, svg.dataset.label); if (X){ svg.innerHTML = `<path class="hit" data-x="${svg.dataset.x}" d="${X.hit || X.ln || X.fill}" stroke="transparent" stroke-width="${Math.max(hw, X.hw || 0)}" fill="${X.fill && !X.ln ? 'transparent' : 'none'}"/>${X.fill ? `<path class="fb" d="${X.fill}" fill="${X.fillCol || col}" ${X.fillStroke ? `stroke="${col}" stroke-width="${w}" stroke-linejoin="round"` : ''}/>` : ''}${X.ln ? (X.par ? X.ln.split(/ (?=M)/) : [X.ln]).map(dd => `<path class="ln" d="${dd}" pathLength="1" stroke="${col}" stroke-width="${X.lw || w}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${X.dash || ''}/>`).join('') : ''}${X.hd ? `<path class="hd" d="${X.hd}" ${X.hdFill ? `fill="${col}" stroke="none"` : `stroke="${col}" stroke-width="${X.lw || w}" fill="none" stroke-linecap="round" stroke-linejoin="round"`}/>` : ''}${X.more || ''}`; arrowDash(svg, +w, ld); return; }
+    const X = arrowExtra(st, a, z, +w, col, svg.dataset.label); if (X){ svg.innerHTML = `<path class="hit" data-x="${svg.dataset.x}" d="${X.hit || X.ln || X.fill}" stroke="transparent" stroke-width="${Math.max(hw, X.hw || 0)}" fill="${X.fill && !X.ln ? 'transparent' : 'none'}"/>${X.fill ? `<path class="fb" d="${X.fill}" fill="${X.fillCol || col}" ${X.fillStroke ? `stroke="${col}" stroke-width="${w}" stroke-linejoin="round"` : ''}/>` : ''}${X.ln ? (X.par ? X.ln.split(/ (?=M)/) : [X.ln]).map(dd => `<path class="ln" d="${dd}" pathLength="1" stroke="${col}" stroke-width="${X.lw || w}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${X.dash || ''}/>`).join('') : ''}${X.hd ? `<path class="hd" d="${X.hd}" ${X.hdFill ? `fill="${col}" stroke="${col}" stroke-width="1.2" stroke-linejoin="round"` : `stroke="${col}" stroke-width="${X.lw || w}" fill="none" stroke-linecap="round" stroke-linejoin="round"`}/>` : ''}${X.more || ''}`; arrowDash(svg, +w, ld); return; }
     svg.innerHTML = `<path class="hit" data-x="${svg.dataset.x}" d="${d}" stroke="transparent" stroke-width="${hw}" fill="none"/><path class="ln" d="${d}" pathLength="1" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" ${dash}/>${heads ? `<path class="hd" d="${heads}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : ''}${dots}`; arrowDash(svg, +w, ld);
   });
 }
