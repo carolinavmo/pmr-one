@@ -2039,7 +2039,7 @@ function colorGridHTML(mode, cur, extra){
 const CARD_TYPES = [['plain','Plain','Aa'],['number','Big number','83%'],['pearl','Clinical pearl','◆'],['redflag','Red flag','!'],['definition','Definition','“ ”'],['checklist','Checklist','✓'],['steps','Steps','1·2'],['takeaway','Key takeaway','★'],['case','Case note','Pt.'],['exam','Exam test','✋']];
 const CARD_DEF = { plain:['Title','Short explanation.'], number:['83%','what the number means'], pearl:['','A practical tip for the exam or clinic.'], redflag:['Refer if:','• first warning sign\n• second warning sign'], definition:['Term','What it means, in one line.'], checklist:['Checklist','✓ first step\n✓ second step\n✓ third step'], steps:['Steps','1. first\n2. second\n3. third'], takeaway:['The one line to remember.',''], case:['','Age, sex, story in two lines.'], exam:['Test name','How: …\nPositive: …'] };
 const CARD_LABEL = { pearl:'◆ Clinical pearl', redflag:'! Red flag', definition:'Definition', checklist:'', steps:'', takeaway:'★ Key takeaway', case:'Case', exam:'Exam test' };
-const SHAPES = { rect:['Box','M3 3H97V97H3Z'], rounded:['Rounded','M15 3H85Q97 3 97 15V85Q97 97 85 97H15Q3 97 3 85V15Q3 3 15 3Z'], circle:['Circle','M50 3A47 47 0 1 1 49.9 3Z'], pill:['Pill','M25 15H75A35 35 0 0 1 75 85H25A35 35 0 0 1 25 15Z'], diamond:['Diamond','M50 3L97 50L50 97L3 50Z'], triangle:['Triangle','M50 4L97 96H3Z'], star:['Star','M50 4L61 38H97L68 59L79 94L50 72L21 94L32 59L3 38H39Z'], bubble:['Speech bubble','M4 6H96V70H40L22 94V70H4Z'], banner:['Banner','M2 20H98L88 50L98 80H2L12 50Z'], highlight:['Highlight box','M2 2H98V98H2Z'], cross:['Cross / torn','M12 12L88 88M88 12L12 88'], bracket:['Bracket','M30 4H10V96H30M70 4H90V96H70'], lbracket:['Left bracket','M80 4Q30 4 30 20V80Q30 96 80 96'] };
+const SHAPES = { rect:['Box','M3 3H97V97H3Z'], rounded:['Rounded','M15 3H85Q97 3 97 15V85Q97 97 85 97H15Q3 97 3 85V15Q3 3 15 3Z'], circle:['Circle','M50 3A47 47 0 1 1 49.9 3Z'], pill:['Pill','M25 15H75A35 35 0 0 1 75 85H25A35 35 0 0 1 25 15Z'], diamond:['Diamond','M50 3L97 50L50 97L3 50Z'], triangle:['Triangle','M50 4L97 96H3Z'], star:['Star','M50 4L61 38H97L68 59L79 94L50 72L21 94L32 59L3 38H39Z'], bubble:['Speech bubble','M4 6H96V70H40L22 94V70H4Z'], banner:['Banner','M2 20H98L88 50L98 80H2L12 50Z'], highlight:['Highlight box','M2 2H98V98H2Z'], cross:['Cross / torn','M12 12L88 88M88 12L12 88'], bracket:['Bracket','M30 4H10V96H30M70 4H90V96H70'], lbracket:['Left bracket','M80 4Q30 4 30 20V80Q30 96 80 96'], jbracket:['Join bracket','M4 10H50V90H4M50 50H96'] };
 const ARROWS = [['straight','Arrow','→'],['curved','Curved arrow','↷'],['double','Double arrow','↔'],['dashed','Dashed arrow','⇢'],['line','Line','—'],['connector','Connector','•—•'],
   ['block','Block arrow','➡'],['notched','Notched block','⮚'],['dblock','Double block','⬌'],['outline','Outline arrow','⇨'],['tapered','Tapered','➝'],['force','Force arrow','⬇'],['striped','Striped arrow','⇛'],['rounded','Rounded head','⟶'],
   ['sketch','Sketch arrow','↝'],['note','Handwritten note','✎'],['pointer','Pointer with dot','◦→'],['swoosh','Swoosh','⤻'],['labelled','Labelled arrow','→a'],['inhibit','Blocked / inhibits','⊣'],
@@ -2112,11 +2112,13 @@ function roundedD(x){ const W = (+x.w || 20) / 100 * 1120, H = (+x.h || 20) / 10
 /* Left bracket, as in PowerPoint: arms run the full width and curve into the upright; x.adj (0-50, % of the height)
    sets how far the curve reaches, dragged with the yellow handle or the Curve slider */
 const LB_ADJ = 10; function lbracketD(x){ const a = Math.max(0, Math.min(47, x.adj ?? LB_ADJ)); if (!a) return 'M97 3H3V97H97'; return `M97 3A94 ${a} 0 0 0 3 ${3+a}V${97-a}A94 ${a} 0 0 0 97 97`; }
-const shapeD = (x) => x.shape === 'free' ? x.d || '' : x.shape === 'rounded' ? roundedD(x) : x.shape === 'lbracket' ? lbracketD(x) : (SHAPES[x.shape] || SHAPES.rect)[1];
+/* Join bracket: two arms from the left meet an upright, and one line leaves from its middle; x.adj (5-95, % of the width) moves the upright */
+const JB_ADJ = 50; const jbX = (x) => Math.max(5, Math.min(95, x.adj ?? JB_ADJ)); const jbracketD = (x) => `M3 3H${jbX(x)}V97H3M${jbX(x)} 50H97`;
+const shapeD = (x) => x.shape === 'free' ? x.d || '' : x.shape === 'rounded' ? roundedD(x) : x.shape === 'lbracket' ? lbracketD(x) : x.shape === 'jbracket' ? jbracketD(x) : (SHAPES[x.shape] || SHAPES.rect)[1];
 const shapeHasFmt = (x) => SF_KEYS.some(k2 => x[k2] != null);
 function shapeLook(x){
   const [c, t] = COL[x.color] || COL.teal; const fin = x.finish || ''; const free = x.shape === 'free';
-  const open = free ? !x.closed : ['cross','bracket','lbracket'].includes(x.shape);
+  const open = free ? !x.closed : ['cross','bracket','lbracket','jbracket'].includes(x.shape);
   const fill = open || fin === 'line' ? 'none' : x.shape === 'highlight' ? '#F0A83C' : (fin === 'offset' || (!fin && x.fill === 'solid')) ? c : t;
   const line = fin === 'flat' || fin === 'duo' ? 'none' : x.shape === 'highlight' ? '#F0A83C' : x.shape === 'cross' && !fin ? '#C2410C' : c;
   return { fc: x.fc ?? fill, ft: x.ft ?? (x.shape === 'highlight' ? 72 : fin === 'dashed' ? 55 : 0), lc: x.lc ?? line, lw: x.lw ?? (line === 'none' ? 0 : fin === 'dashed' ? 2.5 : 3), ld: x.ld ?? (fin === 'dashed' ? 'dashed' : 'solid'), open };
@@ -2128,10 +2130,10 @@ function shapeCustom(x, k, P, d){
   const stroke = L.lc !== 'none' && w > 0 ? ` stroke="${L.lc}" stroke-width="${w}" vector-effect="non-scaling-stroke" stroke-linejoin="round"${dash}` : '';
   const fill = L.open || L.fc === 'none' ? 'fill="none"' : `fill="${L.fc}" fill-opacity="${fo}" fill-rule="evenodd"`;
   const fg = !L.open && L.fc !== 'none' && fo > 0.5 && hexLum(L.fc) < 0.55 ? '#FFFFFF' : '#1B2A47';
-  return `<svg class="xsv" viewBox="0 0 100 100" preserveAspectRatio="none" style="overflow:visible" aria-hidden="true"><path d="${d}" ${fill}${stroke}/></svg>${L.open || x.shape === 'highlight' || x.shape === 'cross' || x.shape === 'bracket' || x.shape === 'lbracket' ? '' : `<span class="xst" style="color:${fg};font-size:${x.fs||1}em">${E(k, P+'text', x.text || '')}</span>`}`;
+  return `<svg class="xsv" viewBox="0 0 100 100" preserveAspectRatio="none" style="overflow:visible" aria-hidden="true"><path d="${d}" ${fill}${stroke}/></svg>${L.open || x.shape === 'highlight' || x.shape === 'cross' || x.shape === 'bracket' || x.shape === 'lbracket' || x.shape === 'jbracket' ? '' : `<span class="xst" style="color:${fg};font-size:${x.fs||1}em">${E(k, P+'text', x.text || '')}</span>`}`;
 }
 function shapeV3(x, k, P){
-  const fin = x.finish; if (!fin) return null; const [c, t] = COL[x.color] || COL.teal; const free = x.shape === 'free'; const d = shapeD(x); const open = free ? !x.closed : ['cross','bracket','lbracket'].includes(x.shape);
+  const fin = x.finish; if (!fin) return null; const [c, t] = COL[x.color] || COL.teal; const free = x.shape === 'free'; const d = shapeD(x); const open = free ? !x.closed : ['cross','bracket','lbracket','jbracket'].includes(x.shape);
   if (shapeHasFmt(x)) return shapeCustom(x, k, P, d);
   const sc = (x.color === 'navy') ? '#F0A83C' : '#1B2A47'; let p = '', fg = '#1B2A47';
   if (open || fin === 'line') p = `<path d="${d}" fill="none" stroke="${c}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
@@ -2393,7 +2395,7 @@ function extraInner(x, k, idx){
     return `<div class="xcard" style="${s.box};font-size:${(x.fs||1)}em">${lab ? `<span class="xlab" style="color:${s.lab}">${lab}</span>` : ''}${x.ctype === 'pearl' || x.ctype === 'case' ? '' : `<b class="xt${x.ctype === 'number' || x.ctype === 'takeaway' ? ' big' : ''}" style="${x.ctype === 'number' ? `color:${s.big}` : ''}">${E(k, P+'title', x.title || '')}</b>`}${x.ctype === 'takeaway' && !x.text ? '' : `<span class="xb${x.ctype === 'pearl' || x.ctype === 'case' ? ' serif' : ''}">${E(k, P+'text', x.text || '')}</span>`}</div>`;
   }
   if (x.kind === 'shape'){
-    const [c, tint] = COL[x.color] || COL.teal; const free = x.shape === 'free'; const sh = [free ? 'Freeform' : (SHAPES[x.shape] || SHAPES.rect)[0], shapeD(x)]; const open = free ? !x.closed : ['cross','bracket','lbracket'].includes(x.shape);
+    const [c, tint] = COL[x.color] || COL.teal; const free = x.shape === 'free'; const sh = [free ? 'Freeform' : (SHAPES[x.shape] || SHAPES.rect)[0], shapeD(x)]; const open = free ? !x.closed : ['cross','bracket','lbracket','jbracket'].includes(x.shape);
     if (shapeHasFmt(x)) return shapeCustom(x, k, P, sh[1]);
     const fill = open ? 'none' : x.shape === 'highlight' ? 'rgba(240,168,60,.28)' : (x.fill === 'solid' ? c : tint); const stroke = x.shape === 'highlight' ? '#F0A83C' : x.shape === 'cross' ? '#C2410C' : c;
     return `<svg class="xsv" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${sh[1]}" fill="${fill}" stroke="${stroke}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>${open || x.shape === 'highlight' ? '' : `<span class="xst" style="color:${x.fill === 'solid' ? '#fff' : '#1B2A47'};font-size:${x.fs||1}em">${E(k, P+'text', x.text || '')}</span>`}`;
@@ -2760,7 +2762,7 @@ function addExtra(kind, opt){
   const id = uid('x'); let x;
   if (kind === 'diagram'){ const [w, hh] = DSIZE[opt] || [70, 60]; x = { id, kind, dtype:opt, color: ED.cardColor === 'amber' ? 'teal' : ED.cardColor, nodes: parseOutline(DOUT[opt] || DOUT.route), x: Math.round((100 - w) / 2), y: Math.min(100 - hh, Math.max(12, Math.round((100 - hh) / 2) + 6)), w, h: hh }; }
   else if (kind === 'card'){ const d = CARD_DEF[opt] || CARD_DEF.plain; x = { id, kind, ctype:opt, style:ED.cardStyle, color: opt === 'redflag' ? 'red' : ED.cardColor, title:d[0], text:d[1], x:38, y:40, w:26, h:opt === 'takeaway' || opt === 'number' ? 22 : 28 }; }
-  else if (kind === 'shape') x = { id, kind, shape:opt, finish:ED.shapeFin, color:ED.cardColor, fill:'soft', text:'', x:42, y:40, w:opt === 'lbracket' ? 4 : 16, h:opt === 'pill' || opt === 'banner' ? 12 : opt === 'lbracket' ? 30 : 22 };
+  else if (kind === 'shape') x = { id, kind, shape:opt, finish:ED.shapeFin, color:ED.cardColor, fill:'soft', text:'', x:42, y:40, w:opt === 'lbracket' ? 4 : opt === 'jbracket' ? 10 : 16, h:opt === 'pill' || opt === 'banner' ? 12 : opt === 'lbracket' || opt === 'jbracket' ? 30 : 22 };
   else if (kind === 'callout'){ const d = clone(CALLOUT_DEF[opt] || CALLOUT_DEF.hl); x = Object.assign({ id, kind, ctype:opt, color: opt === 'speech' ? 'navy' : opt === 'hotspot' ? 'amber' : ED.cardColor, x:35, y:40 }, d); }
   else if (kind === 'tbox'){ const d = clone(TBOX_DEF[opt] || TBOX_DEF.kicker); x = Object.assign({ id, kind, tstyle:opt, color: opt === 'question' ? 'navy' : ED.cardColor, x:32, y:38 }, d); }
   else if (kind === 'badge'){ const d = clone(BADGE_DEF[opt] || BADGE_DEF.status); x = Object.assign({ id, kind, btype:opt, color: opt === 'stamp' ? 'red' : opt === 'ribbon' ? 'amber' : ED.cardColor, x:44, y:44 }, d); }
@@ -3046,7 +3048,7 @@ function toolsHTMLOld(b, menusOnly){
     <span class="tgroup">${x && ['card','shape'].includes(x.kind) ? `<button class="tb" data-ed-fs="-1" aria-label="Smaller text">A−</button><button class="tb" data-ed-fs="1" aria-label="Bigger text">A+</button>` : `<span class="thint">${selId ? (isItem ? 'Slide item selected · type on the slide to edit' : 'Selected') : 'Click something on the slide'}</span>`}</span>
     ${x && x.kind !== 'image' ? `<span class="tgroup">${Object.keys(COL).map(c => `<button class="dot${x.color === c ? ' on' : ''}" style="background:${COL[c][0]}" data-ed-col="${c}" aria-label="Colour ${c}"></button>`).join('')}</span>` : ''}
     ${x && x.kind === 'card' ? `<span class="tgroup">${['soft','outline','solid','minimal'].map(s => `<button class="tb${x.style === s ? ' on' : ''}" data-ed-sty="${s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join('')}</span>` : ''}
-    ${x && x.kind === 'shape' && !['cross','bracket','lbracket','highlight'].includes(x.shape) ? `<span class="tgroup"><button class="tb${x.fill === 'solid' ? ' on' : ''}" data-ed-fill="1">Solid fill</button></span>` : ''}
+    ${x && x.kind === 'shape' && !['cross','bracket','lbracket','jbracket','highlight'].includes(x.shape) ? `<span class="tgroup"><button class="tb${x.fill === 'solid' ? ' on' : ''}" data-ed-fill="1">Solid fill</button></span>` : ''}
     <span class="tgroup add">${B('insert','＋ Insert','add ins')}${B('card','Card','add')}${B('shape','Shape','add')}${B('arrow','Arrow','add')}<button class="tb add" data-ed-tab="media">▣ Image</button></span>
     <span class="tgroup">${x ? B('align','Align') + `<button class="tb" data-ed-act="front">Front</button><button class="tb" data-ed-act="back">Back</button><button class="tb" data-ed-act="dup">Duplicate</button>` : ''}${selId ? B('animate','✦ Animate') + (b.voice != null ? (cued ? `<button class="tb" data-cuex="${esc(selId)}">Remove cue ${pinNo(b, selId)}</button>` : `<button class="tb" data-ed-cuehere="${esc(selId)}">+ Cue at cursor</button>`) : '') : ''}${x ? `<button class="tb danger" data-ed-act="del">Delete</button>` : ''}</span>
   </div>${ED.menu && menus[ED.menu] ? `<div class="tmenu m-${ED.menu}">${menus[ED.menu]}</div>` : ''}`;
@@ -3224,7 +3226,10 @@ function showHandles(){
   document.querySelectorAll('#edSlide .rh,#edSlide .guide').forEach(h => h.remove()); mselMark(); if (!ED.sel || ED.picking) return;
   const el = document.querySelector(`#edSlide [data-item="${CSS.escape(ED.sel)}"], #edSlide .xe[data-x="${CSS.escape(ED.sel)}"]`); if (!el){ placeCtx(); return; }
   ['nw','n','ne','e','se','s','sw','w'].forEach(d => { const h = document.createElement('span'); h.className = 'rh rh-' + d; h.dataset.rh = d; h.contentEditable = 'false'; el.appendChild(h); });
-  { const bx = el.classList.contains('xe') && (curB().extras || []).find(z => z.id === ED.sel); if (bx && bx.kind === 'shape' && bx.shape === 'lbracket'){ const a = document.createElement('span'); a.className = 'adjh'; a.dataset.adjh = '1'; a.contentEditable = 'false'; a.title = 'Drag to change the curve'; a.style.top = (3 + Math.max(0, Math.min(47, bx.adj ?? LB_ADJ))) + '%'; el.appendChild(a); } }
+  { const bx = el.classList.contains('xe') && (curB().extras || []).find(z => z.id === ED.sel); if (bx && bx.kind === 'shape' && ['lbracket','jbracket'].includes(bx.shape)){ const a = document.createElement('span'); a.className = 'adjh'; a.contentEditable = 'false';
+      if (bx.shape === 'lbracket'){ a.dataset.adjh = 'v'; a.title = 'Drag to change the curve'; a.style.top = (3 + Math.max(0, Math.min(47, bx.adj ?? LB_ADJ))) + '%'; }
+      else { a.dataset.adjh = 'h'; a.title = 'Drag to move the join point'; a.style.top = '50%'; a.style.left = jbX(bx) + '%'; a.style.cursor = 'ew-resize'; }
+      el.appendChild(a); } }
   if (el.classList.contains('xe')){ const r = document.createElement('span'); r.className = 'roth'; r.dataset.rot = '1'; r.contentEditable = 'false'; r.title = 'Drag to rotate (Shift: 15° steps) · double-click to straighten'; el.appendChild(r); }
   if (!el.classList.contains('xe') || true){ const g = document.createElement('span'); g.className = 'mvg'; g.dataset.mvg = '1'; g.contentEditable = 'false'; g.title = 'Drag to move'; g.textContent = '✥'; el.appendChild(g); }
   placeCtx();
@@ -3291,7 +3296,7 @@ function shapeFmtHTML(x){
   return `<div class="rg sfm"><div class="sfh">Shape format<button class="sfreset" data-sf="reset:1" title="Back to the shape's style">Reset</button></div>
     ${L.open ? '' : `<div class="sfg"><b>Fill</b><div class="sfrow">${sw('fc', L.fc)}</div>${rng('ft', +L.ft || 0, 100, '%', 'Transparency')}</div>`}
     <div class="sfg"><b>${L.open ? 'Line' : 'Border'}</b><div class="sfrow">${sw('lc', L.lc)}</div>${rng('lw', +L.lw || 0, 12, 'px', 'Thickness')}<label class="sfr"><span>Style</span><select class="rsel" data-sfs="ld">${[['solid','Solid'],['dashed','Dashed'],['dotted','Dotted']].map(([v, n]) => `<option value="${v}"${L.ld === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
-    <div class="sfg"><b>Shape</b>${x.shape === 'rounded' ? rng('rad', x.rad ?? 26, 100, '%', 'Corners') : x.shape === 'lbracket' ? rng('adj', x.adj ?? LB_ADJ, 47, '%', 'Curve') : ''}${rng('op', x.op != null ? +x.op : 100, 100, '%', 'Opacity')}</div>
+    <div class="sfg"><b>Shape</b>${x.shape === 'rounded' ? rng('rad', x.rad ?? 26, 100, '%', 'Corners') : x.shape === 'lbracket' ? rng('adj', x.adj ?? LB_ADJ, 47, '%', 'Curve') : x.shape === 'jbracket' ? rng('adj', jbX(x), 95, '%', 'Join point') : ''}${rng('op', x.op != null ? +x.op : 100, 100, '%', 'Opacity')}</div>
   </div>`;
 }
 function ribbonHTML(b){
@@ -3377,7 +3382,7 @@ function fmtTabHTML(b, selId, multi){
     out += G((L.open ? '' : DD('fc', chip(L.fc, 'Fill'), 'Fill colour and transparency', '<div class="fddh">Fill</div>' + sw('fc', L.fc, 'Fill') + rng('ft', +L.ft || 0, 100, '%', 'Transparency')))
       + DD('lc', chip(L.lc, L.open ? 'Line' : 'Border'), (L.open ? 'Line' : 'Border') + ' colour', '<div class="fddh">' + (L.open ? 'Line' : 'Border') + '</div>' + sw('lc', L.lc, L.open ? 'Line' : 'Border')) + dash(L.ld)
       + '<button class="rb sfreset" data-sf="reset:1" title="Back to the shape\'s style">Reset</button>', 'Shape')
-      + G(rng('lw', +L.lw || 0, 12, 'px', L.open ? 'Thickness' : 'Border') + rng('op', ex.op != null ? +ex.op : 100, 100, '%', 'Opacity') + (ex.shape === 'rounded' ? rng('rad', ex.rad ?? 26, 100, '%', 'Corners') : ex.shape === 'lbracket' ? rng('adj', ex.adj ?? LB_ADJ, 47, '%', 'Curve') : ''), 'Size');
+      + G(rng('lw', +L.lw || 0, 12, 'px', L.open ? 'Thickness' : 'Border') + rng('op', ex.op != null ? +ex.op : 100, 100, '%', 'Opacity') + (ex.shape === 'rounded' ? rng('rad', ex.rad ?? 26, 100, '%', 'Corners') : ex.shape === 'lbracket' ? rng('adj', ex.adj ?? LB_ADJ, 47, '%', 'Curve') : ex.shape === 'jbracket' ? rng('adj', jbX(ex), 95, '%', 'Join point') : ''), 'Size');
   } else if (ex && ex.kind !== 'image'){
     const c0 = (COL[ex.color] || COL.navy)[0];
     out += G(DD('col', chip(c0, ex.kind === 'icon' ? 'Colour' : 'Fill'), 'Colour', '<div class="fddh">Colour</div>' + colorGridHTML('item', c0)), 'Colour');
@@ -3977,7 +3982,8 @@ function edPointerDown(e){
   if (h){ const [id, which] = h.dataset.xh.split(':'); const x = b.extras.find(z => z.id === id); ED.sel = id; pushHist(); e.preventDefault();
     track((ev) => { const [px, py] = pct(ev); x['x'+which] = Math.max(0, Math.min(100, Math.round(px*2)/2)); x['y'+which] = Math.max(0, Math.min(100, Math.round(py*2)/2)); edRefreshSlide(); }, () => { save(); edRefreshSlide(); }); return; }
   { const ah = e.target.closest('[data-adjh]'); if (ah){ const xe2 = ah.closest('.xe'); const x = (b.extras || []).find(z => z.id === xe2.dataset.x); if (!x) return; e.preventDefault(); pushHist();
-    track((ev) => { const r = xe2.getBoundingClientRect(); const v = Math.round(Math.max(0, Math.min(47, (ev.clientY - r.top) / r.height * 100 - 3)) * 2) / 2; if (v === x.adj) return; x.adj = v; const p = xe2.querySelector('svg.xsv path'); if (p) p.setAttribute('d', lbracketD(x)); ah.style.top = (3 + v) + '%'; }, () => { save(); edRefreshSlide(); }); return; } }
+    const hz = ah.dataset.adjh === 'h';
+    track((ev) => { const r = xe2.getBoundingClientRect(); const v = hz ? Math.round(Math.max(5, Math.min(95, (ev.clientX - r.left) / r.width * 100)) * 2) / 2 : Math.round(Math.max(0, Math.min(47, (ev.clientY - r.top) / r.height * 100 - 3)) * 2) / 2; if (v === x.adj) return; x.adj = v; const p = xe2.querySelector('svg.xsv path'); if (p) p.setAttribute('d', shapeD(x)); if (hz) ah.style.left = v + '%'; else ah.style.top = (3 + v) + '%'; }, () => { save(); edRefreshSlide(); }); return; } }
   if (rh){ e.preventDefault(); const dir = rh.dataset.rh; const id = ED.sel; const x = (b.extras || []).find(z => z.id === id); pushHist();
     if (x){ const o = { ...x }; const [sx, sy] = pct(e);
       track((ev) => { const [px, py] = pct(ev); let dx = px - sx, dy = py - sy; if (ev.shiftKey && /^(nw|ne|se|sw)$/.test(dir)){ const r0 = o.h / o.w; dy = (dir === 'se' || dir === 'nw' ? 1 : -1) * dx * r0 * Lr.width / Lr.height; }
