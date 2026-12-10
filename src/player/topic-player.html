@@ -3457,6 +3457,10 @@ function changeCase(mode){ const t = selTarget(); if (!t) return; const teds = t
       const v = n.nodeValue; const mid = f(v.slice(a, z), first && (mode !== 'title' || a === 0 || /[\s\-\/(\[“"']$/.test(v.slice(0, a)))); if (mid.length === z - a) n.nodeValue = v.slice(0, a) + mid + v.slice(z); if (mid.trim()) first = false; }
     restoreSel(ls); ls.ted.dispatchEvent(new Event('input', { bubbles:true })); return; }
   pushHist(); teds.forEach(ed => { const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n, first = true; while ((n = w.nextNode())){ n.nodeValue = f(n.nodeValue, first); if (n.nodeValue.trim()) first = false; } ed.dispatchEvent(new Event('input', { bubbles:true })); }); }
+/* A colour for the whole box replaces colours stored on its letters (pasted text often carries its own), so the box really changes. */
+function clearRichColor(b, id){ if (!b || !b.rich || !id) return; const el = document.querySelector(`#edSlide [data-item="${CSS.escape(id)}"], #edSlide .xe[data-x="${CSS.escape(id)}"]`); if (!el) return;
+  el.querySelectorAll('[data-ed]').forEach(t => { const rel = t.dataset.ed.split('.').slice(2).join('.'); const v = b.rich[rel]; if (!v) return;
+    b.rich[rel] = v.replace(/(style="[^"]*?)(?<![-\w])color\s*:[^;"]*;?\s*/gi, '$1').replace(/<font\b([^>]*?)\scolor="[^"]*"/gi, '<font$1').replace(/\sstyle="\s*"/g, ''); }); }
 function boxStyle(fn){ const b = curB(); if (!ED.sel) return; pushHist(); b.st = b.st || {}; const s = b.st[ED.sel] = b.st[ED.sel] || {}; fn(s, selTarget()); Object.keys(s).forEach(k => s[k] === undefined && delete s[k]); save(); edRefreshSlide(); }
 /* Is bold / italic / underline currently visible on the box? Uses the saved setting, else what the text looks like
    (titles are bold already, so the first press of B un-bolds them instead of doing nothing). */
@@ -3664,7 +3668,7 @@ function ribClick(e){
     if (d.tcols){ boxStyle(s => { s.cols = +d.tcols > 1 ? +d.tcols : undefined; }); menuDone(); return true; }
     if (d.tcase){ changeCase(d.tcase); menuDone(); return true; }
     if (d.tsym){ if (!insertSym(d.tsym)) flash('Click in a text box on the slide first, then pick the symbol.'); return true; } }
-  if (d.fc != null){ ED.menu = ''; if (!richCmd('foreColor', d.fc || '#1B2A47')) boxStyle(s => { s.c = d.fc || undefined; }); else $('edTools').innerHTML = toolsHTML(b); return true; }
+  if (d.fc != null){ ED.menu = ''; if (!richCmd('foreColor', d.fc || '#1B2A47')) boxStyle(s => { s.c = d.fc || undefined; clearRichColor(b, ED.sel); }); else $('edTools').innerHTML = toolsHTML(b); return true; }
   if (d.hl != null){ ED.menu = ''; if (!richCmd('hiliteColor', d.hl)) boxStyle(s => { s.bg = d.hl === 'transparent' ? undefined : d.hl; }); else $('edTools').innerHTML = toolsHTML(b); return true; }
   if (d.fl != null){ ED.menu = ''; boxStyle(s => { s.bg = d.fl || undefined; }); return true; }
   return false;
