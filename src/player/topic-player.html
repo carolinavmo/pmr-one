@@ -253,7 +253,10 @@ body.picking .eslide .ted{pointer-events:none}
 .ticks span{position:absolute;top:3px;font-size:9.5px;color:var(--kd);transform:translateX(2px);border-left:1px solid var(--kb);padding-left:3px;line-height:12px}
 .phd{position:absolute;top:-4px;bottom:-4px;left:0;width:2px;background:var(--ka);opacity:0;pointer-events:none}
 .tl.playing .phd{opacity:1;animation:phd var(--dur) linear forwards}
-@keyframes phd{from{left:0}to{left:100%}}
+@keyframes phd{from{left:var(--p0,0%)}to{left:100%}}
+.pvs{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#E0A93B;pointer-events:none;z-index:2}.tl.playing .pvs{display:none}
+.pvs::before{content:'';position:absolute;top:-3px;left:-4px;border:5px solid transparent;border-top:6px solid #E0A93B}
+.tlrow.ruler .trk.ticks,.tlrow.voice .trk{cursor:col-resize}.pvfrom{font-size:11px;color:#E0A93B;display:inline-flex;align-items:center;gap:4px}.pvfrom button{background:none;border:0;color:inherit;cursor:pointer;font-size:12px;padding:0 2px}
 .tlact{display:flex;gap:2px;justify-content:flex-end}.tlb{min-height:22px!important;min-width:22px;padding:0 4px;background:transparent!important;border:0!important;color:var(--kd)!important;font-size:12px!important;border-radius:4px!important}
 .tlb:hover:not(:disabled){background:var(--k4)!important;color:var(--kh)!important}.tlb.x:hover{background:#C0392B!important;color:#fff!important}.tlb.add{color:var(--ka)!important;font-weight:500}.tlb:disabled{opacity:.3}
 
@@ -2447,10 +2450,15 @@ function cueClock(b, dur){
   const own = b.cueTimes || {}, t = {}, est = new Set(); if (!b.audio) return { t: Object.assign({}, own), est };
   const g = genText(b), ids = Object.keys(g.cues); if (!ids.length) return { t: Object.assign({}, own), est };
   const al = b.align && b.align.a === b.audio && b.align.h === strHash(g.text) ? b.align.s : null, off0 = clipIn(b);
-  const D = dur || b.audioDur || estDur(b); let known = ids.filter(id => own[id] != null).map(id => [g.cues[id], +own[id]]).sort((p, q) => p[0] - q[0]);
-  /* ignore saved times that no longer fit the script (left over from an earlier wording): out of order, or far from where the words sit */
-  { let last = -1; known = known.filter(k => { const ok = k[1] >= last && k[1] <= D + 1 && Math.abs(k[1] / D - k[0] / Math.max(1, g.text.length)) < 0.3; if (ok) last = k[1]; return ok; }); }
-  ids.forEach(id => { if (own[id] != null){ t[id] = +own[id]; return; } const o = g.cues[id];
+  const D = dur || b.audioDur || estDur(b), len = Math.max(1, g.text.length);
+  /* A saved time belongs to the spot in the script where the cue sat when it was saved (b.cueOff). Once the cue is
+     moved, that time is dropped and worked out again. Older slides without b.cueOff: keep the saved times that still
+     run in script order (longest in-order run) and sit near their words, then remember those spots. */
+  let cand = ids.filter(id => own[id] != null && +own[id] <= D + 1 && (b.cueOff && b.cueOff[id] != null ? b.cueOff[id] === g.cues[id] : Math.abs(own[id] / D - g.cues[id] / len) < 0.25)).map(id => [g.cues[id], +own[id], id]).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  { const n = cand.length, L = new Array(n).fill(1), P = new Array(n).fill(-1); let bi = -1; for (let i = 0; i < n; i++){ for (let j = 0; j < i; j++) if (cand[j][1] <= cand[i][1] && L[j] + 1 > L[i]){ L[i] = L[j] + 1; P[i] = j; } if (bi < 0 || L[i] > L[bi]) bi = i; } const keep = []; for (let i = bi; i >= 0; i = P[i]) keep.unshift(cand[i]); cand = keep; }
+  const known = cand, good = new Set(cand.map(k => k[2]));
+  if (S.mode === 'edit' && !b.cueOff && good.size){ b.cueOff = {}; good.forEach(id => b.cueOff[id] = g.cues[id]); }
+  ids.forEach(id => { if (good.has(id)){ t[id] = +own[id]; return; } const o = g.cues[id];
     if (al && al.length){ let i = Math.min(al.length - 1, Math.round(o * al.length / Math.max(1, g.text.length))); while (i < al.length - 1 && /\s/.test(g.text[i] || '')) i++; t[id] = Math.max(0, Math.round((al[i] - off0) * 100) / 100); return; }
     let a = [0, 0], z = [g.text.length, D]; known.forEach(k => { if (k[0] <= o && k[0] >= a[0]) a = k; if (k[0] >= o && k[0] <= z[0]) z = k; });
     t[id] = Math.round((a[1] + (z[1] - a[1]) * (z[0] > a[0] ? (o - a[0]) / (z[0] - a[0]) : 0)) * 100) / 100; est.add(id); });
@@ -3031,7 +3039,7 @@ async function genVoice(idxs){
       // Cue times from the character timings (first spoken character at or after each cue).
       if (starts.length){ const ct = {}; const ch = al.characters || [];
         Object.entries(g.cues).forEach(([id, off]) => { let i = Math.round(off * (starts.length / Math.max(1, g.text.length))); while (i < starts.length - 1 && /\s/.test(ch[i] || '')) i++; const tt = starts[Math.min(i, starts.length - 1)]; if (tt != null) ct[id] = Math.round(tt * 100) / 100; });
-        live.cueTimes = ct; live.align = { a: live.audio, h: live.genHash, s: starts.map(v => Math.round(v * 100) / 100) }; }
+        live.cueTimes = ct; live.cueOff = Object.assign({}, g.cues); live.align = { a: live.audio, h: live.genHash, s: starts.map(v => Math.round(v * 100) / 100) }; }
       save();
     }
     msg = todo.length === 1 ? 'Voice generated and synced.' : todo.length + ' slides generated and synced.';
@@ -3640,14 +3648,16 @@ function timelineHTML(b){
     <span class="trk"><span class="bar" style="left:${Math.min(99, t/dur*100)}%;background:${c}40;border-color:${c}"><i class="kf" style="color:${c}">◆</i><em>${fmtT(t)}${times[id]?.set ? '' : ' est.'}</em></span><i class="phd"></i></span>
     <span class="tlact"><button class="tlb" data-tlmv="${j}:-1" aria-label="Earlier" ${j ? '' : 'disabled'}>↑</button><button class="tlb" data-tlmv="${j}:1" aria-label="Later" ${j < order.length-1 ? '' : 'disabled'}>↓</button><button class="tlb x" data-cuex="${esc(id)}" aria-label="Remove cue" title="Remove cue">×</button></span></div>`; }).join('');
   const offs = uncued.map(x => `<div class="tlrow off" data-ed-pick="${esc(x.id)}"><span class="grip"></span><span class="lab"></span><span class="no">–</span><span class="nm">${esc(x.label)}</span><span class="tdim span3">No cue</span><span class="trk"><span class="bar always"><em>Visible from the start</em></span><i class="phd"></i></span><span class="tlact"><button class="tlb add" data-ed-cuehere="${esc(x.id)}" title="Add a cue for this item at the cursor in the script">+ Cue</button></span></div>`).join('');
-  return `<div class="tl${ED.preview ? ' playing' : ''}" style="--dur:${ED.previewDur || dur}s"><div class="tlh"><b>Timeline</b><span class="tc">${fmtT(dur)}</span><button class="tlbtn play" data-ed-act="preview">${ED.preview ? '■ Stop' : '▶ Preview'}</button><span class="sp"></span>${trSel}</div>
-  <div class="tlrow ruler"><span></span><span></span><span></span><span class="nm tdim">Layer</span><span class="tdim">Animation</span><span class="tdim">Speed</span><span class="tdim">Start</span><span class="trk ticks">${ticks.join('')}<i class="phd"></i></span><span></span></div>${voiceRowHTML(b, dur, order, times)}${rows}${offs}</div>`;
+  const p0 = Math.min(dur, pvFrom(b)), pvs = p0 > 0 ? `<i class="pvs" style="left:${p0/dur*100}%"></i>` : '';
+  return `<div class="tl${ED.preview ? ' playing' : ''}" style="--dur:${ED.previewDur || dur}s;--p0:${(ED.preview ? (ED.previewFrom || 0) : p0)/dur*100}%" data-tldur="${dur}"><div class="tlh"><b>Timeline</b><span class="tc">${fmtT(dur)}</span><button class="tlbtn play" data-ed-act="preview" title="Play the slide from the orange line (click or drag on the timeline to move it)">${ED.preview ? '■ Stop' : '▶ Preview'}</button>${p0 > 0 ? `<span class="pvfrom">from ${fmtT(p0)}<button data-ed-act="pvReset" title="Play from the start again" aria-label="Play from the start">✕</button></span>` : ''}<span class="sp"></span>${trSel}</div>
+  <div class="tlrow ruler"><span></span><span></span><span></span><span class="nm tdim">Layer</span><span class="tdim">Animation</span><span class="tdim">Speed</span><span class="tdim">Start</span><span class="trk ticks">${ticks.join('')}${pvs}<i class="phd"></i></span><span></span></div>${voiceRowHTML(b, dur, order, times)}${rows}${offs}</div>`;
 }
 function voiceRowHTML(b, dur, order, times){
   const m = voiceMeta(b), st = lineStarts(b, m, dur);
   const segs = b.audio ? '' : m.map((l, k) => { const a = st[k], z = k < m.length - 1 ? st[k+1] : dur; return `<span class="vseg" style="left:${a/dur*100}%;width:calc(${(z-a)/dur*100}% - 2px)" title="${esc(l.t)}"></span>`; }).join('');
+  const p0 = Math.min(dur, pvFrom(b)), pvs = p0 > 0 ? `<i class="pvs" style="left:${p0/dur*100}%"></i>` : '';
   const marks = order.map((id, j) => `<span class="vcue" style="left:${Math.min(100, (times[id]?.t || 0)/dur*100)}%;background:${cueCol(id)}" title="${j+1} · ${esc(itemLabel(b,id))}"></span>`).join('');
-  return `<div class="tlrow voice"><span></span><span class="lab" style="background:var(--ka)"></span><span class="no">♪</span><span class="nm" title="${esc(b.audioName || '')}">${b.audio ? esc(b.audioName || 'Recording') : 'Computer voice'}</span><span class="tdim span3">${b.audio ? 'Voiceover · ' + fmtT(dur) : 'No recording · estimated'}</span><span class="trk wv">${b.audio ? `<canvas class="tlwave"></canvas>` : segs}${marks}<i class="phd"></i></span><span class="tlact"><button class="tlb add" data-ed-tab="voice">${b.audio ? 'Edit' : '↑ Upload'}</button></span></div>`;
+  return `<div class="tlrow voice"><span></span><span class="lab" style="background:var(--ka)"></span><span class="no">♪</span><span class="nm" title="${esc(b.audioName || '')}">${b.audio ? esc(b.audioName || 'Recording') : 'Computer voice'}</span><span class="tdim span3">${b.audio ? 'Voiceover · ' + fmtT(dur) : 'No recording · estimated'}</span><span class="trk wv">${b.audio ? `<canvas class="tlwave"></canvas>` : segs}${marks}${pvs}<i class="phd"></i></span><span class="tlact"><button class="tlb add" data-ed-tab="voice">${b.audio ? 'Edit' : '↑ Upload'}</button></span></div>`;
 }
 async function getPeaks(b){
   if (!b.audio) return null; if (ED.peaks[b.audio]) return ED.peaks[b.audio];
@@ -3659,6 +3669,9 @@ async function drawTlWave(){
   g.fillStyle = getComputedStyle(cv).color || '#2D6FDB'; const full = audioFullOf(b); if (full && (b.aIn != null || b.aOut != null)){ const N = peaks.length; peaks = peaks.slice(Math.floor(clipIn(b) / full * N), Math.ceil((b.aOut ?? full) / full * N)); } peaks.forEach((p, i) => { const h = Math.max(2, p / mx * (cv.height - 6)); g.fillRect(i * cv.width / peaks.length, (cv.height - h) / 2, Math.max(1.5, cv.width / peaks.length - 1), h); });
 }
 let prevTimer = null, prevAudio = null, prevExits = [];
+/* where Preview starts on this slide (seconds); set by clicking or dragging on the timeline */
+const tlRedraw = () => { const tl = $('edTl'), b = curB(); if (tl && b){ tl.innerHTML = timelineHTML(b); drawTlWave(); } };
+const pvFrom = (b) => (ED.pvAt && ED.pvAt.b === b) ? ED.pvAt.t : 0;
 /* the items a cue moves: the cued item plus the rest of its group (members follow their group's cue) */
 function cueMembers(b, id){ const g = (b.groups || []).find(g => g.includes(id)); return g ? g.filter(m => m === id || cueLead(b, m) === id) : [id]; }
 const cueSel = (b, id) => cueMembers(b, id).map(m => `[data-item="${CSS.escape(m)}"],.xe[data-x="${CSS.escape(m)}"],svg.xa[data-x="${CSS.escape(m)}"]`).join(',');
@@ -3666,11 +3679,12 @@ async function startPreview(){
   const b = curB(); if (!b || b.voice == null) return; stopPreview(true);
   const order = cueOrder(b), times = cueTimesFor(b); const dur = Math.max(1, b.audioDur || estDur(b));
   ED.preview = true; ED.previewDur = dur; edRefreshSlide();
-  const sl = $('edSlide'); if (sl && b.trans && b.trans !== 'none'){ sl.classList.remove(...[...sl.classList].filter(c => c.startsWith('tr-'))); void sl.offsetWidth; sl.classList.add('tr-' + b.trans); }
-  const tg = trigInfo(b); order.forEach(id => { const t = (times[id]?.t || 0) + (tg[id]?.start || 0) + (b.trans ? 0.5 : 0);
-    if (isOut(id)){ const bid = baseId(id); prevExits.push(setTimeout(() => { if (!ED.preview) return; sl.querySelectorAll(cueSel(b, bid)).forEach(el => { [...el.classList].forEach(c => { if (/^(fx|fxo|sp)-/.test(c)) el.classList.remove(c); }); el.style.animationDelay = '0s'; void el.offsetWidth; el.classList.add(...fxoCls(b, id).trim().split(' ')); }); }, t * 1000)); return; } sl.querySelectorAll(cueSel(b, id)).forEach(el => { el.style.animationDelay = t + 's'; el.querySelectorAll('.ln,.hd').forEach(p => p.style.animationDelay = t + 's'); }); });
-  if (b.audio){ try { const blob = await idb.get(b.audio); if (blob && ED.preview){ prevAudio = clipAudio(new Audio(URL.createObjectURL(blob)), b); prevAudio.play().catch(() => {}); } } catch(e){} }
-  applyTextFx(sl); drawTlWave(); prevTimer = setTimeout(() => stopPreview(), (dur + 3) * 1000);
+  const from = Math.min(Math.max(0, pvFrom(b)), dur - 0.2); ED.previewFrom = from; ED.previewDur = dur - from; tlRedraw();
+  const sl = $('edSlide'); if (sl && !from && b.trans && b.trans !== 'none'){ sl.classList.remove(...[...sl.classList].filter(c => c.startsWith('tr-'))); void sl.offsetWidth; sl.classList.add('tr-' + b.trans); }
+  const tg = trigInfo(b); order.forEach(id => { const t = (times[id]?.t || 0) + (tg[id]?.start || 0) + (b.trans && !from ? 0.5 : 0) - from;
+    if (isOut(id)){ const bid = baseId(id); prevExits.push(setTimeout(() => { if (!ED.preview) return; sl.querySelectorAll(cueSel(b, bid)).forEach(el => { const late = t < 0; [...el.classList].forEach(c => { if (/^(fx|fxo|sp)-/.test(c)) el.classList.remove(c); }); el.style.animationDelay = late ? Math.max(-30, t) + 's' : '0s'; void el.offsetWidth; el.classList.add(...fxoCls(b, id).trim().split(' ')); }); }, Math.max(0, t) * 1000)); return; } sl.querySelectorAll(cueSel(b, id)).forEach(el => { el.style.animationDelay = t + 's'; el.querySelectorAll('.ln,.hd').forEach(p => p.style.animationDelay = t + 's'); }); });
+  if (b.audio){ try { const blob = await idb.get(b.audio); if (blob && ED.preview){ prevAudio = clipAudio(new Audio(URL.createObjectURL(blob)), b); if (from){ const a = prevAudio, go = () => { try { a.currentTime = clipIn(b) + from; } catch(e){} }; if (a.readyState >= 1) go(); else a.addEventListener('loadedmetadata', go, { once:true }); } prevAudio.play().catch(() => {}); } } catch(e){} }
+  applyTextFx(sl); drawTlWave(); prevTimer = setTimeout(() => stopPreview(), (dur - from + 3) * 1000);
 }
 function stopPreview(quiet){ clearTimeout(prevTimer); prevExits.forEach(clearTimeout); prevExits = []; if (prevAudio){ prevAudio.pause(); try { URL.revokeObjectURL(prevAudio.src); } catch(e){} prevAudio = null; } if (!ED.preview) return; ED.preview = false; const sl = $('edSlide'); if (sl) sl.className = 'eslide'; if (!quiet) edRefreshSlide(); }
 function previewTrans(){ const b = curB(); const sl = $('edSlide'); if (!sl) return; sl.className = 'eslide'; void sl.offsetWidth; if (b.trans && b.trans !== 'none') sl.classList.add('tr-' + b.trans); }
@@ -3757,7 +3771,7 @@ function reorderCues(newOrder){
   const b = curB(); const old = cueOrder(b); if (newOrder.join() === old.join()) return; pushHist();
   const map = {}; old.forEach((id, j) => map[id] = newOrder[j]);
   b.voice = String(b.voice).replace(/⟦([^⟧]+)⟧/g, (m, id) => map[id] != null ? `⟦${map[id]}⟧` : m);
-  if (b.cueTimes){ const nt = {}; old.forEach((id, j) => { if (b.cueTimes[id] != null) nt[newOrder[j]] = b.cueTimes[id]; }); b.cueTimes = nt; }
+  if (b.cueTimes){ const nt = {}; old.forEach((id, j) => { if (b.cueTimes[id] != null) nt[newOrder[j]] = b.cueTimes[id]; }); b.cueTimes = nt; } if (b.cueOff){ const no = {}; old.forEach((id, j) => { if (b.cueOff[id] != null) no[newOrder[j]] = b.cueOff[id]; }); b.cueOff = no; }
   save(); edRefreshPanel(); edRefreshSlide();
 }
 function insertCueAtCaret(id){ placeCue(id); }
@@ -3789,7 +3803,7 @@ async function tapStart(){
   try { await tapAudio.play(); } catch(e){ ED.tap = null; edRefreshPanel(); }
 }
 function tapNow(){ const b = curB(); if (!ED.tap || !tapAudio) return; const o = cueOrder(b); if (ED.tap.n >= o.length) return; ED.tap.times[o[ED.tap.n]] = Math.max(0, tapAudio.currentTime - clipIn(b)); ED.tap.n++; edRefreshPanel(); }
-function tapStop(keep){ const b = curB(); if (tapAudio){ tapAudio.pause(); try { URL.revokeObjectURL(tapAudio.src); } catch(e){} } if (ED.tap && Object.keys(ED.tap.times).length && (keep !== false)){ pushHist(); b.cueTimes = Object.assign({}, b.cueTimes || {}, ED.tap.times); if (tapAudio?.duration && b.aIn == null && b.aOut == null) b.audioDur = tapAudio.duration; save(); } tapAudio = null; ED.tap = null; edRefreshPanel(); }
+function tapStop(keep){ const b = curB(); if (tapAudio){ tapAudio.pause(); try { URL.revokeObjectURL(tapAudio.src); } catch(e){} } if (ED.tap && Object.keys(ED.tap.times).length && (keep !== false)){ pushHist(); b.cueTimes = Object.assign({}, b.cueTimes || {}, ED.tap.times); { const gc = genText(b).cues; b.cueOff = b.cueOff || {}; Object.keys(ED.tap.times).forEach(id => { if (gc[id] != null) b.cueOff[id] = gc[id]; }); } if (tapAudio?.duration && b.aIn == null && b.aOut == null) b.audioDur = tapAudio.duration; save(); } tapAudio = null; ED.tap = null; edRefreshPanel(); }
 
 /* recording (works when the page may use the microphone) */
 let rec = null, recChunks = [];
@@ -3925,6 +3939,7 @@ function edClick(e){
   if (!act) return false;
   if (act === 'voiceTimes'){ ED.vtimes = !ED.vtimes; edRefreshPanel(); return true; }
   if (act === 'preview'){ ED.preview ? stopPreview() : startPreview(); return true; }
+  if (act === 'pvReset'){ ED.pvAt = null; const was = ED.preview; if (was) stopPreview(true); tlRedraw(); if (was) startPreview(); return true; }
   if (act === 'transAll'){ pushHist(); T().blocks.forEach(bb => { if (b.trans) bb.trans = b.trans; else delete bb.trans; }); save(); flash('Transition applied to every slide.'); return true; }
   if (act === 'undo') undo(); else if (act === 'redo') redoIt();
   else if (act === 'genVoice'){ genVoice([S.i]); }
@@ -4216,6 +4231,12 @@ function edPointerDown(e){
   if (!e.target.closest('.ted') && ED.sel){ ED.sel = null; ED.menu = ''; setTimeout(edRefreshSlide, 0); }
 }
 document.addEventListener('pointerdown', edPointerDown);
+/* Click or drag on the timeline's time ruler or voice track to choose where Preview starts. */
+document.addEventListener('pointerdown', (e) => { const trk = e.target.closest && e.target.closest('#edTl .tlrow.ruler .trk, #edTl .tlrow.voice .trk'); if (!trk || e.button) return; const tl = trk.closest('.tl'), b = curB(); if (!tl || !b) return;
+  e.preventDefault(); const dur = +tl.dataset.tldur || 1; const was = ED.preview; if (was) stopPreview(true);
+  const at = (ev) => { const r = trk.getBoundingClientRect(); const t = Math.max(0, Math.min(dur, (ev.clientX - r.left) / r.width * dur)); ED.pvAt = { b, t: Math.round(t * 10) / 10 }; tl.querySelectorAll('.tlrow.ruler .trk, .tlrow.voice .trk').forEach(k => { let s = k.querySelector('.pvs'); if (!s){ s = document.createElement('i'); s.className = 'pvs'; k.appendChild(s); } s.style.left = (t / dur * 100) + '%'; }); };
+  at(e); const mv = (ev) => at(ev), up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); tlRedraw(); if (was) startPreview(); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up); });
 // Voice waveform: drag the edges to trim; while splitting, click to add a cut and click a cut to remove it.
 document.addEventListener('pointerdown', (e) => {
   const box = e.target.closest && e.target.closest('#edWaveBox.trimable'); if (!box || e.button) return; const b = curB(); if (!b || !b.audio) return;
