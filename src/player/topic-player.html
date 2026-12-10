@@ -2450,14 +2450,16 @@ function cueClock(b, dur){
   const own = b.cueTimes || {}, t = {}, est = new Set(); if (!b.audio) return { t: Object.assign({}, own), est };
   const g = genText(b), ids = Object.keys(g.cues); if (!ids.length) return { t: Object.assign({}, own), est };
   const al = b.align && b.align.a === b.audio && b.align.h === strHash(g.text) ? b.align.s : null, off0 = clipIn(b);
-  const D = dur || b.audioDur || estDur(b), len = Math.max(1, g.text.length);
+  const D = dur || b.audioDur || estDur(b), len = Math.max(1, g.text.length), co = b.cueOffV === 2 ? b.cueOff : null; // spots remembered before version 2 may be wrong: check them again
   /* A saved time belongs to the spot in the script where the cue sat when it was saved (b.cueOff). Once the cue is
      moved, that time is dropped and worked out again. Older slides without b.cueOff: keep the saved times that still
      run in script order (longest in-order run) and sit near their words, then remember those spots. */
-  let cand = ids.filter(id => own[id] != null && +own[id] <= D + 1 && (b.cueOff && b.cueOff[id] != null ? b.cueOff[id] === g.cues[id] : Math.abs(own[id] / D - g.cues[id] / len) < 0.25)).map(id => [g.cues[id], +own[id], id]).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  let cand = ids.filter(id => own[id] != null && +own[id] <= D + 1 && (co && co[id] != null ? co[id] === g.cues[id] : Math.abs(own[id] / D - g.cues[id] / len) < 0.25)).map(id => [g.cues[id], +own[id], id]).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
   { const n = cand.length, L = new Array(n).fill(1), P = new Array(n).fill(-1); let bi = -1; for (let i = 0; i < n; i++){ for (let j = 0; j < i; j++) if (cand[j][1] <= cand[i][1] && L[j] + 1 > L[i]){ L[i] = L[j] + 1; P[i] = j; } if (bi < 0 || L[i] > L[bi]) bi = i; } const keep = []; for (let i = bi; i >= 0; i = P[i]) keep.unshift(cand[i]); cand = keep; }
+  /* older slides: also drop a saved time that disagrees with its neighbours (a cue moved before its spot was remembered) */
+  if (!co && cand.length > 1){ const tol = Math.max(3, D * 0.1); cand = cand.filter((k, i) => { const p = cand[i-1] || [0, 0], n = cand[i+1] || [len, D]; const ex = n[0] > p[0] ? p[1] + (n[1] - p[1]) * (k[0] - p[0]) / (n[0] - p[0]) : p[1]; return Math.abs(k[1] - ex) <= tol; }); }
   const known = cand, good = new Set(cand.map(k => k[2]));
-  if (S.mode === 'edit' && !b.cueOff && good.size){ b.cueOff = {}; good.forEach(id => b.cueOff[id] = g.cues[id]); }
+  if (S.mode === 'edit' && !co && good.size){ b.cueOff = {}; b.cueOffV = 2; good.forEach(id => b.cueOff[id] = g.cues[id]); }
   ids.forEach(id => { if (good.has(id)){ t[id] = +own[id]; return; } const o = g.cues[id];
     if (al && al.length){ let i = Math.min(al.length - 1, Math.round(o * al.length / Math.max(1, g.text.length))); while (i < al.length - 1 && /\s/.test(g.text[i] || '')) i++; t[id] = Math.max(0, Math.round((al[i] - off0) * 100) / 100); return; }
     let a = [0, 0], z = [g.text.length, D]; known.forEach(k => { if (k[0] <= o && k[0] >= a[0]) a = k; if (k[0] >= o && k[0] <= z[0]) z = k; });
@@ -3041,7 +3043,7 @@ async function genVoice(idxs){
       // Cue times from the character timings (first spoken character at or after each cue).
       if (starts.length){ const ct = {}; const ch = al.characters || [];
         Object.entries(g.cues).forEach(([id, off]) => { let i = Math.round(off * (starts.length / Math.max(1, g.text.length))); while (i < starts.length - 1 && /\s/.test(ch[i] || '')) i++; const tt = starts[Math.min(i, starts.length - 1)]; if (tt != null) ct[id] = Math.round(tt * 100) / 100; });
-        live.cueTimes = ct; live.cueOff = Object.assign({}, g.cues); live.align = { a: live.audio, h: live.genHash, s: starts.map(v => Math.round(v * 100) / 100) }; }
+        live.cueTimes = ct; live.cueOff = Object.assign({}, g.cues); live.cueOffV = 2; live.align = { a: live.audio, h: live.genHash, s: starts.map(v => Math.round(v * 100) / 100) }; }
       save();
     }
     msg = todo.length === 1 ? 'Voice generated and synced.' : todo.length + ' slides generated and synced.';
@@ -3805,7 +3807,7 @@ async function tapStart(){
   try { await tapAudio.play(); } catch(e){ ED.tap = null; edRefreshPanel(); }
 }
 function tapNow(){ const b = curB(); if (!ED.tap || !tapAudio) return; const o = cueOrder(b); if (ED.tap.n >= o.length) return; ED.tap.times[o[ED.tap.n]] = Math.max(0, tapAudio.currentTime - clipIn(b)); ED.tap.n++; edRefreshPanel(); }
-function tapStop(keep){ const b = curB(); if (tapAudio){ tapAudio.pause(); try { URL.revokeObjectURL(tapAudio.src); } catch(e){} } if (ED.tap && Object.keys(ED.tap.times).length && (keep !== false)){ pushHist(); b.cueTimes = Object.assign({}, b.cueTimes || {}, ED.tap.times); { const gc = genText(b).cues; b.cueOff = b.cueOff || {}; Object.keys(ED.tap.times).forEach(id => { if (gc[id] != null) b.cueOff[id] = gc[id]; }); } if (tapAudio?.duration && b.aIn == null && b.aOut == null) b.audioDur = tapAudio.duration; save(); } tapAudio = null; ED.tap = null; edRefreshPanel(); }
+function tapStop(keep){ const b = curB(); if (tapAudio){ tapAudio.pause(); try { URL.revokeObjectURL(tapAudio.src); } catch(e){} } if (ED.tap && Object.keys(ED.tap.times).length && (keep !== false)){ pushHist(); b.cueTimes = Object.assign({}, b.cueTimes || {}, ED.tap.times); { const gc = genText(b).cues; if (b.cueOffV !== 2){ b.cueOff = {}; b.cueOffV = 2; } Object.keys(ED.tap.times).forEach(id => { if (gc[id] != null) b.cueOff[id] = gc[id]; }); } if (tapAudio?.duration && b.aIn == null && b.aOut == null) b.audioDur = tapAudio.duration; save(); } tapAudio = null; ED.tap = null; edRefreshPanel(); }
 
 /* recording (works when the page may use the microphone) */
 let rec = null, recChunks = [];
