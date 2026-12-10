@@ -211,6 +211,8 @@ body[data-edtheme="clinic"] .edx .rail button.on,body[data-edtheme="lilac"] .edx
 .edx .zbar button{height:26px;min-width:26px;border:0;border-radius:6px;background:none;color:var(--kh);font:600 15px/1 Roboto,sans-serif;cursor:pointer}.edx .zbar .zpct{min-width:50px;font:500 12px Roboto,sans-serif;font-variant-numeric:tabular-nums}
 .edx .zbar button:hover{background:var(--kin)}.edx .zbar button:focus-visible{outline:2px solid var(--ka)}
 .edx .eslide .blk{color:var(--ink);font-size:1rem;box-shadow:0 0 0 1px var(--kb),0 14px 36px var(--slsh);border-radius:6px}
+/* The slide itself uses the same base size as when presenting (17px), so items sized in em look identical in both. */
+.edx .eslide .frame>.blk{font-size:17px}
 .edx .eslide .edsel{box-shadow:0 0 0 calc(2px*var(--inv,1)) var(--ka)!important}
 .edx .xe.edsel{outline-color:var(--ka)}
 .edx .pin{background:var(--lc,#444);color:#111;border-color:#fff;border-radius:50%!important}.edx .pin.on{background:#FFD43B;color:#1B1B1B;border-color:#1B1B1B;box-shadow:0 0 0 calc(3px*var(--inv,1)) rgba(255,212,59,.45);z-index:8}.edx .pin.none{background:#fff;color:#777}
@@ -782,7 +784,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 @keyframes mxWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes mxIn{from{opacity:0}to{opacity:1}}@keyframes mxOut{to{opacity:0}}
 /* the slide that is leaving */
-.frame.mx-old{pointer-events:none;z-index:2}.frame.mx-old-wipe,.frame.mx-old-fade,.frame.mx-old-kin{z-index:0}
+.frame.mx-old{pointer-events:none;z-index:2}.frame.mx-old-wipe,.frame.mx-old-fade,.frame.mx-old-kin,.frame.mx-old-custom{z-index:0}
 .mx-old *,.mx-old *::before,.mx-old *::after{animation:none!important;transition:none!important}
 .mx-old-sub>.blk,.mx-old-within>.blk{background:transparent!important;box-shadow:none!important}
 .mx-old-sub .tpl,.mx-old-within .tpl{visibility:hidden}
@@ -3031,7 +3033,7 @@ function richOf(k, rel, v){ const b = T().blocks[k]; const h = b && b.rich && b.
 /* Box formatting (b.st[id]) is applied on top of the rendered item. It runs again on every fit (resize, zoom, panel
    changes), so each run first puts back the element's own inline values; otherwise sizes multiplied again each time.
    Words formatted on their own inside the text (colour, font, size, bold from the text toolbar) keep that formatting. */
-const ST_P = ['fontSize','fontFamily','fontWeight','fontStyle','textDecoration','color','textAlign','background','borderColor','zIndex','textShadow','letterSpacing','lineHeight','paddingLeft','columnCount','columnGap'];
+const ST_P = ['fontSize','fontFamily','fontWeight','fontStyle','textDecoration','color','textAlign','background','borderColor','zIndex','textShadow','letterSpacing','lineHeight','paddingLeft','columnCount','columnGap','display'];
 const ST0 = new WeakMap();
 function styleEl(el, s){
   const els = [el, ...el.querySelectorAll('*')].filter(e => !e.closest('.pin,.rh,svg') || e === el);
@@ -3052,8 +3054,8 @@ function styleEl(el, s){
     if (s.ls != null && !own(i, 'letterSpacing')) e.style.letterSpacing = s.ls + 'em';
     if (s.lh) e.style.lineHeight = String(s.lh);
   });
-  { const teds = els.filter(e => e.classList.contains('ted')); const tg = teds.length ? teds : [el];
-    tg.forEach(t => { if (s.ind) t.style.paddingLeft = (s.ind * 1.2) + 'em'; if (s.cols > 1){ t.style.columnCount = String(s.cols); t.style.columnGap = '1.2em'; if (getComputedStyle(t).display === 'inline') t.style.display = 'block'; } }); }
+  { /* the text element: .ted while editing, .tx when presenting */ const teds = els.filter(e => e !== el && (e.classList.contains('ted') || e.classList.contains('tx'))); const tg = teds.length ? teds : [el];
+    tg.forEach(t => { if (s.ind) t.style.paddingLeft = (s.ind * 1.2) + 'em'; if (s.cols > 1){ t.style.columnCount = String(s.cols); t.style.columnGap = '1.2em'; } if ((s.ind || s.cols > 1) && getComputedStyle(t).display === 'inline') t.style.display = 'block'; }); }
   if (s.va) el.dataset.tva = s.va; else delete el.dataset.tva; if (s.al) el.dataset.tha = s.al; else delete el.dataset.tha;
   if (s.bg) el.style.background = s.bg; if (s.bc) el.style.borderColor = s.bc; if (s.z != null) el.style.zIndex = s.z;
   if (s.list) listify(el, s.list);
@@ -4032,7 +4034,9 @@ function mxBegin(st){
   }
   cls.push('mx-t-' + tier);
   MX.cls = cls.join(' '); MX.tier = tier;
-  MX.old = ['wipe','kin','fade','sub','within'].includes(tier) && !mxReduced() ? st.querySelector('.fhost>.frame:not([data-mx])') : null;
+  /* Fade / Cross dissolve keep the previous slide underneath while the new one fades in on top: whatever is the same on both slides does not change, only what differs fades. */
+  const xf = tier === 'custom' && ['fade','fadein'].includes(b.trans);
+  MX.old = (['wipe','kin','fade','sub','within'].includes(tier) || xf) && !mxReduced() ? st.querySelector('.fhost>.frame:not([data-mx])') : null;
   MX.holdUntil = tier === 'kin' && !mxReduced() ? performance.now() + 1440 : 0; MX.coverUntil = MX.holdUntil ? performance.now() + 600 : 0;
 }
 // Split the slide title into letters (typewriter) or the title card's title into words (kinetic).
@@ -4049,7 +4053,7 @@ function mxAfter(st){
   const host = st.querySelector('.fhost'), fr = host && host.querySelector('.frame'); const old = MX.old; MX.old = null; if (!fr) return;
   mxSplit(fr); if (mxReduced()) return;
   const later = (ms, fn) => MX.timers.push(setTimeout(fn, ms)); const tier = MX.tier;
-  if (old && old !== fr){ old.setAttribute('data-mx', ''); old.classList.add('mx-old', 'mx-old-' + tier); old.removeAttribute('data-k'); host.appendChild(old); later({ wipe:820, fade:620, sub:640, within:800, kin:600 }[tier] || 600, () => old.remove()); }
+  if (old && old !== fr){ old.setAttribute('data-mx', ''); old.classList.add('mx-old', 'mx-old-' + tier); old.removeAttribute('data-k'); host.appendChild(old); later({ wipe:820, fade:620, sub:640, within:800, kin:600, custom:1100 }[tier] || 600, () => old.remove()); }
   if (tier === 'kin'){
     const ov = document.createElement('div'); ov.className = 'mx-kin'; ov.setAttribute('data-mx', ''); ov.setAttribute('aria-hidden', 'true');
     ov.innerHTML = `<div class="mx-kin-fill"><p class="mx-kin-bg">${S.t + 1}</p><div class="mx-kin-box"><p class="mx-kin-k">MODULE ${S.t + 1}</p><p class="mx-kin-t">${mxWords(T().title || '', 'mx-wd')}</p></div></div>`;
