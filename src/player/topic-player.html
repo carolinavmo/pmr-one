@@ -2774,8 +2774,10 @@ function drawArrows(){
     const heads = (st === 'line' ? '' : st === 'connector' ? '' : head(z, endAng)) + (st === 'double' ? ' ' + head(a, startAng) : '');
     const dots = st === 'connector' ? `<circle cx="${a[0]}" cy="${a[1]}" r="${+w+3}" fill="${col}"/><circle cx="${z[0]}" cy="${z[1]}" r="${+w+3}" fill="${col}"/>` : '';
     const dash = ''; const ld = svg.dataset.ld || (st === 'dashed' ? 'dashed' : '');
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const inv = parseFloat(getComputedStyle(svg).getPropertyValue('--inv')) || 1, hw = Math.max(18, 22 * inv);
+    // Unchanged since the last drawing: leave the lines alone (redrawing restarts their animation).
+    const sig = [W, H, svg.dataset.a, st, col, w, ld, svg.dataset.label, Math.round(hw)].join('|'); if (svg._sig === sig && svg.firstChild) return; svg._sig = sig;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const X = arrowExtra(st, a, z, +w, col, svg.dataset.label); if (X){ svg.innerHTML = `<path class="hit" data-x="${svg.dataset.x}" d="${X.hit || X.ln || X.fill}" stroke="transparent" stroke-width="${Math.max(hw, X.hw || 0)}" fill="${X.fill && !X.ln ? 'transparent' : 'none'}"/>${X.fill ? `<path class="fb" d="${X.fill}" fill="${X.fillCol || col}" ${X.fillStroke ? `stroke="${col}" stroke-width="${w}" stroke-linejoin="round"` : ''}/>` : ''}${X.ln ? (X.par ? X.ln.split(/ (?=M)/) : [X.ln]).map(dd => `<path class="ln" d="${dd}" pathLength="1" stroke="${col}" stroke-width="${X.lw || w}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${X.dash || ''}/>`).join('') : ''}${X.hd ? `<path class="hd" d="${X.hd}" ${X.hdFill ? `fill="${col}" stroke="${col}" stroke-width="1.2" stroke-linejoin="round"` : `stroke="${col}" stroke-width="${X.lw || w}" fill="none" stroke-linecap="round" stroke-linejoin="round"`}/>` : ''}${X.more || ''}`; arrowDash(svg, +w, ld); return; }
     svg.innerHTML = `<path class="hit" data-x="${svg.dataset.x}" d="${d}" stroke="transparent" stroke-width="${hw}" fill="none"/><path class="ln" d="${d}" pathLength="1" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" ${dash}/>${heads ? `<path class="hd" d="${heads}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : ''}${dots}`; arrowDash(svg, +w, ld);
   });
@@ -4360,6 +4362,8 @@ function morphNode(a, b){
   for (const at of [...b.attributes]){ if (keepStyle && at.name === 'style') continue; if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value); }
   // Text already split into animated spans by applyTextFx: leave it alone while the words are the same.
   if (fx && a.textContent === b.textContent) return;
+  // Arrows draw their own lines (drawArrows): keep them, so a "Draw" animation is not restarted by every update.
+  if (a.nodeName === 'svg' && a.hasAttribute('data-a') && !b.childNodes.length) return;
   if (fx) delete a.dataset.txfx;
   const ac = [...a.childNodes].filter(n => !(n.nodeType === 1 && n.hasAttribute('data-mx'))), bc = [...b.childNodes];
   bc.forEach((n, i) => { if (i < ac.length) morphNode(ac[i], n); else a.appendChild(n); });
