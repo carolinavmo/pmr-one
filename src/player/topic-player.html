@@ -364,7 +364,7 @@ body.edmoving,body.edmoving *{cursor:move!important}
 .edx #edTools .cxdg{display:inline-flex;gap:2px}.edx #edTools .cxdg .cxb{color:var(--kt)}.edx #edTools .cxdg .cxb:hover{background:var(--kas)}.edx #edTools .cxdg .cxb[disabled]{opacity:.35}
 .cgw{display:flex;flex-direction:column;gap:4px;padding:2px;width:max-content;max-width:100%}
 .cgh{font:500 10.5px Roboto,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--kd);margin-top:4px}
-.cgg{display:flex;gap:4px}.cgcol{display:flex;flex-direction:column}.cgr{display:flex;gap:4px;flex-wrap:wrap;max-width:224px}
+.cgg{display:flex;gap:4px}.cgcol{display:flex;flex-direction:column}.cgr{display:flex;gap:4px;flex-wrap:nowrap}
 .edx .cgc,.cgc{width:18px;height:18px;min-width:0;min-height:0!important;padding:0;border:1px solid rgba(0,0,0,.14);border-radius:0;cursor:pointer;flex:none}
 .cgcol .cgc:first-child{margin-bottom:4px}.cgcol .cgc+.cgc+.cgc{border-top:0}
 .edx .cgc:hover,.cgc:hover{outline:2px solid var(--ka);outline-offset:1px;position:relative;z-index:1}
@@ -1900,7 +1900,7 @@ function editorHTML(){
 const THEMES = [['charcoal','Charcoal','#2A2D33','#F3F5F7'],['charlift','Charcoal lift','#2A2D33','#3E434C'],['slatelt','Slate light','#4A576D','#F4F6F9'],['charwhite','Charcoal white','#16181B','#FFFFFF'],['charnavy','Charcoal navy','#0F1B33','#F3F5F7'],['charcyan','Charcoal cyan','#16181B','#4FC3E0'],['studio','Studio','#F7F8FA','#2D6FDB'],['paper','Paper','#FAF7F1','#2A6F75'],['clinic','Clinic','#FFFFFF','#1B2A47'],['lilac','Lilac','#F8F7FC','#6B4EE6'],['slate','Slate','#4A576D','#7CC4C8'],['graphite','Graphite','#232323','#2D8CEB'],['ocean','Ocean','#13233A','#4FC3E0'],['deepcyan','Deep cyan','#0F2A30','#3FD0D8'],['midnight','Midnight blue','#161C2E','#5B8DEF'],['cyanlt','Cyan light','#F3FAFC','#0E8FB0'],['bluelt','Blue light','#F4F7FD','#1F5FBF'],['mist','Mist','#EEF3F7','#2A6F75']];
 const GEN_TH = ['ocean','deepcyan','midnight','cyanlt','bluelt','mist'];
 const ED = { drawer:null, cardType:'plain', pw: (() => { try { return +localStorage.getItem('tp-pw') || 340; } catch(e){ return 340; } })(), th: (() => { try { return +localStorage.getItem('tp-th') || 0; } catch(e){ return 0; } })(), tab0:1, scriptH: (() => { try { return +localStorage.getItem('tp-script-h') || 300; } catch(e){ return 300; } })(), theme: (() => { try { if (!localStorage.getItem('tp-ed-theme-v2')){ localStorage.setItem('tp-ed-theme-v2', '1'); localStorage.setItem('tp-ed-theme', 'charcoal'); } return localStorage.getItem('tp-ed-theme') || 'charcoal'; } catch(e){ return 'charcoal'; } })(), picking:false, preview:false, flash:null, tab:'script', sel:null, menu:'', advanced:false, cardStyle:'a1', shapeFin:'flat', cardColor:'teal', hist:[], redo:[], tap:null, peaks:{}, msg:'' };
-const COL_BASE = { teal:['#2A6F75','#E6F1F2'], amber:['#985807','#FBF0DD'], navy:['#1B2A47','#E9EEF3'], lilac:['#5B4A9E','#EDE7F6'], red:['#B3361C','#FDECE8'], cyan:['#0E8FB0','#E1F4F9'], blue:['#1F5FBF','#E6EEFA'], green:['#2F8A5B','#E4F3EA'], slate:['#526276','#EDF0F4'] };
+const COL_BASE = { teal:['#2A6F75','#E6F1F2'], amber:['#985807','#FBF0DD'], navy:['#1B2A47','#E9EEF3'], lilac:['#5B4A9E','#EDE7F6'], red:['#B3361C','#FDECE8'], cyan:['#0E8FB0','#E1F4F9'], blue:['#1F5FBF','#E6EEFA'], green:['#2F8A5B','#E4F3EA'], slate:['#526276','#EDF0F4'], gold:['#D99A1E','#FDF0D5'], yellow:['#F2B705','#FFF6D1'] };
 /* Any colour can be an item colour: "c_1f5fbf" resolves to that hex and a pale tint of it. */
 const COL = new Proxy(COL_BASE, { get(t, k){ if (k in t) return t[k]; if (typeof k === 'string' && /^c_[0-9a-f]{6}$/i.test(k)){ const c = '#' + k.slice(2).toUpperCase(); return [c, cmix(c, '#FFFFFF', .88)]; } return undefined; } });
 function hx2(h){ h = String(h || '').replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16) || 0); }
@@ -1909,8 +1909,8 @@ function cmix(a, b, t){ const A = hx2(a), B = hx2(b); return rgb2hx(A.map((v, i)
 function clum(h){ const [r, g, b] = hx2(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; }
 /* PowerPoint-style colour menu built on the course palette: theme colours with lighter/darker shades, standard colours,
    recent colours and "More colours…" (the system picker). mode: 'text' (data-fc), 'item' (data-ed-col), 'sf:<key>' (data-sf). */
-const CG_COLS = [['#FFFFFF','White'],['#1B2A47','Navy'],['#526276','Slate'],['#2A6F75','Teal'],['#0E8FB0','Cyan'],['#1F5FBF','Blue'],['#5B4A9E','Lilac'],['#2F8A5B','Green'],['#B3361C','Red'],['#985807','Amber']];
-const CG_STD = ['#000000','#7F8A99','#E5484D','#F28C38','#3DAA77','#22A7C9','#4C8EF0','#123A75','#6B4EE6','#D6336C'];
+const CG_COLS = [['#FFFFFF','White'],['#1B2A47','Navy'],['#526276','Slate'],['#2A6F75','Teal'],['#0E8FB0','Cyan'],['#1F5FBF','Blue'],['#5B4A9E','Lilac'],['#2F8A5B','Green'],['#B3361C','Red'],['#985807','Amber'],['#D99A1E','Gold'],['#F2B705','Yellow']];
+const CG_STD = ['#000000','#7F8A99','#E5484D','#F28C38','#FFC000','#FFE07A','#3DAA77','#22A7C9','#4C8EF0','#123A75','#6B4EE6','#D6336C'];
 function cgShades(c){ const K = '#000000', W = '#FFFFFF';
   if (c === W) return [[c, ''], [cmix(c, K, .05), 'darker 5%'], [cmix(c, K, .15), 'darker 15%'], [cmix(c, K, .25), 'darker 25%'], [cmix(c, K, .35), 'darker 35%'], [cmix(c, K, .5), 'darker 50%']];
   return [[c, ''], [cmix(c, W, .8), 'lighter 80%'], [cmix(c, W, .6), 'lighter 60%'], [cmix(c, W, .4), 'lighter 40%'], [cmix(c, K, .25), 'darker 25%'], [cmix(c, K, .5), 'darker 50%']]; }
@@ -2641,13 +2641,12 @@ function addExtra(kind, opt){
   else if (kind === 'text') x = { id, kind, text:'Click to edit text', x:30, y:42, w:40, h:14 };
   else if (kind === 'arrow'){ x = { id, kind, style:opt, color:'navy', w:3, x1:35, y1:55, x2:62, y2:55 }; if (ALABEL[opt]) x.label = ALABEL[opt]; if (['cycle','rotate'].includes(opt)){ x.x1 = 42; x.x2 = 58; } if (['uturn','fan','split','merge','arc','swoosh'].includes(opt)){ x.y1 = 62; x.y2 = 62; } if (opt === 'fork' || opt === 'fork3'){ x.x1 = 25; x.x2 = 75; x.y1 = 66; x.y2 = 66; } if (['elbow','relbow','scurve','steps'].includes(opt)){ x.y1 = 45; x.y2 = 65; } if (opt === 'note'){ x.color = 'red'; x.x1 = 38; x.y1 = 42; x.x2 = 58; x.y2 = 60; } }
   else if (kind === 'image') x = { id, kind, media:opt, x:30, y:22, w:40, h:60 };
-  b.extras.push(x);
-  ensureVoice(b); b.voice = String(b.voice).trim() + ` ⟦${id}⟧ `;
+  b.extras.push(x); // no automatic cue: the item is visible from the start until you cue it
   b.fx = b.fx || {}; b.fx[id] = kind === 'arrow' ? 'draw' : kind === 'image' ? 'fade' : kind === 'badge' ? 'pop' : kind === 'tbox' ? 'rise' : 'zoom';
   ED.sel = id; ED.menu = ''; save(); render();
 }
 function delSel(){ const b = curB(); if (!b || !ED.sel || !ED.sel.startsWith('x')) return; pushHist(); b.extras = (b.extras||[]).filter(x => x.id !== ED.sel); b.voice = String(b.voice||'').replace(new RegExp('⟦' + ED.sel + '⟧\\s?','g'), ''); if (b.fx) delete b.fx[ED.sel]; if (b.cueTimes) delete b.cueTimes[ED.sel]; ED.sel = null; save(); render(); }
-function dupSel(){ const b = curB(); const x = (b.extras||[]).find(e => e.id === ED.sel); if (!x) return; pushHist(); const c = clone(x); c.id = uid('x'); if (c.kind === 'arrow'){ c.y1 += 6; c.y2 += 6; } else { c.x = Math.min(90, c.x + 3); c.y = Math.min(90, c.y + 4); } const look = itemLook(b, x.id); b.extras.push(c); putLook(b, c.id, look); ensureVoice(b); b.voice = b.voice.trim() + ` ⟦${c.id}⟧ `; ED.sel = c.id; save(); render(); }
+function dupSel(){ const b = curB(); const x = (b.extras||[]).find(e => e.id === ED.sel); if (!x) return; pushHist(); const c = clone(x); c.id = uid('x'); if (c.kind === 'arrow'){ c.y1 += 6; c.y2 += 6; } else { c.x = Math.min(90, c.x + 3); c.y = Math.min(90, c.y + 4); } const look = itemLook(b, x.id); b.extras.push(c); putLook(b, c.id, look); ED.sel = c.id; save(); render(); }
 const selExtra = () => (curB()?.extras || []).find(e => e.id === ED.sel);
 /* Copy / cut / paste slide items (Ctrl+C / Ctrl+X / Ctrl+V, or the Copy and Paste buttons). Items you added
    paste as exact copies with their animation; the slide's own parts (title, text, cards) paste as a text box
@@ -2683,7 +2682,7 @@ function pasteClip(){
   const ids = C.items.map(it => { const c = clone(it.x); c.id = uid('x');
     if (c.kind === 'arrow'){ c.x1 += off; c.x2 += off; c.y1 += off; c.y2 += off; } else { c.x = Math.max(0, Math.min(100 - (c.w || 10), (c.x || 0) + off)); c.y = Math.max(0, Math.min(100 - (c.h || 10), (c.y || 0) + off)); }
     b.extras.push(c); putLook(b, c.id, it.look || (it.fx || it.fxs ? { fx: it.fx, fxs: it.fxs } : null));
-    if (b.voice != null) b.voice = String(b.voice).trim() + ` ⟦${c.id}⟧ `; return c.id; });
+    return c.id; });
   save(); if (ids.length > 1){ ED.sel = null; ED.msel = ids; ED.mkey = S.t + ':' + S.i; } else { ED.msel = []; ED.sel = ids[0]; } render();
   flash(ids.length > 1 ? ids.length + ' items pasted' : 'Pasted');
 }
