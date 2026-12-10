@@ -365,6 +365,7 @@ body.edmoving,body.edmoving *{cursor:move!important}
 .rslides .rr{align-items:stretch;gap:4px}.rslides .rcol{display:flex;flex-direction:column;gap:2px}.rslides .rcol .rb{justify-content:flex-start;gap:6px}
 .rb.rbig1{flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 8px;line-height:1.1;font-size:11.5px;text-align:center}.rb.rbig1 svg{width:28px;height:28px}
 .rarr .rr{gap:2px}.gal.nosel .gal1{opacity:.75}
+.xszs{display:flex;flex-direction:column;gap:3px}.xsz{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--kt)}.xsz>span:first-child{width:40px}.xsz input{width:58px;text-align:right}.xsz em{font-style:normal;color:var(--kd);font-size:11px}.xsza{display:flex;flex-direction:column}.xsza .rb{height:11px;min-height:0;width:18px;padding:0;font-size:7px;line-height:1;border-radius:3px}
 .edx #edTools .rdrawer{flex-direction:column;align-items:stretch;gap:4px;background:var(--k1)!important;padding:0 10px 8px}
 .edx #edTools .rdrawer .rdh{flex-direction:row;align-items:center;gap:10px;position:sticky;top:0;z-index:2;background:var(--k1);padding:8px 0 6px;border-bottom:1px solid var(--kr)}.edx #edTools .rdrawer .rdh .sp{flex:1}.edx #edTools .rdrawer .dn{color:var(--kt)}.edx #edTools .rdrawer .rdh .dots{display:flex;gap:5px;flex-wrap:wrap}
 .rds .rdsec{flex:0 0 100%;font:600 11px Roboto,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--kd);padding:8px 4px 2px;border-top:1px solid var(--kr)}.rds .rdsec:first-child{border-top:0;padding-top:2px}
@@ -1299,11 +1300,11 @@ body.edmode{background:#E9EEF3}
 @keyframes fxoF{to{opacity:0}}@keyframes fxoSk{to{opacity:0;transform:translateY(28px)}}@keyframes fxoFl{to{opacity:0;transform:translateY(-28px)}}@keyframes fxoL{to{opacity:0;transform:translateX(-64px)}}@keyframes fxoR{to{opacity:0;transform:translateX(64px)}}
 @keyframes fxoSh{to{opacity:0;transform:scale(.6)}}@keyframes fxoG{to{opacity:0;transform:scale(1.25)}}@keyframes fxoB{to{opacity:0;filter:blur(14px)}}@keyframes fxoSp{to{opacity:0;transform:rotate(18deg) scale(.6)}}
 .lst{display:block}.lst .lil{display:block;position:relative;padding-left:1.35em}.lst .lil+.lil{margin-top:.3em}
-.lst-ul .lil::before{content:'';position:absolute;left:.35em;top:.62em;width:.36em;height:.36em;border-radius:50%;background:var(--tc,#0E9AA6)}
+.lst-ul .lil::before{content:'';position:absolute;left:.35em;top:calc(.5lh - .13em);width:.36em;height:.36em;border-radius:50%;background:var(--tc,#0E9AA6)}
 .lst .lil[data-lv="1"]{margin-left:1.35em}.lst .lil[data-lv="2"]{margin-left:2.7em}.lst .lil[data-lv="3"]{margin-left:4.05em}.lst .lil[data-lv="4"]{margin-left:5.4em}
 .lst .lil[data-lv]+.lil[data-lv]{margin-top:.15em}
-.lst-ul .lil[data-lv="1"]::before,.lst-ul .lil[data-lv="3"]::before,.lst-ol .lil[data-lv]::before{content:'';left:.35em;top:.62em;width:.36em;height:.36em;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 .09em var(--tc,#0E9AA6)}
-.lst-ul .lil[data-lv="2"]::before,.lst-ul .lil[data-lv="4"]::before{border-radius:0;width:.32em;height:.32em}
+.lst-ul .lil[data-lv="1"]::before,.lst-ul .lil[data-lv="3"]::before,.lst-ol .lil[data-lv]::before{content:'';left:.35em;top:calc(.5lh - .13em);width:.36em;height:.36em;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 .09em var(--tc,#0E9AA6)}
+.lst-ul .lil[data-lv="2"]::before,.lst-ul .lil[data-lv="4"]::before{border-radius:0;width:.32em;height:.32em;top:calc(.5lh - .11em)}
 .lst-ol .lil[data-lv]{counter-increment:none}
 .lst-ol{counter-reset:lil}.lst-ol .lil{counter-increment:lil}.lst-ol .lil::before{content:counter(lil) '.';position:absolute;left:0;font-weight:700;color:var(--tc,#0E9AA6);font-variant-numeric:tabular-nums}
 .pin{translate:var(--pdx,0) var(--pdy,0)}.pin[data-pin]{cursor:grab;touch-action:none}.pin.pdrag{cursor:grabbing;z-index:9}
@@ -3331,6 +3332,13 @@ function ribbonHTML(b){
     <div class="rg"><div class="rr"><button class="rb" data-ed-act="transAll">Apply to all slides</button></div><span class="rl">Timing</span></div>`;
   return `<div class="rib" role="toolbar" aria-label="Slide editing ribbon"><div class="rtabs">${T2('home','Home')}${T2('insert','Insert')}${T2('animate','Animations')}${T2('trans','Transitions')}${T2('design','Design')}${has ? `<button class="rt ctx${tab === 'fmt' ? ' on' : ''}" data-rib="fmt" title="Colours and style of the selected item">Format</button>` : ''}<span class="sp"></span><button class="rt" data-ed-act="undo" title="Undo (Ctrl+Z)" ${ED.hist.length ? '' : 'disabled'}>↶</button><button class="rt" data-ed-act="redo" title="Redo" ${ED.redo.length ? '' : 'disabled'}>↷</button></div><div class="rrow">${row}</div>${drawerHTML()}</div>`;
 }
+const XSZ = { w: 33.867, h: 19.05 };
+const xszCm = (x, k) => (Math.round((+x[k] || 0) / 100 * XSZ[k] * 10) / 10).toFixed(1);
+/* set a selected item's height or width (cm); it stays on the slide */
+function setXsz(k, cm){ const x = selExtra(); if (!x || x.kind === 'arrow') return; const pos = k === 'w' ? 'x' : 'y';
+  let v = Math.max(0.5, Math.min(100, (+cm || 0) / XSZ[k] * 100)); v = Math.round(v * 100) / 100; if (Math.abs(v - (+x[k] || 0)) < 0.001) return;
+  pushHist(); x[k] = v; if ((+x[pos] || 0) + v > 100) x[pos] = Math.max(0, 100 - v); save(); edRefreshSlide();
+  document.querySelectorAll('#edTools [data-xsz="' + k + '"]').forEach(i => { i.value = xszCm(x, k); }); }
 function fmtTabHTML(b, selId, multi){
   const ex = (b.extras || []).find(z => z.id === selId); const s = (b.st || {})[selId] || {}; const t = selTarget();
   const hasText = !ex || !['image','arrow','icon'].includes(ex.kind);
@@ -3371,6 +3379,9 @@ function fmtTabHTML(b, selId, multi){
   } else if (!ex){
     out += G(DD('fl', chip(s.bg || '#FFFFFF', 'Fill'), 'Box fill', '<div class="fddh">Box fill</div><div class="fmsw">' + ['#FFFFFF','#F4F7F9','#E6F1F2','#FBF0DD','#FDECE8','#EDE7F6','#E9EEF3','#1B2A47','#2A6F75','#985807','#B3361C','#5B4A9E'].map(c => '<button class="fmc" data-fl="' + c + '" style="background:' + c + '" title="' + c + '" aria-label="Fill ' + c + '"></button>').join('') + '<button class="fmc none" data-fl="transparent" title="No fill" aria-label="No fill"></button></div>'), 'Box');
   }
+  if (!multi && ex && ex.kind !== 'arrow'){ /* Size: height and width in cm (16:9 slide = 33.87 x 19.05 cm), typed or nudged with the arrows */
+    const sz = (k, lab) => '<label class="xsz"><span>' + lab + '</span><input class="rsel" type="number" min="0.2" step="0.1" data-xsz="' + k + '" value="' + xszCm(ex, k) + '" aria-label="' + (k === 'h' ? 'Height' : 'Width') + ' in cm"><em>cm</em><span class="xsza"><button class="rb" data-xszs="' + k + ':1" title="Bigger" aria-label="Increase ' + (k === 'h' ? 'height' : 'width') + '">▲</button><button class="rb" data-xszs="' + k + ':-1" title="Smaller" aria-label="Decrease ' + (k === 'h' ? 'height' : 'width') + '">▼</button></span></label>';
+    out += G('<div class="xszs">' + sz('h', 'Height') + sz('w', 'Width') + '</div>', 'Size'); }
   if (ex && ['card','shape','arrow','callout','diagram'].includes(ex.kind)){
     const lab = ex.kind === 'arrow' ? 'Arrow' : ex.kind === 'diagram' ? 'Diagram' : ex.kind === 'card' ? 'Card' : ex.kind === 'callout' ? 'Callout' : 'Finish';
     out += G(DD('sty', '<span>' + (ex.kind === 'diagram' ? 'Layout & boxes' : 'Style') + '</span>', lab + ' style', '<div class="fmsty">' + styPopHTML(ex) + '</div>'), lab);
@@ -3704,6 +3715,7 @@ function edClick(e){
   if (d.fdd){ ED.fdd = ED.fdd === d.fdd ? null : d.fdd; $('edTools').innerHTML = toolsHTML(curB()); return true; }
   if (d.dgop){ dgOp(d.dgop); return true; }
   if (d.cxm){ ED.cxm = ED.cxm === d.cxm ? null : d.cxm; placeCtx(); return true; }
+  if (d.xszs){ const [k, dir] = d.xszs.split(':'); const x = selExtra(); if (x) setXsz(k, (+xszCm(x, k)) + (+dir) * 0.1); return true; }
   if (d.fsstep){ const inp = el.parentElement.querySelector('[data-rfs]'); const v = Math.max(6, Math.min(300, (Math.round(+inp.value) || curFontPx() || 16) + (+d.fsstep))); inp.value = v; inp.dispatchEvent(new Event('change', { bubbles:true })); return true; }
   if (d.edZoom){ d.edZoom === 'fit' ? setZoom(1) : stepZoom(d.edZoom === 'in' ? 1 : -1); return true; }
   if (d.edAct === 'pickExit'){ ED.picking ? stopPick() : startPick(true); return true; }
@@ -4282,6 +4294,7 @@ document.addEventListener('change', (e) => {
   if (el.dataset && el.dataset.edDlsel){ const b = curB(); pushHist(); b.tdel = b.tdel || {}; const v = Math.max(0, Math.min(10, Math.round((+el.value || 0) * 10) / 10)); if (v) b.tdel[el.dataset.edDlsel] = v; else delete b.tdel[el.dataset.edDlsel]; save(); edRefreshSlide(); return; }
   if (el.dataset && el.dataset.edSpsel){ const b = curB(); pushHist(); b.fxs = b.fxs || {}; b.fxs[el.dataset.edSpsel] = el.value; save(); ED.flash = el.dataset.edSpsel; edRefreshSlide(); ED.flash = null; return; }
   if (el.dataset && el.dataset.rff){ const v = el.value; if (!v) return; if (mselOn()){ multiRun(() => boxStyle(s => { s.ff = v; })); return; } if (!richCmd('fontName', v)) boxStyle(s => { s.ff = v; }); else $('edTools').innerHTML = toolsHTML(curB()); return; }
+  if (el.dataset && el.dataset.xsz){ setXsz(el.dataset.xsz, +el.value); return; }
   if (el.dataset && el.dataset.rfs){ const v = Math.max(6, Math.min(300, Math.round(+el.value))); if (!v) return; const fsz = () => boxStyle((s, t) => { const cur = parseFloat(getComputedStyle((t && (t.querySelector('.ted') || t)) || document.body).fontSize) || 16; const base = cur / (s.fk || 1); s.fk = v / base; }); if (mselOn()){ multiRun(fsz); return; } if (!richSize(v)) boxStyle((s, t) => { const cur = parseFloat(getComputedStyle((t && (t.querySelector('.ted') || t)) || document.body).fontSize) || 16; const base = cur / (s.fk || 1); s.fk = v / base; }); else $('edTools').innerHTML = toolsHTML(curB()); return; }
   if (el.dataset && (el.dataset.rfin || el.dataset.rgrade || el.dataset.rpct || el.dataset.ricon)){ const x = selExtra(); if (!x) return; pushHist(); if (el.dataset.rfin){ x.finish = el.value || undefined; SF_KEYS.forEach(z => delete x[z]); } if (el.dataset.rgrade) x.active = +el.value; if (el.dataset.rpct) x.pct = +el.value; if (el.dataset.ricon) x.icon = el.value; save(); edRefreshSlide(); return; }
   if (el.dataset && (el.dataset.rdt || el.dataset.rdout)){ const x = selExtra(); if (!x) return; pushHist(); if (el.dataset.rdt){ const was = x.dtype; x.dtype = el.value; if (outlineOf(x.nodes) === outlineOf(parseOutline(DOUT[was] || ''))) x.nodes = parseOutline(DOUT[x.dtype]); } else { const nn = parseOutline(el.value); if (nn.length){ const old = x.nodes; nn.forEach((n, j) => { const o = old[j]; if (o && o.t === n.t && (o.ox || o.oy)){ if (o.ox) n.ox = o.ox; if (o.oy) n.oy = o.oy; } }); x.nodes = nn; dgRemapRich(curB(), x, old); } } ED.dgn = null; save(); edRefreshSlide(); return; }
