@@ -2291,6 +2291,19 @@ const REG = (n) => (W, H) => poly(fitPts(regPts(n), W, H));
 const STAR = (n, ri) => (W, H, a) => poly(fitPts(starPts(n, a), W, H));
 const mn = (W, H) => Math.min(W, H);
 const AJ = (d, lab, hx, set, mx = .5) => ({ d, lab, hx, set, mx });
+/* rounded rectangle with its own radius per corner [top-left, top-right, bottom-right, bottom-left], drawn clockwise */
+const rrC = (x, y, w, h, r) => { const [a, b, c, d] = (Array.isArray(r) ? r : [r, r, r, r]).map(v => Math.max(0, Math.min(v, w / 2, h / 2))); const A2 = (q, ex, ey) => q ? 'A' + pf(q) + ' ' + pf(q) + ' 0 0 1 ' + pf(ex) + ' ' + pf(ey) : '';
+  return 'M' + pf(x + a) + ' ' + pf(y) + 'H' + pf(x + w - b) + A2(b, x + w, y + b) + 'V' + pf(y + h - c) + A2(c, x + w - c, y + h) + 'H' + pf(x + d) + A2(d, x, y + h - d) + 'V' + pf(y + a) + A2(a, x + a, y) + 'Z'; };
+/* soft corners (Apple-style): round every corner of straight-edged outlines by r; curved outlines stay as drawn */
+const SOFT_DEF = 8, SOFT_NO = ['squircle', 'badge'];
+function softD(d, r){ if (!(r > 0) || !d) return d; return d.split(/(?=M)/).map(sp => { if (/[^MLHVZ0-9\s,.\-e]/.test(sp) || !/Z\s*$/.test(sp)) return sp;
+  const tk = sp.match(/[MLHVZ]|-?[\d.]+(?:e-?\d+)?/g) || []; let pts = [], cx = 0, cy = 0, cmd = '';
+  for (let i = 0; i < tk.length; i++){ const t = tk[i]; if (/[MLHVZ]/.test(t)){ cmd = t; continue; } if (cmd === 'H') cx = +t; else if (cmd === 'V') cy = +t; else { cx = +t; cy = +tk[++i]; } pts.push([cx, cy]); }
+  pts = pts.filter((p, i) => { const q = pts[(i - 1 + pts.length) % pts.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; }); const n = pts.length; if (n < 3) return sp; let o = '';
+  for (let i = 0; i < n; i++){ const a = pts[(i - 1 + n) % n], b = pts[i], c = pts[(i + 1) % n], l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]);
+    if (Math.abs((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])) < 1e-6 * l1 * l2){ o += (i ? 'L' : 'M') + pf(b[0]) + ' ' + pf(b[1]); continue; }
+    const q = Math.min(r, l1 / 2, l2 / 2); o += (i ? 'L' : 'M') + pf(b[0] + (a[0] - b[0]) * q / l1) + ' ' + pf(b[1] + (a[1] - b[1]) * q / l1) + 'Q' + pf(b[0]) + ' ' + pf(b[1]) + ' ' + pf(b[0] + (c[0] - b[0]) * q / l2) + ' ' + pf(b[1] + (c[1] - b[1]) * q / l2); }
+  return o + 'Z'; }).join(''); }
 const ajTopR = (d, lab, mx) => AJ(d, lab, (W, H, a) => [W - a * mn(W, H), 0], (W, H, ux) => (W - ux) / mn(W, H), mx);
 const ajTopL = (d, lab, mx) => AJ(d, lab, (W, H, a) => [a * mn(W, H), 0], (W, H, ux) => ux / mn(W, H), mx);
 /* block arrows: a right arrow along x, then turned for the other directions */
@@ -2430,16 +2443,45 @@ const PSH = {
   star32: ['32-point star', 'star', STAR(32), AJ(86, 'Points', (W, H, a) => [W / 2, H / 2 + a * H / 2], (W, H, ux, uy) => (uy - H / 2) / (H / 2), .95)],
   wave: ['Wave', 'star', NP('M0 0.15 Q0.25 0.4 0.5 0.15 Q0.75 -0.1 1 0.15 V0.85 Q0.75 0.6 0.5 0.85 Q0.25 1.1 0 0.85 Z'), null, 1.8],
   dwave: ['Double wave', 'star', NP('M0 0.12 Q0.125 0.3 0.25 0.12 Q0.375 -0.06 0.5 0.12 Q0.625 0.3 0.75 0.12 Q0.875 -0.06 1 0.12 V0.88 Q0.875 0.7 0.75 0.88 Q0.625 1.06 0.5 0.88 Q0.375 0.7 0.25 0.88 Q0.125 1.06 0 0.88 Z'), null, 1.8],
+  // Apple-style soft shapes
+  squircle: ['Squircle', 'rect', (W, H) => { let o = ''; for (let i = 0; i < 96; i++){ const t = i / 96 * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); o += (i ? 'L' : 'M') + pf(W / 2 + W / 2 * Math.sign(c) * Math.pow(Math.abs(c), .4)) + ' ' + pf(H / 2 + H / 2 * Math.sign(s) * Math.pow(Math.abs(s), .4)); } return o + 'Z'; }, null, 1],
+  capsule: ['Capsule', 'rect', (W, H) => rrC(0, 0, W, H, mn(W, H) / 2), null, 2.4],
+  softplus: ['Plus', 'basic', NPoly([[.33, 0], [.67, 0], [.67, .33], [1, .33], [1, .67], [.67, .67], [.67, 1], [.33, 1], [.33, .67], [0, .67], [0, .33], [.33, .33]]), null, 1],
+  halfdisc: ['Half circle', 'basic', (W, H) => 'M0 ' + H + 'A' + pf(W / 2) + ' ' + H + ' 0 0 1 ' + W + ' ' + H + 'Z', null, 2],
+  quarter: ['Quarter circle', 'basic', (W, H) => 'M0 0A' + W + ' ' + H + ' 0 0 1 ' + W + ' ' + H + 'H0Z', null, 1],
+  arch: ['Arch', 'basic', (W, H) => { const ry = pf(Math.min(W / 2, H)); return 'M0 ' + H + 'V' + ry + 'A' + pf(W / 2) + ' ' + ry + ' 0 0 1 ' + W + ' ' + ry + 'V' + H + 'Z'; }, null, .8],
+  drop: ['Drop', 'basic', NP('M0.5 0C0.7353 0.2444 1 0.4222 1 0.6222A0.5 0.3778 0 0 1 0 0.6222C0 0.4222 0.2647 0.2444 0.5 0Z'), null, .75],
+  blob: ['Blob', 'basic', NP('M0.5122 0C0.7796 0 1.0226 0.1667 0.9983 0.4524C0.974 0.7143 0.8282 1 0.5122 1C0.1963 1 -0.0225 0.8095 0.0018 0.5238C0.0261 0.2381 0.2449 0 0.5122 0Z'), null, 1],
+  badge: ['Scalloped badge', 'basic', (W, H) => { let o = ''; for (let i = 0; i < 96; i++){ const t = i / 96 * Math.PI * 2, k = .92 + .08 * Math.cos(t * 12); o += (i ? 'L' : 'M') + pf(W / 2 + W / 2 * k * Math.cos(t)) + ' ' + pf(H / 2 + H / 2 * k * Math.sin(t)); } return o + 'Z'; }, null, 1],
+  sparkle: ['Sparkle', 'basic', NP('M0.5 0Q0.5543 0.4457 1 0.5Q0.5543 0.5543 0.5 1Q0.4457 0.5543 0 0.5Q0.4457 0.4457 0.5 0Z'), null, 1],
+  softstar: ['Soft star', 'basic', (W, H) => poly(fitPts(starPts(5, .48), W, H)), null, 1],
+  capsarrow: ['Capsule arrow', 'arrow', (W, H) => { const r = Math.min(H / 2, W / 3), hl = Math.min(.32 * W, .7 * H); return 'M' + pf(r) + ' 0H' + pf(W - hl) + 'L' + W + ' ' + pf(H / 2) + 'L' + pf(W - hl) + ' ' + H + 'H' + pf(r) + 'A' + pf(r) + ' ' + pf(r) + ' 0 0 1 ' + pf(r) + ' 0Z'; }, null, 2.4],
+  circarr: ['Arrow in circle', 'arrow', (W, H) => ell(W / 2, H / 2, W / 2, H / 2) + poly([[.24, .42], [.54, .42], [.54, .27], [.78, .5], [.54, .73], [.54, .58], [.24, .58]].map(([a, b]) => [a * W, b * H]), true), null, 1],
+  srefresh: ['Cycle arrow', 'arrow', NP('M0.8604 0.4224A0.4328 0.5 0 1 0 0.7487 0.8418L0.609 0.6805A0.2374 0.2742 0 1 1 0.6649 0.4224H0.5253L0.7626 0.745 1 0.4224Z'), null, 1.15],
+  msgbubble: ['Message bubble', 'callout', NP('M0.25 0H0.75A0.25 0.2821 0 0 1 1 0.2821V0.5128A0.25 0.2821 0 0 1 0.75 0.7949H0.3864L0.1591 1Q0.2045 0.8718 0.2045 0.7949A0.25 0.2821 0 0 1 0 0.5128V0.2821A0.25 0.2821 0 0 1 0.25 0Z'), null, 1.15],
+  roundbubble: ['Round bubble', 'callout', NP('M0.5 0C0.7955 0 1 0.1951 1 0.439C1 0.6829 0.7955 0.878 0.5 0.878C0.4318 0.878 0.3636 0.8659 0.3068 0.8415L0.0682 1 0.1364 0.7561C0.0455 0.6707 0 0.561 0 0.439C0 0.1951 0.2045 0 0.5 0Z'), null, 1.1],
+  pointer: ['Callout with pointer', 'callout', (W, H) => { const bh = H * .8, r = pf(Math.min(.14 * mn(W, H), bh / 2)), p = Math.min(.1 * W, .25 * H), A2 = (x, y) => 'A' + r + ' ' + r + ' 0 0 1 ' + pf(x) + ' ' + pf(y);
+    return 'M' + r + ' 0H' + pf(W - r) + A2(W, r) + 'V' + pf(bh - r) + A2(W - r, bh) + 'H' + pf(W / 2 + p) + 'L' + pf(W / 2) + ' ' + H + 'L' + pf(W / 2 - p) + ' ' + pf(bh) + 'H' + r + A2(0, bh - r) + 'V' + r + A2(r, 0) + 'Z'; }, null, 1.6],
+  tag: ['Tag', 'callout', (W, H) => { const hl = Math.min(.3 * W, H / 2); return poly([[0, 0], [W - hl, 0], [W, H / 2], [W - hl, H], [0, H]]) + ell(W - hl, H / 2, .1 * H, .1 * H, true); }, null, 2],
+  ticket: ['Ticket', 'callout', (W, H) => { const r = pf(.12 * mn(W, H)), n = pf(.16 * H), A2 = (q, x, y, sw) => 'A' + q + ' ' + q + ' 0 0 ' + sw + ' ' + pf(x) + ' ' + pf(y);
+    return 'M' + r + ' 0H' + pf(W - r) + A2(r, W, r, 1) + 'V' + pf(H / 2 - n) + A2(n, W, H / 2 + n, 0) + 'V' + pf(H - r) + A2(r, W - r, H, 1) + 'H' + r + A2(r, 0, H - r, 1) + 'V' + pf(H / 2 + n) + A2(n, 0, H / 2 - n, 0) + 'V' + r + A2(r, r, 0, 1) + 'Z'; }, null, 2],
+  folder: ['Folder', 'callout', (W, H) => { const r = pf(.1 * mn(W, H)), t = pf(.16 * H), A2 = (x, y) => 'A' + r + ' ' + r + ' 0 0 1 ' + pf(x) + ' ' + pf(y);
+    return 'M0 ' + r + A2(r, 0) + 'H' + pf(.36 * W) + 'L' + pf(.44 * W) + ' ' + t + 'H' + pf(W - r) + A2(W, t + r) + 'V' + pf(H - r) + A2(W - r, H) + 'H' + r + A2(0, H - r) + 'Z'; }, null, 1.4],
+  cardstack: ['Stacked cards', 'callout', (W, H) => { const r = .1 * mn(W, H); return rrC(.07 * W, 0, .86 * W, .1 * H, [r * .6, r * .6, 0, 0]) + rrC(0, .16 * H, W, .84 * H, r); }, null, 1.4],
+  header: ['Card with header', 'callout', (W, H) => { const r = .1 * mn(W, H); return rrC(0, 0, W, .26 * H, [r, r, 0, 0]) + rrC(0, .32 * H, W, .68 * H, [0, 0, r, r]); }, null, 1.3],
+  split: ['Split card', 'callout', (W, H) => { const r = .1 * mn(W, H), g = .05 * W, w = (W - g) / 2; return rrC(0, 0, w, H, [r, 0, 0, r]) + rrC(w + g, 0, w, H, [0, r, r, 0]); }, null, 1.6],
+  segment: ['Segmented bar', 'callout', (W, H) => { const g = .03 * W, w = (W - 2 * g) / 3, q = H / 2; return rrC(0, 0, w, H, [q, 0, 0, q]) + rrC(w + g, 0, w, H, 0) + rrC(2 * (w + g), 0, w, H, [0, q, q, 0]); }, null, 4],
 };
 /* geometry of the rounded bent arrow (down, then right): t shaft, hw head width, hl head length, ro / ri outer / inner corner radius */
 function bentG(W, H, v){ const m = mn(W, H); const t = Math.max(1, v.adj * m), hw = Math.min(H, Math.max(t, v.adj2 * m)), hl = Math.min(W - t - 1, Math.max(1, v.adj3 * m)), cy = H - hw / 2;
   const ro = Math.max(0, Math.min(v.adj4 * m, cy + t / 2, W - hl - 1)), ri = Math.max(0, Math.min(ro - t, cy - t / 2)); return { t, hw, hl, cy, ro, ri }; }
 const PSH_OPEN = ['arc', 'dbracket', 'dbrace'];
-const SHAPE_CATS = [['rect','Rectangles',['rect','rounded','pill','snip1','snip2s','snip2d','sniprnd','rnd1','rnd2s','rnd2d']],
-  ['basic','Basic shapes',['circle','tri','rtri','para','trap','diamond','pent','hex','hept','oct','dec','dodec','pie','chord','tear','frame','halfframe','lshape','plaque','can','cube','bevel','donut','nosym','blockarc','fold','arc','dbracket','dbrace','lbracket','rbracket','lbrace','rbrace']],
-  ['arrow','Block arrows',['rarrow','larrow','uarrow','darrow','lrarrow','udarrow','quad','lrup','bentdr','bent','uturn','leftup','bentup','curvedr','curvedd','striped','notched','swallow','ribbonarrow','homeplate','chevron','rcallout','lcallout','ucallout','dcallout','lrcallout','udcallout','quadcallout','curvedl','curvedu','circarrow','lcirc','lrcirc']],
+const SHAPE_CATS = [['rect','Rectangles',['rect','rounded','squircle','capsule','snip1','snip2s','snip2d','sniprnd','rnd1','rnd2s','rnd2d']],
+  ['basic','Basic shapes',['circle','tri','rtri','para','trap','diamond','pent','hex','hept','oct','dec','dodec','pie','chord','tear','frame','halfframe','lshape','softplus','halfdisc','quarter','arch','drop','blob','badge','sparkle','softstar','plaque','can','cube','bevel','donut','nosym','blockarc','fold','arc','dbracket','dbrace','lbracket','rbracket','lbrace','rbrace']],
+  ['arrow','Block arrows',['rarrow','larrow','uarrow','darrow','lrarrow','udarrow','quad','lrup','bentdr','bent','uturn','leftup','bentup','curvedr','curvedd','striped','notched','swallow','ribbonarrow','homeplate','chevron','rcallout','lcallout','ucallout','dcallout','lrcallout','udcallout','quadcallout','curvedl','curvedu','circarrow','lcirc','lrcirc','capsarrow','circarr','srefresh']],
   ['math','Equation shapes',['eqplus','eqminus','eqmult','eqdiv','eqequal','eqneq']],
   ['flow','Flowchart',['fprocess','falt','fdecision','fdata','fdoc','fmultidoc','fterm','fprep','fmanin','fmanop','fconn','foffpage','fcard','ftape','fextract','fstored','fdelay','fseq','fdisk','fdas','fdisplay']],
+  ['callout','Callouts and cards',['msgbubble','roundbubble','pointer','tag','ticket','folder','cardstack','header','split','segment']],
   ['more','More',['bubble','cross','bracket','jbracket','triangle']]];
 const shapeName = (k) => PSH[k]?.[0] || SHAPES[k]?.[0] || 'Shape';
 const shapeOpenK = (k) => ['cross','bracket','lbracket','rbracket','jbracket','lbrace','rbrace'].includes(k) || PSH_OPEN.includes(k);
@@ -2450,7 +2492,7 @@ const shapeVB = (x) => PSH[x.shape] ? '0 0 ' + shapeW(x) + ' 100' : '0 0 100 100
 const shapeFR = (x) => PSH[x.shape] ? 'nonzero' : 'evenodd';
 /* gallery icon: the shape's outline at its usual proportions */
 function pshPlace(el, x){ const W = shapeW(x), v = pshV(x); pshSpecs(x.shape).forEach(sp => { const a = el.querySelector('.adjh[data-adjk="' + sp.key + '"]'); if (!a) return; const [hx, hy] = sp.hxv(W, 100, v); a.style.left = (x.flh ? 100 - hx / W * 100 : hx / W * 100) + '%'; a.style.top = (x.flv ? 100 - hy : hy) + '%'; }); }
-function shapeIcon(k){ const r = Math.max(.5, Math.min(2, (PSH[k] && PSH[k][4]) || 1)); const W = pf(100 * r); const d = PSH[k] ? PSH[k][2](W, 100, PSH[k][3] ? PSH[k][3].d / 100 : 0, pshV({ shape:k })) : shapeD({ shape:k });
+function shapeIcon(k){ const r = Math.max(.5, Math.min(2, (PSH[k] && PSH[k][4]) || 1)); const W = pf(100 * r); const d = softD(PSH[k] ? PSH[k][2](W, 100, PSH[k][3] ? PSH[k][3].d / 100 : 0, pshV({ shape:k })) : shapeD0({ shape:k }), shapeOpenK(k) || SOFT_NO.includes(k) ? 0 : SOFT_DEF);
   return '<svg width="28" height="28" viewBox="-4 -4 ' + (W + 8) + ' 108" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="' + d + '" fill="' + (shapeOpenK(k) ? 'none' : 'currentColor') + '" fill-opacity=".14" fill-rule="' + (PSH[k] ? 'nonzero' : 'evenodd') + '" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>'; }
 const SH_RECENT_K = 'pmrRecentShapes';
 const shRecent = () => { try { return (JSON.parse(localStorage.getItem(SH_RECENT_K) || '[]') || []).filter(k => PSH[k] || SHAPES[k]).slice(0, 12); } catch (e) { return []; } };
@@ -2483,7 +2525,9 @@ const pshSpecs = (k) => { const s = PSH[k]; if (!s || !s[3]) return []; const j 
 const pshV = (x) => { const v = {}; pshSpecs(x.shape).forEach(sp => { v[sp.key] = Math.max(sp.mn || 0, Math.min(sp.mx, (x[sp.key] ?? sp.d) / 100)); }); return v; };
 const shAdjRng = (x, rng) => pshSpecs(x.shape).map(sp => rng(sp.key, Math.round(pshV(x)[sp.key] * 100), Math.round(sp.mx * 100), '%', sp.lab)).join('');
 const shapeFlip = (x) => x.flh || x.flv ? ';transform:scale(' + (x.flh ? -1 : 1) + ',' + (x.flv ? -1 : 1) + ')' : '';
-const shapeD = (x) => x.shape === 'free' ? x.d || '' : PSH[x.shape] ? PSH[x.shape][2](shapeW(x), 100, pshA(x), pshV(x)) : x.shape === 'rounded' ? roundedD(x) : x.shape === 'lbracket' ? lbracketD(x) : x.shape === 'rbracket' ? rbracketD(x) : x.shape === 'lbrace' ? braceD(x, false) : x.shape === 'rbrace' ? braceD(x, true) : x.shape === 'jbracket' ? jbracketD(x) : (SHAPES[x.shape] || SHAPES.rect)[1];
+const shapeD = (x) => x.shape === 'free' ? x.d || '' : softD(shapeD0(x), +x.soft || 0);
+const shSoftable = (x) => x.shape !== 'free' && !shapeOpenK(x.shape) && !SOFT_NO.includes(x.shape) && softD(shapeD0(x), 5) !== shapeD0(x);
+const shapeD0 = (x) => x.shape === 'free' ? x.d || '' : PSH[x.shape] ? PSH[x.shape][2](shapeW(x), 100, pshA(x), pshV(x)) : x.shape === 'rounded' ? roundedD(x) : x.shape === 'lbracket' ? lbracketD(x) : x.shape === 'rbracket' ? rbracketD(x) : x.shape === 'lbrace' ? braceD(x, false) : x.shape === 'rbrace' ? braceD(x, true) : x.shape === 'jbracket' ? jbracketD(x) : (SHAPES[x.shape] || SHAPES.rect)[1];
 const shapeHasFmt = (x) => SF_KEYS.some(k2 => x[k2] != null);
 function shapeLook(x){
   const [c, t] = COL[x.color] || COL.teal; const fin = x.finish || ''; const free = x.shape === 'free';
@@ -3330,8 +3374,8 @@ function addExtra(kind, opt){
   const id = uid('x'); let x;
   if (kind === 'diagram'){ const [w, hh] = DSIZE[opt] || [70, 60]; x = { id, kind, dtype:opt, color: ED.cardColor === 'amber' ? 'teal' : ED.cardColor, nodes: parseOutline(DOUT[opt] || DOUT.route), x: Math.round((100 - w) / 2), y: Math.min(100 - hh, Math.max(12, Math.round((100 - hh) / 2) + 6)), w, h: hh }; }
   else if (kind === 'card'){ const d = CARD_DEF[opt] || CARD_DEF.plain; x = { id, kind, ctype:opt, style:ED.cardStyle, color: opt === 'redflag' ? 'red' : ED.cardColor, title:d[0], text:d[1], x:38, y:40, w:26, h:opt === 'takeaway' || opt === 'number' ? 22 : 28 }; }
-  else if (kind === 'shape' && PSH[opt]){ shRecentAdd(opt); const r = PSH[opt][4] || 1, hh = r > 1.7 ? 16 : 22, ww = Math.round(hh * r * 9 / 16 * 10) / 10; x = { id, kind, shape:opt, finish:ED.shapeFin, color:ED.cardColor, fill:'soft', text:'', x:Math.round((100 - ww) / 2), y:Math.round((100 - hh) / 2), w:ww, h:hh }; }
-  else if (kind === 'shape'){ shRecentAdd(opt); x = { id, kind, shape:opt, finish:ED.shapeFin, color:ED.cardColor, fill:'soft', text:'', x:42, y:40, w:opt === 'lbracket' || opt === 'rbracket' || opt === 'lbrace' || opt === 'rbrace' ? 4 : opt === 'jbracket' ? 10 : 16, h:opt === 'pill' || opt === 'banner' ? 12 : opt === 'lbracket' || opt === 'rbracket' || opt === 'jbracket' || opt === 'lbrace' || opt === 'rbrace' ? 30 : 22 }; }
+  else if (kind === 'shape' && PSH[opt]){ shRecentAdd(opt); const r = PSH[opt][4] || 1, hh = r > 1.7 ? 16 : 22, ww = Math.round(hh * r * 9 / 16 * 10) / 10; x = { id, kind, shape:opt, finish:ED.shapeFin, color:ED.cardColor, fill:'soft', soft:SOFT_DEF, text:'', x:Math.round((100 - ww) / 2), y:Math.round((100 - hh) / 2), w:ww, h:hh }; }
+  else if (kind === 'shape'){ shRecentAdd(opt); x = { id, kind, shape:opt, finish:ED.shapeFin, color:ED.cardColor, fill:'soft', soft:SOFT_DEF, text:'', x:42, y:40, w:opt === 'lbracket' || opt === 'rbracket' || opt === 'lbrace' || opt === 'rbrace' ? 4 : opt === 'jbracket' ? 10 : 16, h:opt === 'pill' || opt === 'banner' ? 12 : opt === 'lbracket' || opt === 'rbracket' || opt === 'jbracket' || opt === 'lbrace' || opt === 'rbrace' ? 30 : 22 }; }
   else if (kind === 'callout'){ const d = clone(CALLOUT_DEF[opt] || CALLOUT_DEF.hl); x = Object.assign({ id, kind, ctype:opt, color: opt === 'speech' ? 'navy' : opt === 'hotspot' ? 'amber' : ED.cardColor, x:35, y:40 }, d); }
   else if (kind === 'tbox'){ const d = clone(TBOX_DEF[opt] || TBOX_DEF.kicker); x = Object.assign({ id, kind, tstyle:opt, color: opt === 'question' ? 'navy' : ED.cardColor, x:32, y:38 }, d); }
   else if (kind === 'badge'){ const [o0, ps] = String(opt).split('.'); opt = o0; const d = clone(BADGE_DEF[opt] || BADGE_DEF.status); if (ps){ d.pst = ps; if (ps === 'split'){ d.title = 'Grade'; d.text = 'III'; d.w = 12; } } x = Object.assign({ id, kind, btype:opt, color: opt === 'stamp' ? 'red' : opt === 'ribbon' ? 'amber' : ED.cardColor, x:44, y:44 }, d); }
@@ -3950,7 +3994,7 @@ function shapeFmtHTML(x){
   return `<div class="rg sfm"><div class="sfh">Shape format<button class="sfreset" data-sf="reset:1" title="Back to the shape's style">Reset</button></div>
     ${L.open ? '' : `<div class="sfg"><b>Fill</b><div class="sfrow">${sw('fc', L.fc)}</div>${rng('ft', +L.ft || 0, 100, '%', 'Transparency')}</div>`}
     <div class="sfg"><b>${L.open ? 'Line' : 'Border'}</b><div class="sfrow">${sw('lc', L.lc)}</div>${rng('lw', +L.lw || 0, 12, 'px', 'Thickness')}<label class="sfr"><span>Style</span><select class="rsel" data-sfs="ld">${[['solid','Solid'],['dashed','Dashed'],['dotted','Dotted']].map(([v, n]) => `<option value="${v}"${L.ld === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
-    <div class="sfg"><b>Shape</b>${x.shape === 'rounded' ? rng('rad', x.rad ?? 26, 100, '%', 'Corners') : ['lbracket','rbracket'].includes(x.shape) ? rng('adj', x.adj ?? LB_ADJ, 47, '%', 'Curve') : ['lbrace','rbrace'].includes(x.shape) ? rng('adj', brA(x), 23, '%', 'Curve') : x.shape === 'jbracket' ? rng('adj', jbX(x), 95, '%', 'Join point') : shAdjRng(x, rng)}${rng('op', x.op != null ? +x.op : 100, 100, '%', 'Opacity')}</div>
+    <div class="sfg"><b>Shape</b>${x.shape === 'rounded' ? rng('rad', x.rad ?? 26, 100, '%', 'Corners') : ['lbracket','rbracket'].includes(x.shape) ? rng('adj', x.adj ?? LB_ADJ, 47, '%', 'Curve') : ['lbrace','rbrace'].includes(x.shape) ? rng('adj', brA(x), 23, '%', 'Curve') : x.shape === 'jbracket' ? rng('adj', jbX(x), 95, '%', 'Join point') : shAdjRng(x, rng)}${shSoftable(x) ? rng('soft', x.soft ?? 0, 30, '', 'Rounding') : ''}${rng('op', x.op != null ? +x.op : 100, 100, '%', 'Opacity')}</div>
   </div>`;
 }
 function ribbonHTML(b){
@@ -4049,7 +4093,7 @@ function fmtTabHTML(b, selId, multi){
     out += G((L.open ? '' : DD('fc', chip(L.fc, 'Fill'), 'Fill colour and transparency', '<div class="fddh">Fill</div>' + sw('fc', L.fc, 'Fill') + rng('ft', +L.ft || 0, 100, '%', 'Transparency')))
       + DD('lc', chip(L.lc, L.open ? 'Line' : 'Border'), (L.open ? 'Line' : 'Border') + ' colour', '<div class="fddh">' + (L.open ? 'Line' : 'Border') + '</div>' + sw('lc', L.lc, L.open ? 'Line' : 'Border')) + dash(L.ld)
       + '<button class="rb sfreset" data-sf="reset:1" title="Back to the shape\'s style">Reset</button>', 'Shape')
-      + G(rng('lw', +L.lw || 0, 12, 'px', L.open ? 'Thickness' : 'Border') + rng('op', ex.op != null ? +ex.op : 100, 100, '%', 'Opacity') + (ex.shape === 'rounded' ? rng('rad', ex.rad ?? 26, 100, '%', 'Corners') : ['lbracket','rbracket'].includes(ex.shape) ? rng('adj', ex.adj ?? LB_ADJ, 47, '%', 'Curve') : ['lbrace','rbrace'].includes(ex.shape) ? rng('adj', brA(ex), 23, '%', 'Curve') : ex.shape === 'jbracket' ? rng('adj', jbX(ex), 95, '%', 'Join point') : shAdjRng(ex, rng)), 'Size');
+      + G(rng('lw', +L.lw || 0, 12, 'px', L.open ? 'Thickness' : 'Border') + rng('op', ex.op != null ? +ex.op : 100, 100, '%', 'Opacity') + (ex.shape === 'rounded' ? rng('rad', ex.rad ?? 26, 100, '%', 'Corners') : ['lbracket','rbracket'].includes(ex.shape) ? rng('adj', ex.adj ?? LB_ADJ, 47, '%', 'Curve') : ['lbrace','rbrace'].includes(ex.shape) ? rng('adj', brA(ex), 23, '%', 'Curve') : ex.shape === 'jbracket' ? rng('adj', jbX(ex), 95, '%', 'Join point') : shAdjRng(ex, rng)) + (shSoftable(ex) ? rng('soft', ex.soft ?? 0, 30, '', 'Rounding') : ''), 'Size');
   } else if (ex && ex.kind === 'table'){
     const c0 = (COL[ex.color] || COL.teal)[0], TB = (a, lab, ti, on) => '<button class="rb' + (on ? ' on' : '') + '" data-tbl="' + a + '" title="' + ti + '">' + lab + '</button>';
     const t1 = (COL[ex.color] || COL.teal)[1], auto = (key) => '<button class="rb tauto" data-sf="' + key + ':">Automatic</button>', CD = (key, prop, cur, lab, title, hint) => DD(key, chip(ex[prop] || cur, lab), title, '<div class="fddh">' + title + '</div>' + (hint || '') + colorGridHTML('sf:' + prop, ex[prop] || cur, auto(prop)));
