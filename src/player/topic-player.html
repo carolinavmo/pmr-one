@@ -2436,12 +2436,11 @@ function bentG(W, H, v){ const m = mn(W, H); const t = Math.max(1, v.adj * m), h
   const ro = Math.max(0, Math.min(v.adj4 * m, cy + t / 2, W - hl - 1)), ri = Math.max(0, Math.min(ro - t, cy - t / 2)); return { t, hw, hl, cy, ro, ri }; }
 const PSH_OPEN = ['arc', 'dbracket', 'dbrace'];
 const SHAPE_CATS = [['rect','Rectangles',['rect','rounded','pill','snip1','snip2s','snip2d','sniprnd','rnd1','rnd2s','rnd2d']],
-  ['basic','Basic shapes',['circle','tri','rtri','para','trap','diamond','pent','hex','hept','oct','dec','dodec','pie','chord','tear','frame','halfframe','lshape','dstripe','plus','plaque','can','cube','bevel','donut','nosym','blockarc','fold','smiley','heart','bolt','sun','moon','cloud','arc','dbracket','dbrace','lbracket','rbracket','lbrace','rbrace']],
+  ['basic','Basic shapes',['circle','tri','rtri','para','trap','diamond','pent','hex','hept','oct','dec','dodec','pie','chord','tear','frame','halfframe','lshape','plaque','can','cube','bevel','donut','nosym','blockarc','fold','arc','dbracket','dbrace','lbracket','rbracket','lbrace','rbrace']],
   ['arrow','Block arrows',['rarrow','larrow','uarrow','darrow','lrarrow','udarrow','quad','lrup','bentdr','bent','uturn','leftup','bentup','curvedr','curvedd','striped','notched','swallow','ribbonarrow','homeplate','chevron','rcallout','lcallout','ucallout','dcallout','lrcallout','udcallout','quadcallout','curvedl','curvedu','circarrow','lcirc','lrcirc']],
   ['math','Equation shapes',['eqplus','eqminus','eqmult','eqdiv','eqequal','eqneq']],
-  ['flow','Flowchart',['fprocess','falt','fdecision','fdata','fpredef','finternal','fdoc','fmultidoc','fterm','fprep','fmanin','fmanop','fconn','foffpage','fcard','ftape','fsum','for','fcollate','fsort','fextract','fmerge','fstored','fdelay','fseq','fdisk','fdas','fdisplay']],
-  ['star','Stars and banners',['explosion','star4','star5','star6','star7','star8','star10','star12','star16','star24','star32','banner','wave','dwave']],
-  ['more','More',['bubble','highlight','cross','bracket','jbracket','star','triangle']]];
+  ['flow','Flowchart',['fprocess','falt','fdecision','fdata','fdoc','fmultidoc','fterm','fprep','fmanin','fmanop','fconn','foffpage','fcard','ftape','fextract','fstored','fdelay','fseq','fdisk','fdas','fdisplay']],
+  ['more','More',['bubble','cross','bracket','jbracket','triangle']]];
 const shapeName = (k) => PSH[k]?.[0] || SHAPES[k]?.[0] || 'Shape';
 const shapeOpenK = (k) => ['cross','bracket','lbracket','rbracket','jbracket','lbrace','rbrace'].includes(k) || PSH_OPEN.includes(k);
 /* the box's true width for H = 100 (16:9 slide; boxes without a size, like gallery previews, are square) */
@@ -2474,7 +2473,7 @@ function shapeGallery(){
   const t = (attr, inner, n) => '<button class="dtile sm" ' + attr + ' title="' + esc(n) + '"><span class="dpv">' + inner + '</span></button>';
   const S = (k) => t('data-ed-add="shape:' + k + '"', shapeIcon(k), shapeName(k));
   const ic = (p) => '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + p + '"/></svg>';
-  const rec = shRecent(); let o = rec.length ? '<div class="rdsec">Recently used</div>' + rec.map(S).join('') : '';
+  const inGal = new Set(SHAPE_CATS.flatMap(c => c[2])), rec = shRecent().filter(k => inGal.has(k)); let o = rec.length ? '<div class="rdsec">Recently used</div>' + rec.map(S).join('') : '';
   o += '<div class="rdsec">Lines</div>' + ARROWS.map(([a, n]) => t('data-ed-add="arrow:' + a + '"', lineIcon(a), n)).join('')
     + t('data-ed-act="drawCurve"', ic('M3 18C6 6 10 4 12 10s6 6 9-4'), 'Curve') + t('data-ed-act="drawPoly"', ic('M4 19L5 8l6 3 3-6 6 9-5 5z'), 'Freeform: shape') + t('data-ed-act="drawShape"', ic('M3 17c3-6 6 2 9-3s4-8 8-6M16 4l4 4'), 'Freeform: scribble');
   SHAPE_CATS.forEach(([c, n, ks]) => { o += '<div class="rdsec">' + n + '</div>' + ks.map(S).join(''); });
