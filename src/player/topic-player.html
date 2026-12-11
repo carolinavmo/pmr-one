@@ -2341,6 +2341,12 @@ const PSH = {
   quad: ['Quad arrow', 'arrow', NPoly([[.5, 0], [.68, .18], [.58, .18], [.58, .42], [.82, .42], [.82, .32], [1, .5], [.82, .68], [.82, .58], [.58, .58], [.58, .82], [.68, .82], [.5, 1], [.32, .82], [.42, .82], [.42, .58], [.18, .58], [.18, .68], [0, .5], [.18, .32], [.18, .42], [.42, .42], [.42, .18], [.32, .18]])],
   lrup: ['Left-right-up arrow', 'arrow', NPoly([[.5, 0], [.7, .22], [.6, .22], [.6, .62], [.78, .62], [.78, .52], [1, .72], [.78, .92], [.78, .82], [.22, .82], [.22, .92], [0, .72], [.22, .52], [.22, .62], [.4, .62], [.4, .22], [.3, .22]]), null, 1.3],
   bent: ['Bent arrow', 'arrow', NPoly([[0, 1], [0, .2], [.7, .2], [.7, 0], [1, .35], [.7, .7], [.7, .5], [.3, .5], [.3, 1]])],
+  bentdr: ['Bent arrow (rounded)', 'arrow', (W, H, a, v) => { const g = bentG(W, H, v || { adj:.25, adj2:.55, adj3:.32, adj4:.36 }), { t, hw, hl, ro, ri, cy } = g; const y1 = cy - t / 2, y2 = cy + t / 2;
+    return 'M0 0H' + pf(t) + 'V' + pf(y1 - ri) + (ri > .01 ? 'A' + pf(ri) + ' ' + pf(ri) + ' 0 0 0 ' + pf(t + ri) + ' ' + pf(y1) : '') + 'H' + pf(W - hl) + 'V' + pf(cy - hw / 2) + 'L' + pf(W) + ' ' + pf(cy) + 'L' + pf(W - hl) + ' ' + pf(cy + hw / 2) + 'V' + pf(y2) + 'H' + pf(ro) + (ro > .01 ? 'A' + pf(ro) + ' ' + pf(ro) + ' 0 0 1 0 ' + pf(y2 - ro) : '') + 'Z'; },
+    AJ(25, 'Shaft thickness', (W, H, a) => [a * mn(W, H), 0], (W, H, ux) => ux / mn(W, H), .9), .9,
+    [{ key:'adj2', d:55, lab:'Head width', mx:1.2, hxv:(W, H, v) => { const g = bentG(W, H, v); return [W - g.hl, g.cy - g.hw / 2]; }, set:(W, H, ux, uy, v) => (H - uy) / mn(W, H) },
+     { key:'adj3', d:32, lab:'Head length', mx:1.5, hxv:(W, H, v) => { const g = bentG(W, H, v); return [W - g.hl, g.cy + g.hw / 2]; }, set:(W, H, ux) => (W - ux) / mn(W, H) },
+     { key:'adj4', d:36, lab:'Corner curve', mx:1.2, hxv:(W, H, v) => { const g = bentG(W, H, v); return [0, g.cy + g.t / 2 - g.ro]; }, set:(W, H, ux, uy, v) => { const g = bentG(W, H, v); return (g.cy + g.t / 2 - uy) / mn(W, H); } }]],
   uturn: ['U-turn arrow', 'arrow', NP('M0 1 V0.4 A0.4 0.4 0 0 1 0.8 0.4 V0.5 H0.95 L0.675 0.8 L0.4 0.5 H0.55 V0.4 A0.15 0.15 0 0 0 0.25 0.4 V1 Z')],
   leftup: ['Left-up arrow', 'arrow', NPoly([[0, .75], [.25, .5], [.25, .65], [.65, .65], [.65, .25], [.5, .25], [.75, 0], [1, .25], [.85, .25], [.85, .85], [.25, .85], [.25, 1]])],
   bentup: ['Bent-up arrow', 'arrow', NPoly([[0, .7], [.6, .7], [.6, .3], [.45, .3], [.725, 0], [1, .3], [.85, .3], [.85, 1], [0, 1]])],
@@ -2415,10 +2421,13 @@ const PSH = {
   wave: ['Wave', 'star', NP('M0 0.15 Q0.25 0.4 0.5 0.15 Q0.75 -0.1 1 0.15 V0.85 Q0.75 0.6 0.5 0.85 Q0.25 1.1 0 0.85 Z'), null, 1.8],
   dwave: ['Double wave', 'star', NP('M0 0.12 Q0.125 0.3 0.25 0.12 Q0.375 -0.06 0.5 0.12 Q0.625 0.3 0.75 0.12 Q0.875 -0.06 1 0.12 V0.88 Q0.875 0.7 0.75 0.88 Q0.625 1.06 0.5 0.88 Q0.375 0.7 0.25 0.88 Q0.125 1.06 0 0.88 Z'), null, 1.8],
 };
+/* geometry of the rounded bent arrow (down, then right): t shaft, hw head width, hl head length, ro / ri outer / inner corner radius */
+function bentG(W, H, v){ const m = mn(W, H); const t = Math.max(1, v.adj * m), hw = Math.min(H, Math.max(t, v.adj2 * m)), hl = Math.min(W - t - 1, Math.max(1, v.adj3 * m)), cy = H - hw / 2;
+  const ro = Math.max(0, Math.min(v.adj4 * m, cy + t / 2, W - hl - 1)), ri = Math.max(0, Math.min(ro - t, cy - t / 2)); return { t, hw, hl, cy, ro, ri }; }
 const PSH_OPEN = ['arc', 'dbracket', 'dbrace'];
 const SHAPE_CATS = [['rect','Rectangles',['rect','rounded','pill','snip1','snip2s','snip2d','sniprnd','rnd1','rnd2s','rnd2d']],
   ['basic','Basic shapes',['circle','tri','rtri','para','trap','diamond','pent','hex','hept','oct','dec','dodec','pie','chord','tear','frame','halfframe','lshape','dstripe','plus','plaque','can','cube','bevel','donut','nosym','blockarc','fold','smiley','heart','bolt','sun','moon','cloud','arc','dbracket','dbrace','lbracket','rbracket','lbrace','rbrace']],
-  ['arrow','Block arrows',['rarrow','larrow','uarrow','darrow','lrarrow','udarrow','quad','lrup','bent','uturn','leftup','bentup','curvedr','curvedd','striped','notched','swallow','ribbonarrow','homeplate','chevron','rcallout','lcallout','ucallout','dcallout','lrcallout','udcallout','quadcallout','curvedl','curvedu','circarrow','lcirc','lrcirc']],
+  ['arrow','Block arrows',['rarrow','larrow','uarrow','darrow','lrarrow','udarrow','quad','lrup','bentdr','bent','uturn','leftup','bentup','curvedr','curvedd','striped','notched','swallow','ribbonarrow','homeplate','chevron','rcallout','lcallout','ucallout','dcallout','lrcallout','udcallout','quadcallout','curvedl','curvedu','circarrow','lcirc','lrcirc']],
   ['math','Equation shapes',['eqplus','eqminus','eqmult','eqdiv','eqequal','eqneq']],
   ['flow','Flowchart',['fprocess','falt','fdecision','fdata','fpredef','finternal','fdoc','fmultidoc','fterm','fprep','fmanin','fmanop','fconn','foffpage','fcard','ftape','fsum','for','fcollate','fsort','fextract','fmerge','fstored','fdelay','fseq','fdisk','fdas','fdisplay']],
   ['star','Stars and banners',['explosion','star4','star5','star6','star7','star8','star10','star12','star16','star24','star32','banner','wave','dwave']],
@@ -2431,7 +2440,8 @@ const pshA = (x) => { const s = PSH[x.shape], j = s && s[3]; if (!j) return 0; r
 const shapeVB = (x) => PSH[x.shape] ? '0 0 ' + shapeW(x) + ' 100' : '0 0 100 100';
 const shapeFR = (x) => PSH[x.shape] ? 'nonzero' : 'evenodd';
 /* gallery icon: the shape's outline at its usual proportions */
-function shapeIcon(k){ const r = Math.max(.5, Math.min(2, (PSH[k] && PSH[k][4]) || 1)); const W = pf(100 * r); const d = PSH[k] ? PSH[k][2](W, 100, PSH[k][3] ? PSH[k][3].d / 100 : 0) : shapeD({ shape:k });
+function pshPlace(el, x){ const W = shapeW(x), v = pshV(x); pshSpecs(x.shape).forEach(sp => { const a = el.querySelector('.adjh[data-adjk="' + sp.key + '"]'); if (!a) return; const [hx, hy] = sp.hxv(W, 100, v); a.style.left = (x.flh ? 100 - hx / W * 100 : hx / W * 100) + '%'; a.style.top = (x.flv ? 100 - hy : hy) + '%'; }); }
+function shapeIcon(k){ const r = Math.max(.5, Math.min(2, (PSH[k] && PSH[k][4]) || 1)); const W = pf(100 * r); const d = PSH[k] ? PSH[k][2](W, 100, PSH[k][3] ? PSH[k][3].d / 100 : 0, pshV({ shape:k })) : shapeD({ shape:k });
   return '<svg width="28" height="28" viewBox="-4 -4 ' + (W + 8) + ' 108" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="' + d + '" fill="' + (shapeOpenK(k) ? 'none' : 'currentColor') + '" fill-opacity=".14" fill-rule="' + (PSH[k] ? 'nonzero' : 'evenodd') + '" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>'; }
 const SH_RECENT_K = 'pmrRecentShapes';
 const shRecent = () => { try { return (JSON.parse(localStorage.getItem(SH_RECENT_K) || '[]') || []).filter(k => PSH[k] || SHAPES[k]).slice(0, 12); } catch (e) { return []; } };
@@ -2445,9 +2455,12 @@ function shapeGallery(){
     + t('data-ed-act="drawCurve"', ic('M3 18C6 6 10 4 12 10s6 6 9-4'), 'Curve') + t('data-ed-act="drawPoly"', ic('M4 19L5 8l6 3 3-6 6 9-5 5z'), 'Freeform: shape') + t('data-ed-act="drawShape"', ic('M3 17c3-6 6 2 9-3s4-8 8-6M16 4l4 4'), 'Freeform: scribble');
   SHAPE_CATS.forEach(([c, n, ks]) => { o += '<div class="rdsec">' + n + '</div>' + ks.map(S).join(''); });
   return o; }
-const shAdjRng = (x, rng) => { const j = PSH[x.shape] && PSH[x.shape][3]; return j ? rng('adj', Math.round(pshA(x) * 100), Math.round(j.mx * 100), '%', j.lab) : ''; };
+/* every adjustment of a shape: the main one (x.adj) plus any extras (x.adj2...), each with its yellow handle */
+const pshSpecs = (k) => { const s = PSH[k]; if (!s || !s[3]) return []; const j = s[3]; return [{ key:'adj', d:j.d, lab:j.lab, mx:j.mx, set:j.set, hxv:(W, H, v) => j.hx(W, H, v.adj) }].concat(s[5] || []); };
+const pshV = (x) => { const v = {}; pshSpecs(x.shape).forEach(sp => { v[sp.key] = Math.max(sp.mn || 0, Math.min(sp.mx, (x[sp.key] ?? sp.d) / 100)); }); return v; };
+const shAdjRng = (x, rng) => pshSpecs(x.shape).map(sp => rng(sp.key, Math.round(pshV(x)[sp.key] * 100), Math.round(sp.mx * 100), '%', sp.lab)).join('');
 const shapeFlip = (x) => x.flh || x.flv ? ';transform:scale(' + (x.flh ? -1 : 1) + ',' + (x.flv ? -1 : 1) + ')' : '';
-const shapeD = (x) => x.shape === 'free' ? x.d || '' : PSH[x.shape] ? PSH[x.shape][2](shapeW(x), 100, pshA(x)) : x.shape === 'rounded' ? roundedD(x) : x.shape === 'lbracket' ? lbracketD(x) : x.shape === 'rbracket' ? rbracketD(x) : x.shape === 'lbrace' ? braceD(x, false) : x.shape === 'rbrace' ? braceD(x, true) : x.shape === 'jbracket' ? jbracketD(x) : (SHAPES[x.shape] || SHAPES.rect)[1];
+const shapeD = (x) => x.shape === 'free' ? x.d || '' : PSH[x.shape] ? PSH[x.shape][2](shapeW(x), 100, pshA(x), pshV(x)) : x.shape === 'rounded' ? roundedD(x) : x.shape === 'lbracket' ? lbracketD(x) : x.shape === 'rbracket' ? rbracketD(x) : x.shape === 'lbrace' ? braceD(x, false) : x.shape === 'rbrace' ? braceD(x, true) : x.shape === 'jbracket' ? jbracketD(x) : (SHAPES[x.shape] || SHAPES.rect)[1];
 const shapeHasFmt = (x) => SF_KEYS.some(k2 => x[k2] != null);
 function shapeLook(x){
   const [c, t] = COL[x.color] || COL.teal; const fin = x.finish || ''; const free = x.shape === 'free';
@@ -3838,8 +3851,7 @@ function showHandles(){
       if (bx.shape !== 'jbracket'){ a.dataset.adjh = 'v'; a.title = 'Drag to change the curve'; const br = /brace/.test(bx.shape); a.style.top = (3 + (br ? brA(bx) : Math.max(0, Math.min(47, bx.adj ?? LB_ADJ)))) + '%'; if (bx.shape === 'rbracket') a.style.left = '100%'; if (br) a.style.left = '50%'; }
       else { a.dataset.adjh = 'h'; a.title = 'Drag to move the join point'; a.style.top = '50%'; a.style.left = jbX(bx) + '%'; a.style.cursor = 'ew-resize'; }
       el.appendChild(a); }
-    else if (bx && bx.kind === 'shape' && PSH[bx.shape] && PSH[bx.shape][3]){ const j = PSH[bx.shape][3], W = shapeW(bx), [hx, hy] = j.hx(W, 100, pshA(bx)); const a = document.createElement('span'); a.className = 'adjh'; a.contentEditable = 'false'; a.dataset.adjh = 'p'; a.title = 'Drag to change: ' + j.lab;
-      a.style.left = (bx.flh ? 100 - hx / W * 100 : hx / W * 100) + '%'; a.style.top = (bx.flv ? 100 - hy : hy) + '%'; el.appendChild(a); } }
+    else if (bx && bx.kind === 'shape' && PSH[bx.shape] && PSH[bx.shape][3]){ pshSpecs(bx.shape).forEach(sp => { const a = document.createElement('span'); a.className = 'adjh'; a.contentEditable = 'false'; a.dataset.adjh = 'p'; a.dataset.adjk = sp.key; a.title = 'Drag to change: ' + sp.lab; el.appendChild(a); }); pshPlace(el, bx); } }
   if (el.classList.contains('xe')){ const r = document.createElement('span'); r.className = 'roth'; r.dataset.rot = '1'; r.contentEditable = 'false'; r.title = 'Drag to rotate (Shift: 15° steps) · double-click to straighten'; el.appendChild(r); }
   if (!el.classList.contains('xe') || true){ const g = document.createElement('span'); g.className = 'mvg'; g.dataset.mvg = '1'; g.contentEditable = 'false'; g.title = 'Drag to move'; g.textContent = '✥'; el.appendChild(g); }
   placeCtx();
@@ -4726,10 +4738,9 @@ function edPointerDown(e){
   if (h){ const [id, which] = h.dataset.xh.split(':'); const x = b.extras.find(z => z.id === id); ED.sel = id; pushHist(); e.preventDefault();
     track((ev) => { const [px, py] = pct(ev); x['x'+which] = Math.max(0, Math.min(100, Math.round(px*2)/2)); x['y'+which] = Math.max(0, Math.min(100, Math.round(py*2)/2)); edRefreshSlide(); }, () => { save(); edRefreshSlide(); }); return; }
   { const ah = e.target.closest('[data-adjh]'); if (ah){ const xe2 = ah.closest('.xe'); const x = (b.extras || []).find(z => z.id === xe2.dataset.x); if (!x) return; e.preventDefault(); pushHist();
-    if (ah.dataset.adjh === 'p'){ const s = PSH[x.shape], j = s[3];
+    if (ah.dataset.adjh === 'p'){ const sp = pshSpecs(x.shape).find(q => q.key === (ah.dataset.adjk || 'adj')); if (!sp) return;
       track((ev) => { const r = xe2.getBoundingClientRect(), W = shapeW(x); let fx = (ev.clientX - r.left) / r.width, fy = (ev.clientY - r.top) / r.height; if (x.flh) fx = 1 - fx; if (x.flv) fy = 1 - fy;
-        const v = Math.round(Math.max(0, Math.min(j.mx, j.set(W, 100, fx * W, fy * 100))) * 200) / 2; if (v === x.adj) return; x.adj = v; const p = xe2.querySelector('svg.xsv path:last-of-type'); xe2.querySelectorAll('svg.xsv path').forEach(q => q.setAttribute('d', shapeD(x)));
-        const [hx, hy] = j.hx(W, 100, pshA(x)); ah.style.left = (x.flh ? 100 - hx / W * 100 : hx / W * 100) + '%'; ah.style.top = (x.flv ? 100 - hy : hy) + '%'; }, () => { save(); edRefreshSlide(); }); return; }
+        const v = Math.round(Math.max(sp.mn || 0, Math.min(sp.mx, sp.set(W, 100, fx * W, fy * 100, pshV(x)))) * 200) / 2; if (v === x[sp.key]) return; x[sp.key] = v; xe2.querySelectorAll('svg.xsv path').forEach(q => q.setAttribute('d', shapeD(x))); pshPlace(xe2, x); }, () => { save(); edRefreshSlide(); }); return; }
     const hz = ah.dataset.adjh === 'h';
     track((ev) => { const r = xe2.getBoundingClientRect(); const v = hz ? Math.round(Math.max(5, Math.min(95, (ev.clientX - r.left) / r.width * 100)) * 2) / 2 : Math.round(Math.max(0, Math.min(/brace/.test(x.shape) ? 23 : 47, (ev.clientY - r.top) / r.height * 100 - 3)) * 2) / 2; if (v === x.adj) return; x.adj = v; const p = xe2.querySelector('svg.xsv path'); if (p) p.setAttribute('d', shapeD(x)); if (hz) ah.style.left = v + '%'; else ah.style.top = (3 + v) + '%'; }, () => { save(); edRefreshSlide(); }); return; } }
   if (rh){ e.preventDefault(); const dir = rh.dataset.rh; const id = ED.sel; const x = (b.extras || []).find(z => z.id === id); pushHist();
