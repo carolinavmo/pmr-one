@@ -1490,6 +1490,10 @@ body.edmode{background:#E9EEF3}
 .xsv{position:absolute;inset:0;width:100%;height:100%}.xst{position:absolute;inset:12%;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:1em;line-height:1.2}
 .ximg{width:100%;height:100%;object-fit:contain;border-radius:10px}.ximg.empty{display:flex;align-items:center;justify-content:center;background:#F0F3F6;font-size:12px;color:#526276}
 svg.xa{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}svg.xa .hit{pointer-events:stroke;cursor:default}
+.xh.xrot{width:24px;height:24px;border:1.5px solid #0F95A3;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230F95A3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12a8 8 0 1 1-2.6-5.9L20 8.5M20 3.5v5h-5'/%3E%3C/svg%3E") center/14px no-repeat;box-shadow:0 1px 4px rgba(27,42,71,.25);cursor:grab;z-index:7;opacity:1;transform:translate(-50%,-50%) scale(var(--k,1))}
+.xh.xrot:hover,.xh.xrot.drag{background-color:#E3F3F4}.xh.xrot.drag{cursor:grabbing}
+.xh.xrot::before{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);background:#1B2A47;color:#fff;font:600 11px/1 system-ui,sans-serif;padding:5px 8px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s}
+.xh.xrot:hover::before,.xh.xrot.drag::before{opacity:1}
 .xh.xb{transform:translate(-50%,-50%) scale(var(--k,1));width:30px;height:30px;border:0;border-radius:50%;background:radial-gradient(circle,#fff 0 5px,#0F95A3 5.5px 8px,rgba(15,149,163,.18) 8.5px 11px,transparent 11.5px);cursor:grab;z-index:7;opacity:1;transition:background-size .12s}
 .xh.xb:hover,.xh.xb.drag{background:radial-gradient(circle,#fff 0 6px,#0F95A3 6.5px 9.5px,rgba(15,149,163,.26) 10px 14px,transparent 14.5px)}
 .xh.xb.drag{cursor:grabbing}
@@ -3290,7 +3294,7 @@ function extrasHTML(b, k){
   const ed = isEd(k);
   return `<div class="xl" data-layer="${k}">${xs.map((x, idx) => {
     const st = itemState(b, k, x.id);
-    if (x.kind === 'arrow') return `<svg class="xa${st}" data-x="${x.id}" data-a="${[x.x1,x.y1,x.x2,x.y2].join(',')}" data-style="${esc(x.style||'straight')}" data-color="${esc(x.lc || (COL[x.color]||COL.navy)[0])}" data-w="${Number(x.w)||3}"${x.bend != null ? ` data-bend="${+x.bend}"` : ""}${x.hsz != null ? ` data-hsz="${+x.hsz}"` : ""}${x.ld ? ` data-ld="${esc(x.ld)}"` : ""}${x.op != null && +x.op < 100 ? ` style="opacity:${Math.max(0, +x.op) / 100}"` : ""}${x.label != null ? ` data-label="${esc(x.label)}"` : ""} aria-hidden="true"></svg>${ed ? `<span class="xh${ED.sel === x.id ? ' on' : ''}" data-xh="${x.id}:1" style="left:${x.x1}%;top:${x.y1}%"></span><span class="xh${ED.sel === x.id ? ' on' : ''}" data-xh="${x.id}:2" style="left:${x.x2}%;top:${x.y2}%"></span>${ED.sel === x.id && CURVY_A.has(x.style || "straight") ? `<span class="xh xb on" data-xb="${x.id}" style="display:none"></span>` : ""}<span class="pin abs${ED.sel === x.id ? ' on' : ''}${pinNo(b,x.id) ? '' : ' none'}" data-pin="${esc(x.id)}" style="--lc:${cueCol(x.id, pinNo(b,x.id))};left:${(x.x1+x.x2)/2}%;top:${(x.y1+x.y2)/2}%${pinOff(b, x.id)}">${pinNo(b,x.id) || '+'}</span>` : ''}`;
+    if (x.kind === 'arrow') return `<svg class="xa${st}" data-x="${x.id}" data-a="${[x.x1,x.y1,x.x2,x.y2].join(',')}" data-style="${esc(x.style||'straight')}" data-color="${esc(x.lc || (COL[x.color]||COL.navy)[0])}" data-w="${Number(x.w)||3}"${x.bend != null ? ` data-bend="${+x.bend}"` : ""}${x.fl ? ` data-fl="1"` : ""}${x.hsz != null ? ` data-hsz="${+x.hsz}"` : ""}${x.ld ? ` data-ld="${esc(x.ld)}"` : ""}${x.op != null && +x.op < 100 ? ` style="opacity:${Math.max(0, +x.op) / 100}"` : ""}${x.label != null ? ` data-label="${esc(x.label)}"` : ""} aria-hidden="true"></svg>${ed ? `<span class="xh${ED.sel === x.id ? ' on' : ''}" data-xh="${x.id}:1" style="left:${x.x1}%;top:${x.y1}%"></span><span class="xh${ED.sel === x.id ? ' on' : ''}" data-xh="${x.id}:2" style="left:${x.x2}%;top:${x.y2}%"></span>${ED.sel === x.id ? `<span class="xh xrot on" data-xr="${x.id}" style="display:none"></span>` : ""}${ED.sel === x.id && CURVY_A.has(x.style || "straight") ? `<span class="xh xb on" data-xb="${x.id}" style="display:none"></span>` : ""}<span class="pin abs${ED.sel === x.id ? ' on' : ''}${pinNo(b,x.id) ? '' : ' none'}" data-pin="${esc(x.id)}" style="--lc:${cueCol(x.id, pinNo(b,x.id))};left:${(x.x1+x.x2)/2}%;top:${(x.y1+x.y2)/2}%${pinOff(b, x.id)}">${pinNo(b,x.id) || '+'}</span>` : ''}`;
     return `<div class="xe xk-${x.kind}${st}" data-x="${x.id}" style="left:${x.x}%;top:${x.y}%;width:${x.w}%;height:${x.h}%${x.op != null && +x.op < 100 ? `;opacity:${Math.max(0, +x.op) / 100}` : ''}${+x.rot ? `;rotate:${+x.rot}deg` : ''}">${extraInner(x, k, idx)}${ed ? `${pin(k, x.id)}<span class="xr" data-xr="${x.id}" aria-hidden="true"></span>` : ''}</div>`;
   }).join('')}</div>`;
 }
@@ -3305,7 +3309,7 @@ const CURVY_A = new Set(['curved','softcurve','arcup','uturn2','loop2','wave2','
 const BEND_RG = { scurve3:[0, 2.4], relbow2:[.1, 1.9], relbow3:[.1, 1.9], callout:[.1, 3.2], cycle2:[.25, 2], cycle4:[.25, 2], refresh2:[.25, 2], wave2:[0, 3], zigzag2:[0, 3], wavy:[0, 3], zigzag:[0, 3] };
 const bendClamp = (st, k) => { const g = BEND_RG[st]; return g ? Math.max(g[0], Math.min(g[1], k)) : k; };
 function arrowExtra(st, a, z, w, col, label){
-  const dx = z[0]-a[0], dy = z[1]-a[1], L = Math.hypot(dx, dy) || 1, u = [dx/L, dy/L], n = [-u[1], u[0]];
+  const dx = z[0]-a[0], dy = z[1]-a[1], L = Math.hypot(dx, dy) || 1, u = [dx/L, dy/L], FL = AOPT.fl || 1, n = [-u[1]*FL, u[0]*FL];
   const KB = CURVY_A.has(st) ? bendClamp(st, AOPT.kb) : 1, KS = BEND_RG[st] ? KB : 1, KP = BEND_RG[st] && !/cycle|refresh|wav|zigzag/.test(st) ? 1 : KB; const P = (t, o) => [a[0] + u[0]*t + n[0]*o*KP, a[1] + u[1]*t + n[1]*o*KP];
   const p = (q) => q[0].toFixed(1) + ' ' + q[1].toFixed(1); const poly = (arr) => 'M' + arr.map(p).join('L') + 'Z'; const line = (arr) => 'M' + arr.map(p).join('L');
   const ang = (q1, q2) => Math.atan2(q2[1]-q1[1], q2[0]-q1[0]);
@@ -3681,8 +3685,8 @@ function arrowDash(svg, w, ld){ if (!ld || ld === 'solid') return; svg.querySele
 /* The curve handle of the selected arrow: placed on the point of the line furthest from the straight
    line between its ends. svg._d1 = how far that point sits per unit of bend, used when dragging it. */
 function arrowBendHandle(svg, st, a, z, w, col, kb){ const hb = svg.parentElement && svg.parentElement.querySelector('.xb[data-xb="' + CSS.escape(svg.dataset.x) + '"]'); if (!hb) return;
-  const dx = z[0]-a[0], dy = z[1]-a[1], L = Math.hypot(dx, dy) || 1, n = [-dy/L, dx/L], NS = 'http://www.w3.org/2000/svg';
-  const dOf = (k) => { if (st === 'curved'){ const c = [(a[0]+z[0])/2 - dy*0.25*k, (a[1]+z[1])/2 + dx*0.25*k]; return 'M' + a[0] + ' ' + a[1] + ' Q' + c[0] + ' ' + c[1] + ' ' + z[0] + ' ' + z[1]; } AOPT = { kb:k, hk:1 }; try { const X = arrowExtra(st, a, z, w, col, ''); return X ? X.ln || X.hit || X.fill : ''; } finally { AOPT = { kb:1, hk:1 }; } };
+  const FS = svg.dataset.fl ? -1 : 1, dx = z[0]-a[0], dy = z[1]-a[1], L = Math.hypot(dx, dy) || 1, n = [-dy/L*FS, dx/L*FS], NS = 'http://www.w3.org/2000/svg';
+  const dOf = (k) => { if (st === 'curved'){ const c = [(a[0]+z[0])/2 - dy*0.25*k*FS, (a[1]+z[1])/2 + dx*0.25*k*FS]; return 'M' + a[0] + ' ' + a[1] + ' Q' + c[0] + ' ' + c[1] + ' ' + z[0] + ' ' + z[1]; } AOPT = { kb:k, hk:1, fl:FS }; try { const X = arrowExtra(st, a, z, w, col, ''); return X ? X.ln || X.hit || X.fill : ''; } finally { AOPT = { kb:1, hk:1 }; } };
   const pos = /cycle|refresh|wav|zigzag/.test(st), mid = /^relbow/.test(st); const far = (d) => { if (!d) return null; const pe = document.createElementNS(NS, 'path'); pe.setAttribute('d', d); svg.appendChild(pe); let best = null; try { const T = pe.getTotalLength(); if (mid){ const vx = st === 'relbow3', c0 = vx ? (a[0] + z[0]) / 2 : (a[1] + z[1]) / 2; let bd = 1e9; for (let i = 0; i <= 80; i++){ const q = pe.getPointAtLength(T * i / 80), e = Math.abs((vx ? q.x : q.y) - c0); if (e < bd){ bd = e; best = { x:q.x, y:q.y, o:(q.x - a[0]) * n[0] + (q.y - a[1]) * n[1] }; } } } else for (let i = 0; i <= 40; i++){ const q = pe.getPointAtLength(T * i / 40), o = (q.x - a[0]) * n[0] + (q.y - a[1]) * n[1]; if (!best || (pos ? o > best.o : Math.abs(o) > Math.abs(best.o))) best = { x:q.x, y:q.y, o }; } } catch (e) {} pe.remove(); return best; };
   const one = far(dOf(1)); if (!one || (!mid && Math.abs(one.o) < 3)){ hb.style.display = 'none'; return; } svg._d1 = one.o;
   // For dragging: how far the handle sits for each bend value, so the handle follows the pointer on every style.
@@ -3692,25 +3696,42 @@ function arrowBendHandle(svg, st, a, z, w, col, kb){ const hb = svg.parentElemen
   const sc = (svg.getBoundingClientRect().width / W) || 1, kk = Math.min(3, Math.max(1, 1 / sc)); hb.style.setProperty('--k', kk);
   const m = [(a[0]+z[0])/2, (a[1]+z[1])/2]; hb.style.setProperty('--gl', Math.max(0, Math.hypot(m[0]-q.x, m[1]-q.y) / kk - 9) + 'px'); hb.style.setProperty('--ga', Math.atan2(m[1]-q.y, m[0]-q.x) * 180 / Math.PI + 'deg');
   if (!hb.classList.contains('drag')) hb.dataset.tip = bendTip(kc); }
+/* Rotate handle of the selected arrow: beside the middle of the line, on the side where the drawing
+   reaches out least, about 30px clear of it on screen. */
+function arrowRotHandle(svg, a, z, d){ const hr = svg.parentElement && svg.parentElement.querySelector('.xrot[data-xr="' + CSS.escape(svg.dataset.x) + '"]'); if (!hr) return;
+  const W = svg.parentElement.clientWidth || 1, H = svg.parentElement.clientHeight || 1, dx = z[0]-a[0], dy = z[1]-a[1], L = Math.hypot(dx, dy) || 1, n = [-dy/L, dx/L]; let lo = 0, hi = 0;
+  if (d){ const pe = document.createElementNS('http://www.w3.org/2000/svg', 'path'); pe.setAttribute('d', d); svg.appendChild(pe); try { const T = pe.getTotalLength(); for (let i = 0; i <= 48; i++){ const q = pe.getPointAtLength(T * i / 48), o = (q.x - a[0]) * n[0] + (q.y - a[1]) * n[1]; lo = Math.min(lo, o); hi = Math.max(hi, o); } } catch (e) {} pe.remove(); }
+  const sc = (svg.getBoundingClientRect().width / W) || 1, kk = Math.min(3, Math.max(1, 1 / sc)), gap = 34 / sc, o = -lo <= hi ? lo - gap : hi + gap, m = [(a[0]+z[0])/2 + n[0]*o, (a[1]+z[1])/2 + n[1]*o];
+  hr.style.display = ''; hr.style.left = (m[0] / W * 100) + '%'; hr.style.top = (m[1] / H * 100) + '%'; hr.style.setProperty('--k', kk);
+  if (ED.rotTip){ hr.classList.add('drag'); hr.dataset.tip = ED.rotTip; } else hr.dataset.tip = 'Drag to rotate · Shift for 15° steps'; }
+/* Ribbon buttons for the selected arrow: reverse, flip, rotate 90°. Coordinates are % of a wide slide, so
+   rotation is done in pixels. x.fl mirrors the drawing across its own line. */
+const AOPS = [['rev', 'Reverse direction', 'M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4'], ['fliph', 'Flip horizontally', 'M12 3v18M9 7l-6 5 6 5zM15 7l6 5-6 5z'], ['flipv', 'Flip vertically', 'M3 12h18M7 9l5-6 5 6zM7 15l5 6 5-6z'], ['rotl', 'Rotate left 90°', 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5'], ['rotr', 'Rotate right 90°', 'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5']];
+function arrowOp(x, op){ const sv = document.querySelector('#edSlide svg.xa[data-x="' + CSS.escape(x.id) + '"]'), Wd = (sv && sv.parentElement.clientWidth) || 160, Hd = (sv && sv.parentElement.clientHeight) || 90, R = (v) => Math.round(v * 10) / 10, tf = () => { if (x.fl) delete x.fl; else x.fl = 1; };
+  if (op === 'rev'){ [x.x1, x.x2] = [x.x2, x.x1]; [x.y1, x.y2] = [x.y2, x.y1]; tf(); }
+  else if (op === 'fliph'){ [x.x1, x.x2] = [x.x2, x.x1]; tf(); }
+  else if (op === 'flipv'){ [x.y1, x.y2] = [x.y2, x.y1]; tf(); }
+  else if (op === 'rotl' || op === 'rotr'){ const s = op === 'rotr' ? 1 : -1, c = [(x.x1 + x.x2) / 2 * Wd / 100, (x.y1 + x.y2) / 2 * Hd / 100], rt = (px, py) => { const vx = px * Wd / 100 - c[0], vy = py * Hd / 100 - c[1]; return [R((c[0] - s * vy) / Wd * 100), R((c[1] + s * vx) / Hd * 100)]; };
+    [x.x1, x.y1] = rt(x.x1, x.y1); [x.x2, x.y2] = rt(x.x2, x.y2); } }
 const bendTip = (k) => { const v = Math.round(k * 100); return v === 0 ? 'Straight' : v === 100 ? 'Drag to bend · double-click to reset' : 'Curve ' + v + '%' + (v < 0 ? ' (flipped)' : ''); };
 function drawArrows(){
   drawDiagrams();
   document.querySelectorAll('svg.xa').forEach(svg => {
     const L = svg.parentElement; if (!L) return; const W = L.clientWidth, H = L.clientHeight; if (!W || !H) return;
     const [x1,y1,x2,y2] = svg.dataset.a.split(',').map(Number); const a = [x1*W/100, y1*H/100], z = [x2*W/100, y2*H/100];
-    const st = svg.dataset.style, col = svg.dataset.color, w = svg.dataset.w, kb = svg.dataset.bend !== undefined && svg.dataset.bend !== '' ? +svg.dataset.bend / 100 : 1, hk = svg.dataset.hsz ? Math.max(.3, +svg.dataset.hsz / 100) : 1;
+    const st = svg.dataset.style, col = svg.dataset.color, w = svg.dataset.w, kb = svg.dataset.bend !== undefined && svg.dataset.bend !== '' ? +svg.dataset.bend / 100 : 1, hk = svg.dataset.hsz ? Math.max(.3, +svg.dataset.hsz / 100) : 1, fl = svg.dataset.fl ? -1 : 1;
     const dx = z[0]-a[0], dy = z[1]-a[1], len = Math.hypot(dx, dy) || 1;
     let d = `M${a[0]} ${a[1]} L${z[0]} ${z[1]}`, endAng = Math.atan2(dy, dx), startAng = endAng + Math.PI;
-    if (st === 'curved'){ const c = [(a[0]+z[0])/2 - dy*0.25*kb, (a[1]+z[1])/2 + dx*0.25*kb]; d = `M${a[0]} ${a[1]} Q${c[0]} ${c[1]} ${z[0]} ${z[1]}`; endAng = Math.atan2(z[1]-c[1], z[0]-c[0]); startAng = Math.atan2(a[1]-c[1], a[0]-c[0]); }
+    if (st === 'curved'){ const c = [(a[0]+z[0])/2 - dy*0.25*kb*fl, (a[1]+z[1])/2 + dx*0.25*kb*fl]; d = `M${a[0]} ${a[1]} Q${c[0]} ${c[1]} ${z[0]} ${z[1]}`; endAng = Math.atan2(z[1]-c[1], z[0]-c[0]); startAng = Math.atan2(a[1]-c[1], a[0]-c[0]); }
     const head = (p, ang) => { const L2 = (12 + w*1.5) * hk; return `M${p[0]-L2*Math.cos(ang-0.45)} ${p[1]-L2*Math.sin(ang-0.45)} L${p[0]} ${p[1]} L${p[0]-L2*Math.cos(ang+0.45)} ${p[1]-L2*Math.sin(ang+0.45)}`; };
     const heads = (st === 'line' ? '' : st === 'connector' ? '' : head(z, endAng)) + (st === 'double' ? ' ' + head(a, startAng) : '');
     const dots = st === 'connector' ? `<circle cx="${a[0]}" cy="${a[1]}" r="${+w+3}" fill="${col}"/><circle cx="${z[0]}" cy="${z[1]}" r="${+w+3}" fill="${col}"/>` : '';
     const dash = ''; const ld = svg.dataset.ld || (st === 'dashed' ? 'dashed' : '');
     const inv = parseFloat(getComputedStyle(svg).getPropertyValue('--inv')) || 1, hw = Math.max(18, 22 * inv);
     // Unchanged since the last drawing: leave the lines alone (redrawing restarts their animation).
-    const sig = [W, H, svg.dataset.a, st, col, w, ld, svg.dataset.label, Math.round(hw), kb, hk].join('|'); if (svg._sig === sig && svg.firstChild) return; svg._sig = sig;
+    const sig = [W, H, svg.dataset.a, st, col, w, ld, svg.dataset.label, Math.round(hw), kb, hk, fl].join('|'); if (svg._sig === sig && svg.firstChild) return; svg._sig = sig;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    AOPT = { kb, hk }; let X; try { X = arrowExtra(st, a, z, +w, col, svg.dataset.label); } finally { AOPT = { kb:1, hk:1 }; } arrowBendHandle(svg, st, a, z, +w, col, kb); if (X){ svg.innerHTML = `<path class="hit" data-x="${svg.dataset.x}" d="${X.hit || X.ln || X.fill}" stroke="transparent" stroke-width="${Math.max(hw, X.hw || 0)}" fill="${X.fill && !X.ln ? 'transparent' : 'none'}"/>${X.pre || ''}${X.fill ? `<path class="fb" d="${X.fill}" fill="${X.fillCol || col}" ${X.fillStroke ? `stroke="${col}" stroke-width="${w}" stroke-linejoin="round"` : ''}/>` : ''}${X.ln ? (X.par ? X.ln.split(/ (?=M)/) : [X.ln]).map(dd => `<path class="ln" d="${dd}" pathLength="1" stroke="${col}" stroke-width="${X.lw || w}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${X.dash || ''}/>`).join('') : ''}${X.hd ? `<path class="hd" d="${X.hd}" ${X.hdFill ? `fill="${col}" stroke="${col}" stroke-width="1.2" stroke-linejoin="round"` : `stroke="${col}" stroke-width="${X.lw || w}" fill="none" stroke-linecap="round" stroke-linejoin="round"`}/>` : ''}${X.more || ''}`; if (X.dpx) svg.querySelectorAll('.ln').forEach(l2 => { const T = l2.getTotalLength() || 1; l2.setAttribute('stroke-dasharray', X.dpx.map(v => (v / T).toFixed(5)).join(' ')); }); arrowDash(svg, +w, ld); return; }
+    AOPT = { kb, hk, fl }; let X; try { X = arrowExtra(st, a, z, +w, col, svg.dataset.label); } finally { AOPT = { kb:1, hk:1 }; } arrowBendHandle(svg, st, a, z, +w, col, kb); arrowRotHandle(svg, a, z, X ? (X.hit || X.ln || X.fill) : d); if (X){ svg.innerHTML = `<path class="hit" data-x="${svg.dataset.x}" d="${X.hit || X.ln || X.fill}" stroke="transparent" stroke-width="${Math.max(hw, X.hw || 0)}" fill="${X.fill && !X.ln ? 'transparent' : 'none'}"/>${X.pre || ''}${X.fill ? `<path class="fb" d="${X.fill}" fill="${X.fillCol || col}" ${X.fillStroke ? `stroke="${col}" stroke-width="${w}" stroke-linejoin="round"` : ''}/>` : ''}${X.ln ? (X.par ? X.ln.split(/ (?=M)/) : [X.ln]).map(dd => `<path class="ln" d="${dd}" pathLength="1" stroke="${col}" stroke-width="${X.lw || w}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${X.dash || ''}/>`).join('') : ''}${X.hd ? `<path class="hd" d="${X.hd}" ${X.hdFill ? `fill="${col}" stroke="${col}" stroke-width="1.2" stroke-linejoin="round"` : `stroke="${col}" stroke-width="${X.lw || w}" fill="none" stroke-linecap="round" stroke-linejoin="round"`}/>` : ''}${X.more || ''}`; if (X.dpx) svg.querySelectorAll('.ln').forEach(l2 => { const T = l2.getTotalLength() || 1; l2.setAttribute('stroke-dasharray', X.dpx.map(v => (v / T).toFixed(5)).join(' ')); }); arrowDash(svg, +w, ld); return; }
     svg.innerHTML = `<path class="hit" data-x="${svg.dataset.x}" d="${d}" stroke="transparent" stroke-width="${hw}" fill="none"/><path class="ln" d="${d}" pathLength="1" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" ${dash}/>${heads ? `<path class="hd" d="${heads}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : ''}${dots}`; arrowDash(svg, +w, ld);
   });
 }
@@ -4544,6 +4565,7 @@ function fmtTabHTML(b, selId, multi){
   if (ex && ex.kind === 'arrow'){
     const cur = ex.lc || (COL[ex.color] || COL.navy)[0], w = Number(ex.w) || 3, op = ex.op != null ? +ex.op : 100;
     out += G(DD('lc', chip(cur, 'Colour'), 'Line colour', '<div class="fddh">Line colour</div>' + sw('lc', cur, 'Line')) + dash(ex.ld || (ex.style === 'dashed' ? 'dashed' : 'solid')) + '<button class="rb sfreset" data-sf="reset:1" title="Back to the arrow\'s own colour and style">Reset</button>', 'Line')
+      + G(AOPS.map(([k, t, ic]) => '<button class="rb aop" data-aop="' + k + '" title="' + t + '" aria-label="' + t + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + ic + '"/></svg></button>').join(''), 'Rotate')
       + G(rng('w', w, 12, 'px', 'Thickness', 'data-raw="1"') + rng('hsz', ex.hsz ?? 100, 250, '%', 'Arrowhead') + (CURVY_A.has(ex.style || 'straight') ? rng('bend', ex.bend ?? 100, 300, '%', 'Curve') : '') + rng('op', op, 100, '%', 'Opacity'), 'Size');
   } else if (ex && ex.kind === 'shape'){
     const L = shapeLook(ex);
@@ -4980,6 +5002,7 @@ function edClick(e){
   const x = selExtra();
   if (d.edCol && x){ pushHist(); x.color = d.edCol; if (x.kind === 'arrow') delete x.lc; save(); edRefreshSlide(); return true; }
   if (d.sf && x){ pushHist(); const [key, v] = d.sf.split(':'); if (key === '__cell') tblCellFill(x, v); else if (key === 'reset') [...SF_KEYS, 'op'].forEach(z => delete x[z]); else if (key === 'alreset') AL_FMT.forEach(z => delete x[z]); else if (v === '') delete x[key]; else x[key] = v; save(); edRefreshSlide(); return true; }
+  if (d.aop && x && x.kind === 'arrow'){ pushHist(); arrowOp(x, d.aop); save(); edRefreshSlide(); return true; }
   if (d.edSty && x){ pushHist(); x.style = d.edSty; save(); edRefreshSlide(); return true; }
   if (d.edFill && x){ pushHist(); x.fill = x.fill === 'solid' ? 'soft' : 'solid'; save(); edRefreshSlide(); return true; }
   if (d.edFs && x){ pushHist(); x.fs = Math.max(0.6, Math.min(2.2, (x.fs || 1) + 0.15 * +d.edFs)); save(); edRefreshSlide(); return true; }
@@ -5127,7 +5150,7 @@ function openOctx(x, y){
       if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(t => { clipAdopt(t); go(); }, go); else go(); } });
 }
 function multiPointer(e, slide){
-  const item = e.target.closest('.xe[data-x], .fitc [data-item], svg.xa[data-x]'); const onHandle = e.target.closest('[data-xh],[data-rh],[data-xb]');
+  const item = e.target.closest('.xe[data-x], .fitc [data-item], svg.xa[data-x]'); const onHandle = e.target.closest('[data-xh],[data-rh],[data-xb],[data-xr]');
   let id = item ? (item.dataset.x || item.dataset.item) : null;
   if (item && !item.dataset.x){ let top = item; while (top.parentElement && top.parentElement.closest('.fitc [data-item]')) top = top.parentElement.closest('.fitc [data-item]'); id = top.dataset.item; }
   // Shift / Ctrl / Cmd + click adds or removes an item.
@@ -5260,9 +5283,14 @@ function edPointerDown(e){
   const track = (mv, up) => { const u = (ev) => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', u); up(ev); }; document.addEventListener('pointermove', mv); document.addEventListener('pointerup', u); };
   const caretInto = (ted, ev) => { const t2 = slide.querySelector(`[data-ed="${ted.dataset.ed}"]`) || ted; t2.focus({ preventScroll:true }); const r = caretAt(ev.clientX, ev.clientY); const s = getSelection(); s.removeAllRanges(); if (r && t2.contains(r.startContainer)) s.addRange(r); else { const r2 = document.createRange(); r2.selectNodeContents(t2); r2.collapse(false); s.addRange(r2); } };
   const h = e.target.closest('[data-xh]'), rh = e.target.closest('[data-rh]'), xe = e.target.closest('.xe'), hit = e.target.closest('.hit'), item = e.target.closest('[data-item]');
+  { const xr = e.target.closest('[data-xr]'); if (xr){ const x = b.extras.find(z => z.id === xr.dataset.xr), sv = x && slide.querySelector('svg.xa[data-x="' + CSS.escape(x.id) + '"]'); if (!sv) return; e.preventDefault(); pushHist();
+    const box = sv.parentElement, Wd = box.clientWidth || 1, Hd = box.clientHeight || 1, P0 = [x.x1*Wd/100, x.y1*Hd/100], P1 = [x.x2*Wd/100, x.y2*Hd/100], C = [(P0[0]+P1[0])/2, (P0[1]+P1[1])/2], base = Math.atan2(P1[1]-P0[1], P1[0]-P0[0]), h0 = Math.hypot(P1[0]-P0[0], P1[1]-P0[1]) / 2;
+    const r0 = box.getBoundingClientRect(), sc0 = r0.width / Wd, at = (ev) => Math.atan2((ev.clientY - r0.top) / sc0 - C[1], (ev.clientX - r0.left) / sc0 - C[0]), g0 = at(e), R = (v) => Math.round(v * 10) / 10;
+    track((ev) => { let deg = (base + at(ev) - g0) * 180 / Math.PI; if (ev.shiftKey) deg = Math.round(deg / 15) * 15; else { const s45 = Math.round(deg / 45) * 45; if (Math.abs(deg - s45) < 4) deg = s45; } const th = deg * Math.PI / 180, ux = Math.cos(th), uy = Math.sin(th);
+      x.x1 = R((C[0] - ux*h0) / Wd * 100); x.y1 = R((C[1] - uy*h0) / Hd * 100); x.x2 = R((C[0] + ux*h0) / Wd * 100); x.y2 = R((C[1] + uy*h0) / Hd * 100); ED.rotTip = ((Math.round(deg) % 360) + 360) % 360 + '°'; edRefreshSlide(); }, () => { ED.rotTip = null; save(); edRefreshSlide(); }); return; } }
   { const xb = e.target.closest('[data-xb]'); if (xb){ const x = b.extras.find(z => z.id === xb.dataset.xb), sv = x && slide.querySelector('svg.xa[data-x="' + CSS.escape(x.id) + '"]'); if (!sv) return; e.preventDefault(); pushHist(); const d1 = sv._d1 || 1, tab = sv._bendTab ? sv._bendTab() : null;
     track((ev) => { const box = sv.parentElement, r = box.getBoundingClientRect(), Wd = box.clientWidth, Hd = box.clientHeight, sc = r.width / (Wd || 1), q = [(ev.clientX - r.left) / sc, (ev.clientY - r.top) / sc];
-      const A0 = [x.x1*Wd/100, x.y1*Hd/100], Z0 = [x.x2*Wd/100, x.y2*Hd/100], dx = Z0[0]-A0[0], dy = Z0[1]-A0[1], L = Math.hypot(dx, dy) || 1, off = (q[0]-A0[0]) * (-dy/L) + (q[1]-A0[1]) * (dx/L);
+      const A0 = [x.x1*Wd/100, x.y1*Hd/100], Z0 = [x.x2*Wd/100, x.y2*Hd/100], dx = Z0[0]-A0[0], dy = Z0[1]-A0[1], L = Math.hypot(dx, dy) || 1, off = ((q[0]-A0[0]) * (-dy/L) + (q[1]-A0[1]) * (dx/L)) * (sv.dataset.fl ? -1 : 1);
       let v = Math.round(Math.max(-3, Math.min(3, off / d1)) * 100); if (tab && tab.length){ let bk = tab[0]; const dd = (t) => sv._bendMid ? Math.hypot(t[2] - q[0], t[3] - q[1]) : Math.abs(t[1] - off); tab.forEach(t => { if (dd(t) < dd(bk)) bk = t; }); v = Math.round(bk[0] * 100); } if (Math.abs(v) < 4) v = 0; if (Math.abs(v - 100) < 5) v = 100; if (v === 100) delete x.bend; else x.bend = v; sv.dataset.bend = x.bend ?? ''; xb.classList.add('drag'); xb.dataset.tip = v === 100 ? 'Default curve' : bendTip(v / 100); drawArrows(); }, () => { xb.classList.remove('drag'); save(); edRefreshSlide(); }); return; } }
   if (h){ const [id, which] = h.dataset.xh.split(':'); const x = b.extras.find(z => z.id === id); ED.sel = id; pushHist(); e.preventDefault();
     track((ev) => { const [px, py] = pct(ev); x['x'+which] = Math.max(0, Math.min(100, Math.round(px*2)/2)); x['y'+which] = Math.max(0, Math.min(100, Math.round(py*2)/2)); edRefreshSlide(); }, () => { save(); edRefreshSlide(); }); return; }
