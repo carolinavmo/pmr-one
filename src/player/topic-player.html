@@ -659,6 +659,8 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .dpv>.xcd{width:86px;height:50px;font-size:7.5px}.dpv>svg.xsv{position:static!important;width:44px!important;height:36px!important}.dpv>.xst{display:none}
 .dpv>.xco,.dpv>.xtb,.dpv>.xbd{width:90%;height:auto;font-size:7.5px}.dpv>.xbd{justify-content:center}.dpv .stk{height:auto;max-width:76px}
 .dglyph{font:800 22px Barlow,sans-serif;color:var(--ka)}
+.dtile.sm{width:40px;padding:2px;border-radius:7px}.dtile.sm .dpv{width:34px;height:34px;border-radius:6px;background:#fff;color:#35536F}.dtile.sm:hover .dpv{color:#0E8C8C}.dglyph.sm{font-size:13px;font-weight:700;color:inherit;white-space:nowrap;letter-spacing:-.04em}
+.rds.shg{max-height:none}
 .dn{font:500 11px Roboto,sans-serif;color:var(--kt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .dscroll{flex:none;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;border:1px solid var(--kb);background:var(--kpop);color:var(--kh);font:600 16px/1 Roboto}
 .rdc{display:flex;align-items:center;gap:8px;flex:none}
@@ -2222,11 +2224,188 @@ const BR_ADJ = 8; const brA = (x) => Math.max(0, Math.min(23, x.adj ?? BR_ADJ));
 function braceD(x, right){ const a = brA(x); const X = (v) => right ? 100 - v : v; const s0 = right ? 1 : 0, s1 = right ? 0 : 1;
   if (!a) return `M${X(97)} 3H${X(50)}V50H${X(3)}H${X(50)}V97H${X(97)}`;
   return `M${X(97)} 3A47 ${a} 0 0 ${s0} ${X(50)} ${3+a}V${50-a}A47 ${a} 0 0 ${s1} ${X(3)} 50A47 ${a} 0 0 ${s1} ${X(50)} ${50+a}V${97-a}A47 ${a} 0 0 ${s0} ${X(97)} 97`; }
-const shapeD = (x) => x.shape === 'free' ? x.d || '' : x.shape === 'rounded' ? roundedD(x) : x.shape === 'lbracket' ? lbracketD(x) : x.shape === 'rbracket' ? rbracketD(x) : x.shape === 'lbrace' ? braceD(x, false) : x.shape === 'rbrace' ? braceD(x, true) : x.shape === 'jbracket' ? jbracketD(x) : (SHAPES[x.shape] || SHAPES.rect)[1];
+/* ---------- PowerPoint-style shape library ----------
+   PSH[key] = [name, category, gen(W, H, a), adj, ratio]. gen draws in true proportions: H = 100 and W = 100 x the box's
+   width/height ratio, so rounded and snipped corners stay true when the box is stretched (the shape's SVG uses viewBox 0 0 W 100).
+   a is the shape's adjustment (x.adj, 0-100 %, shown as a fraction); adj = { d: default %, lab, hx(W,H,a) -> [x, y] for the yellow
+   handle, set(W,H,ux,uy) -> a, mx: max fraction }. ratio = the inserted box's width/height. Filled shapes use the nonzero
+   fill rule: holes (donut, frame, eyes...) are drawn the other way round. */
+const pf = (n) => +(+n).toFixed(2);
+const npath = (s, W, H) => s.replace(/([MLHVAQCZ])([^MLHVAQCZ]*)/g, (m0, c, args) => { const n = args.trim() ? args.trim().split(/[\s,]+/).map(Number) : []; let o = [];
+  if (c === 'H') o = n.map(v => pf(v * W)); else if (c === 'V') o = n.map(v => pf(v * H));
+  else if (c === 'A'){ for (let i = 0; i + 6 < n.length; i += 7) o.push(pf(n[i] * W), pf(n[i + 1] * H), n[i + 2], n[i + 3], n[i + 4], pf(n[i + 5] * W), pf(n[i + 6] * H)); }
+  else o = n.map((v, i) => pf(i % 2 ? v * H : v * W)); return c + o.join(' '); });
+const NP = (s) => (W, H) => npath(s, W, H);
+const pArea = (pts) => pts.reduce((s, p, i) => { const q = pts[(i + 1) % pts.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
+const poly = (pts, hole) => { let p = pts.slice(); if ((pArea(p) > 0) === !!hole) p.reverse(); return 'M' + p.map(q => pf(q[0]) + ' ' + pf(q[1])).join('L') + 'Z'; };
+const NPoly = (pts) => (W, H) => poly(pts.map(([x, y]) => [x * W, y * H]));
+const ell = (cx, cy, rx, ry, hole) => `M${pf(cx - rx)} ${pf(cy)}A${pf(rx)} ${pf(ry)} 0 1 ${hole ? 0 : 1} ${pf(cx + rx)} ${pf(cy)}A${pf(rx)} ${pf(ry)} 0 1 ${hole ? 0 : 1} ${pf(cx - rx)} ${pf(cy)}Z`;
+const fitPts = (pts, W, H) => { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), sx = W / (Math.max(...xs) - x0), sy = H / (Math.max(...ys) - y0); return pts.map(([x, y]) => [(x - x0) * sx, (y - y0) * sy]); };
+const regPts = (n) => Array.from({ length: n }, (_, i) => { const t = (-90 + i * 360 / n) * Math.PI / 180; return [Math.cos(t), Math.sin(t)]; });
+const starPts = (n, ri) => Array.from({ length: n * 2 }, (_, i) => { const t = (-90 + i * 180 / n) * Math.PI / 180, r = i % 2 ? ri : 1; return [r * Math.cos(t), r * Math.sin(t)]; });
+const REG = (n) => (W, H) => poly(fitPts(regPts(n), W, H));
+const STAR = (n, ri) => (W, H, a) => poly(fitPts(starPts(n, a), W, H));
+const mn = (W, H) => Math.min(W, H);
+const AJ = (d, lab, hx, set, mx = .5) => ({ d, lab, hx, set, mx });
+const ajTopR = (d, lab, mx) => AJ(d, lab, (W, H, a) => [W - a * mn(W, H), 0], (W, H, ux) => (W - ux) / mn(W, H), mx);
+const ajTopL = (d, lab, mx) => AJ(d, lab, (W, H, a) => [a * mn(W, H), 0], (W, H, ux) => ux / mn(W, H), mx);
+/* block arrows: a right arrow along x, then turned for the other directions */
+const arrowR = (W, H, a) => { const hl = Math.min(a * mn(W, H), W); return [[0, H * .25], [W - hl, H * .25], [W - hl, 0], [W, H / 2], [W - hl, H], [W - hl, H * .75], [0, H * .75]]; };
+const PSH = {
+  // Rectangles
+  snip1: ['Snip single corner', 'rect', (W, H, a) => { const c = a * mn(W, H); return poly([[0, 0], [W - c, 0], [W, c], [W, H], [0, H]]); }, ajTopR(17, 'Corner')],
+  snip2s: ['Snip same side corners', 'rect', (W, H, a) => { const c = a * mn(W, H); return poly([[c, 0], [W - c, 0], [W, c], [W, H], [0, H], [0, c]]); }, ajTopR(17, 'Corners')],
+  snip2d: ['Snip diagonal corners', 'rect', (W, H, a) => { const c = a * mn(W, H); return poly([[0, 0], [W - c, 0], [W, c], [W, H], [c, H], [0, H - c]]); }, ajTopR(17, 'Corners')],
+  sniprnd: ['Snip and round corner', 'rect', (W, H, a) => { const c = a * mn(W, H); return `M${c} 0H${W - c}L${W} ${c}V${H}H0V${c}A${c} ${c} 0 0 1 ${c} 0Z`; }, ajTopR(17, 'Corners')],
+  rnd1: ['Round single corner', 'rect', (W, H, a) => { const c = a * mn(W, H); return `M0 0H${W - c}A${c} ${c} 0 0 1 ${W} ${c}V${H}H0Z`; }, ajTopR(17, 'Corner')],
+  rnd2s: ['Round same side corners', 'rect', (W, H, a) => { const c = a * mn(W, H); return `M${c} 0H${W - c}A${c} ${c} 0 0 1 ${W} ${c}V${H}H0V${c}A${c} ${c} 0 0 1 ${c} 0Z`; }, ajTopR(17, 'Corners')],
+  rnd2d: ['Round diagonal corners', 'rect', (W, H, a) => { const c = a * mn(W, H); return `M${c} 0H${W}V${H - c}A${c} ${c} 0 0 1 ${W - c} ${H}H0V${c}A${c} ${c} 0 0 1 ${c} 0Z`; }, ajTopL(17, 'Corners')],
+  // Basic shapes
+  tri: ['Isosceles triangle', 'basic', (W, H, a) => poly([[a * W, 0], [W, H], [0, H]]), AJ(50, 'Peak', (W, H, a) => [a * W, 0], (W, H, ux) => ux / W, 1)],
+  rtri: ['Right triangle', 'basic', NPoly([[0, 0], [1, 1], [0, 1]])],
+  para: ['Parallelogram', 'basic', (W, H, a) => { const c = Math.min(a * mn(W, H), W); return poly([[c, 0], [W, 0], [W - c, H], [0, H]]); }, ajTopL(25, 'Slant', 1), 1.6],
+  trap: ['Trapezoid', 'basic', (W, H, a) => { const c = Math.min(a * mn(W, H), W / 2); return poly([[c, 0], [W - c, 0], [W, H], [0, H]]); }, ajTopL(25, 'Slant'), 1.4],
+  pent: ['Pentagon', 'basic', REG(5)],
+  hex: ['Hexagon', 'basic', (W, H, a) => { const c = Math.min(a * mn(W, H), W / 2); return poly([[c, 0], [W - c, 0], [W, H / 2], [W - c, H], [c, H], [0, H / 2]]); }, ajTopL(25, 'Corners'), 1.15],
+  hept: ['Heptagon', 'basic', REG(7)],
+  oct: ['Octagon', 'basic', (W, H, a) => { const c = a * mn(W, H); return poly([[c, 0], [W - c, 0], [W, c], [W, H - c], [W - c, H], [c, H], [0, H - c], [0, c]]); }, ajTopL(29, 'Corners')],
+  dec: ['Decagon', 'basic', REG(10)],
+  dodec: ['Dodecagon', 'basic', REG(12)],
+  pie: ['Pie', 'basic', (W, H) => `M${W / 2} ${H / 2}L${W / 2} 0A${W / 2} ${H / 2} 0 1 0 ${W} ${H / 2}Z`],
+  chord: ['Chord', 'basic', (W, H) => { const p = (d) => [pf(W / 2 + W / 2 * Math.cos(d * Math.PI / 180)), pf(H / 2 + H / 2 * Math.sin(d * Math.PI / 180))]; const a = p(-30), b = p(-150); return `M${a[0]} ${a[1]}A${W / 2} ${H / 2} 0 1 1 ${b[0]} ${b[1]}Z`; }],
+  tear: ['Teardrop', 'basic', (W, H) => `M0 ${H / 2}A${W / 2} ${H / 2} 0 0 1 ${W / 2} 0H${W}V${H / 2}A${W / 2} ${H / 2} 0 0 1 ${W / 2} ${H}A${W / 2} ${H / 2} 0 0 1 0 ${H / 2}Z`],
+  frame: ['Frame', 'basic', (W, H, a) => { const t = a * mn(W, H); return poly([[0, 0], [W, 0], [W, H], [0, H]]) + poly([[t, t], [W - t, t], [W - t, H - t], [t, H - t]], true); }, AJ(12, 'Thickness', (W, H, a) => [a * mn(W, H), a * mn(W, H)], (W, H, ux) => ux / mn(W, H))],
+  halfframe: ['Half frame', 'basic', (W, H, a) => { const t = a * mn(W, H); return poly([[0, 0], [W, 0], [W - t, t], [t, t], [t, H - t], [0, H]]); }, AJ(25, 'Thickness', (W, H, a) => [a * mn(W, H), a * mn(W, H)], (W, H, ux) => ux / mn(W, H))],
+  lshape: ['L-shape', 'basic', (W, H, a) => { const t = a * mn(W, H); return poly([[0, 0], [t, 0], [t, H - t], [W, H - t], [W, H], [0, H]]); }, ajTopL(40, 'Thickness', .95)],
+  dstripe: ['Diagonal stripe', 'basic', NPoly([[0, .5], [.5, 0], [1, 0], [0, 1]])],
+  plus: ['Cross', 'basic', (W, H, a) => { const c = a * mn(W, H); return poly([[c, 0], [W - c, 0], [W - c, c], [W, c], [W, H - c], [W - c, H - c], [W - c, H], [c, H], [c, H - c], [0, H - c], [0, c], [c, c]]); }, ajTopL(25, 'Arms')],
+  plaque: ['Plaque', 'basic', (W, H, a) => { const c = a * mn(W, H); return `M${c} 0H${W - c}A${c} ${c} 0 0 0 ${W} ${c}V${H - c}A${c} ${c} 0 0 0 ${W - c} ${H}H${c}A${c} ${c} 0 0 0 0 ${H - c}V${c}A${c} ${c} 0 0 0 ${c} 0Z`; }, ajTopL(16, 'Corners'), 1.5],
+  can: ['Can', 'basic', (W, H, a) => { const e = a * mn(W, H) / 2; return `M0 ${e}A${W / 2} ${e} 0 0 1 ${W} ${e}V${H - e}A${W / 2} ${e} 0 0 1 0 ${H - e}ZM${W} ${e}A${W / 2} ${e} 0 0 1 0 ${e}`; }, AJ(25, 'Top', (W, H, a) => [W / 2, a * mn(W, H)], (W, H, ux, uy) => uy / mn(W, H), 1), .75],
+  cube: ['Cube', 'basic', (W, H, a) => { const c = a * mn(W, H); return poly([[0, c], [c, 0], [W, 0], [W, H - c], [W - c, H], [0, H]]) + `M0 ${c}H${W - c}M${W - c} ${c}V${H}M${W - c} ${c}L${W} 0`; }, ajTopL(25, 'Depth')],
+  bevel: ['Bevel', 'basic', (W, H, a) => { const t = a * mn(W, H); return poly([[0, 0], [W, 0], [W, H], [0, H]]) + poly([[t, t], [W - t, t], [W - t, H - t], [t, H - t]]) + `M0 0L${t} ${t}M${W} 0L${W - t} ${t}M${W} ${H}L${W - t} ${H - t}M0 ${H}L${t} ${H - t}`; }, AJ(12, 'Bevel', (W, H, a) => [a * mn(W, H), a * mn(W, H)], (W, H, ux) => ux / mn(W, H))],
+  donut: ['Donut', 'basic', (W, H, a) => { const t = Math.min(a * mn(W, H), mn(W, H) / 2 - 1); return ell(W / 2, H / 2, W / 2, H / 2) + ell(W / 2, H / 2, W / 2 - t, H / 2 - t, true); }, AJ(25, 'Thickness', (W, H, a) => [a * mn(W, H), H / 2], (W, H, ux) => ux / mn(W, H))],
+  nosym: ['"No" symbol', 'basic', (W, H, a) => { const t = Math.min(a * mn(W, H), mn(W, H) / 2 - 1), rx = W / 2 - t, ry = H / 2 - t; const p = (d) => [W / 2 + (rx + t / 2) * Math.cos(d), H / 2 + (ry + t / 2) * Math.sin(d)]; const p1 = p(-3 * Math.PI / 4), p2 = p(Math.PI / 4); const dx = p2[0] - p1[0], dy = p2[1] - p1[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L * t / 2, ny = dx / L * t / 2;
+    return ell(W / 2, H / 2, W / 2, H / 2) + ell(W / 2, H / 2, rx, ry, true) + poly([[p1[0] + nx, p1[1] + ny], [p2[0] + nx, p2[1] + ny], [p2[0] - nx, p2[1] - ny], [p1[0] - nx, p1[1] - ny]]); }, AJ(18, 'Thickness', (W, H, a) => [a * mn(W, H), H / 2], (W, H, ux) => ux / mn(W, H))],
+  blockarc: ['Block arc', 'basic', (W, H, a) => { const t = Math.min(a * mn(W, H), mn(W, H) / 2 - 1); return `M0 ${H / 2}A${W / 2} ${H / 2} 0 0 1 ${W} ${H / 2}H${W - t}A${W / 2 - t} ${H / 2 - t} 0 0 0 ${t} ${H / 2}Z`; }, AJ(25, 'Thickness', (W, H, a) => [a * mn(W, H), H / 2], (W, H, ux) => ux / mn(W, H))],
+  fold: ['Folded corner', 'basic', (W, H, a) => { const c = a * mn(W, H); return poly([[0, 0], [W, 0], [W, H - c], [W - c, H], [0, H]]) + poly([[W - c, H], [W - .8 * c, H - .8 * c], [W, H - c]]); }, AJ(17, 'Fold', (W, H, a) => [W - a * mn(W, H), H], (W, H, ux) => (W - ux) / mn(W, H))],
+  smiley: ['Smiley face', 'basic', (W, H) => ell(W / 2, H / 2, W / 2, H / 2) + ell(W * .35, H * .37, W * .06, H * .07, true) + ell(W * .65, H * .37, W * .06, H * .07, true) + npath('M0.27 0.62 Q0.5 0.86 0.73 0.62 Q0.5 0.74 0.27 0.62 Z', W, H)],
+  heart: ['Heart', 'basic', NP('M0.5 0.25 C0.5 0.05 0 0.05 0 0.38 C0 0.65 0.5 0.85 0.5 1 C0.5 0.85 1 0.65 1 0.38 C1 0.05 0.5 0.05 0.5 0.25 Z')],
+  bolt: ['Lightning bolt', 'basic', NPoly([[.38, 0], [.6, .32], [.5, .36], [.78, .62], [.68, .66], [1, 1], [.42, .72], [.53, .68], [.2, .46], [.33, .42], [0, .12]])],
+  sun: ['Sun', 'basic', (W, H) => { let s = ell(W / 2, H / 2, W * .25, H * .25); for (let i = 0; i < 8; i++){ const t = i * Math.PI / 4, P = (r, d) => [W / 2 + W * r * Math.cos(t + d), H / 2 + H * r * Math.sin(t + d)]; s += poly([P(.5, 0), P(.32, .2), P(.32, -.2)]); } return s; }],
+  moon: ['Moon', 'basic', NP('M1 0 A1 0.5 0 0 0 1 1 A0.6 0.5 0 0 1 1 0 Z'), null, .55],
+  cloud: ['Cloud', 'basic', NP('M0.2 0.85 C0.02 0.85 0 0.6 0.15 0.55 C0.05 0.35 0.25 0.2 0.38 0.28 C0.45 0.05 0.75 0.05 0.78 0.25 C0.95 0.2 1.02 0.45 0.9 0.55 C1.02 0.7 0.9 0.9 0.75 0.85 C0.65 1 0.35 1 0.2 0.85 Z'), null, 1.4],
+  arc: ['Arc', 'basic', (W, H) => `M${W / 2} 0A${W / 2} ${H / 2} 0 0 1 ${W} ${H / 2}`],
+  dbracket: ['Double bracket', 'basic', (W, H, a) => { const c = a * mn(W, H); return `M${c} 0A${c} ${c} 0 0 0 0 ${c}V${H - c}A${c} ${c} 0 0 0 ${c} ${H}M${W - c} 0A${c} ${c} 0 0 1 ${W} ${c}V${H - c}A${c} ${c} 0 0 1 ${W - c} ${H}`; }, ajTopL(15, 'Curve'), 1.6],
+  dbrace: ['Double brace', 'basic', (W, H, a) => { const c = Math.min(a * mn(W, H), H / 4, W / 4); const side = (X) => `M${X(2 * c)} 0A${c} ${c} 0 0 ${X === Xr ? 1 : 0} ${X(c)} ${c}V${H / 2 - c}A${c} ${c} 0 0 ${X === Xr ? 0 : 1} ${X(0)} ${H / 2}A${c} ${c} 0 0 ${X === Xr ? 0 : 1} ${X(c)} ${H / 2 + c}V${H - c}A${c} ${c} 0 0 ${X === Xr ? 1 : 0} ${X(2 * c)} ${H}`; const Xl = (v) => v, Xr = (v) => W - v; return side(Xl) + side(Xr); }, ajTopL(8, 'Curve', .25), 1.6],
+  // Block arrows
+  rarrow: ['Right arrow', 'arrow', (W, H, a) => poly(arrowR(W, H, a)), AJ(50, 'Head', (W, H, a) => [W - Math.min(a * mn(W, H), W), 0], (W, H, ux) => (W - ux) / mn(W, H), 3), 2],
+  larrow: ['Left arrow', 'arrow', (W, H, a) => poly(arrowR(W, H, a).map(([x, y]) => [W - x, y])), AJ(50, 'Head', (W, H, a) => [Math.min(a * mn(W, H), W), 0], (W, H, ux) => ux / mn(W, H), 3), 2],
+  uarrow: ['Up arrow', 'arrow', (W, H, a) => poly(arrowR(H, W, a).map(([x, y]) => [y, H - x])), AJ(50, 'Head', (W, H, a) => [0, Math.min(a * mn(W, H), H)], (W, H, ux, uy) => uy / mn(W, H), 3), .5],
+  darrow: ['Down arrow', 'arrow', (W, H, a) => poly(arrowR(H, W, a).map(([x, y]) => [y, x])), AJ(50, 'Head', (W, H, a) => [0, H - Math.min(a * mn(W, H), H)], (W, H, ux, uy) => (H - uy) / mn(W, H), 3), .5],
+  lrarrow: ['Left-right arrow', 'arrow', (W, H, a) => { const hl = Math.min(a * mn(W, H), W / 2); return poly([[0, H / 2], [hl, 0], [hl, H * .25], [W - hl, H * .25], [W - hl, 0], [W, H / 2], [W - hl, H], [W - hl, H * .75], [hl, H * .75], [hl, H]]); }, AJ(50, 'Heads', (W, H, a) => [Math.min(a * mn(W, H), W / 2), 0], (W, H, ux) => ux / mn(W, H), 3), 2.4],
+  udarrow: ['Up-down arrow', 'arrow', (W, H, a) => { const hl = Math.min(a * mn(W, H), H / 2); return poly([[W / 2, 0], [W, hl], [W * .75, hl], [W * .75, H - hl], [W, H - hl], [W / 2, H], [0, H - hl], [W * .25, H - hl], [W * .25, hl], [0, hl]]); }, AJ(50, 'Heads', (W, H, a) => [0, Math.min(a * mn(W, H), H / 2)], (W, H, ux, uy) => uy / mn(W, H), 3), .42],
+  quad: ['Quad arrow', 'arrow', NPoly([[.5, 0], [.68, .18], [.58, .18], [.58, .42], [.82, .42], [.82, .32], [1, .5], [.82, .68], [.82, .58], [.58, .58], [.58, .82], [.68, .82], [.5, 1], [.32, .82], [.42, .82], [.42, .58], [.18, .58], [.18, .68], [0, .5], [.18, .32], [.18, .42], [.42, .42], [.42, .18], [.32, .18]])],
+  lrup: ['Left-right-up arrow', 'arrow', NPoly([[.5, 0], [.7, .22], [.6, .22], [.6, .62], [.78, .62], [.78, .52], [1, .72], [.78, .92], [.78, .82], [.22, .82], [.22, .92], [0, .72], [.22, .52], [.22, .62], [.4, .62], [.4, .22], [.3, .22]]), null, 1.3],
+  bent: ['Bent arrow', 'arrow', NPoly([[0, 1], [0, .2], [.7, .2], [.7, 0], [1, .35], [.7, .7], [.7, .5], [.3, .5], [.3, 1]])],
+  uturn: ['U-turn arrow', 'arrow', NP('M0 1 V0.4 A0.4 0.4 0 0 1 0.8 0.4 V0.5 H0.95 L0.675 0.8 L0.4 0.5 H0.55 V0.4 A0.15 0.15 0 0 0 0.25 0.4 V1 Z')],
+  leftup: ['Left-up arrow', 'arrow', NPoly([[0, .75], [.25, .5], [.25, .65], [.65, .65], [.65, .25], [.5, .25], [.75, 0], [1, .25], [.85, .25], [.85, .85], [.25, .85], [.25, 1]])],
+  bentup: ['Bent-up arrow', 'arrow', NPoly([[0, .7], [.6, .7], [.6, .3], [.45, .3], [.725, 0], [1, .3], [.85, .3], [.85, 1], [0, 1]])],
+  curvedr: ['Curved arrow', 'arrow', NP('M0 1 Q0 0.15 0.62 0.15 V0 L1 0.35 L0.62 0.7 V0.45 Q0.28 0.45 0.28 1 Z')],
+  curvedd: ['Curved down arrow', 'arrow', NP('M0 0.75 Q0.4 0 0.8 0.42 H1 L0.75 0.85 L0.5 0.42 H0.66 Q0.38 0.15 0.14 0.75 Z'), null, 1.6],
+  striped: ['Striped right arrow', 'arrow', (W, H) => NPoly([[0, .25], [.05, .25], [.05, .75], [0, .75]])(W, H) + NPoly([[.08, .25], [.13, .25], [.13, .75], [.08, .75]])(W, H) + NPoly([[.17, .25], [.6, .25], [.6, 0], [1, .5], [.6, 1], [.6, .75], [.17, .75]])(W, H), null, 2],
+  notched: ['Notched right arrow', 'arrow', NPoly([[0, .25], [.6, .25], [.6, 0], [1, .5], [.6, 1], [.6, .75], [0, .75], [.15, .5]]), null, 2],
+  homeplate: ['Pentagon arrow', 'arrow', (W, H, a) => { const c = Math.min(a * mn(W, H), W); return poly([[0, 0], [W - c, 0], [W, H / 2], [W - c, H], [0, H]]); }, ajTopR(50, 'Point', 3), 2],
+  chevron: ['Chevron', 'arrow', (W, H, a) => { const c = Math.min(a * mn(W, H), W / 2); return poly([[0, 0], [W - c, 0], [W, H / 2], [W - c, H], [0, H], [c, H / 2]]); }, ajTopR(50, 'Point', 3), 1.6],
+  rcallout: ['Right arrow callout', 'arrow', NPoly([[0, 0], [.6, 0], [.6, .3], [.75, .3], [.75, .15], [1, .5], [.75, .85], [.75, .7], [.6, .7], [.6, 1], [0, 1]]), null, 1.6],
+  circarrow: ['Circular arrow', 'arrow', NP('M0.05 0.5 A0.45 0.45 0 0 1 0.95 0.5 H1 L0.85 0.75 L0.7 0.5 H0.75 A0.25 0.25 0 0 0 0.25 0.5 Z')],
+  // Equation shapes
+  eqplus: ['Plus', 'math', NPoly([[.4, .1], [.6, .1], [.6, .4], [.9, .4], [.9, .6], [.6, .6], [.6, .9], [.4, .9], [.4, .6], [.1, .6], [.1, .4], [.4, .4]])],
+  eqminus: ['Minus', 'math', NPoly([[.1, .4], [.9, .4], [.9, .6], [.1, .6]]), null, 1.6],
+  eqmult: ['Multiply', 'math', (W, H) => { const m = mn(W, H), s = .1 * m, l = .45 * m, c = Math.SQRT1_2; return poly([[-s, -l], [s, -l], [s, -s], [l, -s], [l, s], [s, s], [s, l], [-s, l], [-s, s], [-l, s], [-l, -s], [-s, -s]].map(([x, y]) => [W / 2 + (x - y) * c, H / 2 + (x + y) * c])); }],
+  eqdiv: ['Divide', 'math', (W, H) => { const m = mn(W, H); return NPoly([[.1, .43], [.9, .43], [.9, .57], [.1, .57]])(W, H) + ell(W / 2, H * .22, m * .09, m * .09) + ell(W / 2, H * .78, m * .09, m * .09); }],
+  eqequal: ['Equal', 'math', (W, H) => NPoly([[.1, .25], [.9, .25], [.9, .42], [.1, .42]])(W, H) + NPoly([[.1, .58], [.9, .58], [.9, .75], [.1, .75]])(W, H), null, 1.4],
+  eqneq: ['Not equal', 'math', (W, H) => NPoly([[.1, .25], [.9, .25], [.9, .42], [.1, .42]])(W, H) + NPoly([[.1, .58], [.9, .58], [.9, .75], [.1, .75]])(W, H) + NPoly([[.6, .02], [.72, .02], [.4, .98], [.28, .98]])(W, H), null, 1.4],
+  // Flowchart
+  fprocess: ['Process', 'flow', NPoly([[0, 0], [1, 0], [1, 1], [0, 1]]), null, 1.6],
+  falt: ['Alternate process', 'flow', (W, H) => { const r = .17 * mn(W, H); return `M${r} 0H${W - r}A${r} ${r} 0 0 1 ${W} ${r}V${H - r}A${r} ${r} 0 0 1 ${W - r} ${H}H${r}A${r} ${r} 0 0 1 0 ${H - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`; }, null, 1.6],
+  fdecision: ['Decision', 'flow', NPoly([[.5, 0], [1, .5], [.5, 1], [0, .5]]), null, 1.6],
+  fdata: ['Data', 'flow', NPoly([[.2, 0], [1, 0], [.8, 1], [0, 1]]), null, 1.6],
+  fpredef: ['Predefined process', 'flow', (W, H) => NPoly([[0, 0], [1, 0], [1, 1], [0, 1]])(W, H) + npath('M0.12 0 V1 M0.88 0 V1', W, H), null, 1.6],
+  finternal: ['Internal storage', 'flow', (W, H) => NPoly([[0, 0], [1, 0], [1, 1], [0, 1]])(W, H) + npath('M0.15 0 V1 M0 0.18 H1', W, H)],
+  fdoc: ['Document', 'flow', NP('M0 0 H1 V0.83 C0.7 0.65 0.35 1.05 0 0.88 Z'), null, 1.6],
+  fmultidoc: ['Multidocument', 'flow', NP('M0.2 0.1 V0 H1 V0.66 C0.97 0.65 0.93 0.64 0.9 0.64 M0.1 0.2 V0.1 H0.9 V0.76 C0.87 0.75 0.83 0.74 0.8 0.74 M0 0.2 H0.8 V0.86 C0.56 0.72 0.28 1.04 0 0.9 Z'), null, 1.6],
+  fterm: ['Terminator', 'flow', (W, H) => { const r = mn(W, H) / 2; return `M${r} 0H${W - r}A${r} ${r} 0 0 1 ${W - r} ${H}H${r}A${r} ${r} 0 0 1 ${r} 0Z`; }, null, 2.4],
+  fprep: ['Preparation', 'flow', NPoly([[.2, 0], [.8, 0], [1, .5], [.8, 1], [.2, 1], [0, .5]]), null, 1.6],
+  fmanin: ['Manual input', 'flow', NPoly([[0, .25], [1, 0], [1, 1], [0, 1]]), null, 1.6],
+  fmanop: ['Manual operation', 'flow', NPoly([[0, 0], [1, 0], [.8, 1], [.2, 1]]), null, 1.6],
+  fconn: ['Connector', 'flow', (W, H) => ell(W / 2, H / 2, W / 2, H / 2)],
+  foffpage: ['Off-page connector', 'flow', NPoly([[0, 0], [1, 0], [1, .8], [.5, 1], [0, .8]])],
+  fcard: ['Card', 'flow', NPoly([[.2, 0], [1, 0], [1, 1], [0, 1], [0, .2]]), null, 1.6],
+  ftape: ['Punched tape', 'flow', NP('M0 0.1 Q0.25 0.3 0.5 0.1 Q0.75 -0.1 1 0.1 V0.9 Q0.75 0.7 0.5 0.9 Q0.25 1.1 0 0.9 Z'), null, 1.6],
+  fsum: ['Summing junction', 'flow', (W, H) => { const p = (d) => [pf(W / 2 + W / 2 * Math.cos(d * Math.PI / 180)), pf(H / 2 + H / 2 * Math.sin(d * Math.PI / 180))]; const [a, b, c, d] = [p(45), p(225), p(135), p(315)]; return ell(W / 2, H / 2, W / 2, H / 2) + `M${a[0]} ${a[1]}L${b[0]} ${b[1]}M${c[0]} ${c[1]}L${d[0]} ${d[1]}`; }],
+  for: ['Or', 'flow', (W, H) => ell(W / 2, H / 2, W / 2, H / 2) + `M${W / 2} 0V${H}M0 ${H / 2}H${W}`],
+  fcollate: ['Collate', 'flow', NP('M0 0 H1 L0 1 H1 Z')],
+  fsort: ['Sort', 'flow', (W, H) => NPoly([[.5, 0], [1, .5], [.5, 1], [0, .5]])(W, H) + `M0 ${H / 2}H${W}`],
+  fextract: ['Extract', 'flow', NPoly([[.5, 0], [1, 1], [0, 1]])],
+  fmerge: ['Merge', 'flow', NPoly([[0, 0], [1, 0], [.5, 1]])],
+  fstored: ['Stored data', 'flow', NP('M0.17 0 H1 A0.17 0.5 0 0 0 1 1 H0.17 A0.17 0.5 0 0 1 0.17 0 Z'), null, 1.6],
+  fdelay: ['Delay', 'flow', NP('M0 0 H0.5 A0.5 0.5 0 0 1 0.5 1 H0 Z'), null, 1.4],
+  fseq: ['Sequential access storage', 'flow', (W, H) => ell(W / 2, H / 2, W / 2, H / 2) + `M${W / 2} ${H}H${W}`],
+  fdisk: ['Magnetic disk', 'flow', (W, H) => { const e = mn(W, H) * .14; return `M0 ${e}A${W / 2} ${e} 0 0 1 ${W} ${e}V${H - e}A${W / 2} ${e} 0 0 1 0 ${H - e}ZM${W} ${e}A${W / 2} ${e} 0 0 1 0 ${e}`; }, null, 1.4],
+  fdas: ['Direct access storage', 'flow', (W, H) => { const e = mn(W, H) * .25; return `M${e} 0H${W - e}A${e} ${H / 2} 0 0 1 ${W - e} ${H}H${e}A${e} ${H / 2} 0 0 1 ${e} 0ZM${W - e} ${H}A${e} ${H / 2} 0 0 1 ${W - e} 0`; }, null, 1.6],
+  fdisplay: ['Display', 'flow', NP('M0.17 0 H0.83 A0.17 0.5 0 0 1 0.83 1 H0.17 L0 0.5 Z'), null, 1.6],
+  // Stars and banners
+  explosion: ['Explosion', 'star', NPoly([[.1, .12], [.33, .26], [.42, 0], [.53, .25], [.74, .08], [.7, .32], [.98, .28], [.8, .48], [1, .68], [.74, .66], [.78, .95], [.58, .76], [.48, 1], [.4, .75], [.16, .92], [.24, .66], [0, .6], [.2, .46], [.02, .3], [.27, .36]])],
+  star4: ['4-point star', 'star', STAR(4), AJ(30, 'Points', (W, H, a) => [W / 2 + a * W / 2 * Math.SQRT1_2, H / 2 - a * H / 2 * Math.SQRT1_2], (W, H, ux) => (ux - W / 2) / (W / 2) / Math.SQRT1_2, .95)],
+  star5: ['5-point star', 'star', STAR(5), AJ(40, 'Points', (W, H, a) => [W / 2, H / 2 + a * H / 2 * .95], (W, H, ux, uy) => (uy - H / 2) / (H / 2 * .95), .95)],
+  star6: ['6-point star', 'star', STAR(6), AJ(55, 'Points', (W, H, a) => [W / 2, H / 2 + a * H / 2], (W, H, ux, uy) => (uy - H / 2) / (H / 2), .95)],
+  star7: ['7-point star', 'star', STAR(7), AJ(58, 'Points', (W, H, a) => [W / 2, H / 2 + a * H / 2], (W, H, ux, uy) => (uy - H / 2) / (H / 2), .95)],
+  star8: ['8-point star', 'star', STAR(8), AJ(62, 'Points', (W, H, a) => [W / 2, H / 2 + a * H / 2], (W, H, ux, uy) => (uy - H / 2) / (H / 2), .95)],
+  star10: ['10-point star', 'star', STAR(10), AJ(68, 'Points', (W, H, a) => [W / 2, H / 2 + a * H / 2], (W, H, ux, uy) => (uy - H / 2) / (H / 2), .95)],
+  star12: ['12-point star', 'star', STAR(12), AJ(72, 'Points', (W, H, a) => [W / 2, H / 2 + a * H / 2], (W, H, ux, uy) => (uy - H / 2) / (H / 2), .95)],
+  star16: ['16-point star', 'star', STAR(16), AJ(78, 'Points', (W, H, a) => [W / 2, H / 2 + a * H / 2], (W, H, ux, uy) => (uy - H / 2) / (H / 2), .95)],
+  star24: ['24-point star', 'star', STAR(24), AJ(82, 'Points', (W, H, a) => [W / 2, H / 2 + a * H / 2], (W, H, ux, uy) => (uy - H / 2) / (H / 2), .95)],
+  star32: ['32-point star', 'star', STAR(32), AJ(86, 'Points', (W, H, a) => [W / 2, H / 2 + a * H / 2], (W, H, ux, uy) => (uy - H / 2) / (H / 2), .95)],
+  wave: ['Wave', 'star', NP('M0 0.15 Q0.25 0.4 0.5 0.15 Q0.75 -0.1 1 0.15 V0.85 Q0.75 0.6 0.5 0.85 Q0.25 1.1 0 0.85 Z'), null, 1.8],
+  dwave: ['Double wave', 'star', NP('M0 0.12 Q0.125 0.3 0.25 0.12 Q0.375 -0.06 0.5 0.12 Q0.625 0.3 0.75 0.12 Q0.875 -0.06 1 0.12 V0.88 Q0.875 0.7 0.75 0.88 Q0.625 1.06 0.5 0.88 Q0.375 0.7 0.25 0.88 Q0.125 1.06 0 0.88 Z'), null, 1.8],
+};
+const PSH_OPEN = ['arc', 'dbracket', 'dbrace'];
+const SHAPE_CATS = [['rect','Rectangles',['rect','rounded','pill','snip1','snip2s','snip2d','sniprnd','rnd1','rnd2s','rnd2d']],
+  ['basic','Basic shapes',['circle','tri','rtri','para','trap','diamond','pent','hex','hept','oct','dec','dodec','pie','chord','tear','frame','halfframe','lshape','dstripe','plus','plaque','can','cube','bevel','donut','nosym','blockarc','fold','smiley','heart','bolt','sun','moon','cloud','arc','dbracket','dbrace','lbracket','rbracket','lbrace','rbrace']],
+  ['arrow','Block arrows',['rarrow','larrow','uarrow','darrow','lrarrow','udarrow','quad','lrup','bent','uturn','leftup','bentup','curvedr','curvedd','striped','notched','homeplate','chevron','rcallout','circarrow']],
+  ['math','Equation shapes',['eqplus','eqminus','eqmult','eqdiv','eqequal','eqneq']],
+  ['flow','Flowchart',['fprocess','falt','fdecision','fdata','fpredef','finternal','fdoc','fmultidoc','fterm','fprep','fmanin','fmanop','fconn','foffpage','fcard','ftape','fsum','for','fcollate','fsort','fextract','fmerge','fstored','fdelay','fseq','fdisk','fdas','fdisplay']],
+  ['star','Stars and banners',['explosion','star4','star5','star6','star7','star8','star10','star12','star16','star24','star32','banner','wave','dwave']],
+  ['more','More',['bubble','highlight','cross','bracket','jbracket','star','triangle']]];
+const shapeName = (k) => PSH[k]?.[0] || SHAPES[k]?.[0] || 'Shape';
+const shapeOpenK = (k) => ['cross','bracket','lbracket','rbracket','jbracket','lbrace','rbrace'].includes(k) || PSH_OPEN.includes(k);
+/* the box's true width for H = 100 (16:9 slide; boxes without a size, like gallery previews, are square) */
+const shapeW = (x) => { const r = x.w && x.h ? (+x.w * 16) / (+x.h * 9) : 1; return pf(100 * Math.max(.05, Math.min(20, r || 1))); };
+const pshA = (x) => { const s = PSH[x.shape], j = s && s[3]; if (!j) return 0; return Math.max(0, Math.min(j.mx, (x.adj ?? j.d) / 100)); };
+const shapeVB = (x) => PSH[x.shape] ? '0 0 ' + shapeW(x) + ' 100' : '0 0 100 100';
+const shapeFR = (x) => PSH[x.shape] ? 'nonzero' : 'evenodd';
+/* gallery icon: the shape's outline at its usual proportions */
+function shapeIcon(k){ const r = Math.max(.5, Math.min(2, (PSH[k] && PSH[k][4]) || 1)); const W = pf(100 * r); const d = PSH[k] ? PSH[k][2](W, 100, PSH[k][3] ? PSH[k][3].d / 100 : 0) : shapeD({ shape:k });
+  return '<svg width="28" height="28" viewBox="-4 -4 ' + (W + 8) + ' 108" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="' + d + '" fill="' + (shapeOpenK(k) ? 'none' : 'currentColor') + '" fill-opacity=".14" fill-rule="' + (PSH[k] ? 'nonzero' : 'evenodd') + '" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>'; }
+const SH_RECENT_K = 'pmrRecentShapes';
+const shRecent = () => { try { return (JSON.parse(localStorage.getItem(SH_RECENT_K) || '[]') || []).filter(k => PSH[k] || SHAPES[k]).slice(0, 12); } catch (e) { return []; } };
+const shRecentAdd = (k) => { try { localStorage.setItem(SH_RECENT_K, JSON.stringify([k].concat(shRecent().filter(q => q !== k)).slice(0, 12))); } catch (e) {} };
+function shapeGallery(){
+  const t = (attr, inner, n) => '<button class="dtile sm" ' + attr + ' title="' + esc(n) + '"><span class="dpv">' + inner + '</span></button>';
+  const S = (k) => t('data-ed-add="shape:' + k + '"', shapeIcon(k), shapeName(k));
+  const ic = (p) => '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + p + '"/></svg>';
+  const rec = shRecent(); let o = rec.length ? '<div class="rdsec">Recently used</div>' + rec.map(S).join('') : '';
+  o += '<div class="rdsec">Lines</div>' + ARROWS.map(([a, n, g]) => t('data-ed-add="arrow:' + a + '"', '<b class="dglyph sm">' + g + '</b>', n)).join('')
+    + t('data-ed-act="drawCurve"', ic('M3 18C6 6 10 4 12 10s6 6 9-4'), 'Curve') + t('data-ed-act="drawPoly"', ic('M4 19L5 8l6 3 3-6 6 9-5 5z'), 'Freeform: shape') + t('data-ed-act="drawShape"', ic('M3 17c3-6 6 2 9-3s4-8 8-6M16 4l4 4'), 'Freeform: scribble');
+  SHAPE_CATS.forEach(([c, n, ks]) => { o += '<div class="rdsec">' + n + '</div>' + ks.map(S).join(''); });
+  return o; }
+const shAdjRng = (x, rng) => { const j = PSH[x.shape] && PSH[x.shape][3]; return j ? rng('adj', Math.round(pshA(x) * 100), Math.round(j.mx * 100), '%', j.lab) : ''; };
+const shapeFlip = (x) => x.flh || x.flv ? ';transform:scale(' + (x.flh ? -1 : 1) + ',' + (x.flv ? -1 : 1) + ')' : '';
+const shapeD = (x) => x.shape === 'free' ? x.d || '' : PSH[x.shape] ? PSH[x.shape][2](shapeW(x), 100, pshA(x)) : x.shape === 'rounded' ? roundedD(x) : x.shape === 'lbracket' ? lbracketD(x) : x.shape === 'rbracket' ? rbracketD(x) : x.shape === 'lbrace' ? braceD(x, false) : x.shape === 'rbrace' ? braceD(x, true) : x.shape === 'jbracket' ? jbracketD(x) : (SHAPES[x.shape] || SHAPES.rect)[1];
 const shapeHasFmt = (x) => SF_KEYS.some(k2 => x[k2] != null);
 function shapeLook(x){
   const [c, t] = COL[x.color] || COL.teal; const fin = x.finish || ''; const free = x.shape === 'free';
-  const open = free ? !x.closed : ['cross','bracket','lbracket','rbracket','jbracket','lbrace','rbrace'].includes(x.shape);
+  const open = free ? !x.closed : shapeOpenK(x.shape);
   const fill = open || fin === 'line' ? 'none' : x.shape === 'highlight' ? '#F0A83C' : (fin === 'offset' || (!fin && x.fill === 'solid')) ? c : t;
   const line = fin === 'flat' || fin === 'duo' ? 'none' : x.shape === 'highlight' ? '#F0A83C' : x.shape === 'cross' && !fin ? '#C2410C' : c;
   return { fc: x.fc ?? fill, ft: x.ft ?? (x.shape === 'highlight' ? 72 : fin === 'dashed' ? 55 : 0), lc: x.lc ?? line, lw: x.lw ?? (line === 'none' ? 0 : fin === 'dashed' ? 2.5 : 3), ld: x.ld ?? (fin === 'dashed' ? 'dashed' : 'solid'), open };
@@ -2236,12 +2415,12 @@ function shapeCustom(x, k, P, d){
   const L = shapeLook(x); const fo = Math.max(0, Math.min(1, 1 - (+L.ft || 0) / 100)); const w = +L.lw || 0;
   const dash = L.ld === 'dashed' ? ` stroke-dasharray="${w * 3} ${w * 2}"` : L.ld === 'dotted' ? ` stroke-dasharray="0 ${w * 2}" stroke-linecap="round"` : '';
   const stroke = L.lc !== 'none' && w > 0 ? ` stroke="${L.lc}" stroke-width="${w}" vector-effect="non-scaling-stroke" stroke-linejoin="round"${dash}` : '';
-  const fill = L.open || L.fc === 'none' ? 'fill="none"' : `fill="${L.fc}" fill-opacity="${fo}" fill-rule="evenodd"`;
+  const fill = L.open || L.fc === 'none' ? 'fill="none"' : `fill="${L.fc}" fill-opacity="${fo}" fill-rule="${shapeFR(x)}"`;
   const fg = !L.open && L.fc !== 'none' && fo > 0.5 && hexLum(L.fc) < 0.55 ? '#FFFFFF' : '#1B2A47';
-  return `<svg class="xsv" viewBox="0 0 100 100" preserveAspectRatio="none" style="overflow:visible" aria-hidden="true"><path d="${d}" ${fill}${stroke}/></svg>${x.shape === 'highlight' ? '' : `<span class="xst" style="color:${fg};font-size:${x.fs||1}em">${E(k, P+'text', x.text || '')}</span>`}`;
+  return `<svg class="xsv" viewBox="${shapeVB(x)}" preserveAspectRatio="none" style="overflow:visible${shapeFlip(x)}" aria-hidden="true"><path d="${d}" ${fill}${stroke}/></svg>${x.shape === 'highlight' ? '' : `<span class="xst" style="color:${fg};font-size:${x.fs||1}em">${E(k, P+'text', x.text || '')}</span>`}`;
 }
 function shapeV3(x, k, P){
-  const fin = x.finish; if (!fin) return null; const [c, t] = COL[x.color] || COL.teal; const free = x.shape === 'free'; const d = shapeD(x); const open = free ? !x.closed : ['cross','bracket','lbracket','rbracket','jbracket','lbrace','rbrace'].includes(x.shape);
+  const fin = x.finish; if (!fin) return null; const [c, t] = COL[x.color] || COL.teal; const free = x.shape === 'free'; const d = shapeD(x); const open = free ? !x.closed : shapeOpenK(x.shape);
   if (shapeHasFmt(x)) return shapeCustom(x, k, P, d);
   const sc = (x.color === 'navy') ? '#F0A83C' : '#1B2A47'; let p = '', fg = '#1B2A47';
   if (open || fin === 'line') p = `<path d="${d}" fill="none" stroke="${c}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
@@ -2249,7 +2428,7 @@ function shapeV3(x, k, P){
   else if (fin === 'dashed') p = `<path d="${d}" fill="${t}" fill-opacity=".45" fill-rule="evenodd" stroke="${c}" stroke-width="2.5" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/>`;
   else if (fin === 'offset'){ p = `<path d="${d}" transform="translate(4 5)" fill="${sc}" fill-rule="evenodd"/><path d="${d}" fill="${c}" fill-rule="evenodd" stroke="${sc}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`; fg = x.color === 'amber' ? '#1B2A47' : '#FFFFFF'; }
   else if (fin === 'duo') p = `<path d="${d}" fill="${t}" fill-rule="evenodd"/><path d="${d}" transform="translate(3 -3)" fill="none" stroke="${c}" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
-  return `<svg class="xsv" viewBox="0 0 100 100" preserveAspectRatio="none" style="overflow:visible" aria-hidden="true">${p}</svg>${x.shape === 'highlight' ? '' : `<span class="xst" style="color:${fg};font-size:${x.fs||1}em">${E(k, P+'text', x.text || '')}</span>`}`;
+  return `<svg class="xsv" viewBox="${shapeVB(x)}" preserveAspectRatio="none" style="overflow:visible${shapeFlip(x)}" aria-hidden="true">${p.replace(/fill-rule="evenodd"/g, 'fill-rule="' + shapeFR(x) + '"')}</svg>${x.shape === 'highlight' ? '' : `<span class="xst" style="color:${fg};font-size:${x.fs||1}em">${E(k, P+'text', x.text || '')}</span>`}`;
 }
 function calloutHTML(x, k, P){
   const v = colVars(x), F = (f) => E(k, P+f, x[f] || ''), wrap = (cls, inner) => `<div class="xco co-${cls}" style="${v};font-size:${x.fs||1}em">${inner}</div>`;
@@ -2326,8 +2505,8 @@ function libCards(){
 }
 function libShapes(){
   const fin = FINISHES.map(([f, n]) => `<button class="${ED.shapeFin === f ? 'on' : ''}" data-ed-sfin="${f}">${n}</button>`).join('');
-  const tiles = `<button class="itile lib" data-ed-act="drawCurve"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18C6 6 10 4 12 10s6 6 9-4"/></svg><span>Curve</span></button><button class="itile lib" data-ed-act="drawPoly"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19L5 8l6 3 3-6 6 9-5 5z"/></svg><span>Freeform: shape</span></button><button class="itile lib" data-ed-act="drawShape"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c3-6 6 2 9-3s4-8 8-6M16 4l4 4"/></svg><span>Freeform: scribble</span></button>` + Object.entries(SHAPES).filter(([k]) => k !== 'highlight').map(([k, [n]]) => `<button class="itile lib" data-ed-add="shape:${k}">${PV(shapeV3({ kind:'shape', shape:k, finish:ED.shapeFin, color:ED.cardColor }, -1, 'p.'), 'shape')}<span>${n}</span></button>`).join('');
-  return `<div class="ptitle">Shapes</div><div class="segwrap"><span class="seg4 wide">${fin}</span></div><div class="igrid s6">${tiles}</div>`;
+  const tiles = '<div class="rds shg">' + shapeGallery() + '</div>';
+  return `<div class="ptitle">Shapes</div><div class="segwrap"><span class="seg4 wide">${fin}</span></div>${tiles}`;
 }
 const libCallouts = () => `<div class="ptitle">Callouts</div><div class="igrid lg">${CALLOUTS.map(([t, n]) => `<button class="itile lib" data-ed-add="callout:${t}">${PV(calloutHTML(Object.assign({ kind:'callout', ctype:t, color: t === 'speech' ? 'navy' : t === 'hotspot' ? 'amber' : 'teal' }, CALLOUT_DEF[t]), -1, 'p.'), 'co')}<span>${n}</span></button>`).join('')}</div>`;
 const libText = () => `<div class="ptitle">Text boxes</div><div class="igrid lg">${TSTYLES.map(([t, n]) => `<button class="itile lib" data-ed-add="tbox:${t}">${PV(tboxHTML(Object.assign({ kind:'tbox', tstyle:t, color: t === 'question' ? 'navy' : 'teal' }, TBOX_DEF[t]), -1, 'p.'), 'tb')}<span>${n}</span></button>`).join('')}</div>`;
@@ -2516,7 +2695,7 @@ function blockItems(b){
     default: return [];
   }
 }
-function extraLabel(x){ if (x.kind === 'table') return 'Table' + (x.rows?.[0]?.[0] ? ' · ' + String(x.rows[0][0]).slice(0, 18) : ''); if (x.kind === 'diagram') return (DIAGRAMS.find(c => c[0] === x.dtype)?.[1] || 'Diagram') + (x.nodes?.[0]?.t ? ' · ' + String(x.nodes[0].t).slice(0, 18) : ''); if (x.kind === 'callout') return (CALLOUTS.find(c => c[0] === x.ctype)?.[1] || 'Callout') + (x.text ? ' · ' + String(x.text).slice(0, 18) : ''); if (x.kind === 'tbox') return (TSTYLES.find(c => c[0] === x.tstyle)?.[1] || 'Text box'); if (x.kind === 'badge') return (BADGES.find(c => c[0] === x.btype)?.[1] || 'Badge') + (x.text ? ' · ' + String(x.text).slice(0, 14) : ''); if (x.kind === 'text') return ('Text · ' + String(x.text || '')).slice(0, 28); if (x.kind === 'card') return (x.title || CARD_TYPES.find(c=>c[0]===x.ctype)?.[1] || 'Card').slice(0,28); if (x.kind === 'shape') return (x.text || (x.shape === 'free' ? (x.closed ? 'Freeform shape' : 'Freeform line') : SHAPES[x.shape]?.[0]) || 'Shape').slice(0,28); if (x.kind === 'arrow') return 'Arrow'; if (x.kind === 'icon') return ICONS[x.icon]?.[0] || 'Icon'; if (x.kind === 'image') return 'Image' + (mediaOf(x)?.name ? ' · ' + mediaOf(x).name : ''); return x.kind; }
+function extraLabel(x){ if (x.kind === 'table') return 'Table' + (x.rows?.[0]?.[0] ? ' · ' + String(x.rows[0][0]).slice(0, 18) : ''); if (x.kind === 'diagram') return (DIAGRAMS.find(c => c[0] === x.dtype)?.[1] || 'Diagram') + (x.nodes?.[0]?.t ? ' · ' + String(x.nodes[0].t).slice(0, 18) : ''); if (x.kind === 'callout') return (CALLOUTS.find(c => c[0] === x.ctype)?.[1] || 'Callout') + (x.text ? ' · ' + String(x.text).slice(0, 18) : ''); if (x.kind === 'tbox') return (TSTYLES.find(c => c[0] === x.tstyle)?.[1] || 'Text box'); if (x.kind === 'badge') return (BADGES.find(c => c[0] === x.btype)?.[1] || 'Badge') + (x.text ? ' · ' + String(x.text).slice(0, 14) : ''); if (x.kind === 'text') return ('Text · ' + String(x.text || '')).slice(0, 28); if (x.kind === 'card') return (x.title || CARD_TYPES.find(c=>c[0]===x.ctype)?.[1] || 'Card').slice(0,28); if (x.kind === 'shape') return (x.text || (x.shape === 'free' ? (x.closed ? 'Freeform shape' : 'Freeform line') : shapeName(x.shape)) || 'Shape').slice(0,28); if (x.kind === 'arrow') return 'Arrow'; if (x.kind === 'icon') return ICONS[x.icon]?.[0] || 'Icon'; if (x.kind === 'image') return 'Image' + (mediaOf(x)?.name ? ' · ' + mediaOf(x).name : ''); return x.kind; }
 function allItems(b){ return blockParts(b).concat(blockItems(b)).concat((b.extras||[]).map(x => ({ id:x.id, label: extraLabel(x) }))); }
 const itemLabel = (b, id) => isOut(id) ? 'Exit · ' + (allItems(b).find(x => x.id === baseId(id))?.label || 'Missing item') : allItems(b).find(x => x.id === id)?.label || 'Missing item';
 /* Animation start: items whose cues land on the same spot in the script enter together. Each can
@@ -2624,10 +2803,10 @@ function extraInner(x, k, idx){
     return `<div class="xcard" style="${s.box};font-size:${(x.fs||1)}em">${lab ? `<span class="xlab" style="color:${s.lab}">${lab}</span>` : ''}${x.ctype === 'pearl' || x.ctype === 'case' ? '' : `<b class="xt${x.ctype === 'number' || x.ctype === 'takeaway' ? ' big' : ''}" style="${x.ctype === 'number' ? `color:${s.big}` : ''}">${E(k, P+'title', x.title || '')}</b>`}${x.ctype === 'takeaway' && !x.text ? '' : `<span class="xb${x.ctype === 'pearl' || x.ctype === 'case' ? ' serif' : ''}">${E(k, P+'text', x.text || '')}</span>`}</div>`;
   }
   if (x.kind === 'shape'){
-    const [c, tint] = COL[x.color] || COL.teal; const free = x.shape === 'free'; const sh = [free ? 'Freeform' : (SHAPES[x.shape] || SHAPES.rect)[0], shapeD(x)]; const open = free ? !x.closed : ['cross','bracket','lbracket','rbracket','jbracket','lbrace','rbrace'].includes(x.shape);
+    const [c, tint] = COL[x.color] || COL.teal; const free = x.shape === 'free'; const sh = [free ? 'Freeform' : shapeName(x.shape), shapeD(x)]; const open = free ? !x.closed : shapeOpenK(x.shape);
     if (shapeHasFmt(x)) return shapeCustom(x, k, P, sh[1]);
     const fill = open ? 'none' : x.shape === 'highlight' ? 'rgba(240,168,60,.28)' : (x.fill === 'solid' ? c : tint); const stroke = x.shape === 'highlight' ? '#F0A83C' : x.shape === 'cross' ? '#C2410C' : c;
-    return `<svg class="xsv" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${sh[1]}" fill="${fill}" stroke="${stroke}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>${x.shape === 'highlight' ? '' : `<span class="xst" style="color:${x.fill === 'solid' && !open ? '#fff' : '#1B2A47'};font-size:${x.fs||1}em">${E(k, P+'text', x.text || '')}</span>`}`;
+    return `<svg class="xsv" viewBox="${shapeVB(x)}" preserveAspectRatio="none" style="overflow:visible${shapeFlip(x)}" aria-hidden="true"><path d="${sh[1]}" fill-rule="${shapeFR(x)}" fill="${fill}" stroke="${stroke}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>${x.shape === 'highlight' ? '' : `<span class="xst" style="color:${x.fill === 'solid' && !open ? '#fff' : '#1B2A47'};font-size:${x.fs||1}em">${E(k, P+'text', x.text || '')}</span>`}`;
   }
   if (x.kind === 'text') return `<div class="xtext"${x.tfs ? ` style="font-size:${+x.tfs}px"` : ''}>${E(k, P+'text', x.text || '')}</div>`;
   if (x.kind === 'icon') return iconSVG(x, 'xsv');
@@ -3032,7 +3211,8 @@ function addExtra(kind, opt){
   const id = uid('x'); let x;
   if (kind === 'diagram'){ const [w, hh] = DSIZE[opt] || [70, 60]; x = { id, kind, dtype:opt, color: ED.cardColor === 'amber' ? 'teal' : ED.cardColor, nodes: parseOutline(DOUT[opt] || DOUT.route), x: Math.round((100 - w) / 2), y: Math.min(100 - hh, Math.max(12, Math.round((100 - hh) / 2) + 6)), w, h: hh }; }
   else if (kind === 'card'){ const d = CARD_DEF[opt] || CARD_DEF.plain; x = { id, kind, ctype:opt, style:ED.cardStyle, color: opt === 'redflag' ? 'red' : ED.cardColor, title:d[0], text:d[1], x:38, y:40, w:26, h:opt === 'takeaway' || opt === 'number' ? 22 : 28 }; }
-  else if (kind === 'shape') x = { id, kind, shape:opt, finish:ED.shapeFin, color:ED.cardColor, fill:'soft', text:'', x:42, y:40, w:opt === 'lbracket' || opt === 'rbracket' || opt === 'lbrace' || opt === 'rbrace' ? 4 : opt === 'jbracket' ? 10 : 16, h:opt === 'pill' || opt === 'banner' ? 12 : opt === 'lbracket' || opt === 'rbracket' || opt === 'jbracket' || opt === 'lbrace' || opt === 'rbrace' ? 30 : 22 };
+  else if (kind === 'shape' && PSH[opt]){ shRecentAdd(opt); const r = PSH[opt][4] || 1, hh = r > 1.7 ? 16 : 22, ww = Math.round(hh * r * 9 / 16 * 10) / 10; x = { id, kind, shape:opt, finish:ED.shapeFin, color:ED.cardColor, fill:'soft', text:'', x:Math.round((100 - ww) / 2), y:Math.round((100 - hh) / 2), w:ww, h:hh }; }
+  else if (kind === 'shape'){ shRecentAdd(opt); x = { id, kind, shape:opt, finish:ED.shapeFin, color:ED.cardColor, fill:'soft', text:'', x:42, y:40, w:opt === 'lbracket' || opt === 'rbracket' || opt === 'lbrace' || opt === 'rbrace' ? 4 : opt === 'jbracket' ? 10 : 16, h:opt === 'pill' || opt === 'banner' ? 12 : opt === 'lbracket' || opt === 'rbracket' || opt === 'jbracket' || opt === 'lbrace' || opt === 'rbrace' ? 30 : 22 }; }
   else if (kind === 'callout'){ const d = clone(CALLOUT_DEF[opt] || CALLOUT_DEF.hl); x = Object.assign({ id, kind, ctype:opt, color: opt === 'speech' ? 'navy' : opt === 'hotspot' ? 'amber' : ED.cardColor, x:35, y:40 }, d); }
   else if (kind === 'tbox'){ const d = clone(TBOX_DEF[opt] || TBOX_DEF.kicker); x = Object.assign({ id, kind, tstyle:opt, color: opt === 'question' ? 'navy' : ED.cardColor, x:32, y:38 }, d); }
   else if (kind === 'badge'){ const [o0, ps] = String(opt).split('.'); opt = o0; const d = clone(BADGE_DEF[opt] || BADGE_DEF.status); if (ps){ d.pst = ps; if (ps === 'split'){ d.title = 'Grade'; d.text = 'III'; d.w = 12; } } x = Object.assign({ id, kind, btype:opt, color: opt === 'stamp' ? 'red' : opt === 'ribbon' ? 'amber' : ED.cardColor, x:44, y:44 }, d); }
@@ -3574,7 +3754,9 @@ function showHandles(){
   { const bx = el.classList.contains('xe') && (curB().extras || []).find(z => z.id === ED.sel); if (bx && bx.kind === 'shape' && ['lbracket','rbracket','jbracket','lbrace','rbrace'].includes(bx.shape)){ const a = document.createElement('span'); a.className = 'adjh'; a.contentEditable = 'false';
       if (bx.shape !== 'jbracket'){ a.dataset.adjh = 'v'; a.title = 'Drag to change the curve'; const br = /brace/.test(bx.shape); a.style.top = (3 + (br ? brA(bx) : Math.max(0, Math.min(47, bx.adj ?? LB_ADJ)))) + '%'; if (bx.shape === 'rbracket') a.style.left = '100%'; if (br) a.style.left = '50%'; }
       else { a.dataset.adjh = 'h'; a.title = 'Drag to move the join point'; a.style.top = '50%'; a.style.left = jbX(bx) + '%'; a.style.cursor = 'ew-resize'; }
-      el.appendChild(a); } }
+      el.appendChild(a); }
+    else if (bx && bx.kind === 'shape' && PSH[bx.shape] && PSH[bx.shape][3]){ const j = PSH[bx.shape][3], W = shapeW(bx), [hx, hy] = j.hx(W, 100, pshA(bx)); const a = document.createElement('span'); a.className = 'adjh'; a.contentEditable = 'false'; a.dataset.adjh = 'p'; a.title = 'Drag to change: ' + j.lab;
+      a.style.left = (bx.flh ? 100 - hx / W * 100 : hx / W * 100) + '%'; a.style.top = (bx.flv ? 100 - hy : hy) + '%'; el.appendChild(a); } }
   if (el.classList.contains('xe')){ const r = document.createElement('span'); r.className = 'roth'; r.dataset.rot = '1'; r.contentEditable = 'false'; r.title = 'Drag to rotate (Shift: 15° steps) · double-click to straighten'; el.appendChild(r); }
   if (!el.classList.contains('xe') || true){ const g = document.createElement('span'); g.className = 'mvg'; g.dataset.mvg = '1'; g.contentEditable = 'false'; g.title = 'Drag to move'; g.textContent = '✥'; el.appendChild(g); }
   placeCtx();
@@ -3650,7 +3832,7 @@ function shapeFmtHTML(x){
   return `<div class="rg sfm"><div class="sfh">Shape format<button class="sfreset" data-sf="reset:1" title="Back to the shape's style">Reset</button></div>
     ${L.open ? '' : `<div class="sfg"><b>Fill</b><div class="sfrow">${sw('fc', L.fc)}</div>${rng('ft', +L.ft || 0, 100, '%', 'Transparency')}</div>`}
     <div class="sfg"><b>${L.open ? 'Line' : 'Border'}</b><div class="sfrow">${sw('lc', L.lc)}</div>${rng('lw', +L.lw || 0, 12, 'px', 'Thickness')}<label class="sfr"><span>Style</span><select class="rsel" data-sfs="ld">${[['solid','Solid'],['dashed','Dashed'],['dotted','Dotted']].map(([v, n]) => `<option value="${v}"${L.ld === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
-    <div class="sfg"><b>Shape</b>${x.shape === 'rounded' ? rng('rad', x.rad ?? 26, 100, '%', 'Corners') : ['lbracket','rbracket'].includes(x.shape) ? rng('adj', x.adj ?? LB_ADJ, 47, '%', 'Curve') : ['lbrace','rbrace'].includes(x.shape) ? rng('adj', brA(x), 23, '%', 'Curve') : x.shape === 'jbracket' ? rng('adj', jbX(x), 95, '%', 'Join point') : ''}${rng('op', x.op != null ? +x.op : 100, 100, '%', 'Opacity')}</div>
+    <div class="sfg"><b>Shape</b>${x.shape === 'rounded' ? rng('rad', x.rad ?? 26, 100, '%', 'Corners') : ['lbracket','rbracket'].includes(x.shape) ? rng('adj', x.adj ?? LB_ADJ, 47, '%', 'Curve') : ['lbrace','rbrace'].includes(x.shape) ? rng('adj', brA(x), 23, '%', 'Curve') : x.shape === 'jbracket' ? rng('adj', jbX(x), 95, '%', 'Join point') : shAdjRng(x, rng)}${rng('op', x.op != null ? +x.op : 100, 100, '%', 'Opacity')}</div>
   </div>`;
 }
 function ribbonHTML(b){
@@ -3671,6 +3853,7 @@ function ribbonHTML(b){
     + (ED.fdd === 'arr' ? '<div class="fddpop fddm" role="menu"><div class="fddh">Order</div>' + FI('data-ed-act="front"', '⬒ Bring to front', !has && !multi) + FI('data-ed-act="back"', '⬓ Send to back', !has && !multi)
     + '<div class="fddh">Align' + (multi ? ' to each other' : ' on slide') + '</div><div class="fddg">' + [['l','Left'],['c','Centre'],['r','Right'],['t','Top'],['m','Middle'],['b','Bottom']].concat(multi ? [['dh','Spread across'],['dv','Spread down']] : []).map(([k2, n]) => FI('data-ed-align="' + k2 + '"', n, !has && !multi)).join('') + '</div>'
     + (rotOk ? '<div class="fddh">Rotate</div><div class="fddg">' + FI('data-ed-act="rotL"', '⟲ 15°') + FI('data-ed-act="rotR"', '⟳ 15°') + FI('data-ed-act="rot0"', 'Straighten') + '</div>' : '')
+    + (has && !multi && selExtra()?.kind === 'shape' ? '<div class="fddh">Flip</div><div class="fddg">' + FI('data-ed-act="flipH"', '⇋ Flip horizontal') + FI('data-ed-act="flipV"', '⇵ Flip vertical') + '</div>' : '')
     + (free || hidden ? '<div class="fddh">Slide layout</div>' + (free ? FI('data-ed-act="resetLayout"', '↺ Reset layout') : '') + (hidden ? FI('data-ed-act="unhide"', 'Show hidden parts') : '') : '') + '</div>' : '') + '</div>';
   const clip = '<button class="rb ric" data-ed-act="paste" title="Paste (Ctrl+V)" aria-label="Paste"' + (ED.clip ? '' : ' disabled') + '>' + RI('M9 4h6v3H9zM7 5H5v15h14V5h-2') + '</button>' + Bt('data-ed-act="copy"', RI('M8 8h11v12H8zM5 16V4h11'), 'Copy (Ctrl+C)') + Bt('data-ed-act="dup"', RI('M4 4h10v10H4zM10 10h10v10H10z'), 'Duplicate (Ctrl+D)') + Bt('data-ed-act="del"', RI('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13'), 'Delete (Del)');
   const slides = '<div class="rg rslides"><div class="rr"><button class="rb rbig1" data-ed-act="addOpen" title="Add a new slide after this one">' + RI('M3 5h18v12H3zM12 8v6M9 11h6M8 21h8') + '<span>New<br>slide</span></button><span class="rcol"><button class="rb" data-ed-act="slideLay" title="Change this slide\'s layout">' + RI('M3 4h18v16H3zM3 9h18M10 9v11') + '<span>Layout</span></button><button class="rb" data-ed-act="slideDup" title="Duplicate this slide">' + RI('M4 7h13v11H4zM8 4h13v11') + '<span>Duplicate</span></button></span></div><span class="rl">Slides</span></div>';
@@ -3748,7 +3931,7 @@ function fmtTabHTML(b, selId, multi){
     out += G((L.open ? '' : DD('fc', chip(L.fc, 'Fill'), 'Fill colour and transparency', '<div class="fddh">Fill</div>' + sw('fc', L.fc, 'Fill') + rng('ft', +L.ft || 0, 100, '%', 'Transparency')))
       + DD('lc', chip(L.lc, L.open ? 'Line' : 'Border'), (L.open ? 'Line' : 'Border') + ' colour', '<div class="fddh">' + (L.open ? 'Line' : 'Border') + '</div>' + sw('lc', L.lc, L.open ? 'Line' : 'Border')) + dash(L.ld)
       + '<button class="rb sfreset" data-sf="reset:1" title="Back to the shape\'s style">Reset</button>', 'Shape')
-      + G(rng('lw', +L.lw || 0, 12, 'px', L.open ? 'Thickness' : 'Border') + rng('op', ex.op != null ? +ex.op : 100, 100, '%', 'Opacity') + (ex.shape === 'rounded' ? rng('rad', ex.rad ?? 26, 100, '%', 'Corners') : ['lbracket','rbracket'].includes(ex.shape) ? rng('adj', ex.adj ?? LB_ADJ, 47, '%', 'Curve') : ['lbrace','rbrace'].includes(ex.shape) ? rng('adj', brA(ex), 23, '%', 'Curve') : ex.shape === 'jbracket' ? rng('adj', jbX(ex), 95, '%', 'Join point') : ''), 'Size');
+      + G(rng('lw', +L.lw || 0, 12, 'px', L.open ? 'Thickness' : 'Border') + rng('op', ex.op != null ? +ex.op : 100, 100, '%', 'Opacity') + (ex.shape === 'rounded' ? rng('rad', ex.rad ?? 26, 100, '%', 'Corners') : ['lbracket','rbracket'].includes(ex.shape) ? rng('adj', ex.adj ?? LB_ADJ, 47, '%', 'Curve') : ['lbrace','rbrace'].includes(ex.shape) ? rng('adj', brA(ex), 23, '%', 'Curve') : ex.shape === 'jbracket' ? rng('adj', jbX(ex), 95, '%', 'Join point') : shAdjRng(ex, rng)), 'Size');
   } else if (ex && ex.kind === 'table'){
     const c0 = (COL[ex.color] || COL.teal)[0], TB = (a, lab, ti, on) => '<button class="rb' + (on ? ' on' : '') + '" data-tbl="' + a + '" title="' + ti + '">' + lab + '</button>';
     const t1 = (COL[ex.color] || COL.teal)[1], auto = (key) => '<button class="rb tauto" data-sf="' + key + ':">Automatic</button>', CD = (key, prop, cur, lab, title, hint) => DD(key, chip(ex[prop] || cur, lab), title, '<div class="fddh">' + title + '</div>' + (hint || '') + colorGridHTML('sf:' + prop, ex[prop] || cur, auto(prop)));
@@ -3861,7 +4044,7 @@ function drawerHTML(){
     /* every card type in every style: one row per style, no type to pick first */
     tiles = CSTYLES.filter(([st]) => CARD_GALLERY.includes(st)).map(([st, sn]) => `<div class="rdsec">${esc(sn)}</div>` + CARD_TYPES.map(([ty, n]) => { const d = CARD_DEF[ty] || CARD_DEF.plain; return tile(`data-ed-addcard="${st}:${ty}"`, cardV3({ kind:'card', ctype:ty, style:st, color: ty === 'redflag' ? 'red' : ED.cardColor, title:d[0], text:d[1] }, -1, 'p.') || '', n); }).join('')).join(''); }
   else if (k === 'shape'){ label = 'Shapes'; ctrl = `<label class="dctl">Finish <select class="rsel" data-dfin="1">${FINISHES.map(([f, n]) => `<option value="${f}"${ED.shapeFin === f ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`;
-    tiles = tile('data-ed-act="drawCurve"', `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18C6 6 10 4 12 10s6 6 9-4"/></svg>`, 'Curve') + tile('data-ed-act="drawPoly"', `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19L5 8l6 3 3-6 6 9-5 5z"/></svg>`, 'Freeform: shape') + tile('data-ed-act="drawShape"', `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c3-6 6 2 9-3s4-8 8-6M16 4l4 4"/></svg>`, 'Freeform: scribble') + Object.entries(SHAPES).filter(([s2]) => s2 !== 'highlight').map(([s2, [n]]) => tile(`data-ed-add="shape:${s2}"`, shapeV3({ kind:'shape', shape:s2, finish:ED.shapeFin, color:ED.cardColor }, -1, 'p.'), n)).join(''); }
+    tiles = shapeGallery(); }
   else if (k === 'table'){ label = 'Table'; tiles = '<div class="tgp"><div class="tgpl">Insert a table: point to the size, then click</div><div class="tgpg">' + Array.from({ length: 8 }, (_, r) => Array.from({ length: 10 }, (_, c) => `<button class="tgc" data-tgr="${r + 1}" data-tgc="${c + 1}" data-ed-add="table:${r + 1}x${c + 1}" aria-label="${r + 1} by ${c + 1} table"></button>`).join('')).join('') + '</div></div>'; }
   else if (k === 'diagram'){ label = 'Diagrams'; tiles = DIAGRAMS.map(([a, n]) => tile(`data-ed-add="diagram:${a}"`, dgSvg(a, COL[ED.cardColor][0]), n)).join(''); }
   else if (k === 'arrow'){ label = 'Arrows'; tiles = ARROWS.map(([a, n, g]) => tile(`data-ed-add="arrow:${a}"`, `<b class="dglyph">${g}</b>`, n)).join(''); }
@@ -4216,6 +4399,7 @@ function edClick(e){
   else if (act === 'dup') dupSel();
   else if (act === 'copy') copySel(false);
   else if (act === 'paste') pasteClip();
+  else if (act === 'flipH' || act === 'flipV'){ const x = (b.extras || []).find(z => z.id === ED.sel && z.kind === 'shape'); if (x){ pushHist(); const k2 = act === 'flipH' ? 'flh' : 'flv'; if (x[k2]) delete x[k2]; else x[k2] = 1; save(); edRefreshSlide(); } }
   else if (act === 'rotL' || act === 'rotR' || act === 'rot0'){ const x = (b.extras || []).find(z => z.id === ED.sel && z.kind !== 'arrow'); if (x){ pushHist(); const v = act === 'rot0' ? 0 : normRot((+x.rot || 0) + (act === 'rotL' ? -15 : 15)); if (v) x.rot = v; else delete x.rot; save(); edRefreshSlide(); } }
   else if (act === 'itemAdd' || act === 'itemDel'){ const x = selExtra(); if (x && x.items){ pushHist(); if (act === 'itemAdd') x.items.push('New line'); else if (x.items.length > 1) x.items.pop(); save(); edRefreshSlide(); } }
   else if (act === 'resetLayout'){ pushHist(); delete b.pos; delete b.fz; save(); edRefreshSlide(); }
@@ -4443,6 +4627,10 @@ function edPointerDown(e){
   if (h){ const [id, which] = h.dataset.xh.split(':'); const x = b.extras.find(z => z.id === id); ED.sel = id; pushHist(); e.preventDefault();
     track((ev) => { const [px, py] = pct(ev); x['x'+which] = Math.max(0, Math.min(100, Math.round(px*2)/2)); x['y'+which] = Math.max(0, Math.min(100, Math.round(py*2)/2)); edRefreshSlide(); }, () => { save(); edRefreshSlide(); }); return; }
   { const ah = e.target.closest('[data-adjh]'); if (ah){ const xe2 = ah.closest('.xe'); const x = (b.extras || []).find(z => z.id === xe2.dataset.x); if (!x) return; e.preventDefault(); pushHist();
+    if (ah.dataset.adjh === 'p'){ const s = PSH[x.shape], j = s[3];
+      track((ev) => { const r = xe2.getBoundingClientRect(), W = shapeW(x); let fx = (ev.clientX - r.left) / r.width, fy = (ev.clientY - r.top) / r.height; if (x.flh) fx = 1 - fx; if (x.flv) fy = 1 - fy;
+        const v = Math.round(Math.max(0, Math.min(j.mx, j.set(W, 100, fx * W, fy * 100))) * 200) / 2; if (v === x.adj) return; x.adj = v; const p = xe2.querySelector('svg.xsv path:last-of-type'); xe2.querySelectorAll('svg.xsv path').forEach(q => q.setAttribute('d', shapeD(x)));
+        const [hx, hy] = j.hx(W, 100, pshA(x)); ah.style.left = (x.flh ? 100 - hx / W * 100 : hx / W * 100) + '%'; ah.style.top = (x.flv ? 100 - hy : hy) + '%'; }, () => { save(); edRefreshSlide(); }); return; }
     const hz = ah.dataset.adjh === 'h';
     track((ev) => { const r = xe2.getBoundingClientRect(); const v = hz ? Math.round(Math.max(5, Math.min(95, (ev.clientX - r.left) / r.width * 100)) * 2) / 2 : Math.round(Math.max(0, Math.min(/brace/.test(x.shape) ? 23 : 47, (ev.clientY - r.top) / r.height * 100 - 3)) * 2) / 2; if (v === x.adj) return; x.adj = v; const p = xe2.querySelector('svg.xsv path'); if (p) p.setAttribute('d', shapeD(x)); if (hz) ah.style.left = v + '%'; else ah.style.top = (3 + v) + '%'; }, () => { save(); edRefreshSlide(); }); return; } }
   if (rh){ e.preventDefault(); const dir = rh.dataset.rh; const id = ED.sel; const x = (b.extras || []).find(z => z.id === id); pushHist();
@@ -4454,7 +4642,7 @@ function edPointerDown(e){
             if (dir.includes('e')){ const g = measSnap([[x.x + x.w, 0]], T.xs, thx); if (g && g.t - x.x >= 3){ x.w = g.t - x.x; gx = g.t; } } else if (dir.includes('w')){ const g = measSnap([[x.x, 0]], T.xs, thx); if (g){ const r = x.x + x.w; if (r - g.t >= 3){ x.x = g.t; x.w = r - g.t; gx = g.t; } } }
             if (dir.includes('s')){ const g = measSnap([[x.y + x.h, 0]], T.ys, thy); if (g && g.t - x.y >= 3){ x.h = g.t - x.y; gy = g.t; } } else if (dir.includes('n')){ const g = measSnap([[x.y, 0]], T.ys, thy); if (g){ const r = x.y + x.h; if (r - g.t >= 3){ x.y = g.t; x.h = r - g.t; gy = g.t; } } } }
           measDraw(gx, gy); measTip(ev, 'Width <b>' + measCm(x.w, 'w') + '</b> cm × Height <b>' + measCm(x.h, 'h') + '</b> cm'); }
-        const el = slide.querySelector(`.xe[data-x="${id}"]`); if (el) Object.assign(el.style, { left:x.x+'%', top:x.y+'%', width:x.w+'%', height:x.h+'%' }); }, () => { measEnd(); save(); edRefreshSlide(); }); return; }
+        const el = slide.querySelector(`.xe[data-x="${id}"]`); if (el){ Object.assign(el.style, { left:x.x+'%', top:x.y+'%', width:x.w+'%', height:x.h+'%' }); if (x.kind === 'shape' && PSH[x.shape]){ const sv = el.querySelector('svg.xsv'); if (sv){ sv.setAttribute('viewBox', shapeVB(x)); sv.querySelectorAll('path').forEach(q => q.setAttribute('d', shapeD(x))); } } } }, () => { measEnd(); save(); edRefreshSlide(); }); return; }
     if (!b.pos || !b.pos[id]){ freeze(b); edRefreshSlide(); }
     const p = b.pos && b.pos[id]; if (!p) return; const el0 = slide.querySelector(`[data-item="${CSS.escape(id)}"]`); const fi = frameInfo(); const k = fi.sc * fi.z; if (el0) p.h = Math.round(el0.getBoundingClientRect().height / k); const o = { ...p }; const sx = e.clientX, sy = e.clientY;
     track((ev) => { const dx = (ev.clientX - sx) / k, dy = (ev.clientY - sy) / k;
