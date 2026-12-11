@@ -531,6 +531,22 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .dg-alerts .dat b{color:var(--dk)}.xdg .dat b{display:block;font-weight:700;font-size:1.05em}.xdg .dat > span{display:block;font-size:.85em;color:#3D4A5C;margin-top:.1em}
 .dg-alertbar .dal{background:#fff;border:1px solid #E3E8EE;box-shadow:0 .25em .8em rgba(15,30,50,.06);align-items:flex-start;padding:.8em 1em .8em 1.3em;position:relative}.dg-alertbar .dal::before{content:"";position:absolute;left:.7em;top:.8em;bottom:.8em;width:.28em;border-radius:2px;background:var(--dc)}
 .dg-alertbar .dai{flex:none;width:1.7em;height:1.7em;color:var(--dc);margin-left:.4em;display:flex}.dg-alertbar .dai svg{width:100%;height:100%}.dg-alertbar .dat b{font-size:1.15em}.dg-alertbar .dat > span{color:#5F6E84;margin-top:.35em}
+.dg-timeline{position:relative;display:flex;align-items:stretch;gap:1em}.dg-timeline .dtl-line{position:absolute;left:6%;right:6%;top:3.2em;height:.22em;border-radius:2px;background:color-mix(in srgb,var(--dc,#0F95A3) 30%,#D9E1E8)}
+.dg-timeline .dtl{flex:1 1 0;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;color:#1B2A47;padding:0 .3em;min-width:0}.dg-timeline .dtl b{order:-1;font-size:.95em;line-height:1.2;color:var(--dk);height:2.4em;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;font-weight:700}
+.dg-timeline .dtl-dot{width:1.15em;height:1.15em;border-radius:50%;background:#fff;border:.25em solid var(--dc);margin:.45em 0 .7em;box-sizing:border-box;position:relative;z-index:1}.dg-timeline .dtl > span{font-size:.85em;color:#3D4A5C}
+.dg-stairs{display:flex;align-items:flex-end;gap:.45em}.dg-stairs .dst{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-start;gap:.2em;padding:.7em .7em;border-radius:.5em .5em 0 0;box-sizing:border-box;background:color-mix(in srgb,var(--dc) calc(var(--sh) * 100%),#EEF3F6);color:#fff}
+.dg-stairs .dst:nth-child(-n+2){color:#1B2A47}.dg-stairs .dst em{font-style:normal;font-weight:700;font-size:1.4em;line-height:1;opacity:.85}.dg-stairs .dst b{font-size:.92em;font-weight:700}.dg-stairs .dst > span{font-size:.8em;opacity:.9}
+.dg-cycle{position:relative}.dg-cycle .dcy-ring{position:absolute;left:12%;right:12%;top:12%;bottom:12%;border-radius:50%;border:.22em dashed color-mix(in srgb,var(--dc,#0F95A3) 45%,#D9E1E8)}.dg-cycle .dcy-ring::after{content:"↻";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:2.6em;line-height:1;color:color-mix(in srgb,var(--dc,#0F95A3) 60%,#fff)}
+.dg-cycle .dcy{position:absolute;transform:translate(-50%,-50%);width:30%;flex:none;flex-direction:column;justify-content:center;gap:.1em;text-align:center;background:var(--dt);color:var(--dk);border:2px solid var(--dc);border-radius:.8em;padding:.55em .6em;box-sizing:border-box}.dg-cycle .dcy b{display:block;font-weight:700}.dg-cycle .dcy > span{display:block;font-size:.8em;color:#3D4A5C;margin-top:.1em}
+.dg-quiz{display:flex;flex-direction:column;gap:.5em}.dg-quiz .dqz-q{background:#1B2A47;color:#fff;border-radius:.6em;padding:.8em 1em;font-size:1.08em}.dg-quiz .dqz-q b{font-weight:600}
+.dg-quiz .dqz-o{display:flex;align-items:center;gap:.7em;background:#fff;border:1.5px solid #D6DEE6;border-radius:.55em;padding:.55em .8em;color:#1B2A47;transition:background .2s,border-color .2s}.dg-quiz .dqz-l{flex:none;width:1.7em;height:1.7em;border-radius:50%;background:var(--dt);color:var(--dk);font-style:normal;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.85em}
+.dg-quiz .dqz-o b{font-weight:500;flex:1}.dg-quiz .dqz-mark{font-style:normal;font-size:.72em;font-weight:700;color:#2E8B4E;background:#E7F4EA;border-radius:99px;padding:.15em .6em}
+.tp:not(.edmode) .dg-quiz .dqz-o,.dg-quiz:not(.edx *) .dqz-o{cursor:pointer}.dg-quiz .dqz-o:hover{border-color:var(--dc)}.dg-quiz.done .dqz-o{cursor:default}.dg-quiz .dqz-o.right{background:#E7F4EA;border-color:#2E8B4E}.dg-quiz .dqz-o.right .dqz-l{background:#2E8B4E;color:#fff}.dg-quiz .dqz-o.wrong{background:#FBE3E1;border-color:#B3261E}.dg-quiz .dqz-o.wrong .dqz-l{background:#B3261E;color:#fff}
+.dg-quiz .dqz-fb{min-height:1.3em;font-size:.9em;font-weight:600}.dg-quiz .dqz-fb::after{content:attr(data-msg)}.dg-quiz .dqz-fb.ok{color:#2E8B4E}.dg-quiz .dqz-fb.no{color:#B3261E}
+.dg-flip{display:flex;gap:.8em;align-items:stretch}.dg-flip .dfl{flex:1 1 0;min-width:0;perspective:60em;color:#1B2A47}.edx .dg-flip .dfl{display:flex;flex-direction:column;gap:.5em;background:var(--dt);border:2px solid var(--dc);border-radius:.7em;padding:.8em}.edx .dg-flip .dfl > span{border-top:1.5px dashed var(--dc);padding-top:.5em;font-size:.88em}
+.dg-flip .dfl-in{position:relative;display:block;width:100%;height:100%;transition:transform .55s var(--fe,ease);transform-style:preserve-3d;cursor:pointer}.dg-flip .dfl.flip .dfl-in{transform:rotateY(180deg)}
+.dg-flip .dfl-f,.dg-flip .dfl-b{position:absolute;inset:0;backface-visibility:hidden;border-radius:.7em;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:.9em;box-sizing:border-box;gap:.5em}
+.dg-flip .dfl-f{background:var(--dt);border:2px solid var(--dc)}.dg-flip .dfl-f b{font-weight:700;color:var(--dk)}.dg-flip .dfl-f small{font-size:.72em;color:#5F6E84}.dg-flip .dfl-b{background:var(--dc);color:#fff;transform:rotateY(180deg);font-size:.92em}.dg-flip .dfl-f,.dg-flip .dfl-b{overflow-wrap:anywhere;overflow:hidden}
 .edx .xdg .dgn,.edx .xdg .dal{cursor:default}.edx .eslide .edsel .xdg .dgn.on .ted{cursor:text}.edx .xdg .dgn.on,.edx .xdg .dal.on{outline:2px solid #3CC8DC;outline-offset:3px;box-shadow:0 0 0 6px rgba(60,200,220,.18)}
 .rtabs .rt.ctx{color:var(--ka);font-weight:600}.rtabs .rt.ctx.on{box-shadow:inset 0 -2px 0 var(--ka)}
 .fmsw{display:flex;flex-wrap:wrap;gap:6px}.fmc{width:24px;height:24px;border-radius:6px;border:1px solid rgba(127,140,160,.45);cursor:pointer;padding:0;position:relative;box-sizing:border-box}
@@ -1404,7 +1420,7 @@ const SCH = {
   compare:{label:'Compare', hint:'Side-by-side table', f:[['title','Title'],['cols','Column headings, separated by |','pipe'],['rows','Rows: one per line, cells separated by |','rows']], d:{title:'Compare',cols:['Item','Feature','Note'],rows:[['','','']]}},
   check:{label:'Quick check', hint:'Multiple-choice question', f:[['q','Question','area'],['options','Options, one per line','lines'],['answer','Correct option','ans'],['explain','Explanation','area']], d:{q:'',options:['Option A','Option B','Option C'],answer:0,explain:''}},
   recap:{label:'Recap', hint:'Flip cards to self-test', f:[['title','Title'],['cards','Cards','list',[['front','Question'],['back','Answer','area']],{front:'',back:''}]], d:{title:'Test yourself',cards:[{front:'',back:''}]}},
-  note:{label:'Text', hint:'Short free text', f:[['title','Title'],['body','Text','area']], d:{title:'Note',body:''}},
+  note:{label:'Normal slide', hint:'Title, text, and room for cards, shapes and diagrams', f:[['title','Title'],['body','Text','area']], d:{title:'Note',body:''}},
   opening:{label:'Lecture opening', hint:'Welcome card with the platform name', f:[['title','Name in the slide list'],['kicker','Small line above the name'],['n1','Name, white part'],['n2','Name, coloured part'],['sub','Line under the name (optional)']], d:{title:'Lecture opening',kicker:'Welcome to',n1:'PM&R',n2:'Explained',sub:''}},
   lecture:{label:'Lecture title', hint:'White title card on navy with the lecture name', f:[['title','Lecture title'],['kicker','Small line above the title'],['sub','Line under the title (optional)'],['chip','Label bottom-right (empty: module count)']], d:{title:'',kicker:'Lecture',sub:'',chip:''}},
   section:{label:'Module start', hint:'Navy title card that opens a module', f:[['title','Title'],['items','What it covers, one per line','lines']], d:{title:'Module title',items:[]}},
@@ -1668,16 +1684,27 @@ document.addEventListener('contextmenu', (e) => {
 });
 document.addEventListener('pointerdown', (e) => { const m = document.getElementById('sctx'); if (m && !m.contains(e.target)) closeSctx(); }, true);
 window.addEventListener('blur', closeSctx); window.addEventListener('resize', closeSctx);
+/* Quick check and flip-card diagrams: the viewer answers or turns a card (not while editing the slide). */
+function dgInteract(e){ const t = e.target; if (!t.closest || t.closest('.ted') || (document.body.classList.contains('edmode') && t.closest('#edSlide'))) return;
+  const o = t.closest('.dg-quiz .dqz-o'); if (o){ const q = o.closest('.dg-quiz'); if (q.classList.contains('done')) return; const fb = q.querySelector('.dqz-fb');
+    if (o.classList.contains('ok')){ o.classList.add('right'); q.classList.add('done'); if (fb){ fb.className = 'dqz-fb ok'; fb.dataset.msg = 'Correct.'; } }
+    else { o.classList.add('wrong'); if (fb){ fb.className = 'dqz-fb no'; fb.dataset.msg = 'Not quite. Try another answer.'; } } return; }
+  const c = t.closest('.dg-flip .dfl'); if (c){ const on = c.classList.toggle('flip'); c.setAttribute('aria-pressed', on ? 'true' : 'false'); } }
+document.addEventListener('click', dgInteract);
+document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('.dg-flip .dfl')){ e.preventDefault(); dgInteract(e); } });
 /* "Add new slide": a dialog with every layout, opened from the Slides panel. */
 function addDialog(){
   if (!ED.addOpen) return '';
   const n = (T().blocks || []).length;
   return `<div class="addov"><div class="adddlg" role="dialog" aria-modal="true" aria-labelledby="addTtl"><div class="addhd"><div>${ED.addOpen === 'lay' ? `<h3 id="addTtl">Change layout</h3><span>Slide ${(ED.layFor ?? S.i) + 1}. The title, script and recording carry over; anything the new layout can't use starts from its template.</span>` : `<h3 id="addTtl">Add new slide</h3><span>${n ? `Choose a layout. It goes after slide ${S.i + 1}.` : 'Choose a layout for the first slide.'}</span>`}</div><button class="mini" data-ed-act="addClose" aria-label="Close">✕</button></div>${ED.addOpen === 'lay' ? layoutPicker('ed-slay', T().blocks[ED.layFor ?? S.i]?.type) : layoutPicker()}</div></div>`;
 }
+/* Slide layouts offered when adding or changing a slide. Every other layout still renders on slides that use it, and
+   its contents can be built on any slide from cards, text styles, tables and diagrams (Insert tab). */
+const LAYOUTS_KEEP = ['opening','lecture','section','note','sources'];
 function layoutPicker(attr = 'ed-snew', cur = ''){
   const was = ED.thumbing; ED.thumbing = true;
   try {
-    return `<div class="lpick">${Object.entries(SCH).map(([k, sc]) => { const b = Object.assign({ type:k }, LAYOUT_SAMPLES[k] || clone(sc.d)); return `<div class="lpt${k === cur ? ' on' : ''}" role="button" tabindex="0" data-${attr}="${k}"${k === cur ? ' aria-current="true"' : ''} title="${esc(sc.hint)}"><span class="sthumb" aria-hidden="true">${frameHTML(`<article class="blk" style="animation:none">${blockHTML(b, 'pv')}</article>`, 'thumb')}</span><b>${esc(sc.label)}</b><span>${esc(sc.hint)}</span></div>`; }).join('')}</div>`;
+    return `<div class="lpick">${Object.entries(SCH).filter(([k]) => LAYOUTS_KEEP.includes(k) || k === cur).sort(([a], [b]) => (LAYOUTS_KEEP.indexOf(a) + 99) % 99 - (LAYOUTS_KEEP.indexOf(b) + 99) % 99).map(([k, sc]) => { const b = Object.assign({ type:k }, LAYOUT_SAMPLES[k] || clone(sc.d)); return `<div class="lpt${k === cur ? ' on' : ''}" role="button" tabindex="0" data-${attr}="${k}"${k === cur ? ' aria-current="true"' : ''} title="${esc(sc.hint)}"><span class="sthumb" aria-hidden="true">${frameHTML(`<article class="blk" style="animation:none">${blockHTML(b, 'pv')}</article>`, 'thumb')}</span><b>${esc(sc.label)}</b><span>${esc(sc.hint)}</span></div>`; }).join('')}</div>`;
   } finally { ED.thumbing = was; }
 }
 function blockHTML(b, k){ return tplChrome(b, k) + `<div class="fitc">${blockCore(b, k)}</div>` + extrasHTML(b, k); }
@@ -2046,7 +2073,7 @@ function editorHTML(){
   const t = T();
   return `<div class="ed"><div class="ebox"><div class="hd"><h3>Topic</h3><span class="msg" id="saveMsg" role="status">${saveOk?'Saved in this browser':''}</span></div><div class="grid2">${fieldHTML('',['title','Topic title'],t)}${fieldHTML('',['area','Area (e.g. MSK › Shoulder)'],t)}${fieldHTML('',['narrator','Narrator initials (shown beside the subtitles)'],t)}</div></div>
   ${(t.blocks||[]).map(edBlockHTML).join('')}
-  <div class="ebox"><h3>Add a block</h3><div class="adder">${Object.entries(SCH).map(([k,s])=>`<button data-addb="${k}" title="${esc(s.hint)}">+ ${esc(s.label)}</button>`).join('')}</div><p class="hintline">${Object.values(SCH).map(s=>`<b>${esc(s.label)}</b>: ${esc(s.hint.toLowerCase())}`).join(' · ')}</p></div>
+  <div class="ebox"><h3>Add a block</h3><div class="adder">${Object.entries(SCH).filter(([k]) => LAYOUTS_KEEP.includes(k)).map(([k,s])=>`<button data-addb="${k}" title="${esc(s.hint)}">+ ${esc(s.label)}</button>`).join('')}</div><p class="hintline">${Object.values(SCH).map(s=>`<b>${esc(s.label)}</b>: ${esc(s.hint.toLowerCase())}`).join(' · ')}</p></div>
   <div class="ebox"><details><summary>Share, back up or delete this topic</summary><p class="hintline">Copy the topic file to send to a colleague or keep as a backup. To import one, paste it in the box and press Import as new topic.</p><textarea class="io" id="io" spellcheck="false" aria-label="Topic file">${esc(JSON.stringify(t,null,2))}</textarea><div class="row" style="margin-top:10px"><button id="copyIO">Copy</button><button id="importIO">Import as new topic</button><button id="delTopic">Delete topic</button><button id="resetAll">Restore sample topics</button><span class="msg" id="ioMsg" role="status"></span></div></details></div></div>`;
 }
 
@@ -2645,7 +2672,9 @@ function arrowExtra(st, a, z, w, col, label){
    One item holds a list of boxes (x.nodes: t = title, s = second line, l = level, tone, ic = icon, em = key box).
    The editor shows them as an outline (indent = level); boxes are laid out automatically and the
    connectors are redrawn from the real box positions (drawDiagrams), so editing text never breaks a line. */
-const DIAGRAMS = [['route','Route tree'],['tree','Branch tree'],['mind','Mind map'],['decide','Decision split'],['flow','Flowchart'],['alerts','Alert cards'],['alertbar','Alert cards: bar']];
+const DIAGRAMS = [['route','Route tree'],['tree','Branch tree'],['mind','Mind map'],['decide','Decision split'],['flow','Flowchart'],['alerts','Alert cards'],['alertbar','Alert cards: bar'],['timeline','Timeline'],['cycle','Cycle'],['stairs','Staircase'],['quiz','Quick check'],['flip','Flip cards']];
+/* Diagrams that are a plain list of boxes (no levels, no connecting lines drawn between boxes). */
+const DFLAT = ['alerts','alertbar','timeline','cycle','stairs','quiz','flip'];
 const DTONE = { teal:['#0F95A3','#E3F3F4','#0B6F7A'], amber:['#C2700C','#FDF5E6','#8A4B05'], navy:['#1B2A47','#E6ECF5','#1B2A47'], lilac:['#5B4A9E','#EDE7F6','#4A3B86'], red:['#B3261E','#FBE3E1','#9B1C14'], green:['#2E8B4E','#E7F4EA','#1E6B3A'], grey:['#64748B','#EEF1F5','#3D4A5C'] };
 const DICONS = { user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0', pulse:'M3 12h4l2-5 4 10 2-5h6', search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5', target:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01', clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', bulb:'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z', layers:'M12 4l9 5-9 5-9-5zM3 14l9 5 9-5', info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01', bell:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', check:'M3 13l4 4 7-8M10 15l2 2 8-9', warn:'M12 3l10 18H2zM12 10v4M12 17h.01', ban:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM6 6l12 12', x:'M6 6l12 12M18 6L6 18', play:'M8 5l11 7-11 7z', q:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01', ok:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6' };
 const DOUT = {
@@ -2655,9 +2684,14 @@ const DOUT = {
   decide: "Patient reports a new symptom after the injury\n  is true\n    Refer #red\n  is false\n    Next step #green",
   flow: "Shoulder pain after a fall\n  Examination *\n    Deformity\n      Grade it\n        Imaging\n      Check the skin\n    No deformity\n      Test AP translation *\n        Compare sides\nManagement plan *",
   alerts: "Neutral alert | A default note, for background information. #grey\nInfo alert | A secondary note, for something useful to know. #teal\nSuccess alert | A good outcome, or the right answer. #green\nWarning alert | Something to watch out for. #amber\nError alert | A common mistake, or what not to do. #red",
+  timeline: "Week 0–2 | Protect: sling, pain relief\nWeek 2–6 | Restore range of motion\nWeek 6–12 | Strength and scapular control\nMonth 3+ | Return to work and sport",
+  cycle: "Pain | Guarding\nGuarding | Less movement\nLess movement | Stiffness, weakness\nStiffness | More pain",
+  stairs: "Pain-free daily activity\nFull range of motion\nStrength close to the other side\nSport-specific drills\nFull return",
+  quiz: "Which structure fails first in a grade II injury?\nAC ligaments *\nCoracoclavicular ligaments\nDeltotrapezial fascia",
+  flip: "Which ligaments resist upward displacement? | The coracoclavicular ligaments (conoid and trapezoid)\nWhat does a grade III injury mean? | AC and CC ligaments torn, clavicle displaced up to 100%\nFirst-line treatment for grade I–II? | Sling for comfort, early movement",
   alertbar: "Did you know? | Here is something you might like to know. #teal\nWatch out | This is easy to miss on the radiograph. #amber\nWell done! | That is the key examination finding. #green",
 };
-const DSIZE = { route:[72,60], tree:[80,62], mind:[86,66], decide:[70,50], flow:[76,74], alerts:[46,70], alertbar:[46,62] };
+const DSIZE = { route:[72,60], tree:[80,62], mind:[86,66], decide:[70,50], flow:[76,74], alerts:[46,70], alertbar:[46,62], timeline:[84,40], cycle:[60,74], stairs:[80,60], quiz:[56,62], flip:[84,46] };
 function parseOutline(txt){
   return String(txt || '').split('\n').filter(s => s.trim()).map(line => {
     const ind = line.match(/^[\s\-•]*/)[0].replace(/\t/g, '  ').replace(/[-•]/g, '  ').length; let s = line.trim().replace(/^[-•]\s*/, '');
@@ -2693,6 +2727,12 @@ function diagramHTML(x, k, P){
   if (dt === 'alerts' || dt === 'alertbar'){ const AI = { grey:'info', teal:'bell', green:'check', amber:'warn', red:'ban', navy:'info', lilac:'info' }; const AI2 = { grey:'info', teal:'info', green:'ok', amber:'warn', red:'ban', navy:'info', lilac:'q' };
     return wrap(N.map((n, i) => '<div class="dal' + (i === selN ? ' on' : '') + '" data-i="' + i + '" style="' + tv(i) + '">' + ico(n.ic || (dt === 'alerts' ? AI : AI2)[tones[i]] || 'info', 'dai') + '<div class="dat"><b>' + F(i, 't') + '</b><span>' + F(i, 's') + '</span></div></div>').join(''));
   }
+  const box = (i, cls, inner, st = '') => '<div class="dal ' + cls + (i === selN ? ' on' : '') + '" data-i="' + i + '" style="' + tv(i) + st + '">' + inner + '</div>';
+  if (dt === 'timeline') return wrap('<i class="dtl-line"></i>' + N.map((n, i) => box(i, 'dtl', '<i class="dtl-dot"></i><b>' + F(i, 't') + '</b><span>' + F(i, 's') + '</span>')).join(''));
+  if (dt === 'stairs') return wrap(N.map((n, i) => box(i, 'dst', '<em>' + (i + 1) + '</em><b>' + F(i, 't') + '</b>' + (n.s || isEd(k) && n.s != null ? '<span>' + F(i, 's') + '</span>' : ''), ';height:' + Math.round(28 + 72 * (i + 1) / N.length) + '%;--sh:' + (0.18 + 0.82 * (i + 1) / N.length).toFixed(2))).join(''));
+  if (dt === 'cycle') return wrap('<i class="dcy-ring"></i>' + N.map((n, i) => { const a = -Math.PI / 2 + i / N.length * 2 * Math.PI; return box(i, 'dcy', '<b>' + F(i, 't') + '</b>' + (n.s ? '<span>' + F(i, 's') + '</span>' : ''), ';left:' + (50 + 38 * Math.cos(a)).toFixed(1) + '%;top:' + (50 + 38 * Math.sin(a)).toFixed(1) + '%'); }).join(''));
+  if (dt === 'quiz') return wrap(N.map((n, i) => i === 0 ? box(0, 'dqz-q', '<b>' + F(0, 't') + '</b>') : box(i, 'dqz-o' + (n.em ? ' ok' : ''), '<i class="dqz-l">' + String.fromCharCode(64 + i) + '</i><b>' + F(i, 't') + '</b>' + (isEd(k) && n.em ? '<em class="dqz-mark">Correct</em>' : ''))).join('') + (isEd(k) ? '' : '<div class="dqz-fb" aria-live="polite"></div>'));
+  if (dt === 'flip') return wrap(N.map((n, i) => box(i, 'dfl', isEd(k) ? '<b>' + F(i, 't') + '</b><span>' + F(i, 's') + '</span>' : '<span class="dfl-in"><span class="dfl-f"><b>' + F(i, 't') + '</b><small>Click to see the answer</small></span><span class="dfl-b">' + F(i, 's') + '</span></span>', isEd(k) ? '' : '" role="button" tabindex="0" aria-pressed="false')).join(''));
   const pos = N.map(() => ({})); const main = T.roots[0] ?? 0; const ends = dt === 'flow' ? T.roots.slice(1) : [];
   if (dt === 'mind'){ const ch = T.kids[main] || []; const nl = Math.ceil(ch.length / 2); pos[main] = { x:50, y:50, w:32 };
     ch.forEach((c, j) => { const left = j < nl, col = left ? j : j - nl, cnt = left ? nl : ch.length - nl; pos[c] = { x: left ? 12.5 : 87.5, y: (col + .5) / cnt * 100, w: 25, side: left ? -1 : 1 }; });
@@ -2728,11 +2768,11 @@ function dgRemapRich(b, x, old){
   b.rich = out;
 }
 function dgOp(op){
-  const b = curB(), x = dgSel(); if (!x) return false; const N = x.nodes, i = ED.dgn, l = N[i].l || 0, flat = ['alerts','alertbar'].includes(x.dtype);
+  const b = curB(), x = dgSel(); if (!x) return false; const N = x.nodes, i = ED.dgn, l = N[i].l || 0, flat = DFLAT.includes(x.dtype);
   const end = (j) => { let e = j + 1; while (e < N.length && (N[e].l || 0) > (N[j].l || 0)) e++; return e; };
   const prevSib = () => { let k = i - 1; while (k >= 0 && (N[k].l || 0) > l) k--; return k >= 0 && (N[k].l || 0) === l ? k : -1; };
   const nextSib = () => { const e = end(i); return e < N.length && (N[e].l || 0) === l ? e : -1; };
-  const can = { after: true, before: true, child: !flat, del: N.length > 1, promote: l > 0, demote: !flat && i > 0 && (N[i-1].l || 0) >= l, up: prevSib() >= 0, down: nextSib() >= 0, reset: !!(N[i].ox || N[i].oy), resetall: N.some(n => n.ox || n.oy) };
+  const can = { correct: x.dtype === 'quiz' && i > 0, after: true, before: true, child: !flat, del: N.length > 1, promote: l > 0, demote: !flat && i > 0 && (N[i-1].l || 0) >= l, up: prevSib() >= 0, down: nextSib() >= 0, reset: !!(N[i].ox || N[i].oy), resetall: N.some(n => n.ox || n.oy) };
   if (op === 'can') return can;
   if (!can[op]){ if (op === 'del') flash('A diagram needs at least one box. To remove it all, delete the whole diagram.'); return false; }
   pushHist(); const old = N.slice(); const mk = (lv) => { const n = { t: 'New box', l: lv }; if (N[i].s != null && !flat && x.dtype !== 'route' && x.dtype !== 'decide' && x.dtype !== 'flow') n.s = 'Short description'; if (flat){ n.s = 'Add the text here'; n.tone = N[i].tone; } return n; };
@@ -2743,6 +2783,7 @@ function dgOp(op){
   else if (op === 'del'){ const e = end(i); for (let j = i + 1; j < e; j++) N[j].l = Math.max(0, (N[j].l || 0) - 1); N.splice(i, 1); if (N.length && N[0].l) N[0].l = 0; sel = Math.max(0, Math.min(i - 1, N.length - 1)); }
   else if (op === 'promote' || op === 'demote'){ const e = end(i), d = op === 'promote' ? -1 : 1; for (let j = i; j < e; j++) N[j].l = (N[j].l || 0) + d; }
   else if (op === 'up' || op === 'down'){ const a = op === 'up' ? prevSib() : i, s2 = op === 'up' ? i : nextSib(); const first = N.slice(a, s2), second = N.slice(s2, end(s2)); N.splice(a, first.length + second.length, ...second, ...first); sel = N.indexOf(old[i]); }
+  else if (op === 'correct'){ if (N[i].em) delete N[i].em; else N[i].em = 1; }
   else if (op === 'reset'){ delete N[i].ox; delete N[i].oy; }
   else if (op === 'resetall') N.forEach(n => { delete n.ox; delete n.oy; });
   dgRemapRich(b, x, old); ED.dgn = sel; save(); edRefreshSlide();
@@ -2751,7 +2792,7 @@ function dgOp(op){
 }
 function drawDiagrams(root = document){
   root.querySelectorAll('.xdg').forEach(el => { const svg = el.querySelector('svg.dgl'); if (!svg) return; const W = el.offsetWidth, H = el.offsetHeight; if (!W || !H) return; const dt = el.dataset.dt;
-    if (dt === 'alerts' || dt === 'alertbar'){ svg.innerHTML = ''; return; }
+    if (DFLAT.includes(dt)){ svg.innerHTML = ''; if (dt === 'timeline'){ const d = el.querySelector('.dtl-dot'), l = el.querySelector('.dtl-line'); if (d && l){ let y = d.offsetHeight / 2, n = d; while (n && n !== el){ y += n.offsetTop; n = n.offsetParent; if (n && n !== el && !el.contains(n)) break; } l.style.top = (y - l.offsetHeight / 2) + 'px'; } } return; }
     const box = (n) => ({ l: n.offsetLeft - n.offsetWidth / 2, t: n.offsetTop - n.offsetHeight / 2, w: n.offsetWidth, h: n.offsetHeight, cx: n.offsetLeft, cy: n.offsetTop, c: getComputedStyle(n).getPropertyValue('--dc').trim() });
     const nodes = [...el.querySelectorAll(':scope > .dgn')]; const byI = {}; nodes.forEach(n => byI[n.dataset.i] = n);
     const sw = Math.max(1.5, W / 420), r = Math.max(6, W / 70), hs = 4 + sw * 2.2; const f1 = (v) => v.toFixed(1);
@@ -3184,7 +3225,7 @@ function panelSlides0(){
   const st = (b) => `<span class="bdg ${b.audio ? 'ok' : b.voice ? 'mid' : 'no'}" title="${b.audio ? 'Your recording' : b.voice ? 'Computer voice reads your script' : 'No script'}">♪</span><span class="bdg ${b.voice ? 'ok' : 'no'}" title="Subtitles">CC</span>`;
   return `<div class="slist vthumbs">${B.map((b,j) => `<div class="srow vt${j === S.i ? ' on' : ''}" data-ed-slide="${j}" draggable="true" data-sdrag="${j}"><span class="sn">${j+1}</span><div class="vtw"><div class="sthumb" aria-hidden="true">${frameHTML(`<article class="blk" style="animation:none">${blockHTML(b, j)}</article>`, 'thumb', j)}</div><div class="vtm"><span class="sw"><b>${esc(b.title || b.q || 'Untitled')}</b><span>${esc(SCH[b.type]?.label || b.type)}${(b.extras||[]).length ? ` · ${(b.extras||[]).length} added` : ''}</span></span>${st(b)}</div></div><span class="sact"><button class="mini" data-ed-smv="${j}:-1" aria-label="Move up" ${j === 0 ? 'disabled' : ''}>↑</button><button class="mini" data-ed-smv="${j}:1" aria-label="Move down" ${j === B.length-1 ? 'disabled' : ''}>↓</button><button class="mini" data-ed-sdup="${j}" aria-label="Duplicate">⧉</button><button class="mini" data-ed-sdel="${j}" aria-label="Delete">✕</button></span></div>`).join('')}</div>`;
 }
-const DGLYPH = { route:'M9 3h6v4H9zM3 11h6v4H3zM15 11h6v4h-6zM12 7c0 3-6 1-6 4M12 7c0 3 6 1 6 4M2 19h3M7 19h3M14 19h3M19 19h3', tree:'M2 10h6v4H2zM14 4h8v4h-8zM14 16h8v4h-8zM8 12h3M11 6v12M11 6h3M11 18h3', mind:'M8 10h8v4H8zM2 4h4v3H2zM2 17h4v3H2zM18 4h4v3h-4zM18 17h4v3h-4zM6 6c2 0 2 4 2 5M6 18c2 0 2-4 2-5M18 6c-2 0-2 4-2 5M18 18c-2 0-2-4-2-5', decide:'M5 3h14v5H5zM12 8v2M12 10H5v3M12 10h7v3M2 15h6v4H2zM16 15h6v4h-6z', flow:'M8 2h8v3H8zM12 5v2M6 7h12v3H6zM6 10v3M18 10v3M3 13h6v3H3zM15 13h6v3h-6zM6 16v4h4M18 16v4h-4M10 18h4v4h-4z', alerts:'M3 4h18v4H3zM3 10h18v4H3zM3 16h18v4H3z', alertbar:'M3 4h18v6H3zM3 14h18v6H3zM5 5v4M5 15v4' };
+const DGLYPH = { timeline:'M2 12h20M5 12v.01M12 12v.01M19 12v.01M3 6h4M10 6h4M17 6h4M3 18h4M10 18h4M17 18h4', cycle:'M12 4a8 8 0 1 1-7.4 5M4 4v5h5', stairs:'M3 20h4v-4h4v-4h4V8h4V4h2', quiz:'M3 3h18v5H3zM4 11h2v2H4zM9 12h11M4 16h2v2H4zM9 17h11', flip:'M3 5h8v14H3zM13 5h8v14h-8zM9 12h6M13 10l2 2-2 2', route:'M9 3h6v4H9zM3 11h6v4H3zM15 11h6v4h-6zM12 7c0 3-6 1-6 4M12 7c0 3 6 1 6 4M2 19h3M7 19h3M14 19h3M19 19h3', tree:'M2 10h6v4H2zM14 4h8v4h-8zM14 16h8v4h-8zM8 12h3M11 6v12M11 6h3M11 18h3', mind:'M8 10h8v4H8zM2 4h4v3H2zM2 17h4v3H2zM18 4h4v3h-4zM18 17h4v3h-4zM6 6c2 0 2 4 2 5M6 18c2 0 2-4 2-5M18 6c-2 0-2 4-2 5M18 18c-2 0-2-4-2-5', decide:'M5 3h14v5H5zM12 8v2M12 10H5v3M12 10h7v3M2 15h6v4H2zM16 15h6v4h-6z', flow:'M8 2h8v3H8zM12 5v2M6 7h12v3H6zM6 10v3M18 10v3M3 13h6v3H3zM15 13h6v3h-6zM6 16v4h4M18 16v4h-4M10 18h4v4h-4z', alerts:'M3 4h18v4H3zM3 10h18v4H3zM3 16h18v4H3z', alertbar:'M3 4h18v6H3zM3 14h18v6H3zM5 5v4M5 15v4' };
 const dgSvg = (t, c = 'currentColor') => `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${DGLYPH[t] || ''}"/></svg>`;
 function panelInsert(){
   return `<div class="libnav">${[['lc','Cards'],['ld','Diagrams'],['ls','Shapes'],['la','Arrows'],['lo','Callouts'],['lt','Text boxes'],['lb','Badges'],['li','Icons']].map(([id, n]) => `<button class="chipbtn" data-libgo="${id}">${n}</button>`).join('')}</div>
@@ -3382,10 +3423,10 @@ function styPopHTML(x){
       ? `<label class="cxh">Style</label><select class="cxsel" data-rsty="1">${CSTYLES.map(([v, n]) => `<option value="${v}"${x.style === v ? ' selected' : ''}>${n}</option>`).join('')}${['soft','outline','solid','minimal'].includes(x.style) ? `<option value="${x.style}" selected>Classic</option>` : ''}</select><label class="cxh">Type</label><select class="cxsel" data-rctype="1">${CARD_TYPES.map(([v, n]) => `<option value="${v}"${x.ctype === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`
       : `<label class="cxh">Finish</label><select class="cxsel" data-rfin="1">${FINISHES.map(([v, n]) => `<option value="${v}"${(x.finish || '') === v ? ' selected' : ''}>${n}</option>`).join('')}${!x.finish ? '<option selected value="">Classic</option>' : ''}</select>`;
 }
-function dgOpsHTML(x){ if (!(x && x.kind === 'diagram' && ED.dgn != null && x.nodes && x.nodes[ED.dgn])) return ''; const can = dgOp('can') || {}; const ic = (d) => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; const DI = {"after":"M4 6h9v5H4zM17 8.5h4M19 6.5v4M4 15h9v5H4z","before":"M4 4h9v5H4zM17 15.5h4M19 13.5v4M4 13h9v5H4z","child":"M3 4h9v5H3zM7.5 9v6h4M12 13h9v5h-9z","promote":"M14 6l-6 6 6 6M20 12H8","demote":"M10 6l6 6-6 6M4 12h12","up":"M12 19V5M6 11l6-6 6 6","down":"M12 5v14M6 13l6 6 6-6","del":"M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13","reset":"M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"};
+function dgOpsHTML(x){ if (!(x && x.kind === 'diagram' && ED.dgn != null && x.nodes && x.nodes[ED.dgn])) return ''; const can = dgOp('can') || {}; const ic = (d) => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; const DI = {"correct":"M4 12l5 5L20 6","after":"M4 6h9v5H4zM17 8.5h4M19 6.5v4M4 15h9v5H4z","before":"M4 4h9v5H4zM17 15.5h4M19 13.5v4M4 13h9v5H4z","child":"M3 4h9v5H3zM7.5 9v6h4M12 13h9v5h-9z","promote":"M14 6l-6 6 6 6M20 12H8","demote":"M10 6l6 6-6 6M4 12h12","up":"M12 19V5M6 11l6-6 6 6","down":"M12 5v14M6 13l6 6 6-6","del":"M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13","reset":"M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"};
     const ob = (op, title) => '<button class="cxb ic' + (op === 'del' ? ' del' : '') + '" data-dgop="' + op + '" title="' + title + '" aria-label="' + title + '"' + (can[op] ? '' : ' disabled') + '>' + ic(DI[op]) + '</button>';
-    const flat = ['alerts','alertbar'].includes(x.dtype);
-    return ('<span class="cxdg" role="group" aria-label="Selected box">' + ob('after', 'Add a box after this one (Enter)') + ob('before', 'Add a box before this one') + (flat ? '' : ob('child', 'Add a box below this one') + ob('promote', 'Move up a level (Shift+Tab)') + ob('demote', 'Move down a level (Tab)')) + ob('up', flat ? 'Move up the list (Alt+↑)' : 'Move before its neighbour (Alt+↑)') + ob('down', flat ? 'Move down the list (Alt+↓)' : 'Move after its neighbour (Alt+↓)') + (can.reset ? ob('reset', 'Put this box back in its place') : '') + ob('del', 'Delete this box (Del)') + '</span>'); }
+    const flat = DFLAT.includes(x.dtype);
+    return ('<span class="cxdg" role="group" aria-label="Selected box">' + (x.dtype === 'quiz' && ED.dgn > 0 ? ob('correct', x.nodes[ED.dgn].em ? 'Correct answer: click to unmark' : 'Mark as the correct answer') : '') + ob('after', 'Add a box after this one (Enter)') + ob('before', 'Add a box before this one') + (flat ? '' : ob('child', 'Add a box below this one') + ob('promote', 'Move up a level (Shift+Tab)') + ob('demote', 'Move down a level (Tab)')) + ob('up', flat ? 'Move up the list (Alt+↑)' : 'Move before its neighbour (Alt+↑)') + ob('down', flat ? 'Move down the list (Alt+↓)' : 'Move after its neighbour (Alt+↓)') + (can.reset ? ob('reset', 'Put this box back in its place') : '') + ob('del', 'Delete this box (Del)') + '</span>'); }
 function ctxBarHTML(b){
   const id = ED.sel; if (!id) return ''; const x = (b.extras || []).find(z => z.id === id); const s = (b.st || {})[id] || {};
   const btn = (attr, lab, title, on, cls) => `<button class="cxb${cls ? ' ' + cls : ''}${on ? ' on' : ''}" ${attr} title="${title}" aria-label="${title}">${lab}</button>`;
@@ -4448,10 +4489,15 @@ function morphNode(a, b){
   if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName){ a.replaceWith(b); return; }
   if (a.nodeType !== 1){ if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
   const fx = a.dataset.txfx, keepStyle = FIT_MANAGED.test(a.getAttribute('class') || '');
-  for (const at of [...a.attributes]){ if (at.name === 'data-txfx' || (keepStyle && at.name === 'style')) continue; if (!b.hasAttribute(at.name)) a.removeAttribute(at.name); }
-  for (const at of [...b.attributes]){ if (keepStyle && at.name === 'style') continue; if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value); }
-  // Text already split into animated spans by applyTextFx: leave it alone while the words are the same.
-  if (fx && a.textContent === b.textContent) return;
+  // what the viewer did on a quick check or flip card survives the redraw at the next cue
+  const keepCls = a.classList ? ['flip','right','wrong','done','ok','no'].filter(c => a.classList.contains(c) && !b.classList.contains(c) && /\b(dfl|dqz-o|dg-quiz|dqz-fb)\b/.test(a.className)) : [], keepAt = ['data-msg','aria-pressed'].filter(n => a.hasAttribute && a.hasAttribute(n) && /\b(dfl|dqz-fb)\b/.test(a.className || ''));
+  for (const at of [...a.attributes]){ if (at.name === 'data-txfx' || keepAt.includes(at.name) || (keepStyle && at.name === 'style')) continue; if (!b.hasAttribute(at.name)) a.removeAttribute(at.name); }
+  for (const at of [...b.attributes]){ if ((keepStyle && at.name === 'style') || keepAt.includes(at.name)) continue; if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value); }
+  keepCls.forEach(c => a.classList.add(c));
+  // Text already split into animated spans by applyTextFx: leave it alone while the words are the same. Spacing and line
+  // breaks are ignored: a list keeps its lines as separate items on screen but as line breaks in the new render, and a
+  // mismatch here re-split the words and replayed the animation at every later cue.
+  if (fx && a.textContent.replace(/\s+/g, '') === b.textContent.replace(/\s+/g, '')) return;
   // Arrows draw their own lines (drawArrows): keep them, so a "Draw" animation is not restarted by every update.
   if (a.nodeName === 'svg' && a.hasAttribute('data-a') && !b.childNodes.length) return;
   if (fx) delete a.dataset.txfx;
