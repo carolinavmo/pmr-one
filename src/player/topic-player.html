@@ -419,6 +419,8 @@ body.edmoving,body.edmoving *{cursor:move!important}
 [data-tva] > .xtext{display:flex;flex-direction:column}
 /* a text box's text area fills the box: full width always, full height unless the text is aligned to the middle or bottom */
 .xtext>.ted,.xtext>.tx{display:block;width:100%;box-sizing:border-box}
+/* line breaks and empty lines typed in any slide item stay as typed */
+.xe .ted:not(.lst),.xe .tx:not(.lst){white-space:pre-line}
 .xe:not([data-tva]) > .xtext > .ted,[data-tva="top"] > .xtext > .ted{min-height:100%}[data-tva] > .xtext > *{width:100%}
 [data-tva="top"] > .xtext,[data-tva="top"] .xtb{justify-content:flex-start}[data-tva="middle"] > .xtext,[data-tva="middle"] .xtb{justify-content:center}[data-tva="bottom"] > .xtext,[data-tva="bottom"] .xtb{justify-content:flex-end}
 [data-tva="top"] .xst{align-items:flex-start}[data-tva="middle"] .xst{align-items:center}[data-tva="bottom"] .xst{align-items:flex-end}
