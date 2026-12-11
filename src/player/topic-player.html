@@ -691,6 +691,14 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .dglyph{font:800 22px Barlow,sans-serif;color:var(--ka)}
 .dtile.sm{width:40px;padding:2px;border-radius:7px}.dtile.sm .dpv{width:34px;height:34px;border-radius:6px;background:#fff;color:#35536F}.dtile.sm:hover .dpv{color:#0E8C8C}.dglyph.sm{font-size:13px;font-weight:700;color:inherit;white-space:nowrap;letter-spacing:-.04em}
 .rds.shg{max-height:none}
+/* gallery design A: plain light icons on a dark panel, no boxes */
+.shgA{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:2px;background:#1E2229;border-radius:10px;padding:2px 10px 12px;color:#C9D3DE}
+.shgA .rdsec{color:#7D8A99!important;border-top:1px solid #2E3540!important;padding:10px 2px 4px!important}.shgA .rdsec:first-child{border-top:0!important}
+.shgA .dtile.sm{width:34px;padding:0;border:0!important;border-radius:6px;background:transparent!important;box-shadow:none!important}
+.shgA .dtile.sm .dpv{width:34px;height:32px;background:transparent!important;box-shadow:none!important;color:#C9D3DE;font-size:0}
+.shgA .dtile.sm:hover{background:rgba(14,154,166,.22)!important}.shgA .dtile.sm:hover .dpv{color:#6FD6DD}
+.shgA .dtile.sm:focus-visible{outline:2px solid #4FC3E0;outline-offset:0}
+.shgA .dtile.sm .dpv svg text{display:none}
 .dn{font:500 11px Roboto,sans-serif;color:var(--kt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .dscroll{flex:none;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;border:1px solid var(--kb);background:var(--kpop);color:var(--kh);font:600 16px/1 Roboto}
 .rdc{display:flex;align-items:center;gap:8px;flex:none}
@@ -2448,15 +2456,29 @@ function shapeIcon(k){ const r = Math.max(.5, Math.min(2, (PSH[k] && PSH[k][4]) 
 const SH_RECENT_K = 'pmrRecentShapes';
 const shRecent = () => { try { return (JSON.parse(localStorage.getItem(SH_RECENT_K) || '[]') || []).filter(k => PSH[k] || SHAPES[k]).slice(0, 12); } catch (e) { return []; } };
 const shRecentAdd = (k) => { try { localStorage.setItem(SH_RECENT_K, JSON.stringify([k].concat(shRecent().filter(q => q !== k)).slice(0, 12))); } catch (e) {} };
+/* gallery preview of a line or arrow style, drawn by the same code as on the slide */
+function lineIcon(st){ const a = [12, 52], z = [108, 12], w = 3.2; let X = null; try { X = arrowExtra(st, a, z, w, 'currentColor', ''); } catch (e) {}
+  const fh = (q, an, s) => { const P2 = (d) => (q[0] - s * Math.cos(an + d)).toFixed(1) + ' ' + (q[1] - s * Math.sin(an + d)).toFixed(1); return 'M' + q[0] + ' ' + q[1] + 'L' + P2(-.42) + 'L' + P2(.42) + 'Z'; };
+  const an = Math.atan2(z[1] - a[1], z[0] - a[0]); let s = '';
+  if (X){ if (X.fill) s += '<path d="' + X.fill + '" fill="' + (X.fillCol ? 'none' : 'currentColor') + '"' + (X.fillStroke || X.fillCol ? ' stroke="currentColor" stroke-width="' + w + '"' : '') + ' stroke-linejoin="round"/>';
+    if (X.ln) s += '<path d="' + X.ln + '" fill="none" stroke="currentColor" stroke-width="' + (X.lw || w) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+    if (X.hd) s += '<path d="' + X.hd + '" ' + (X.hdFill ? 'fill="currentColor" stroke="currentColor" stroke-width="1.2"' : 'fill="none" stroke="currentColor" stroke-width="' + (X.lw || w) + '" stroke-linecap="round"') + ' stroke-linejoin="round"/>';
+    s += (X.more || '').replace(/stroke="#fff"/g, 'stroke="none"'); }
+  else { const ln = (d, ex) => '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round"' + (ex || '') + '/>', hs = 17;
+    if (st === 'curved'){ const c = [40, 8]; s = ln('M' + a + 'Q' + c + ' ' + z) + '<path d="' + fh(z, Math.atan2(z[1] - c[1], z[0] - c[0]), hs) + '" fill="currentColor"/>'; }
+    else if (st === 'line') s = ln('M' + a + 'L' + z);
+    else if (st === 'connector') s = ln('M' + a + 'L' + z) + '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="6" fill="currentColor"/><circle cx="' + z[0] + '" cy="' + z[1] + '" r="6" fill="currentColor"/>';
+    else { s = ln('M' + a + 'L' + z, st === 'dashed' ? ' stroke-dasharray="9 7"' : '') + '<path d="' + fh(z, an, hs) + '" fill="currentColor"/>' + (st === 'double' ? '<path d="' + fh(a, an + Math.PI, hs) + '" fill="currentColor"/>' : ''); } }
+  return '<svg width="30" height="20" viewBox="0 0 120 64" overflow="visible" aria-hidden="true">' + s + '</svg>'; }
 function shapeGallery(){
   const t = (attr, inner, n) => '<button class="dtile sm" ' + attr + ' title="' + esc(n) + '"><span class="dpv">' + inner + '</span></button>';
   const S = (k) => t('data-ed-add="shape:' + k + '"', shapeIcon(k), shapeName(k));
   const ic = (p) => '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + p + '"/></svg>';
   const rec = shRecent(); let o = rec.length ? '<div class="rdsec">Recently used</div>' + rec.map(S).join('') : '';
-  o += '<div class="rdsec">Lines</div>' + ARROWS.map(([a, n, g]) => t('data-ed-add="arrow:' + a + '"', '<b class="dglyph sm">' + g + '</b>', n)).join('')
+  o += '<div class="rdsec">Lines</div>' + ARROWS.map(([a, n]) => t('data-ed-add="arrow:' + a + '"', lineIcon(a), n)).join('')
     + t('data-ed-act="drawCurve"', ic('M3 18C6 6 10 4 12 10s6 6 9-4'), 'Curve') + t('data-ed-act="drawPoly"', ic('M4 19L5 8l6 3 3-6 6 9-5 5z'), 'Freeform: shape') + t('data-ed-act="drawShape"', ic('M3 17c3-6 6 2 9-3s4-8 8-6M16 4l4 4'), 'Freeform: scribble');
   SHAPE_CATS.forEach(([c, n, ks]) => { o += '<div class="rdsec">' + n + '</div>' + ks.map(S).join(''); });
-  return o; }
+  return '<div class="shgA">' + o + '</div>'; }
 /* every adjustment of a shape: the main one (x.adj) plus any extras (x.adj2...), each with its yellow handle */
 const pshSpecs = (k) => { const s = PSH[k]; if (!s || !s[3]) return []; const j = s[3]; return [{ key:'adj', d:j.d, lab:j.lab, mx:j.mx, set:j.set, hxv:(W, H, v) => j.hx(W, H, v.adj) }].concat(s[5] || []); };
 const pshV = (x) => { const v = {}; pshSpecs(x.shape).forEach(sp => { v[sp.key] = Math.max(sp.mn || 0, Math.min(sp.mx, (x[sp.key] ?? sp.d) / 100)); }); return v; };
