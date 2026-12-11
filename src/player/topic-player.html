@@ -2513,13 +2513,17 @@ function lineIcon(st){ const a = [12, 52], z = [108, 12], w = 3.2; let X = null;
     else if (st === 'connector') s = ln('M' + a + 'L' + z) + '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="6" fill="currentColor"/><circle cx="' + z[0] + '" cy="' + z[1] + '" r="6" fill="currentColor"/>';
     else { s = ln('M' + a + 'L' + z, st === 'dashed' ? ' stroke-dasharray="9 7"' : '') + '<path d="' + fh(z, an, hs) + '" fill="currentColor"/>' + (st === 'double' ? '<path d="' + fh(a, an + Math.PI, hs) + '" fill="currentColor"/>' : ''); } }
   return '<svg width="30" height="20" viewBox="0 0 120 64" overflow="visible" aria-hidden="true">' + s + '</svg>'; }
+/* the arrows offered when inserting (the older styles still draw on slides that use them) */
+const ARROWS_SHOW = () => ARROWS.filter(q => ARROWS_NEW.has(q[0]));
+/* arrows gallery: same dark design as the shapes */
+function arrowGallery(){ const t = (a, n) => '<button class="dtile sm" data-ed-add="arrow:' + a + '" title="' + esc(n) + '"><span class="dpv">' + lineIcon(a) + '</span></button>';
+  return '<div class="shgA"><div class="rdsec">Lines</div>' + ARROWS_SHOW().map(([a, n]) => t(a, n)).join('') + '</div>'; }
 function shapeGallery(){
   const t = (attr, inner, n) => '<button class="dtile sm" ' + attr + ' title="' + esc(n) + '"><span class="dpv">' + inner + '</span></button>';
   const S = (k) => t('data-ed-add="shape:' + k + '"', shapeIcon(k), shapeName(k));
   const ic = (p) => '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + p + '"/></svg>';
   const inGal = new Set(SHAPE_CATS.flatMap(c => c[2])), rec = shRecent().filter(k => inGal.has(k)); let o = rec.length ? '<div class="rdsec">Recently used</div>' + rec.map(S).join('') : '';
-  o += '<div class="rdsec">Clean arrows</div>' + ARROWS.filter(q => ARROWS_NEW.has(q[0])).map(([a, n]) => t('data-ed-add="arrow:' + a + '"', lineIcon(a), n)).join('');
-  o += '<div class="rdsec">Lines</div>' + ARROWS.filter(q => !ARROWS_NEW.has(q[0])).map(([a, n]) => t('data-ed-add="arrow:' + a + '"', lineIcon(a), n)).join('')
+  o += '<div class="rdsec">Lines</div>' + ARROWS_SHOW().map(([a, n]) => t('data-ed-add="arrow:' + a + '"', lineIcon(a), n)).join('')
     + t('data-ed-act="drawCurve"', ic('M3 18C6 6 10 4 12 10s6 6 9-4'), 'Curve') + t('data-ed-act="drawPoly"', ic('M4 19L5 8l6 3 3-6 6 9-5 5z'), 'Freeform: shape') + t('data-ed-act="drawShape"', ic('M3 17c3-6 6 2 9-3s4-8 8-6M16 4l4 4'), 'Freeform: scribble');
   SHAPE_CATS.forEach(([c, n, ks]) => { o += '<div class="rdsec">' + n + '</div>' + ks.map(S).join(''); });
   return '<div class="shgA">' + o + '</div>'; }
@@ -3724,7 +3728,7 @@ const dgSvg = (t, c = 'currentColor') => `<svg width="30" height="30" viewBox="0
 function panelInsert(){
   return `<div class="libnav">${[['lc','Cards'],['ld','Diagrams'],['ls','Shapes'],['la','Arrows'],['lo','Callouts'],['lt','Text boxes'],['lb','Badges'],['li','Icons']].map(([id, n]) => `<button class="chipbtn" data-libgo="${id}">${n}</button>`).join('')}</div>
   <div id="lc">${libCards()}</div><div id="ld"><div class="ptitle">Diagrams</div><div class="igrid s6">${DIAGRAMS.map(([k,n]) => `<button class="itile" data-ed-add="diagram:${k}"><span class="ig">${dgSvg(k, COL[ED.cardColor][0])}</span><span>${n}</span></button>`).join('')}</div></div><div id="ls">${libShapes()}</div>
-  <div id="la"><div class="ptitle">Arrows and lines</div><div class="igrid s6">${ARROWS.map(([k,n,g]) => `<button class="itile" data-ed-add="arrow:${k}"><span class="ig">${g}</span><span>${n}</span></button>`).join('')}</div></div>
+  <div id="la"><div class="ptitle">Arrows and lines</div><div class="rds shg">${arrowGallery()}</div></div>
   <div id="lo">${libCallouts()}</div><div id="lt">${libText()}</div><div id="lb">${libBadges()}</div>
   <div id="li"><div class="ptitle">Icons</div><div class="segwrap"><span class="seg4 wide">${ICON_STY.map(([s, n]) => `<button class="${(ED.iconSty || '') === s ? 'on' : ''}" data-ed-isty="${s || 'plain'}">${n}</button>`).join('')}</span></div><div class="igrid s6">${Object.keys(ICONS).map(k => `<button class="itile" data-ed-add="icon:${k}">${iconSVG({ icon:k, color:ED.cardColor, ist:ED.iconSty }, '', 26)}<span>${ICONS[k][0]}</span></button>`).join('')}</div></div>
   <p class="pnote">Everything you add gets the next number and a cue at the end of the script. Use <b>Add cue</b> in the Script tab to move its cue.</p>`;
@@ -3778,7 +3782,7 @@ function toolsHTMLOld(b, menusOnly){
   const menus = {
     card: CARD_TYPES.map(([t,n,g]) => `<button data-ed-add="card:${t}"><i>${g}</i>${n}</button>`).join(''),
     shape: `<button data-ed-act="drawCurve"><i>∿</i>Curve</button><button data-ed-act="drawPoly"><i>⬠</i>Freeform: shape</button><button data-ed-act="drawShape"><i>✎</i>Freeform: scribble</button>` + Object.entries(SHAPES).map(([k,[n]]) => `<button data-ed-add="shape:${k}"><i>◆</i>${n}</button>`).join(''),
-    arrow: ARROWS.map(([k,n,g]) => `<button data-ed-add="arrow:${k}"><i>${g}</i>${n}</button>`).join(''),
+    arrow: ARROWS_SHOW().map(([k,n,g]) => `<button data-ed-add="arrow:${k}"><i>${g}</i>${n}</button>`).join(''),
     icon: Object.entries(ICONS).map(([k,[n,d]]) => `<button data-ed-add="icon:${k}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#2A6F75" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join(''),
     animate: FX.map(([k,n]) => k === '#' ? `<div class="mh">${n}</div>` : `<button data-ed-fx="${k}" class="${fxOf(b, selId) === k ? 'on' : ''}"><i class="fxi fxi-${k}" aria-hidden="true"></i>${n}</button>`).join('') + `<div class="mh">Speed</div>` + SPEEDS.map(([k,n]) => `<button data-ed-sp="${k}" class="${((b.fxs||{})[selId] || 'normal') === k ? 'on' : ''}"><i>◷</i>${n}</button>`).join(''),
     insert: `<div class="insx">${panelInsert()}</div>`,
@@ -3911,7 +3915,7 @@ const CXI = {
 const TXTCOLS = ['#1B2A47','#2A6F75','#985807','#B3361C','#5B4A9E','#FFFFFF'];
 function styPopHTML(x){
   return x.kind === 'diagram' ? `<label class="cxh">Layout</label><select class="cxsel" data-rdt="1">${DIAGRAMS.map(([v, n]) => `<option value="${v}"${x.dtype === v ? ' selected' : ''}>${n}</option>`).join('')}</select><label class="cxh">Boxes: one per line, indent 2 spaces for the level below</label><textarea class="cxout" data-rdout="1" rows="9" spellcheck="false" aria-label="Diagram boxes as an outline">${esc(outlineOf(x.nodes))}</textarea><p class="cxhint">Or click a box on the slide to add, delete, move or re-level it. Title | second line · add #red #green #amber #teal #navy #grey to colour a box · * marks a key box · @icon picks an icon</p>`
-      : x.kind === 'arrow' ? `<label class="cxh">Style</label><select class="cxsel" data-rast="1">${ARROWS.map(([v, n]) => `<option value="${v}"${(x.style || 'straight') === v ? ' selected' : ''}>${n}</option>`).join('')}</select>${ALABEL[x.style] ? `<label class="cxh">${x.style === 'timeline' ? 'Points (separate with |)' : 'Text'}</label><input class="cxtxt" type="text" data-ralab="1" value="${esc(x.label ?? ALABEL[x.style])}" aria-label="Arrow text">` : ''}`
+      : x.kind === 'arrow' ? `<label class="cxh">Style</label><select class="cxsel" data-rast="1">${ARROWS.filter(q => ARROWS_NEW.has(q[0]) || q[0] === (x.style || 'straight')).map(([v, n]) => `<option value="${v}"${(x.style || 'straight') === v ? ' selected' : ''}>${n}</option>`).join('')}</select>${ALABEL[x.style] ? `<label class="cxh">${x.style === 'timeline' ? 'Points (separate with |)' : 'Text'}</label><input class="cxtxt" type="text" data-ralab="1" value="${esc(x.label ?? ALABEL[x.style])}" aria-label="Arrow text">` : ''}`
       : x.kind === 'badge' ? `<label class="cxh">Badge</label><select class="cxsel" data-rbt="1">${BADGES.map(([v, n]) => `<option value="${v}"${x.btype === v ? ' selected' : ''}>${n}</option>`).join('')}</select>${x.btype === 'status' ? `<label class="cxh">Pill design</label><div class="pillpick">${PILLS.map(([v, n]) => `<button class="pp${(x.pst || 'soft') === v ? ' on' : ''}" data-rpst="${v}" title="${n}" aria-label="${n}" aria-pressed="${(x.pst || 'soft') === v}">${badgeHTML(Object.assign({}, x, { pst:v, text: v === 'split' ? 'III' : 'Aa', title:'Gr' }), -1, 'p.')}</button>`).join('')}</div>` : ''}`
       : x.kind === 'callout' ? `<label class="cxh">Callout</label><select class="cxsel" data-rcot="1">${CALLOUTS.map(([v, n]) => `<option value="${v}"${x.ctype === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`
       : x.kind === 'card'
@@ -4284,7 +4288,7 @@ function drawerHTML(){
     tiles = shapeGallery(); }
   else if (k === 'table'){ label = 'Table'; tiles = '<div class="tgp"><div class="tgpl">Insert a table: point to the size, then click</div><div class="tgpg">' + Array.from({ length: 8 }, (_, r) => Array.from({ length: 10 }, (_, c) => `<button class="tgc" data-tgr="${r + 1}" data-tgc="${c + 1}" data-ed-add="table:${r + 1}x${c + 1}" aria-label="${r + 1} by ${c + 1} table"></button>`).join('')).join('') + '</div></div>'; }
   else if (k === 'diagram'){ label = 'Diagrams'; tiles = DIAGRAMS.map(([a, n]) => tile(`data-ed-add="diagram:${a}"`, dgSvg(a, COL[ED.cardColor][0]), n)).join(''); }
-  else if (k === 'arrow'){ label = 'Arrows'; tiles = ARROWS.map(([a, n, g]) => tile(`data-ed-add="arrow:${a}"`, `<b class="dglyph">${g}</b>`, n)).join(''); }
+  else if (k === 'arrow'){ label = 'Arrows'; tiles = arrowGallery(); }
   else if (k === 'icon'){ label = 'Icons'; ctrl = `<label class="dctl">Style <select class="rsel" data-disty="1">${ICON_STY.map(([s, n]) => `<option value="${s}"${(ED.iconSty || '') === s ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`; tiles = Object.keys(ICONS).map(a => tile(`data-ed-add="icon:${a}"`, iconSVG({ icon:a, color:ED.cardColor, ist:ED.iconSty }, '', 26), ICONS[a][0])).join(''); }
   else if (k === 'callout'){ label = 'Callouts'; tiles = CALLOUTS.map(([t, n]) => tile(`data-ed-add="callout:${t}"`, calloutHTML(Object.assign({ kind:'callout', ctype:t, color: t === 'speech' ? 'navy' : t === 'hotspot' ? 'amber' : ED.cardColor }, CALLOUT_DEF[t]), -1, 'p.'), n)).join(''); }
   else if (k === 'tstyle'){ label = 'Text styles'; tiles = TSTYLES.map(([t, n]) => tile(`data-ed-add="tbox:${t}"`, tboxHTML(Object.assign({ kind:'tbox', tstyle:t, color: t === 'question' ? 'navy' : ED.cardColor }, TBOX_DEF[t]), -1, 'p.'), n)).join(''); }
