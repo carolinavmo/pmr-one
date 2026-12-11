@@ -349,7 +349,7 @@ body.edmode .wrap{max-width:none!important;padding:0}.wrap.full{max-width:1640px
 .edx .eslide svg.xa:has(.hit:hover) .ln,.edx .eslide svg.xa:has(.hit:hover) .fb{filter:drop-shadow(0 0 calc(3px*var(--inv,1)) color-mix(in srgb,var(--ka) 80%,transparent))}
 .edx .eslide .marq{position:fixed;z-index:60;border:1px solid var(--ka);background:color-mix(in srgb,var(--ka) 12%,transparent);pointer-events:none;border-radius:2px}.edx .eslide .mhint{outline:calc(1.5px*var(--inv,1)) dashed var(--ka)!important;outline-offset:calc(2px*var(--inv,1))}.edx .eslide .msel{cursor:default}
 .edx .eslide svg.xa.msel .ln,.edx .eslide svg.xa.mhint,.edx .eslide svg.xa .ln.mhint{filter:drop-shadow(0 0 calc(2px*var(--inv,1)) var(--ka)) drop-shadow(0 0 calc(2px*var(--inv,1)) var(--ka))}
-.gframe{position:absolute;pointer-events:none;border:calc(1.5px*var(--inv,1)) dashed var(--ka,#2D6FDB);border-radius:4px;z-index:6}
+.gframe .grh{pointer-events:auto}.gframe{position:absolute;pointer-events:none;border:calc(1.5px*var(--inv,1)) dashed var(--ka,#2D6FDB);border-radius:4px;z-index:6}
 .sctx button kbd{margin-left:auto;padding-left:18px;font:400 11px Roboto,sans-serif;opacity:.6;background:none;border:0}.sctx button{display:flex;align-items:center}
 body.edmoving,body.edmoving *{cursor:move!important}
 .edx .eslide .edsel{box-shadow:none!important;outline:calc(1.5px*var(--inv,1)) solid var(--ka)!important;outline-offset:calc(2px*var(--inv,1))}
@@ -4227,7 +4227,25 @@ function grpUngroup(){ if (!grpTouched()) return; const b = curB(); const ids = 
 function grpFrame(){ const sl = $('edSlide'); sl?.querySelector('.gframe')?.remove(); const g = grpSelected(); if (!sl || !g) return;
   const R = sl.getBoundingClientRect(), k = (R.width / sl.offsetWidth) || 1; let l = 1e9, t = 1e9, r = -1e9, bt = -1e9;
   g.forEach(i => { const q = selRect(i); if (!q) return; l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); bt = Math.max(bt, q.bottom); });
-  const d = document.createElement('div'); d.className = 'gframe'; Object.assign(d.style, { left: ((l - R.left) / k + sl.scrollLeft - 6) + 'px', top: ((t - R.top) / k + sl.scrollTop - 6) + 'px', width: ((r - l) / k + 12) + 'px', height: ((bt - t) / k + 12) + 'px' }); sl.appendChild(d); }
+  const d = document.createElement('div'); d.className = 'gframe'; Object.assign(d.style, { left: ((l - R.left) / k + sl.scrollLeft - 6) + 'px', top: ((t - R.top) / k + sl.scrollTop - 6) + 'px', width: ((r - l) / k + 12) + 'px', height: ((bt - t) / k + 12) + 'px' }); if (!ED.preview && (curB()?.extras || []).some(x => g.includes(x.id))) ['nw','ne','se','sw'].forEach(dir => { const hd = document.createElement('span'); hd.className = 'rh rh-' + dir + ' grh'; hd.dataset.grh = dir; hd.title = 'Drag to resize the whole group (keeps its proportions)'; d.appendChild(hd); }); sl.appendChild(d); }
+/* Resize a group from a corner of its frame: every added item scales by the same factor around the opposite corner
+   (positions, sizes, arrow ends and text sizes), so the group keeps its proportions. */
+function grpResize(e, dir){ const b = curB(), g = grpSelected(), blk = document.querySelector('#edSlide .edblk'); if (!b || !g || !blk) return; e.preventDefault(); e.stopPropagation();
+  const Lr = blk.getBoundingClientRect(), pct = (ev) => [(ev.clientX - Lr.left) / Lr.width * 100, (ev.clientY - Lr.top) / Lr.height * 100];
+  const xs = (b.extras || []).filter(x => g.includes(x.id)); if (!xs.length) return; pushHist();
+  const box = (x) => x.kind === 'arrow' ? [Math.min(x.x1, x.x2), Math.min(x.y1, x.y2), Math.max(x.x1, x.x2), Math.max(x.y1, x.y2)] : [+x.x, +x.y, +x.x + +x.w, +x.y + +x.h];
+  let l = 1e9, t = 1e9, r = -1e9, bt = -1e9; xs.forEach(x => { const q = box(x); l = Math.min(l, q[0]); t = Math.min(t, q[1]); r = Math.max(r, q[2]); bt = Math.max(bt, q[3]); });
+  const W0 = r - l, H0 = bt - t, A = [dir.includes('w') ? r : l, dir.includes('n') ? bt : t];
+  const o = xs.map(x => { const c = clone(x); if (x.kind === 'text' && !c.tfs){ const el = selEl(x.id)?.querySelector('.xtext'); if (el) c.tfs0 = parseFloat(getComputedStyle(el).fontSize) || 0; } return { x, c }; });
+  const r2 = (v) => Math.round(v * 100) / 100; let raf = 0;
+  const mv = (ev) => { const [px, py] = pct(ev); const sx = Math.abs(px - A[0]) / (W0 || 1), sy = Math.abs(py - A[1]) / (H0 || 1); const s = Math.max(.1, Math.min(10, W0 && H0 ? (sx + sy) / 2 : W0 ? sx : sy));
+    const X = (v) => r2(A[0] + (v - A[0]) * s), Y = (v) => r2(A[1] + (v - A[1]) * s);
+    o.forEach(({ x, c }) => { if (x.kind === 'arrow'){ x.x1 = X(c.x1); x.y1 = Y(c.y1); x.x2 = X(c.x2); x.y2 = Y(c.y2); return; }
+      x.x = X(+c.x); x.y = Y(+c.y); x.w = r2(+c.w * s); x.h = r2(+c.h * s);
+      if (x.kind === 'text'){ const f0 = +c.tfs || c.tfs0; if (f0) x.tfs = Math.round(f0 * s * 10) / 10; } else if (x.kind !== 'image') x.fs = r2((+c.fs || 1) * s); });
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; edRefreshSlide(); }); };
+  const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); if (raf) cancelAnimationFrame(raf); raf = 0; save(); edRefreshSlide(); };
+  document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); }
 function delAny(){ if (mselOn()) return mselDelete(); if (!ED.sel) return; if (ED.sel.startsWith('x')) return delSel(); const b = curB(); pushHist(); b.hide = b.hide || {}; b.hide[ED.sel] = true; ED.sel = null; save(); edRefreshSlide(); }
 /* where the menu was opened, in % of the slide (for Paste) */
 function octxAt(x, y){ const fr = document.querySelector('#edSlide .frame'); if (!fr) return null; const r = fr.getBoundingClientRect(); if (x < r.left || x > r.right || y < r.top || y > r.bottom) return null; return { x: Math.round((x - r.left) / r.width * 1000) / 10, y: Math.round((y - r.top) / r.height * 1000) / 10 }; }
@@ -4378,6 +4396,7 @@ function edPointerDown(e){
     if (id) placeCue(ED.picking === 'out' ? 'out:' + id : id); else flash('Click inside a part of the slide: the title, a text box, a card, a step or an item you added.'); return; }
   { const ro = e.target.closest('[data-rot]'); if (ro){ rotDrag(e, ro.closest('.xe')); return; } }
   { const pe = e.target.closest('.pin[data-pin]'); if (pe && !e.shiftKey && !e.ctrlKey && !e.metaKey){ pinDrag(e, pe); return; } }
+  { const gh = e.target.closest('[data-grh]'); if (gh){ grpResize(e, gh.dataset.grh); return; } }
   if (multiPointer(e, slide)) return;
   const b = curB(); const blkEl = slide.querySelector('.edblk'); if (!blkEl) return; const Lr = blkEl.getBoundingClientRect();
   const pct = (ev) => [ (ev.clientX - Lr.left) / Lr.width * 100, (ev.clientY - Lr.top) / Lr.height * 100 ];
