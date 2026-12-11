@@ -603,6 +603,21 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 /* badges */
 .xbd{width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;font-family:Roboto,sans-serif;font-size:1em;color:#1B2A47}
 .bd-status .bp{background:var(--t);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 35%,#fff);font:700 .8em Roboto;padding:.35em .85em;border-radius:999px;white-space:nowrap}
+.bd-status .bp{display:inline-flex;align-items:center;gap:.4em;line-height:1.2}
+.bp-solid{background:var(--c)!important;color:var(--fg)!important;border-color:var(--c)!important}
+.bp-outline{background:#fff!important;border:.12em solid var(--c)!important}
+.bp-gradient{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#1B2A47))!important;color:#fff!important;border-color:transparent!important}
+.bp-glass{background:color-mix(in srgb,var(--c) 16%,rgba(255,255,255,.6))!important;border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 .2em .7em rgba(27,42,71,.14),inset 0 1px 0 rgba(255,255,255,.9);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:color-mix(in srgb,var(--c) 75%,#1B2A47)!important}
+.bp-glow{background:var(--c)!important;color:var(--fg)!important;border-color:var(--c)!important;box-shadow:0 0 0 .22em color-mix(in srgb,var(--c) 22%,transparent),0 .3em 1em color-mix(in srgb,var(--c) 45%,transparent)}
+.bp-live{background:#fff!important;color:#1B2A47!important;border-color:#DCE3EA!important}.bp-live .bpd{width:.55em;height:.55em;border-radius:50%;background:var(--c);box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 55%,transparent);animation:bpPulse 1.8s ease-out infinite}
+@keyframes bpPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 55%,transparent)}70%,100%{box-shadow:0 0 0 .5em color-mix(in srgb,var(--c) 0%,transparent)}}
+@media (prefers-reduced-motion:reduce){.bp-live .bpd{animation:none}}
+.bp-check{background:var(--c)!important;color:var(--fg)!important;border-color:var(--c)!important;padding-left:.6em!important}.bp-check .bpk{flex:none}
+.bp-split{padding:0!important;overflow:hidden;gap:0!important;border-color:var(--c)!important}.bp-split>b{background:var(--c);color:var(--fg);padding:.35em .7em;font-weight:600}.bp-split>span{padding:.35em .75em;font-weight:800}
+.bp-raised{background:#fff!important;border:1px solid color-mix(in srgb,var(--c) 30%,#fff)!important;box-shadow:0 .14em 0 color-mix(in srgb,var(--c) 70%,#1B2A47),0 .35em .8em rgba(27,42,71,.14)}
+.bp-dashed{border:.12em dashed var(--c)!important}
+.bp-caps{text-transform:uppercase;letter-spacing:.1em;font-size:.68em!important;padding:.45em 1em!important;border-radius:.4em!important}
+.pillpick{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:6px}.pillpick .pp{display:flex;align-items:center;justify-content:center;height:34px;border:1px solid #DCE3EA;border-radius:8px;background:#F8FAFB;cursor:pointer;padding:0;font-size:9px;overflow:hidden}.pillpick .pp.on{border-color:#0E9AA6;box-shadow:0 0 0 2px rgba(14,154,166,.25)}.pillpick .pp .xbd{width:auto;height:auto;justify-content:center;pointer-events:none}
 .bd-dot .bdt{display:inline-flex;align-items:center;gap:.4em;background:#fff;border:1px solid #DCE3EA;border-radius:999px;padding:.3em .75em;font:500 .82em Roboto;white-space:nowrap}.bd-dot .bdt i{width:.55em;height:.55em;border-radius:50%;background:var(--c)}
 .bd-grade .bgs{display:inline-flex;border-radius:8px;overflow:visible}.bd-grade .bgs span{font:700 .78em Roboto;padding:.4em .7em;opacity:.55}.bd-grade .bgs span:first-child{border-radius:8px 0 0 8px}.bd-grade .bgs span:last-child{border-radius:0 8px 8px 0}.bd-grade .bgs span.on{opacity:1;transform:scale(1.18);box-shadow:0 0 0 2px #1B2A47;border-radius:4px;position:relative;z-index:1}
 .bd-number{justify-content:center}.bd-number .bn{width:1.9em;height:1.9em;border-radius:50%;background:var(--c);color:#fff;font:700 .95em Roboto;display:flex;align-items:center;justify-content:center}
@@ -2144,6 +2159,9 @@ const TBOX_DEF = { kicker:{ kicker:'ANATOMY', title:'When the AC joint fails', w
   numlist:{ items:['Sling for comfort','Early range of motion','Strength by week 6'], w:30, h:22 }, checklist:{ items:['Inspect the skin','Palpate the joint','Cross-arm test'], w:28, h:22 }, term:{ title:'Step-off', text:'A visible bump where the clavicle sits above the acromion.', w:30, h:18 },
   question:{ text:'Which ligament stops vertical displacement?', w:36, h:14 }, stat:{ title:'83%', text:'return to sport by 3 months', w:32, h:14 }, compare:{ title:'AC', text:'horizontal', title2:'CC', text2:'vertical', w:34, h:16 }, caption:{ text:'Fig. 2 · Zanca view showing a step-off.', w:30, h:8 }, summary:{ items:['Look','Feel','Test'], w:30, h:9 } };
 const BADGES = [['status','Status pill'],['dot','Dot status'],['grade','Grade scale'],['number','Number badge'],['chevrons','Step chevrons'],['tag','Tag'],['ribbon','Ribbon'],['stamp','Stamp'],['code','Code badge'],['progress','Progress'],['icon','Icon badge'],['counter','Counter']];
+/* Status pill designs: x.pst on a status badge. 'split' also uses x.title (the label half). */
+const PILLS = [['soft','Soft'],['solid','Solid'],['outline','Outline'],['gradient','Gradient'],['glass','Glass'],['glow','Glow'],['live','Live dot'],['check','Check'],['split','Label + value'],['raised','Raised'],['dashed','Dashed'],['caps','Small caps']];
+const pillTiles = (tile, col) => PILLS.map(([p, n]) => tile('data-ed-add="badge:status.' + p + '"', badgeHTML(Object.assign({ kind:'badge', btype:'status', pst:p, color: col }, BADGE_DEF.status, p === 'split' ? { title:'Grade' , text:'III' } : {}), -1, 'p.'), 'Pill · ' + n)).join('');
 const BADGE_DEF = { status:{ text:'Stable', w:10, h:7 }, dot:{ text:'Watch', w:10, h:7 }, grade:{ active:2, w:22, h:8 }, number:{ text:'1', w:5, h:9 }, chevrons:{ items:['Fall','X-ray','Grade','Plan'], w:34, h:8 }, tag:{ text:'Shoulder', w:12, h:7 }, ribbon:{ text:'NEW', w:9, h:7 }, stamp:{ text:'REFER', w:13, h:10 },
   code:{ title:'ICD-10', text:'S43.1', w:15, h:7 }, progress:{ text:'Week 4 of 6', pct:60, w:24, h:7 }, icon:{ icon:'check', w:5, h:9 }, counter:{ title:'Questions', text:'3', w:14, h:7 } };
 const GRADES = [['I','#CFE8E2','#134E48'],['II','#9ED3D6','#134E48'],['III','#F6D9A8','#4A3005'],['IV','#F2B98E','#4A2205'],['V','#E8836E','#FFFFFF'],['VI','#B3361C','#FFFFFF']];
@@ -2278,7 +2296,8 @@ function tboxHTML(x, k, P){
 function badgeHTML(x, k, P){
   const v = colVars(x), F = (f) => E(k, P+f, x[f] || ''), wrap = (cls, inner) => `<div class="xbd bd-${cls}" style="${v};font-size:${x.fs||1}em">${inner}</div>`;
   switch (x.btype){
-    case 'status': return wrap('status', `<span class="bp">${F('text')}</span>`);
+    case 'status': { const ps = PILLS.some(q => q[0] === x.pst) ? x.pst : 'soft'; const ck = '<svg class="bpk" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+      return wrap('status', `<span class="bp bp-${ps}">${ps === 'live' ? '<i class="bpd"></i>' : ps === 'check' ? ck : ''}${ps === 'split' ? `<b>${F('title')}</b><span>${F('text')}</span>` : F('text')}</span>`); }
     case 'dot': return wrap('dot', `<span class="bdt"><i></i>${F('text')}</span>`);
     case 'grade': return wrap('grade', `<span class="bgs">${GRADES.map(([g, bg, fg], i) => `<span class="${i === +(x.active ?? 2) ? 'on' : ''}" style="background:${bg};color:${fg}">${g}</span>`).join('')}</span>`);
     case 'number': return wrap('number', `<span class="bn">${F('text')}</span>`);
@@ -2308,7 +2327,7 @@ function libShapes(){
 }
 const libCallouts = () => `<div class="ptitle">Callouts</div><div class="igrid lg">${CALLOUTS.map(([t, n]) => `<button class="itile lib" data-ed-add="callout:${t}">${PV(calloutHTML(Object.assign({ kind:'callout', ctype:t, color: t === 'speech' ? 'navy' : t === 'hotspot' ? 'amber' : 'teal' }, CALLOUT_DEF[t]), -1, 'p.'), 'co')}<span>${n}</span></button>`).join('')}</div>`;
 const libText = () => `<div class="ptitle">Text boxes</div><div class="igrid lg">${TSTYLES.map(([t, n]) => `<button class="itile lib" data-ed-add="tbox:${t}">${PV(tboxHTML(Object.assign({ kind:'tbox', tstyle:t, color: t === 'question' ? 'navy' : 'teal' }, TBOX_DEF[t]), -1, 'p.'), 'tb')}<span>${n}</span></button>`).join('')}</div>`;
-const libBadges = () => `<div class="ptitle">Badges, labels and chips</div><div class="igrid lg">${BADGES.map(([t, n]) => `<button class="itile lib" data-ed-add="badge:${t}">${PV(badgeHTML(Object.assign({ kind:'badge', btype:t, color: t === 'stamp' ? 'red' : t === 'ribbon' ? 'amber' : 'teal' }, BADGE_DEF[t]), -1, 'p.'), 'bd')}<span>${n}</span></button>`).join('')}</div>`;
+const libBadges = () => `<div class="ptitle">Pills</div><div class="igrid lg">${pillTiles((a, inner, n) => `<button class="itile lib" ${a}>${PV(inner, 'bd')}<span>${n}</span></button>`, 'teal')}</div><div class="ptitle">Badges, labels and chips</div><div class="igrid lg">${BADGES.map(([t, n]) => `<button class="itile lib" data-ed-add="badge:${t}">${PV(badgeHTML(Object.assign({ kind:'badge', btype:t, color: t === 'stamp' ? 'red' : t === 'ribbon' ? 'amber' : 'teal' }, BADGE_DEF[t]), -1, 'p.'), 'bd')}<span>${n}</span></button>`).join('')}</div>`;
 
 /* Exit cues: ⟦out:ID⟧ in the script makes item ID leave at that point (after its entrance, if it has one).
    The exit effect is b.fx['out:ID'] (default Fade out), its speed b.fxs['out:ID']; With/After previous work as for entrances. */
@@ -2974,7 +2993,7 @@ function addExtra(kind, opt){
   else if (kind === 'shape') x = { id, kind, shape:opt, finish:ED.shapeFin, color:ED.cardColor, fill:'soft', text:'', x:42, y:40, w:opt === 'lbracket' || opt === 'rbracket' || opt === 'lbrace' || opt === 'rbrace' ? 4 : opt === 'jbracket' ? 10 : 16, h:opt === 'pill' || opt === 'banner' ? 12 : opt === 'lbracket' || opt === 'rbracket' || opt === 'jbracket' || opt === 'lbrace' || opt === 'rbrace' ? 30 : 22 };
   else if (kind === 'callout'){ const d = clone(CALLOUT_DEF[opt] || CALLOUT_DEF.hl); x = Object.assign({ id, kind, ctype:opt, color: opt === 'speech' ? 'navy' : opt === 'hotspot' ? 'amber' : ED.cardColor, x:35, y:40 }, d); }
   else if (kind === 'tbox'){ const d = clone(TBOX_DEF[opt] || TBOX_DEF.kicker); x = Object.assign({ id, kind, tstyle:opt, color: opt === 'question' ? 'navy' : ED.cardColor, x:32, y:38 }, d); }
-  else if (kind === 'badge'){ const d = clone(BADGE_DEF[opt] || BADGE_DEF.status); x = Object.assign({ id, kind, btype:opt, color: opt === 'stamp' ? 'red' : opt === 'ribbon' ? 'amber' : ED.cardColor, x:44, y:44 }, d); }
+  else if (kind === 'badge'){ const [o0, ps] = String(opt).split('.'); opt = o0; const d = clone(BADGE_DEF[opt] || BADGE_DEF.status); if (ps){ d.pst = ps; if (ps === 'split'){ d.title = 'Grade'; d.text = 'III'; d.w = 12; } } x = Object.assign({ id, kind, btype:opt, color: opt === 'stamp' ? 'red' : opt === 'ribbon' ? 'amber' : ED.cardColor, x:44, y:44 }, d); }
   else if (kind === 'icon') x = { id, kind, icon:opt, color:ED.cardColor, x:46, y:42, w:8, h:14 };
   else if (kind === 'text') x = { id, kind, text:'Click to edit text', tfs:19, x:30, y:42, w:40, h:14 };
   else if (kind === 'arrow'){ x = { id, kind, style:opt, color: opt === 'measure' ? 'red' : 'navy', w:3, x1:35, y1:55, x2:62, y2:55 }; if (opt === 'measure'){ x.x1 = x.x2 = 50; x.y1 = 35; x.y2 = 65; } if (ALABEL[opt]) x.label = ALABEL[opt]; if (['cycle','rotate'].includes(opt)){ x.x1 = 42; x.x2 = 58; } if (['uturn','fan','split','merge','arc','swoosh'].includes(opt)){ x.y1 = 62; x.y2 = 62; } if (opt === 'fork' || opt === 'fork3'){ x.x1 = 25; x.x2 = 75; x.y1 = 66; x.y2 = 66; } if (['elbow','relbow','scurve','steps'].includes(opt)){ x.y1 = 45; x.y2 = 65; } if (opt === 'note'){ x.color = 'red'; x.x1 = 38; x.y1 = 42; x.x2 = 58; x.y2 = 60; } }
@@ -3302,7 +3321,7 @@ function panelCheck(){
 /* The ribbon keeps the tallest height it has had (until the window width changes), so picking another item never
    moves the slide under the pointer: a second click lands on what you aimed at. */
 let ribMH = 0, ribW = 0;
-function ribHold(){ const t = $('edTools'); if (!t) return; const r = t.querySelector('.rib'); if (!r) return;
+function ribHold(){ const t = $('edTools'); if (!t) return; t.querySelectorAll('.fddpop').forEach(p => { p.style.left = ''; const over = p.getBoundingClientRect().right - (document.documentElement.clientWidth - 8); if (over > 0) p.style.left = (-over) + 'px'; }); const r = t.querySelector('.rib'); if (!r) return;
   if (t.offsetWidth !== ribW){ ribW = t.offsetWidth; ribMH = 0; t.style.minHeight = ''; }
   const d = r.querySelector('.rdrawer'); const inflow = d && getComputedStyle(d).position !== 'absolute' ? d.offsetHeight : 0;
   ribMH = Math.max(ribMH, r.offsetHeight - inflow); t.style.minHeight = ribMH + 'px'; }
@@ -3447,6 +3466,7 @@ const TXTCOLS = ['#1B2A47','#2A6F75','#985807','#B3361C','#5B4A9E','#FFFFFF'];
 function styPopHTML(x){
   return x.kind === 'diagram' ? `<label class="cxh">Layout</label><select class="cxsel" data-rdt="1">${DIAGRAMS.map(([v, n]) => `<option value="${v}"${x.dtype === v ? ' selected' : ''}>${n}</option>`).join('')}</select><label class="cxh">Boxes: one per line, indent 2 spaces for the level below</label><textarea class="cxout" data-rdout="1" rows="9" spellcheck="false" aria-label="Diagram boxes as an outline">${esc(outlineOf(x.nodes))}</textarea><p class="cxhint">Or click a box on the slide to add, delete, move or re-level it. Title | second line · add #red #green #amber #teal #navy #grey to colour a box · * marks a key box · @icon picks an icon</p>`
       : x.kind === 'arrow' ? `<label class="cxh">Style</label><select class="cxsel" data-rast="1">${ARROWS.map(([v, n]) => `<option value="${v}"${(x.style || 'straight') === v ? ' selected' : ''}>${n}</option>`).join('')}</select>${ALABEL[x.style] ? `<label class="cxh">${x.style === 'timeline' ? 'Points (separate with |)' : 'Text'}</label><input class="cxtxt" type="text" data-ralab="1" value="${esc(x.label ?? ALABEL[x.style])}" aria-label="Arrow text">` : ''}`
+      : x.kind === 'badge' ? `<label class="cxh">Badge</label><select class="cxsel" data-rbt="1">${BADGES.map(([v, n]) => `<option value="${v}"${x.btype === v ? ' selected' : ''}>${n}</option>`).join('')}</select>${x.btype === 'status' ? `<label class="cxh">Pill design</label><div class="pillpick">${PILLS.map(([v, n]) => `<button class="pp${(x.pst || 'soft') === v ? ' on' : ''}" data-rpst="${v}" title="${n}" aria-label="${n}" aria-pressed="${(x.pst || 'soft') === v}">${badgeHTML(Object.assign({}, x, { pst:v, text: v === 'split' ? 'III' : 'Aa', title:'Gr' }), -1, 'p.')}</button>`).join('')}</div>` : ''}`
       : x.kind === 'callout' ? `<label class="cxh">Callout</label><select class="cxsel" data-rcot="1">${CALLOUTS.map(([v, n]) => `<option value="${v}"${x.ctype === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`
       : x.kind === 'card'
       ? `<label class="cxh">Style</label><select class="cxsel" data-rsty="1">${CSTYLES.map(([v, n]) => `<option value="${v}"${x.style === v ? ' selected' : ''}>${n}</option>`).join('')}${['soft','outline','solid','minimal'].includes(x.style) ? `<option value="${x.style}" selected>Classic</option>` : ''}</select><label class="cxh">Type</label><select class="cxsel" data-rctype="1">${CARD_TYPES.map(([v, n]) => `<option value="${v}"${x.ctype === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`
@@ -3462,7 +3482,7 @@ function ctxBarHTML(b){
   const sep = '<i class="cxs"></i>';
   const hasText = !x || !['image','arrow','icon'].includes(x.kind);
   const hasCol = x && x.kind !== 'image';
-  const hasSty = x && (x.kind === 'card' || x.kind === 'shape' || x.kind === 'arrow' || x.kind === 'callout' || x.kind === 'diagram');
+  const hasSty = x && (x.kind === 'card' || x.kind === 'shape' || x.kind === 'arrow' || x.kind === 'callout' || x.kind === 'diagram' || x.kind === 'badge');
   const t = selTarget(); const txtCol = s.c || (t ? getComputedStyle(t.querySelector('.ted') || t).color : '#1B2A47');
   const swCol = hasCol ? (COL[x.color] || COL.navy)[0] : txtCol;
   const caret = '<span class="cxcar" aria-hidden="true">▾</span>';
@@ -3688,8 +3708,8 @@ function fmtTabHTML(b, selId, multi){
   if (!multi && ex && ex.kind !== 'arrow'){ /* Size: height and width in cm (16:9 slide = 33.87 x 19.05 cm), typed or nudged with the arrows */
     const sz = (k, lab) => '<label class="xsz"><span>' + lab + '</span><input class="rsel" type="number" min="0.2" step="0.1" data-xsz="' + k + '" value="' + xszCm(ex, k) + '" aria-label="' + (k === 'h' ? 'Height' : 'Width') + ' in cm"><em>cm</em><span class="xsza"><button class="rb" data-xszs="' + k + ':1" title="Bigger" aria-label="Increase ' + (k === 'h' ? 'height' : 'width') + '">▲</button><button class="rb" data-xszs="' + k + ':-1" title="Smaller" aria-label="Decrease ' + (k === 'h' ? 'height' : 'width') + '">▼</button></span></label>';
     out += G('<div class="xszs">' + sz('h', 'Height') + sz('w', 'Width') + '</div>', 'Size'); }
-  if (ex && ['card','shape','arrow','callout','diagram'].includes(ex.kind)){
-    const lab = ex.kind === 'arrow' ? 'Arrow' : ex.kind === 'diagram' ? 'Diagram' : ex.kind === 'card' ? 'Card' : ex.kind === 'callout' ? 'Callout' : 'Finish';
+  if (ex && ['card','shape','arrow','callout','diagram','badge'].includes(ex.kind)){
+    const lab = ex.kind === 'badge' ? 'Badge' : ex.kind === 'arrow' ? 'Arrow' : ex.kind === 'diagram' ? 'Diagram' : ex.kind === 'card' ? 'Card' : ex.kind === 'callout' ? 'Callout' : 'Finish';
     out += G(DD('sty', '<span>' + (ex.kind === 'diagram' ? 'Layout & boxes' : 'Style') + '</span>', lab + ' style', '<div class="fmsty">' + styPopHTML(ex) + '</div>'), lab);
   }
   return out;
@@ -3787,7 +3807,7 @@ function drawerHTML(){
   else if (k === 'icon'){ label = 'Icons'; tiles = Object.entries(ICONS).map(([a, [n, d]]) => tile(`data-ed-add="icon:${a}"`, `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="${COL[ED.cardColor][0]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`, n)).join(''); }
   else if (k === 'callout'){ label = 'Callouts'; tiles = CALLOUTS.map(([t, n]) => tile(`data-ed-add="callout:${t}"`, calloutHTML(Object.assign({ kind:'callout', ctype:t, color: t === 'speech' ? 'navy' : t === 'hotspot' ? 'amber' : ED.cardColor }, CALLOUT_DEF[t]), -1, 'p.'), n)).join(''); }
   else if (k === 'tstyle'){ label = 'Text styles'; tiles = TSTYLES.map(([t, n]) => tile(`data-ed-add="tbox:${t}"`, tboxHTML(Object.assign({ kind:'tbox', tstyle:t, color: t === 'question' ? 'navy' : ED.cardColor }, TBOX_DEF[t]), -1, 'p.'), n)).join(''); }
-  else if (k === 'badge'){ label = 'Badges'; tiles = BADGES.map(([t, n]) => tile(`data-ed-add="badge:${t}"`, badgeHTML(Object.assign({ kind:'badge', btype:t, color: t === 'stamp' ? 'red' : t === 'ribbon' ? 'amber' : ED.cardColor }, BADGE_DEF[t]), -1, 'p.'), n)).join(''); }
+  else if (k === 'badge'){ label = 'Badges'; tiles = pillTiles(tile, ED.cardColor) + BADGES.filter(q => q[0] !== 'status').map(([t, n]) => tile(`data-ed-add="badge:${t}"`, badgeHTML(Object.assign({ kind:'badge', btype:t, color: t === 'stamp' ? 'red' : t === 'ribbon' ? 'amber' : ED.cardColor }, BADGE_DEF[t]), -1, 'p.'), n)).join(''); }
   const dots = Object.keys(COL).map(c => `<button class="dot${ED.cardColor === c ? ' on' : ''}" style="background:${COL[c][0]}" data-ed-ccol="${c}" aria-label="Colour ${c}"></button>`).join('');
   return `<div class="rdrawer" role="region" aria-label="${label}"><div class="rdh"><b>${label}</b>${ctrl}<span class="sp"></span><span class="dots">${dots}</span><button class="rb" data-drawer-close="1" aria-label="Close">✕</button></div><div class="rds" id="rds">${tiles}</div></div>`;
 }
@@ -4066,6 +4086,7 @@ function edClick(e){
   if (d.edSlide != null){ S.i = +d.edSlide; ED.sel = null; ED.menu = ''; if (ED.tap) tapStop(false); render(); return true; }
   if (d.edPick){ if (isOut(d.edPick)){ ED.sel = baseId(d.edPick); ED.rib = 'animate'; } else ED.sel = d.edPick; edRefreshSlide(); edRefreshPanel(); return true; }
   if (d.edMenu){ ED.menu = ED.menu === d.edMenu ? '' : d.edMenu; $('edTools').innerHTML = toolsHTML(b); return true; }
+  if (d.rpst){ const x = selExtra(); if (x){ pushHist(); x.pst = d.rpst; if (d.rpst === 'split' && x.title == null) x.title = 'Grade'; save(); edRefreshSlide(); } return true; }
   if (d.edAdd){ const [k, o] = d.edAdd.split(':'); addExtra(k, o); return true; }
   if (d.tbl){ tableOp(d.tbl); return true; }
   if (d.edCuenew){ const [k, o] = d.edCuenew.split(':'); addExtra(k, o); return true; }
@@ -4687,6 +4708,7 @@ document.addEventListener('change', (e) => {
   if (el.dataset && (el.dataset.rast || el.dataset.ralab || el.dataset.rcot)){ const x = selExtra(); if (!x) return; pushHist(); if (el.dataset.rast){ x.style = el.value; if (ALABEL[x.style] && x.label == null) x.label = ALABEL[x.style]; } if (el.dataset.ralab) x.label = el.value; if (el.dataset.rcot){ const d = CALLOUT_DEF[el.value] || {}; x.ctype = el.value; Object.keys(d).forEach(k => { if (!['w','h'].includes(k) && x[k] == null) x[k] = d[k]; }); } save(); edRefreshSlide(); return; }
   if (el.dataset && (el.dataset.dtype || el.dataset.dfin)){ if (el.dataset.dtype) ED.cardType = el.value; else ED.shapeFin = el.value; $('edTools').innerHTML = toolsHTML(curB()); return; }
   if (el.dataset && el.dataset.rctype){ const x = selExtra(); if (x){ pushHist(); x.ctype = el.value; save(); edRefreshSlide(); } return; }
+  if (el.dataset && el.dataset.rbt){ const x = selExtra(); if (!x) return; pushHist(); const d = BADGE_DEF[el.value] || {}; x.btype = el.value; Object.keys(d).forEach(k => { if (!['w','h'].includes(k) && x[k] == null) x[k] = d[k]; }); save(); edRefreshSlide(); return; }
   if (el.dataset && el.dataset.rsty){ const x = selExtra(); if (x){ pushHist(); x.style = el.value; save(); edRefreshSlide(); } return; }
   if (el.dataset && el.dataset.edSize){ pushHist(); T().size = el.value; save(); render(); return; }
   if (el.dataset && el.dataset.edTrans){ const b = curB(); pushHist(); if (el.value) b.trans = el.value; else delete b.trans; save(); previewTrans(); return; }
