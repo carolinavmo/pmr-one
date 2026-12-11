@@ -605,6 +605,11 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .lk-solid.dg-org .dgn{--bg:var(--dc);--fg:#fff}.lk-solid.dg-org .dgn.l2,.lk-solid.dg-org .dgn.l3{--bg:var(--dt);--fg:var(--dk)}.lk-line.dg-org .dgn{--bg:#fff;--fg:var(--dk);--bd:var(--dc)}.xdg.dg-org .dgn > span{color:inherit;opacity:.8}
 .dg-iconlist{display:flex;flex-direction:column;gap:.4em}.xdg.dg-iconlist .dil{border-radius:99px;padding:.3em 1em .3em .4em;gap:.6em}.dg-iconlist .dil-c{flex:none;width:1.6em;height:1.6em;border-radius:50%;border:.13em solid var(--dc);background:#fff;box-sizing:border-box;display:flex}
 .dg-iconlist .dil-c svg{width:100%;height:100%;fill:none;stroke:transparent;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.dg-iconlist .dil.done .dil-c{background:var(--dc)}.dg-iconlist .dil.done .dil-c svg{stroke:#fff}.lk-solid.dg-iconlist .dil.done .dil-c{background:#fff;border-color:#fff}.lk-solid.dg-iconlist .dil.done .dil-c svg{stroke:var(--dc)}
+.dgh{position:absolute;inset:0;pointer-events:none;z-index:6;font-size:14px}
+.dgh-b{position:absolute;width:calc(26px * var(--k,1));height:calc(26px * var(--k,1));margin:calc(-13px * var(--k,1)) 0 0 calc(-13px * var(--k,1));box-sizing:border-box;border-radius:50%;border:2px solid #fff;background:#0F95A3;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;pointer-events:auto;box-shadow:0 2px 8px rgba(15,30,50,.28);transition:transform .12s,background .12s}
+.dgh-b{border-width:calc(2px * var(--k,1))}.dgh-b svg{width:calc(15px * var(--k,1));height:calc(15px * var(--k,1));fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}.dgh-b:hover{transform:scale(1.18);background:#0B6F7A}.dgh-b:focus-visible{outline:2px solid #3CC8DC;outline-offset:2px}
+.dgh-left{margin-left:calc(-32px * var(--k,1))}.dgh-right{margin-left:calc(6px * var(--k,1))}.dgh-top{margin-top:calc(-32px * var(--k,1))}.dgh-bottom{margin-top:calc(6px * var(--k,1))}.dgh-c{background:#1B2A47}.dgh-c:hover{background:#2A3954}
+.dgh-x{width:calc(22px * var(--k,1));height:calc(22px * var(--k,1));margin:calc(-23px * var(--k,1)) 0 0 calc(-3px * var(--k,1));background:#fff;color:#B3261E;border-color:#F3C5C1}.dgh-x:hover{background:#B3261E;color:#fff}
 .edx .xdg .dgn,.edx .xdg .dal{cursor:default}.edx .eslide .edsel .xdg .dgn.on .ted{cursor:text}.edx .xdg .dgn.on,.edx .xdg .dal.on{outline:2px solid #3CC8DC;outline-offset:3px;box-shadow:0 0 0 6px rgba(60,200,220,.18)}
 .rtabs .rt.ctx{color:var(--ka);font-weight:600}.rtabs .rt.ctx.on{box-shadow:inset 0 -2px 0 var(--ka)}
 .fmsw{display:flex;flex-wrap:wrap;gap:6px}.fmc{width:24px;height:24px;border-radius:6px;border:1px solid rgba(127,140,160,.45);cursor:pointer;padding:0;position:relative;box-sizing:border-box}
@@ -3579,8 +3584,21 @@ function dgOp(op){
   if (['after','before','child'].includes(op)) setTimeout(() => { const t = ctxEdit(); if (t){ const r = document.createRange(); r.selectNodeContents(t); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } }, 30);
   return true;
 }
+/* Handles on the selected diagram box: a + on each side where a new box can go (before / after it, and one
+   level down for trees), and an x to delete it. They run the same operations as the box toolbar (dgOp). */
+const DG_VERT = ['alerts','alertbar','quiz','pyramid','funnel','bars','vtimeline','iconlist'];
+function dgHandles(el){ el.querySelectorAll(':scope > .dgh').forEach(q => q.remove()); if (!el.closest('#edSlide') || ED.dgn == null) return; const n = el.querySelector('[data-i].on'); if (!n) return;
+  const xe = el.closest('.xe'), x = xe && (curB().extras || []).find(z => z.id === xe.dataset.x); if (!x || ED.sel !== x.id || !x.nodes[ED.dgn]) return; const can = dgOp('can') || {};
+  const R = el.getBoundingClientRect(), s = R.width / (el.offsetWidth || 1) || 1, r = n.getBoundingClientRect(), L = (r.left - R.left) / s, T = (r.top - R.top) / s, W = r.width / s, H = r.height / s;
+  const dt = el.dataset.dt, lv = x.nodes[ED.dgn].l || 0;
+  const dir = dt === 'tree' || dt === 'mind' ? ['top','bottom','right'] : dt === 'compare' ? (lv ? ['top','bottom',null] : ['left','right','bottom']) : dt === 'swim' ? (lv ? ['left','right',null] : ['top','bottom','right']) : DG_VERT.includes(dt) ? ['top','bottom',null] : DFLAT.includes(dt) ? ['left','right',null] : ['left','right','bottom'];
+  const P = { left:[L, T + H / 2], right:[L + W, T + H / 2], top:[L + W / 2, T], bottom:[L + W / 2, T + H] };
+  const btn = (op, side, tip, cls, d, at) => { if (!can[op] || (!side && !at)) return ''; const [px, py] = at || P[side]; return '<button type="button" class="dgh-b ' + cls + '" data-dgop="' + op + '" style="left:' + px.toFixed(1) + 'px;top:' + py.toFixed(1) + 'px" title="' + tip + '" aria-label="' + tip + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg></button>'; };
+  const plus = 'M12 6v12M6 12h12', hd = document.createElement('div'); hd.className = 'dgh'; hd.style.setProperty('--k', Math.min(3, 1 / s).toFixed(3));
+  hd.innerHTML = btn('before', dir[0], 'Add a box here', 'dgh-' + dir[0], plus) + btn('after', dir[1], 'Add a box here', 'dgh-' + dir[1], plus) + btn('child', dir[2], 'Add a box one level down', 'dgh-' + dir[2] + ' dgh-c', plus) + btn('del', null, 'Delete this box', 'dgh-x', 'M7 7l10 10M17 7L7 17', [L + W, T]);
+  el.appendChild(hd); }
 function drawDiagrams(root = document){
-  root.querySelectorAll('.xdg').forEach(el => { const svg = el.querySelector('svg.dgl'); if (!svg) return; const W = el.offsetWidth, H = el.offsetHeight; if (!W || !H) return; const dt = el.dataset.dt;
+  root.querySelectorAll('.xdg').forEach(el => { dgHandles(el); const svg = el.querySelector('svg.dgl'); if (!svg) return; const W = el.offsetWidth, H = el.offsetHeight; if (!W || !H) return; const dt = el.dataset.dt;
     if (DFLAT.includes(dt)){ svg.innerHTML = ''; if (dt === 'timeline'){ const d = el.querySelector('.dtl-dot'), l = el.querySelector('.dtl-line'); if (d && l){ let y = d.offsetHeight / 2, n = d; while (n && n !== el){ y += n.offsetTop; n = n.offsetParent; if (n && n !== el && !el.contains(n)) break; } l.style.top = (y - l.offsetHeight / 2) + 'px'; } } return; }
     const box = (n) => ({ l: n.offsetLeft - n.offsetWidth / 2, t: n.offsetTop - n.offsetHeight / 2, w: n.offsetWidth, h: n.offsetHeight, cx: n.offsetLeft, cy: n.offsetTop, c: getComputedStyle(n).getPropertyValue('--dc').trim() });
     const nodes = [...el.querySelectorAll(':scope > .dgn')]; const byI = {}; nodes.forEach(n => byI[n.dataset.i] = n);
@@ -5173,6 +5191,7 @@ function edPointerDown(e){
     if (id) placeCue(ED.picking === 'out' ? 'out:' + id : id); else flash('Click inside a part of the slide: the title, a text box, a card, a step or an item you added.'); return; }
   { const ro = e.target.closest('[data-rot]'); if (ro){ rotDrag(e, ro.closest('.xe')); return; } }
   { const pe = e.target.closest('.pin[data-pin]'); if (pe && !e.shiftKey && !e.ctrlKey && !e.metaKey){ pinDrag(e, pe); return; } }
+  if (e.target.closest('.dgh')) return;
   { const gh = e.target.closest('[data-grh]'); if (gh){ grpResize(e, gh.dataset.grh); return; } }
   if (multiPointer(e, slide)) return;
   const b = curB(); const blkEl = slide.querySelector('.edblk'); if (!blkEl) return; const Lr = blkEl.getBoundingClientRect();
@@ -5213,13 +5232,13 @@ function edPointerDown(e){
     return; }
   const mvg = e.target.closest('[data-mvg]');
   if (xe && !mvg){ const x = b.extras.find(z => z.id === xe.dataset.x); const dn = x && x.kind === 'diagram' ? e.target.closest('.dgn,.dal') : null;
-    if (x && x.kind === 'diagram' && !dn && ED.sel === x.id && ED.dgn != null){ ED.dgn = null; setTimeout(placeCtx, 0); xe.querySelectorAll('.xdg .on').forEach(o => o.classList.remove('on')); }
+    if (x && x.kind === 'diagram' && !dn && ED.sel === x.id && ED.dgn != null){ ED.dgn = null; setTimeout(placeCtx, 0); xe.querySelectorAll('.xdg .on').forEach(o => o.classList.remove('on')); xe.querySelectorAll('.xdg').forEach(dgHandles); }
     if (dn){ const id = x.id, i = +dn.dataset.i, ted = e.target.closest('.ted');
       if (ED.sel === id && ED.dgn === i && ted && document.activeElement === ted) return;
       e.preventDefault(); const again = ED.sel === id && ED.dgn === i; if (ED.sel !== id){ ED.sel = id; ED.menu = ''; selectQuiet(id); } ED.dgn = i;
       const n = x.nodes[i], xdg = dn.closest('.xdg'), dr = xdg.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, o = { ox: +n.ox || 0, oy: +n.oy || 0 };
       const bl = parseFloat(dn.style.left) - o.ox, bt = parseFloat(dn.style.top) - o.oy, canDrag = dn.classList.contains('dgn'); let moved = false;
-      if (!again){ xdg.querySelectorAll('.on').forEach(q => q.classList.remove('on')); dn.classList.add('on'); placeCtx(); }
+      if (!again){ xdg.querySelectorAll('.on').forEach(q => q.classList.remove('on')); dn.classList.add('on'); placeCtx(); dgHandles(xdg); }
       track((ev) => { if (!canDrag || (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4)) return; if (!moved){ pushHist(); moved = true; }
           let ox = o.ox + (ev.clientX - sx) / dr.width * 100, oy = o.oy + (ev.clientY - sy) / dr.height * 100; if (Math.abs(ox) < 1.2) ox = 0; if (Math.abs(oy) < 1.2) oy = 0;
           n.ox = Math.round(ox * 4) / 4; n.oy = Math.round(oy * 4) / 4; if (!n.ox) delete n.ox; if (!n.oy) delete n.oy;
