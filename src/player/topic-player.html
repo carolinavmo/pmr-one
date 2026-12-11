@@ -1386,7 +1386,7 @@ body.edmode{background:#E9EEF3}
 .xl{position:absolute;inset:0;pointer-events:none;z-index:3}
 .drawov{position:absolute;inset:0;z-index:300;cursor:crosshair;touch-action:none;background:rgba(14,154,166,.05);outline:3px dashed rgba(14,154,166,.7);outline-offset:-3px;border-radius:inherit}
 .drawsv{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.drawsv path{fill:none;stroke:#0E9AA6;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-.drawtip{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:#14284A;color:#fff;font:500 22px Roboto,sans-serif;padding:10px 20px;border-radius:999px;pointer-events:none;white-space:nowrap;transition:opacity .2s}.drawov.on .drawtip{opacity:0}.drawsv .dvx circle{fill:#fff;stroke:#0E9AA6;stroke-width:2.5}.drawsv .dvx circle.first{fill:#0E9AA6}.drawov.closing .dvx circle.first{fill:#F0A83C;stroke:#F0A83C;r:10}
+.drawtip{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:#14284A;color:#fff;font:500 22px Roboto,sans-serif;padding:10px 20px;border-radius:999px;pointer-events:none;white-space:nowrap;transition:opacity .2s}.drawov.on .drawtip{opacity:0}.drawtx .dtxr{position:absolute;border:calc(1.5px*var(--inv,1)) dashed #0E9AA6;background:rgba(14,154,166,.08);pointer-events:none}.drawsv .dvx circle{fill:#fff;stroke:#0E9AA6;stroke-width:2.5}.drawsv .dvx circle.first{fill:#0E9AA6}.drawov.closing .dvx circle.first{fill:#F0A83C;stroke:#F0A83C;r:10}
 .xe{position:absolute;pointer-events:auto;box-sizing:border-box}
 .edmode .xe{cursor:default}
 .xcard{width:100%;height:100%;border-radius:14px;padding:.7em .8em;display:flex;flex-direction:column;gap:.3em;overflow:hidden;box-sizing:border-box;font-size:1em}
@@ -2946,6 +2946,22 @@ let DRAW = null;
 // 'poly' (Freeform: Shape: click for straight sides, drag for freehand parts).
 // Click points: double-click or Enter finishes, clicking the first point closes the shape,
 // Backspace removes the last point, Esc cancels.
+/* Insert > Text box: drag a rectangle on the slide to place the box (a plain click puts a standard-size box there), then type. */
+function drawTextBox(){ endDraw(); const blk = document.querySelector('#edSlide .frame>.blk'); if (!blk) return;
+  const ov = document.createElement('div'); ov.id = 'drawOv'; ov.className = 'drawov drawtx';
+  ov.innerHTML = '<div class="dtxr" hidden></div><div class="drawtip" role="status">Drag to draw the text box, or click to place one. Esc cancels.</div>'; blk.appendChild(ov);
+  const rb = ov.querySelector('.dtxr'); let r0 = null, a = null;
+  const P = (e) => [(e.clientX - r0.left) / r0.width * 100, (e.clientY - r0.top) / r0.height * 100];
+  const box = (p, q) => ({ x: Math.max(0, Math.min(p[0], q[0])), y: Math.max(0, Math.min(p[1], q[1])), w: Math.abs(q[0] - p[0]), h: Math.abs(q[1] - p[1]) });
+  ov.addEventListener('click', (e) => e.stopPropagation()); ov.addEventListener('mousedown', (e) => e.stopPropagation());
+  ov.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); ov.setPointerCapture(e.pointerId); r0 = blk.getBoundingClientRect(); a = P(e); ov.classList.add('on'); });
+  ov.addEventListener('pointermove', (e) => { if (!a) return; const q = box(a, P(e)); rb.hidden = false; Object.assign(rb.style, { left: q.x + '%', top: q.y + '%', width: q.w + '%', height: q.h + '%' });
+    measTip(e, 'Width <b>' + measCm(q.w, 'w') + '</b> cm × Height <b>' + measCm(q.h, 'h') + '</b> cm'); });
+  ov.addEventListener('pointerup', (e) => { if (!a) return; e.preventDefault(); e.stopPropagation(); let q = box(a, P(e)); measEnd(); endDraw();
+    if (q.w < 2 || q.h < 2){ q = { w: 40, h: 14, x: a[0] - 20, y: a[1] - 7 }; }
+    q.w = Math.min(100, Math.max(4, q.w)); q.h = Math.min(100, Math.max(5, q.h)); q.x = Math.max(0, Math.min(100 - q.w, q.x)); q.y = Math.max(0, Math.min(100 - q.h, q.y));
+    addExtra('text', 'box'); const x = selExtra(); if (!x || x.kind !== 'text') return; const r2 = (v) => Math.round(v * 100) / 100; Object.assign(x, { x: r2(q.x), y: r2(q.y), w: r2(q.w), h: r2(q.h), text: '' }); save(); render();
+    setTimeout(() => { const t = document.querySelector('#edSlide .xe[data-x="' + CSS.escape(x.id) + '"] .xtext>.ted'); if (t){ t.focus(); const s = getSelection(), rg = document.createRange(); rg.selectNodeContents(t); rg.collapse(false); s.removeAllRanges(); s.addRange(rg); } }, 30); }); }
 function startDraw(mode = 'scribble'){
   endDraw(); const blk = document.querySelector('#edSlide .frame>.blk'); if (!blk) return;
   const tips = { scribble:'Drag to draw. End where you started to close the shape. Esc cancels.', curve:'Click to add points. Double-click or Enter to finish, click the first point to close. Esc cancels.', poly:'Click for corners, drag for freehand. Double-click or Enter to finish, click the first point to close. Esc cancels.' };
@@ -3828,9 +3844,9 @@ function ribClick(e){
 /* R1: Insert ribbon with a gallery drawer */
 const RIC = { table:'M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14M15 5v14', diagram:'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4', text:'M5 5h14M12 5v14M9 19h6', card:'M4 6h16v12H4zM4 10h16', shape:'M12 3l3.5 6H8.5zM4 14h7v7H4zM17.5 14a3.5 3.5 0 1 1 0 7a3.5 3.5 0 0 1 0-7z', arrow:'M4 12h15M14 7l5 5-5 5', icon:'M12 3v18M3 12h18M6 6l12 12M18 6L6 18', callout:'M4 5h16v10H10l-5 4v-4H4z', tstyle:'M6 6h12M6 10h12M6 14h8M6 18h5', badge:'M4 12V5h7l9 9-7 7zM8 8h.01', image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01', all:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', slide:'M4 5h16v11H4zM12 19v-3M9 21h6' };
 const ric = (k, sz = 24) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${RIC[k]}"/></svg>`;
-const RITEMS = [['text','Text box','add:text:box'],['card','Card','drawer'],['diagram','Diagram','drawer'],['shape','Shape','drawer'],['arrow','Arrow','drawer'],['icon','Icon','drawer'],['callout','Callout','drawer'],['tstyle','Text style','drawer'],['badge','Badge','drawer'],['image','Image','tab:media'],['table','Table','drawer'],['all','All items','menu:insert']];
+const RITEMS = [['text','Text box','act:drawText'],['card','Card','drawer'],['diagram','Diagram','drawer'],['shape','Shape','drawer'],['arrow','Arrow','drawer'],['icon','Icon','drawer'],['callout','Callout','drawer'],['tstyle','Text style','drawer'],['badge','Badge','drawer'],['image','Image','tab:media'],['table','Table','drawer'],['all','All items','menu:insert']];
 function insertRowHTML(){
-  const btn = ([k, n, act]) => { const on = ED.drawer === k || (act === 'menu:insert' && ED.menu === 'insert'); const attr = act === 'drawer' ? `data-ed-drawer="${k}"` : act.startsWith('add:') ? `data-ed-add="${act.slice(4)}"` : act.startsWith('tab:') ? `data-ed-tab="${act.slice(4)}"` : `data-ed-menu="insert"`;
+  const btn = ([k, n, act]) => { const on = ED.drawer === k || (act === 'menu:insert' && ED.menu === 'insert'); const attr = act === 'drawer' ? `data-ed-drawer="${k}"` : act.startsWith('add:') ? `data-ed-add="${act.slice(4)}"` : act.startsWith('act:') ? `data-ed-act="${act.slice(4)}"` : act.startsWith('tab:') ? `data-ed-tab="${act.slice(4)}"` : `data-ed-menu="insert"`;
     return `<button class="rib1${on ? ' on' : ''}" ${attr} aria-expanded="${act === 'drawer' ? on : 'false'}"><span class="rtile">${ric(k, 20)}</span><span>${n}${act === 'drawer' || act.startsWith('menu') ? '<em>▾</em>' : ''}</span></button>`; };
   const by = (k) => RITEMS.find(r => r[0] === k);
   const grp = (keys, label) => '<div class="rg ig-' + label.toLowerCase() + '"><div class="rr big">' + keys.map(k => btn(by(k))).join('') + '</div><span class="rl">' + label + '</span></div>';
@@ -4103,6 +4119,7 @@ function edClick(e){
   }
   if (ED.preview && !(d.edAct === 'preview')) stopPreview();
   if (ED.picking && d.edPick && !el.matches('button')){ placeCue(d.edPick); return true; }
+  if (d.edAct === 'drawText'){ ED.menu = ''; ED.drawer = null; drawTextBox(); return true; }
   if (d.edAct === 'drawShape' || d.edAct === 'drawCurve' || d.edAct === 'drawPoly'){ ED.menu = ''; startDraw(d.edAct === 'drawCurve' ? 'curve' : d.edAct === 'drawPoly' ? 'poly' : 'scribble'); return true; }
   if (d.edAct === 'addOpen'){ ED.addOpen = true; render(); fitFrames(); document.querySelector('.adddlg .lpt')?.focus(); return true; }
   if (d.edAct === 'addClose'){ ED.addOpen = false; render(); document.querySelector('.phadd, .addbtn')?.focus(); return true; }
