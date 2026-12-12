@@ -599,6 +599,11 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .dg-flip .dfl-f,.dg-flip .dfl-b{position:absolute;inset:0;backface-visibility:hidden;border-radius:.7em;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:.9em;box-sizing:border-box;gap:.5em}
 .dg-flip .dfl-f{background:var(--dt);border:2px solid var(--dc)}.dg-flip .dfl-f b{font-weight:700;color:var(--dk)}.dg-flip .dfl-f small{font-size:.72em;color:#5F6E84}.dg-flip .dfl-b{background:var(--dc);color:#fff;transform:rotateY(180deg);font-size:.92em}.dg-flip .dfl-f,.dg-flip .dfl-b{overflow-wrap:anywhere;overflow:hidden}
 /* new diagram types: shared box colours, by Look (soft / solid / outline) */
+/* user colours for a whole diagram: boxes, their text, their border, the connecting lines */
+.xdg.u-bg :is(.dnb,.dal,.dgn,.dfl-f){background:var(--ubox)!important;--bg:var(--ubox)}.xdg.u-bg .dnbg path{fill:var(--ubox)!important}
+.xdg.u-fg :is(.dnb,.dal,.dgn,.dfl-f),.xdg.u-fg :is(.dnb,.dal,.dgn,.dfl-f) :not(svg):not(svg *){color:var(--utxt)!important}
+.xdg.u-bd :is(.dnb,.dal,.dgn,.dfl-f){border:1.5px solid var(--ubdr)!important;--bd:var(--ubdr)}.xdg.u-bd .dnbg path{stroke:var(--ubdr)!important}
+.xdg.u-ln svg.dgl [stroke]:not([stroke="none"]){stroke:var(--uline)!important}.xdg.u-ln svg.dgl path:not([fill="none"]):not([fill="#fff"]){fill:var(--uline)!important}
 .xdg .dnb{--bg:var(--dt);--fg:var(--dk);--bd:transparent;background:var(--bg);color:var(--fg);border:1.5px solid var(--bd)}
 .xdg .dnb.dalt{--bg:#F3F5F8}
 .lk-solid .dnb{--bg:var(--dc);--fg:#fff}
@@ -3833,13 +3838,17 @@ function diagTones(x, T){
     t[i] = t[pi]; });
   return t;
 }
+const DGC = [['dbg','--ubox','u-bg'],['dfg','--utxt','u-fg'],['dbd','--ubdr','u-bd'],['dln','--uline','u-ln']];
+const dgCls = (x) => DGC.filter(([k2]) => x[k2]).map(([, , c]) => ' ' + c).join('');
+const dgSty = (x) => esc(DGC.filter(([k2]) => x[k2]).map(([k2, v2]) => ';' + v2 + ':' + (x[k2] === 'none' ? 'transparent' : x[k2])).join(''));
+function dgApply(el, x){ DGC.forEach(([k2, v2, c]) => { el.classList.toggle(c, !!x[k2]); if (x[k2]) el.style.setProperty(v2, x[k2] === 'none' ? 'transparent' : x[k2]); else el.style.removeProperty(v2); }); }
 function diagramHTML(x, k, P){
   const dt = x.dtype || 'route', T = diagTree(x), tones = diagTones(x, T), N = T.N;
   const F = (i, f) => E(k, P + 'nodes.' + i + '.' + f, N[i][f] || '');
   const ico = (name, cls = 'dic') => { const d = DICONS[name] || ICONS[name]?.[1]; return d ? '<i class="' + cls + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg></i>' : ''; };
   const tv = (i) => { const tn = DTONE[tones[i]] ? tones[i] : 'teal', c = DTONE[tn]; return tn === 'teal' ? '--dc:var(--mtc,' + c[0] + ');--dt:var(--mtb,' + c[1] + ');--dk:var(--mtt,' + c[2] + ')' : tn === 'navy' ? '--dc:var(--mtn,' + c[0] + ');--dt:' + c[1] + ';--dk:var(--mtn,' + c[2] + ')' : '--dc:' + c[0] + ';--dt:' + c[1] + ';--dk:' + c[2]; };
   const selN = isEd(k) && ED.sel === x.id && ED.dgn != null ? ED.dgn : -1;
-  const wrap = (inner) => '<div class="xdg dg-' + dt + (DNEW.includes(dt) ? ' lk-' + (x.dlk || 'soft') : '') + '" data-dt="' + dt + '" style="font-size:' + (x.fs || 1) + 'em"><svg class="dgl" aria-hidden="true"></svg>' + inner + '</div>';
+  const wrap = (inner) => '<div class="xdg dg-' + dt + (DNEW.includes(dt) ? ' lk-' + (x.dlk || 'soft') : '') + dgCls(x) + '" data-dt="' + dt + '" style="font-size:' + (x.fs || 1) + 'em' + dgSty(x) + '"><svg class="dgl" aria-hidden="true"></svg>' + inner + '</div>';
   if (dt === 'alerts' || dt === 'alertbar'){ const AI = { grey:'info', teal:'bell', green:'check', amber:'warn', red:'ban', navy:'info', lilac:'info' }; const AI2 = { grey:'info', teal:'info', green:'ok', amber:'warn', red:'ban', navy:'info', lilac:'q' };
     return wrap(N.map((n, i) => '<div class="dal' + (i === selN ? ' on' : '') + '" data-i="' + i + '" style="' + tv(i) + '">' + ico(n.ic || (dt === 'alerts' ? AI : AI2)[tones[i]] || 'info', 'dai') + '<div class="dat"><b>' + F(i, 't') + '</b><span>' + F(i, 's') + '</span></div></div>').join(''));
   }
@@ -4930,6 +4939,15 @@ function fmtTabHTML(b, selId, multi){
   let out = '';
   if (multi) out += G('<span class="rhint"><b>' + ED.msel.length + ' items</b> · changes apply to all</span>', 'Selection');
   if (!multi && ex && ['card','shape','arrow','callout','diagram'].includes(ex.kind)){
+    if (ex.kind === 'diagram'){ /* colours of the whole diagram */
+      const sec = (t) => '<div class="fddh">' + t + '</div>';
+      const sws = (key) => '<button class="cgauto' + (ex[key] ? '' : ' on') + '" data-sf="' + key + ':">Design colour</button><div class="sfrow">' + SF_COLS.map(c => '<button class="sfsw' + (String(ex[key] || '').toLowerCase() === c.toLowerCase() ? ' on' : '') + '" style="background:' + c + '" data-sf="' + key + ':' + c + '" title="' + c + '"></button>').join('') + '<label class="sfsw pick" title="Any colour"><input type="color" value="' + hex(ex[key] && ex[key] !== 'none' ? ex[key] : '#1B2A47') + '" data-sfi="' + key + '"></label></div>';
+      const none = (key, lab) => '<div class="alsg"><button class="rb' + (ex[key] === 'none' ? ' on' : '') + '" data-sf="' + key + ':none">' + lab + '</button></div>';
+      out += G(DD('dbg', chip(ex.dbg && ex.dbg !== 'none' ? ex.dbg : '#E6EAF5', 'Boxes'), 'Box fill', sec('Box fill') + sws('dbg') + none('dbg', 'No fill'))
+        + DD('dfg', chip(ex.dfg || '#1B2A47', 'Text'), 'Text colour', sec('Text colour') + sws('dfg'))
+        + DD('dbd', chip(ex.dbd && ex.dbd !== 'none' ? ex.dbd : '#C9D3DF', 'Border'), 'Box border', sec('Box border') + sws('dbd') + none('dbd', 'No border'))
+        + DD('dln', chip(ex.dln && ex.dln !== 'none' ? ex.dln : '#1B2A47', 'Lines'), 'Lines and arrows', sec('Lines and arrows') + sws('dln'))
+        + '<button class="rb sfreset" data-sf="dgreset:1" title="Back to the diagram\'s own colours">Reset</button>', 'Diagram colours'); }
     if (ex.kind === 'diagram') out += G(dgOpsHTML(ex) || '<span class="rhint">Click a box in the diagram to add, move or delete boxes.</span>', 'Diagram box');
   }
   if (hasText){
@@ -5404,7 +5422,7 @@ function edClick(e){
   if (d.edCsty){ ED.cardStyle = d.edCsty; if (ED.menu) $('edTools').innerHTML = toolsHTML(b); else edRefreshPanel(); return true; }
   const x = selExtra();
   if (d.edCol && x){ pushHist(); x.color = d.edCol; if (x.kind === 'arrow') delete x.lc; if (x.kind === 'callout' && /^toast/.test(x.ctype)) x.tcol = 1; save(); edRefreshSlide(); return true; }
-  if (d.sf && x){ pushHist(); const [key, v] = d.sf.split(':'); if (key === '__cell') tblCellFill(x, v); else if (key === 'reset') [...SF_KEYS, 'op'].forEach(z => delete x[z]); else if (key === 'alreset') AL_FMT.forEach(z => delete x[z]); else if (key === 'ubreset') ['abg','abc','abw','abs','abr'].forEach(z => delete x[z]); else if (v === '') delete x[key]; else x[key] = v; save(); edRefreshSlide(); return true; }
+  if (d.sf && x){ pushHist(); const [key, v] = d.sf.split(':'); if (key === '__cell') tblCellFill(x, v); else if (key === 'reset') [...SF_KEYS, 'op'].forEach(z => delete x[z]); else if (key === 'alreset') AL_FMT.forEach(z => delete x[z]); else if (key === 'dgreset') ['dbg','dfg','dbd','dln'].forEach(z => delete x[z]); else if (key === 'ubreset') ['abg','abc','abw','abs','abr'].forEach(z => delete x[z]); else if (v === '') delete x[key]; else x[key] = v; save(); edRefreshSlide(); return true; }
   if (d.aop && x && x.kind === 'arrow'){ pushHist(); arrowOp(x, d.aop); save(); edRefreshSlide(); return true; }
   if (d.edSty && x){ pushHist(); x.style = d.edSty; save(); edRefreshSlide(); return true; }
   if (d.edFill && x){ pushHist(); x.fill = x.fill === 'solid' ? 'soft' : 'solid'; save(); edRefreshSlide(); return true; }
@@ -6106,7 +6124,7 @@ function sfLive(){ const b = curB(), s = $('edSlide'); if (!b || !s) return;
   const bar = $('ctxBar'), rib = $('edTools'); if ((bar && bar.contains(document.activeElement)) || (rib && rib.contains(document.activeElement))){ fmtShapes().forEach(x => {
     const opa = x.op != null && +x.op < 100 ? String(Math.max(0, +x.op) / 100) : '';
     if (x.kind === 'arrow'){ const sv = s.querySelector('svg.xa[data-x="' + CSS.escape(x.id) + '"]'); if (sv){ sv.dataset.color = x.lc || (COL[x.color] || COL.navy)[0]; sv.dataset.bend = x.bend ?? ''; sv.dataset.hsz = x.hsz ?? ''; if (x.ld) sv.dataset.ld = x.ld; sv.style.opacity = opa; drawArrows(); } return; }
-    const el = s.querySelector('.xe[data-x="' + CSS.escape(x.id) + '"]'); if (!el) return; el.style.opacity = opa; ubApply(el, x); const tmp = document.createElement('div'); tmp.innerHTML = extraInner(x, S.i, b.extras.indexOf(x)); const nv = tmp.querySelector('svg'), ov = el.querySelector('svg'); if (nv && ov) ov.replaceWith(nv); }); return; } s.innerHTML = edSlideHTML(b); fitSlide(); applyTextFx(s); showHandles(); }
+    const el = s.querySelector('.xe[data-x="' + CSS.escape(x.id) + '"]'); if (!el) return; el.style.opacity = opa; ubApply(el, x); if (x.kind === 'diagram'){ const dg = el.querySelector('.xdg'); if (dg) dgApply(dg, x); return; } const tmp = document.createElement('div'); tmp.innerHTML = extraInner(x, S.i, b.extras.indexOf(x)); const nv = tmp.querySelector('svg'), ov = el.querySelector('svg'); if (nv && ov) ov.replaceWith(nv); }); return; } s.innerHTML = edSlideHTML(b); fitSlide(); applyTextFx(s); showHandles(); }
 const fmtShapes = () => mselOn() ? (curB().extras || []).filter(z => ED.msel.includes(z.id) && z.kind === 'shape') : [selExtra()].filter(Boolean);
 document.addEventListener('input', (e) => { const el = e.target; if (!el.dataset || !el.dataset.sfi) return; const xs = fmtShapes(); if (!xs.length) return;
   if (!ED.sfDrag){ pushHist(); ED.sfDrag = true; } const key = el.dataset.sfi; xs.forEach(x => { if (key === '__cell') tblCellFill(x, el.value); else x[key] = el.type === 'range' ? +el.value : el.value; });
