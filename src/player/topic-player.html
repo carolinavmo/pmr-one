@@ -71,7 +71,22 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes fxBar2b{0%,55%{opacity:1;transform:scaleX(1)}100%{opacity:1;transform:scaleX(0)}}
 @keyframes fxTint{0%{opacity:.95}100%{opacity:0}}
 /* more slide transitions */
-.tr-pushright{animation:trPushR .8s var(--fe) backwards!important}@keyframes trPushR{from{transform:translateX(-90px);opacity:0}}
+.tr-pushright{animation:trPushR .8s var(--fe) backwards!important}@keyframes trSi{from{transform:translateX(100%)}}.tr-slidein{animation:trSi .8s var(--fe) backwards!important}.gal1:hover .tri-slidein{animation:trSi .9s var(--fe) infinite}
+@keyframes trSw{from{transform:perspective(1400px) rotateX(-75deg);transform-origin:50% 0;opacity:0}}.tr-swing{animation:trSw .8s var(--fe) backwards!important}.gal1:hover .tri-swing{animation:trSw .9s var(--fe) infinite}
+@keyframes trBo{0%{transform:scale(.6);opacity:0}55%{transform:scale(1.05);opacity:1}75%{transform:scale(.97)}100%{transform:none}}.tr-bounce{animation:trBo .8s var(--fe) backwards!important}.gal1:hover .tri-bounce{animation:trBo .9s var(--fe) infinite}
+@keyframes trZr{from{transform:scale(.55) rotate(-12deg);opacity:0}}.tr-zoomrot{animation:trZr .8s var(--fe) backwards!important}.gal1:hover .tri-zoomrot{animation:trZr .9s var(--fe) infinite}
+@keyframes trGl{from{transform:translateY(46px) scale(.96);filter:blur(6px);opacity:0}}.tr-glide{animation:trGl .8s var(--fe) backwards!important}.gal1:hover .tri-glide{animation:trGl .9s var(--fe) infinite}
+@keyframes trWd{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}.tr-wipedown{animation:trWd .8s var(--fe) backwards!important}.gal1:hover .tri-wipedown{animation:trWd .9s var(--fe) infinite}
+@keyframes trWl{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}.tr-wipeleft{animation:trWl .8s var(--fe) backwards!important}.gal1:hover .tri-wipeleft{animation:trWl .9s var(--fe) infinite}
+@keyframes trBx{from{clip-path:inset(50% 50% 50% 50%)}to{clip-path:inset(0 0 0 0)}}.tr-box{animation:trBx .8s var(--fe) backwards!important}.gal1:hover .tri-box{animation:trBx .9s var(--fe) infinite}
+@keyframes trCo{from{clip-path:circle(0% at 0 0)}to{clip-path:circle(150% at 0 0)}}.tr-corner{animation:trCo .8s var(--fe) backwards!important}.gal1:hover .tri-corner{animation:trCo .9s var(--fe) infinite}
+@keyframes trBl{from{clip-path:polygon(0 0.00%,100% 0.00%,100% 0.00%,0 0.00%,0 16.67%,100% 16.67%,100% 16.67%,0 16.67%,0 33.33%,100% 33.33%,100% 33.33%,0 33.33%,0 50.00%,100% 50.00%,100% 50.00%,0 50.00%,0 66.67%,100% 66.67%,100% 66.67%,0 66.67%,0 83.33%,100% 83.33%,100% 83.33%,0 83.33%)}to{clip-path:polygon(0 0.00%,100% 0.00%,100% 16.67%,0 16.67%,0 16.67%,100% 16.67%,100% 33.33%,0 33.33%,0 33.33%,100% 33.33%,100% 50.00%,0 50.00%,0 50.00%,100% 50.00%,100% 66.67%,0 66.67%,0 66.67%,100% 66.67%,100% 83.33%,0 83.33%,0 83.33%,100% 83.33%,100% 100.00%,0 100.00%)}}.tr-blinds{animation:trBl .8s var(--fe) backwards!important}.gal1:hover .tri-blinds{animation:trBl .9s var(--fe) infinite}
+/* Morph: the new slide is drawn at once; items found on both slides glide from their old place and size to the new one (script), the old slide's other items fade out on top, new items fade in */
+.tr-morph{animation:none!important}
+.frame.mx-old-morph{z-index:3!important;background:transparent!important;box-shadow:none!important}.mx-old-morph>.blk{background:transparent!important;box-shadow:none!important;border-color:transparent!important}.mx-old-morph .tpl{visibility:hidden}
+.tri-morph{background:radial-gradient(circle at 28% 62%,var(--ka) 0 4px,transparent 4.5px),linear-gradient(135deg,color-mix(in srgb,var(--ka) 30%,#fff),color-mix(in srgb,var(--ka) 12%,#fff))}.gal1:hover .tri-morph{animation:triMo 1.2s var(--fe) infinite alternate}
+@keyframes triMo{to{background-position:9px -5px,0 0;background-size:100% 100%,100% 100%}}
+@keyframes trPushR{from{transform:translateX(-90px);opacity:0}}
 .tr-pushdown{animation:trPushD .8s var(--fe) backwards!important}@keyframes trPushD{from{transform:translateY(-70px);opacity:0}}
 .tr-zoomblur{animation:trZb .8s var(--fe) backwards!important}@keyframes trZb{from{transform:scale(1.25);filter:blur(16px);opacity:0}}
 .tr-spin{animation:trSp .8s var(--fe) backwards!important}@keyframes trSp{from{transform:rotate(-10deg) scale(.8);opacity:0}}
@@ -288,6 +303,12 @@ body.picking .eslide .ted{pointer-events:none}
 .fx-edit-none{}.edx .fx-type,.edx .fx-words,.fx-type,.fx-words{animation:fxF .2s var(--fe) backwards}
 .tch{animation:fxCut .01s step-end backwards}
 .tw{display:inline-block;animation:fxWd .45s var(--fe) backwards}
+/* text cue: the item's title and text wait for their own cue, then come in */
+.xe.txh :is([data-tf="text"],[data-tf="title"],.ted[data-ed$=".text"],.ted[data-ed$=".title"]){visibility:hidden}
+.xe.txfx-fade :is([data-tf="text"],[data-tf="title"],.ted[data-ed$=".text"],.ted[data-ed$=".title"]){animation:fxF .65s var(--fe) backwards}
+.xe.txfx-rise :is([data-tf="text"],[data-tf="title"],.ted[data-ed$=".text"],.ted[data-ed$=".title"]){display:inline-block;animation:fxR .65s var(--fe) backwards}
+.xe.txfx-rise.sp-slow :is([data-tf],.ted),.xe.txfx-fade.sp-slow :is([data-tf],.ted){animation-duration:1.2s}.xe.txfx-rise.sp-fast :is([data-tf],.ted),.xe.txfx-fade.sp-fast :is([data-tf],.ted){animation-duration:.3s}
+.cue.txc{border-style:dotted}
 @keyframes fxWd{from{opacity:0;transform:translateY(.45em);filter:blur(2px)}}
 .tmenu button:hover .fxi-type{animation:fxCut .6s steps(4) infinite}.tmenu button:hover .fxi-words{animation:fxWd .7s var(--fe) infinite}
 
@@ -727,6 +748,10 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .co-qattr .qbd{width:100%}.co-qattr .qtx,.co-qattr .qtx .tx{font:400 1.1em/1.4 Georgia,'Times New Roman',serif}.co-qattr .qtx .tx{font-size:1em}
 .co-qattr .qby{display:flex;align-items:center;gap:.5em;margin-top:.5em;font-size:.78em;font-weight:500;color:#4A5A70}.co-qattr .qby i{width:1.6em;height:2px;background:var(--c)}
 .co-rwrap .rwb{position:relative;width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:.15em;background:#fff;border:1px solid #C9D3DF;border-radius:.5em;padding:1.9em .9em .6em}
+/* Box background and border chosen by the user, for every card and callout (alert callouts have their own) */
+.xe.ub-bg > .xco:not(.co-bhair,.co-bnavy,.co-cribbon,.co-maptag,.co-offteal,.co-rwrap,.co-stteal,.co-stslate,.s-d2),.xe.ub-bg > .xcd:not(.co-bhair,.co-bnavy,.co-cribbon,.co-maptag,.co-offteal,.co-rwrap,.co-stteal,.co-stslate,.s-d2),.xe.ub-bg .co-bhair .bhb,.xe.ub-bg .co-bnavy .bhb,.xe.ub-bg .co-cribbon .crb,.xe.ub-bg .co-maptag .mtc,.xe.ub-bg .co-offteal .otb,.xe.ub-bg .co-rwrap .rwb,.xe.ub-bg .co-stteal .snt,.xe.ub-bg .co-stslate .snt,.xe.ub-bg .s-d2 > .cbd{background:var(--ubg)!important}
+.xe.ub-bd > .xco:not(.co-bhair,.co-bnavy,.co-cribbon,.co-maptag,.co-offteal,.co-rwrap,.co-stteal,.co-stslate,.s-d2),.xe.ub-bd > .xcd:not(.co-bhair,.co-bnavy,.co-cribbon,.co-maptag,.co-offteal,.co-rwrap,.co-stteal,.co-stslate,.s-d2),.xe.ub-bd .co-bhair .bhb,.xe.ub-bd .co-bnavy .bhb,.xe.ub-bd .co-cribbon .crb,.xe.ub-bd .co-maptag .mtc,.xe.ub-bd .co-offteal .otb,.xe.ub-bd .co-rwrap .rwb,.xe.ub-bd .co-stteal .snt,.xe.ub-bd .co-stslate .snt,.xe.ub-bd .s-d2 > .cbd{border:var(--ubd)!important}
+.xe.ub-br > .xco:not(.co-bhair,.co-bnavy,.co-cribbon,.co-maptag,.co-offteal,.co-rwrap,.co-stteal,.co-stslate,.s-d2),.xe.ub-br > .xcd:not(.co-bhair,.co-bnavy,.co-cribbon,.co-maptag,.co-offteal,.co-rwrap,.co-stteal,.co-stslate,.s-d2),.xe.ub-br .co-bhair .bhb,.xe.ub-br .co-bnavy .bhb,.xe.ub-br .co-cribbon .crb,.xe.ub-br .co-maptag .mtc,.xe.ub-br .co-offteal .otb,.xe.ub-br .co-rwrap .rwb,.xe.ub-br .co-stteal .snt,.xe.ub-br .co-stslate .snt,.xe.ub-br .s-d2 > .cbd{border-radius:var(--ubr)!important}
 .co-rwrap .rwb b{font-weight:700}
 /* Align text top / middle / bottom: middle centres the text in the whole box (the tab sits over the corner), top keeps it clear below the tab */
 [data-tva="middle"] .co-rwrap .rwb{padding-top:.6em;padding-bottom:.6em;justify-content:center}[data-tva="top"] .co-rwrap .rwb{justify-content:flex-start}[data-tva="bottom"] .co-rwrap .rwb{justify-content:flex-end}
@@ -2839,6 +2864,15 @@ const WICONS = { warn:'<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 
   check:'<svg viewBox="0 0 24 22" aria-hidden="true"><circle cx="12" cy="11" r="10" fill="#2E8B57"/><path d="M7.5 11.2l3 3 6-6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>', none:'' };
 /* Alert-style callouts: the user's own box and text format (all optional) */
 const AL_FMT = ['wic','ip','ia','va','ta','isz','tg','pd','abg','abc','abw','abs','abr','tfs','xfs','lfs','ttc','xtc','ox','oy'];
+/* every other card and callout: the same Background and Border keys, as classes and CSS variables on the item */
+const ubOn = (x) => (x.kind === 'card' || x.kind === 'callout') && !(x.kind === 'callout' && AL_TYPES.includes(x.ctype));
+const ubVals = (x) => { if (!ubOn(x)) return {}; const o = {}; const bc = x.abc === 'none' ? 'transparent' : x.abc || 'var(--c)';
+  if (x.abg) o['--ubg'] = x.abg === 'none' ? 'transparent' : x.abg;
+  if (x.abw != null || x.abs || x.abc) o['--ubd'] = (x.abc === 'none' ? 0 : (x.abw ?? 1.5)) + 'px ' + (x.abs || 'solid') + ' ' + bc;
+  if (x.abr != null) o['--ubr'] = x.abr / 10 + 'em'; return o; };
+const ubCls = (x) => { const o = ubVals(x); return (o['--ubg'] ? ' ub-bg' : '') + (o['--ubd'] ? ' ub-bd' : '') + (o['--ubr'] ? ' ub-br' : ''); };
+const ubSty = (x) => esc(Object.entries(ubVals(x)).map(([k2, v2]) => ';' + k2 + ':' + v2).join(''));
+function ubApply(el, x){ el.classList.remove('ub-bg', 'ub-bd', 'ub-br'); ['--ubg','--ubd','--ubr'].forEach(p => el.style.removeProperty(p)); const o = ubVals(x); Object.entries(o).forEach(([k2, v2]) => el.style.setProperty(k2, v2)); const c = ubCls(x).trim(); if (c) el.classList.add(...c.split(' ')); }
 const alS = (x) => { let s = ''; const bc = x.abc && x.abc !== 'none' ? x.abc : x.abc === 'none' ? 'transparent' : 'var(--c)';
   if (x.abg) s += ';background:' + (x.abg === 'none' ? 'transparent' : x.abg);
   if (x.abw != null || x.abs) s += ';border:' + (x.abw ?? 1.5) + 'px ' + (x.abs || 'solid') + ' ' + bc; else if (x.abc) s += ';border-color:' + bc;
@@ -2956,7 +2990,12 @@ const isOut = (id) => String(id).startsWith('out:');
 /* a motion cue (mv:<id>) is a second animation for an item that is already on the slide: it travels along a path or turns, at its own cue */
 const isMv = (id) => String(id).startsWith('mv:');
 const MOVES = [['travel','Travel path'],['rotate','Rotate']];
-const baseId = (id) => isOut(id) || isMv(id) ? String(id).replace(/^(out|mv):/, '') : id;
+/* a text cue (tx:<id>) brings in the words inside an item (its title and text) after the item itself has appeared */
+const isTx = (id) => String(id).startsWith('tx:');
+const isSub = (id) => isMv(id) || isTx(id);
+const TXFX = [['words','Word by word'],['type','Typewriter'],['fade','Fade'],['rise','Rise']];
+const TX_KINDS = ['card','callout','shape','text'];
+const baseId = (id) => isOut(id) || isSub(id) ? String(id).replace(/^(out|mv|tx):/, '') : id;
 const EXITS = [['fade','Fade out'],['sink','Sink down'],['float','Float up'],['left','Fly out left'],['right','Fly out right'],['shrink','Shrink'],['grow','Grow and fade'],['blur','Blur out'],['spin','Spin out'],['path','Custom path'],['none','Cut (no motion)']];
 const fxoCls = (b, oid) => { const f = (b.fx || {})[oid] || 'fade', sp = (b.fxs || {})[oid]; return ' fxo-' + (EXITS.some(e => e[0] === f) ? f : 'fade') + (f === 'path' ? mpCls(b, oid) : '') + (sp && sp !== 'normal' ? ' sp-' + sp : ''); };
 const FX = [['#','Basic'],['none','Cut (no motion)'],['fade','Fade'],['rise','Rise up'],['drop','Drop down'],['left','Slide from left'],['right','Slide from right'],['zoom','Scale up'],['zoomout','Scale down'],['pop','Pop'],['blur','Blur in'],
@@ -2966,9 +3005,9 @@ const FX = [['#','Basic'],['none','Cut (no motion)'],['fade','Fade'],['rise','Ri
   ['#','Colour overlay'],['bar','Colour bar'],['barup','Colour bar up'],['bar2','Two-tone bar'],['tint','Colour flash'],
   ['#','Lines'],['draw','Draw (arrows)']];
 const SPEEDS = [['fast','Fast'],['normal','Normal'],['slow','Slow']];
-const TRANS = [['#','Basic'],['','Default (rise)'],['none','Cut'],['fadein','Fade'],['fade','Cross dissolve'],['dip','Dip to black'],['blur','Blur dissolve'],['zoomblur','Zoom blur'],
-  ['#','Move'],['push','Push left'],['pushright','Push right'],['pushup','Push up'],['pushdown','Push down'],['zoom','Zoom in'],['zoomout','Zoom out'],['spin','Spin'],['drop','Drop in'],['flip','Flip'],['turn','Turn'],
-  ['#','Reveal'],['wipe','Linear wipe'],['wipeup','Wipe up'],['diag','Diagonal wipe'],['split','Split'],['splith','Split horizontal'],['iris','Iris'],
+const TRANS = [['#','Smart'],['morph','Morph'],['#','Basic'],['','Default (rise)'],['glide','Glide up'],['none','Cut'],['fadein','Fade'],['fade','Cross dissolve'],['dip','Dip to black'],['blur','Blur dissolve'],['zoomblur','Zoom blur'],
+  ['#','Move'],['push','Push left'],['pushright','Push right'],['pushup','Push up'],['pushdown','Push down'],['zoom','Zoom in'],['zoomout','Zoom out'],['spin','Spin'],['drop','Drop in'],['flip','Flip'],['turn','Turn'],['slidein','Slide in'],['swing','Swing down'],['bounce','Bounce in'],['zoomrot','Zoom and turn'],
+  ['#','Reveal'],['wipe','Linear wipe'],['wipeup','Wipe up'],['diag','Diagonal wipe'],['split','Split'],['splith','Split horizontal'],['iris','Iris'],['wipedown','Wipe down'],['wipeleft','Wipe from right'],['box','Box out'],['corner','Corner reveal'],['blinds','Blinds'],
   ['#','Colour overlay'],['ovsweep','Colour sweep'],['ovbands','Two-tone sweep'],['ovdiag','Diagonal band'],['ovrise','Curtain up'],['ovopen','Curtains open'],['ovshutter','Shutter'],['oviris','Iris from colour'],['ovdip','Dip to colour']];
 const SIZES = { '16:9':[1120,630,'Widescreen 16:9','Screens, projectors, video'], '16:10':[1120,700,'16:10','Laptops'], '4:3':[1024,768,'Standard 4:3','Older projectors'], 'a4':[1123,794,'A4 landscape','Printing, handouts'], '1:1':[900,900,'Square 1:1','Social posts'], '9:16':[630,1120,'Vertical 9:16','Phones, reels, stories'] };
 /* Slide master (Structure tab): one per lecture, stored on the topic as t.master */
@@ -3019,11 +3058,12 @@ window.addEventListener('resize', () => fitFrames());
 document.addEventListener('fullscreenchange', () => setTimeout(fitFrames, 60));
 const PARTS = { title:'Title', idea:'Central idea', story:'Story', think:'Think first', body:'Text', table:'Table', q:'Question', opts:'Answers', pic:'Picture', det:'Point details', flip:'Flip cards' };
 function blockParts(b){ const p = []; if (b.title && b.type !== 'check') p.push('title'); (({ concept:['idea'], hook:['story','think'], note:['body'], compare:['table'], check:['q','opts'], hotspot:['pic','det'], recap:['flip'] })[b.type] || []).forEach(x => p.push(x)); return p.map(x => ({ id:'p-'+x, label: PARTS[x] })); }
+const TXC = ':is([data-tf="text"],[data-tf="title"],.ted[data-ed$=".text"],.ted[data-ed$=".title"])';
 function applyTextFx(root){
-  (root || document).querySelectorAll('.fx-type,.fx-words').forEach(el => {
+  (root || document).querySelectorAll('.fx-type,.fx-words,.txfx-words ' + TXC + ',.txfx-type ' + TXC).forEach(el => {
     const base = parseFloat(el.style.animationDelay) || 0;
     if (el.dataset.txfx){ el.querySelectorAll('.tch,.tw').forEach(sp => sp.style.animationDelay = (base + (+sp.dataset.d)).toFixed(3) + 's'); return; }
-    el.dataset.txfx = '1'; const words = el.classList.contains('fx-words');
+    el.dataset.txfx = '1'; const words = el.classList.contains('fx-words') || !!el.closest('.txfx-words');
     const sp = el.classList.contains('sp-fast') ? 0.5 : el.classList.contains('sp-slow') ? 1.8 : 1;
     const nodes = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (!n.nodeValue.trim() || n.parentElement.closest('.pin,.cx')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
     while (w.nextNode()) nodes.push(w.currentNode);
@@ -3042,8 +3082,8 @@ const partSt = (b, k, id) => (S.mode === 'edit' || (S.mode === 'narrate' && voic
 const LABELS = ['#E8920D','#677DE0','#4AA44C','#D9534F','#4FB3BF','#E5A1C0','#D9CB3C','#A55EC0','#8FB38F','#E7B08A'];
 const labelOf = (n) => n ? LABELS[(n-1) % LABELS.length] : '#6B6B6B';
 /* Cue colours: every entrance cue is cyan, every exit cue red (uncued items stay grey). */
-const cueCol = (id, n) => n === 0 ? '#6B6B6B' : isOut(id) ? '#F0626A' : isMv(id) ? '#8B7CF6' : '#3CC8DC';
-const fxOf = (b, id) => (b.fx||{})[id] || (isMv(id) ? 'travel' : String(id).startsWith('i') ? 'rise' : 'fade');
+const cueCol = (id, n) => n === 0 ? '#6B6B6B' : isOut(id) ? '#F0626A' : isMv(id) ? '#8B7CF6' : isTx(id) ? '#5B8DEF' : '#3CC8DC';
+const fxOf = (b, id) => (b.fx||{})[id] || (isMv(id) ? 'travel' : isTx(id) ? 'words' : String(id).startsWith('i') ? 'rise' : 'fade');
 const fxCls = (b, id) => { const f = fxOf(b, id), sp = (b.fxs||{})[id]; return ' fx-' + (f === 'none' ? 'cut' : f) + (f === 'path' || f === 'travel' || f === 'rotate' ? mpCls(b, id) : '') + (sp && sp !== 'normal' ? ' sp-' + sp : ''); };
 /* Custom path: the item travels along a curve to its place. b.fxp[id] = { sx, sy (start), cx, cy (curve point),
    in slide pixels from where the item ends; fade; turn (degrees it spins on the way) }. Each distinct path gets
@@ -3063,6 +3103,10 @@ const mpOf = (b, id) => Object.assign({}, mpOut(id) ? MP_DEF_OUT : mpRo(b, id) ?
 const MP_PRESETS = [['arcl','Arc from left',{ sx:-340, sy:-150, cx:-330, cy:60 }],['arcr','Arc from right',{ sx:340, sy:-150, cx:330, cy:60 }],['below','Swoop from below',{ sx:-140, sy:300, cx:120, cy:180 }],['above','Swoop from above',{ sx:160, sy:-300, cx:-140, cy:-160 }],['zig','S-curve',{ sx:-360, sy:0, cx:-180, cy:-220 }],['line','Straight in',{ sx:-320, sy:0, cx:-160, cy:0 }]];
 const MP_DONE = new Set();
 /* Second animation: after the item has appeared (its entrance cue), a motion cue later in the script moves it along a path or turns it. */
+/* Text cue: the item appears at its own cue, the words inside at a later one */
+function textCueHTML(b, id){ if (b.voice == null) return ''; const x = (b.extras || []).find(z => z.id === id); if (!x || !TX_KINDS.includes(x.kind)) return ''; const tid = 'tx:' + id;
+  if (!cueOrder(b).includes(tid)) return `<div class="rg"><div class="rr"><button class="rb" data-ed-txhere="${esc(id)}" title="A second animation, on its own cue: the box appears first, then its words come in at this cue (added at the cursor in the script, or at the end)">✎ Add text cue</button></div><span class="rl">Words inside</span></div>`;
+  const cur = fxOf(b, tid); return `<div class="rg"><div class="rr">${TXFX.map(([k, n]) => `<button class="rb${cur === k ? ' on' : ''}" data-ed-fxtx="${k}">${n}</button>`).join('')}<button class="rb exx" data-cuex="${esc(tid)}" title="Remove text cue: the words come in with the box again" aria-label="Remove text cue">✕</button></div><span class="rl">Words inside · cue ${pinNo(b, tid)}</span></div>`; }
 function motionGroupHTML(b, id){ if (b.voice == null) return ''; const mid = 'mv:' + id;
   if (!cueOrder(b).includes(mid)) return `<div class="rg"><div class="rr"><button class="rb" data-ed-mvhere="${esc(id)}" title="Adds a second animation on its own cue, at the cursor in the script (or at the end): the item, already on the slide, travels along a path or turns">↝ Add motion cue</button></div><span class="rl">Then move</span></div>`;
   const cur = fxOf(b, mid); return `<div class="rg"><div class="rr">${MOVES.map(([k, n]) => `<button class="rb${cur === k ? ' on' : ''}" data-ed-fxmv="${k}">${n}</button>`).join('')}<button class="rb exx" data-cuex="${esc(mid)}" title="Remove motion cue" aria-label="Remove motion cue">✕</button></div><span class="rl">Motion · cue ${pinNo(b, mid)}</span></div>` + mpCtlHTML(b, mid, false); }
@@ -3357,7 +3401,7 @@ const escRe = (t) => String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
 const curB = () => T().blocks[S.i];
 const isEd = (k) => S.mode === 'edit' && !ED.advanced && !ED.thumbing && +k === S.i;
-const E = (k, rel, v) => { const h = richOf(k, rel, v) || esc(v); return isEd(k) ? `<span class="ted" contenteditable="true" spellcheck="true" data-ed="blocks.${k}.${rel}">${h}</span>` : `<span class="tx">${h}</span>`; };
+const E = (k, rel, v) => { const h = richOf(k, rel, v) || esc(v); return isEd(k) ? `<span class="ted" contenteditable="true" spellcheck="true" data-ed="blocks.${k}.${rel}">${h}</span>` : `<span class="tx" data-tf="${esc(String(rel).split('.').pop())}">${h}</span>`; };
 function pushHist(){ if (ED.batch) return; ED.hist.push(JSON.stringify(T())); if (ED.hist.length > 40) ED.hist.shift(); ED.redo = []; }
 function undo(){ if (!ED.hist.length) return; ED.redo.push(JSON.stringify(T())); TOPICS[S.t] = JSON.parse(ED.hist.pop()); save(); render(); }
 function redoIt(){ if (!ED.redo.length) return; ED.hist.push(JSON.stringify(T())); TOPICS[S.t] = JSON.parse(ED.redo.pop()); save(); render(); }
@@ -3375,7 +3419,7 @@ function blockItems(b){
 }
 function extraLabel(x){ if (x.kind === 'table') return 'Table' + (x.rows?.[0]?.[0] ? ' · ' + String(x.rows[0][0]).slice(0, 18) : ''); if (x.kind === 'diagram') return (DIAGRAMS.find(c => c[0] === x.dtype)?.[1] || 'Diagram') + (x.nodes?.[0]?.t ? ' · ' + String(x.nodes[0].t).slice(0, 18) : ''); if (x.kind === 'callout') return (CALLOUTS.find(c => c[0] === x.ctype)?.[1] || 'Callout') + (x.text ? ' · ' + String(x.text).slice(0, 18) : ''); if (x.kind === 'tbox') return (TSTYLES.find(c => c[0] === x.tstyle)?.[1] || 'Text box'); if (x.kind === 'badge') return (BADGES.find(c => c[0] === x.btype)?.[1] || 'Badge') + (x.text ? ' · ' + String(x.text).slice(0, 14) : ''); if (x.kind === 'text') return ('Text · ' + String(x.text || '')).slice(0, 28); if (x.kind === 'card') return (x.title || CARD_TYPES.find(c=>c[0]===x.ctype)?.[1] || 'Card').slice(0,28); if (x.kind === 'shape') return (x.text || (x.shape === 'free' ? (x.closed ? 'Freeform shape' : 'Freeform line') : shapeName(x.shape)) || 'Shape').slice(0,28); if (x.kind === 'arrow') return 'Arrow'; if (x.kind === 'icon') return ICONS[x.icon]?.[0] || 'Icon'; if (x.kind === 'image') return 'Image' + (mediaOf(x)?.name ? ' · ' + mediaOf(x).name : ''); return x.kind; }
 function allItems(b){ return blockParts(b).concat(blockItems(b)).concat((b.extras||[]).map(x => ({ id:x.id, label: extraLabel(x) }))); }
-const itemLabel = (b, id) => isMv(id) ? 'Motion · ' + (allItems(b).find(x => x.id === baseId(id))?.label || 'Missing item') : isOut(id) ? 'Exit · ' + (allItems(b).find(x => x.id === baseId(id))?.label || 'Missing item') : allItems(b).find(x => x.id === id)?.label || 'Missing item';
+const itemLabel = (b, id) => isTx(id) ? 'Text · ' + (allItems(b).find(x => x.id === baseId(id))?.label || 'Missing item') : isMv(id) ? 'Motion · ' + (allItems(b).find(x => x.id === baseId(id))?.label || 'Missing item') : isOut(id) ? 'Exit · ' + (allItems(b).find(x => x.id === baseId(id))?.label || 'Missing item') : allItems(b).find(x => x.id === id)?.label || 'Missing item';
 /* Animation start: items whose cues land on the same spot in the script enter together. Each can
    start With previous (same moment) or After previous (when the one before has finished), plus a
    delay in seconds. Stored per item in b.trig (with|after) and b.tdel (seconds). */
@@ -3397,9 +3441,9 @@ function voiceMeta(b){
   parts.forEach((p, i) => {
     if (i % 2){ pending.push(p); return; }
     const ss = splitS(p.replace(/\s+/g,' '));
-    ss.forEach((t, si) => { let cues = []; if (si === 0 && pending.length){ cues = pending; const ins = pending.filter(p => !isOut(p) && !isMv(p)); if (ins.length) cur = ins[ins.length-1]; pending = []; } m.push({ t, cues, cur, it: cur && /^i\d+$/.test(cur) ? +cur.slice(1) : -1 }); });
+    ss.forEach((t, si) => { let cues = []; if (si === 0 && pending.length){ cues = pending; const ins = pending.filter(p => !isOut(p) && !isSub(p)); if (ins.length) cur = ins[ins.length-1]; pending = []; } m.push({ t, cues, cur, it: cur && /^i\d+$/.test(cur) ? +cur.slice(1) : -1 }); });
   });
-  if (pending.length){ if (m.length){ const L = m[m.length-1]; L.cues = L.cues.concat(pending); const ins = pending.filter(p => !isOut(p) && !isMv(p)); if (ins.length) L.cur = ins[ins.length-1]; L.it = /^i\d+$/.test(L.cur) ? +L.cur.slice(1) : -1; } else m.push({ t:'', cues:pending, cur:pending[pending.length-1], it:-1 }); }
+  if (pending.length){ if (m.length){ const L = m[m.length-1]; L.cues = L.cues.concat(pending); const ins = pending.filter(p => !isOut(p) && !isSub(p)); if (ins.length) L.cur = ins[ins.length-1]; L.it = /^i\d+$/.test(L.cur) ? +L.cur.slice(1) : -1; } else m.push({ t:'', cues:pending, cur:pending[pending.length-1], it:-1 }); }
   return m.length ? m : [{ t: b.title || 'Next slide.', cues:[], cur:null, it:-1 }];
 }
 function scriptFromSlide(b){
@@ -3497,7 +3541,7 @@ function spotLit(b, id){ const cur = NAR.curSet && NAR.curSet.size ? NAR.curSet 
   const me = xs.find(x => x.id === id); if (!me || me.kind === 'arrow') return false; const [x0, y0, w0, h0] = box(me);
   return xs.some(o => o.id !== id && cur.has(cueLead(b, o.id)) && (() => { const [x, y, w, hh] = box(o); const cx = x + w / 2, cy = y + hh / 2; return cx >= x0 && cx <= x0 + w0 && cy >= y0 && cy <= y0 + h0 && w * hh < w0 * h0; })()); }
 function itemState(b, k, id){
-  if (S.mode === 'edit'){ if (!isEd(k)) return ''; let c = ED.sel === id ? ' edsel' : ''; const L = cueLead(b, id); if (ED.preview && cueOrder(b).includes(L)) c += fxCls(b, L); else if (ED.flash === id) c += fxCls(b, id); return c; }
+  if (S.mode === 'edit'){ if (!isEd(k)) return ''; let c = ED.sel === id ? ' edsel' : ''; const L = cueLead(b, id); if (ED.preview && cueOrder(b).includes(L)) c += fxCls(b, L); if (ED.preview && cueOrder(b).includes('tx:' + L)) c += ' txh'; else if (ED.flash === id) c += fxCls(b, id); return c; }
   if (S.mode !== 'narrate' || !b.voice || !NAR.active || +k !== S.i){ const L0 = cueLead(b, id); return cueOrder(b).includes('mv:' + L0) ? mpEndCls(b, 'mv:' + L0) : mpTr(b, L0) ? mpEndCls(b, L0) : ''; }
   const L = cueLead(b, id); // a grouped item follows its group's cue
   const cued = cueOrder(b).includes(L); let c = cued || cueOrder(b).includes('out:' + L) ? ' cq' : '';
@@ -3507,6 +3551,7 @@ function itemState(b, k, id){
   const oid = 'out:' + L; if (NAR.seenCues.has(oid) && cueOrder(b).includes(oid)) return live(oid) ? ' cq' + fxoCls(b, oid) + tdCls(b, oid) + (mvd ? mpEndCls(b, mid) : '') : ' hid cq';
   if (mvd) c = ' cq' + (live(mid) ? fxCls(b, mid) + tdCls(b, mid) : mpEndCls(b, mid)); /* the second animation takes over once its cue has fired */
   else if (live(L)) c += fxCls(b, L) + tdCls(b, L); else if (mpTr(b, L)) c += mpEndCls(b, L);
+  const tid = 'tx:' + L; if (cueOrder(b).includes(tid)){ if (!NAR.seenCues.has(tid)) c += ' txh'; else if (live(tid)) c += ' txin txfx-' + fxOf(b, tid) + ((b.fxs || {})[tid] && b.fxs[tid] !== 'normal' ? ' sp-' + b.fxs[tid] : ''); }
   if (NAR.spotOn && NAR.curCue) c += spotLit(b, L) ? ' spon' : ' spoff';
   return c;
 }
@@ -3519,7 +3564,7 @@ function extrasHTML(b, k){
   return `<div class="xl" data-layer="${k}">${xs.map((x, idx) => {
     const st = itemState(b, k, x.id);
     if (x.kind === 'arrow') return `<svg class="xa${st}" data-x="${x.id}" data-a="${[x.x1,x.y1,x.x2,x.y2].join(',')}" data-style="${esc(x.style||'straight')}" data-color="${esc(x.lc || (COL[x.color]||COL.navy)[0])}" data-w="${Number(x.w)||3}"${x.bend != null ? ` data-bend="${+x.bend}"` : ""}${x.fl ? ` data-fl="1"` : ""}${x.rot ? ` data-arot="${+x.rot}"` : ""}${x.hsz != null ? ` data-hsz="${+x.hsz}"` : ""}${x.ld ? ` data-ld="${esc(x.ld)}"` : ""}${x.op != null && +x.op < 100 ? ` style="opacity:${Math.max(0, +x.op) / 100}"` : ""}${x.label != null ? ` data-label="${esc(x.label)}"` : ""} aria-hidden="true"></svg>${ed ? `<span class="xh${ED.sel === x.id ? ' on' : ''}" data-xh="${x.id}:1" style="left:${x.x1}%;top:${x.y1}%"></span><span class="xh${ED.sel === x.id ? ' on' : ''}" data-xh="${x.id}:2" style="left:${x.x2}%;top:${x.y2}%"></span>${ED.sel === x.id ? `<span class="xh xrot on" data-xr="${x.id}" style="display:none"></span>` : ""}${ED.sel === x.id && CURVY_A.has(x.style || "straight") ? `<span class="xh xb on" data-xb="${x.id}" style="display:none"></span>` : ""}<span class="pin abs${ED.sel === x.id ? ' on' : ''}${pinNo(b,x.id) ? '' : ' none'}" data-pin="${esc(x.id)}" style="--lc:${cueCol(x.id, pinNo(b,x.id))};left:${(x.x1+x.x2)/2}%;top:${(x.y1+x.y2)/2}%${pinOff(b, x.id)}">${pinNo(b,x.id) || '+'}</span>` : ''}`;
-    return `<div class="xe xk-${x.kind}${st}" data-x="${x.id}" style="left:${x.x}%;top:${x.y}%;width:${x.w}%;height:${x.h}%${x.op != null && +x.op < 100 ? `;opacity:${Math.max(0, +x.op) / 100}` : ''}${+x.rot ? `;rotate:${+x.rot}deg` : ''}">${extraInner(x, k, idx)}${ed ? `${pin(k, x.id)}<span class="xr" data-xr="${x.id}" aria-hidden="true"></span>` : ''}</div>`;
+    return `<div class="xe xk-${x.kind}${st}${ubCls(x)}" data-x="${x.id}" style="left:${x.x}%;top:${x.y}%;width:${x.w}%;height:${x.h}%${ubSty(x)}${x.op != null && +x.op < 100 ? `;opacity:${Math.max(0, +x.op) / 100}` : ''}${+x.rot ? `;rotate:${+x.rot}deg` : ''}">${extraInner(x, k, idx)}${ed ? `${pin(k, x.id)}<span class="xr" data-xr="${x.id}" aria-hidden="true"></span>` : ''}</div>`;
   }).join('')}</div>`;
 }
 /* Geometry for the extra arrow / line styles. a and z are the two ends (in slide pixels); returns the pieces drawn:
@@ -4264,15 +4309,15 @@ function scriptHTMLFromVoice(b){
   return esc(String(b.voice||'')).replace(/⟦([^⟧]+)⟧/g, (_, id) => { const n = pinNo(b, id); const missing = !allItems(b).some(x => x.id === baseId(id)); return chipHTML(b, id, n, missing); });
 }
 /* What a cue chip in the script says: its effect ("Rise up", "Exit · Fade out"); the item's name is in the tooltip. */
-function cueFxName(b, id){ if (isMv(id)) return 'Motion · ' + ((MOVES.find(e => e[0] === fxOf(b, id)) || MOVES[0])[1]); if (isOut(id)){ const f = (b.fx || {})[id] || 'fade'; return 'Exit · ' + ((EXITS.find(e => e[0] === f) || EXITS[0])[1]); } const f = fxOf(b, id); const e = FX.find(x => x[0] === f); return e ? e[1].replace(/ \(.*\)/, '') : 'Appear'; }
+function cueFxName(b, id){ if (isTx(id)) return 'Text · ' + ((TXFX.find(e => e[0] === fxOf(b, id)) || TXFX[0])[1]); if (isMv(id)) return 'Motion · ' + ((MOVES.find(e => e[0] === fxOf(b, id)) || MOVES[0])[1]); if (isOut(id)){ const f = (b.fx || {})[id] || 'fade'; return 'Exit · ' + ((EXITS.find(e => e[0] === f) || EXITS[0])[1]); } const f = fxOf(b, id); const e = FX.find(x => x[0] === f); return e ? e[1].replace(/ \(.*\)/, '') : 'Appear'; }
 const chipOn = (id) => ED.cue && baseId(ED.cue) === ED.sel ? ED.cue === id : ED.sel === id;
-function chipHTML(b, id, n, missing){ return `<span class="cue${chipOn(id) ? ' on' : ''}${missing ? ' bad' : ''}${isOut(id) ? ' out' : isMv(id) ? ' mv' : ''}" contenteditable="false" draggable="true" data-cue="${esc(id)}" style="--lc:${cueCol(id)}" title="${esc(itemLabel(b, id))} · drag to move this cue, × to remove it"><i>${n}</i><span class="cl">${missing ? 'Missing item' : esc(cueFxName(b, id))}</span><b class="cx" data-cuex="${esc(id)}" role="button" aria-label="Remove cue">×</b></span>`; }
+function chipHTML(b, id, n, missing){ return `<span class="cue${chipOn(id) ? ' on' : ''}${missing ? ' bad' : ''}${isOut(id) ? ' out' : isMv(id) ? ' mv' : isTx(id) ? ' txc' : ''}" contenteditable="false" draggable="true" data-cue="${esc(id)}" style="--lc:${cueCol(id)}" title="${esc(itemLabel(b, id))} · drag to move this cue, × to remove it"><i>${n}</i><span class="cl">${missing ? 'Missing item' : esc(cueFxName(b, id))}</span><b class="cx" data-cuex="${esc(id)}" role="button" aria-label="Remove cue">×</b></span>`; }
 /* Cue list (under the script): one row per cue in script order, with its animation. */
 function cueListHTML(b){ const order = cueOrder(b); if (!order.length) return '';
-  const opts = (id) => isMv(id) ? MOVES.map(([k, n]) => `<option value="${k}"${fxOf(b, id) === k ? ' selected' : ''}>${n}</option>`).join('') : isOut(id) ? EXITS.map(([k, n]) => `<option value="${k}"${((b.fx || {})[id] || 'fade') === k ? ' selected' : ''}>${n}</option>`).join('')
+  const opts = (id) => isTx(id) ? TXFX.map(([k, n]) => `<option value="${k}"${fxOf(b, id) === k ? ' selected' : ''}>${n}</option>`).join('') : isMv(id) ? MOVES.map(([k, n]) => `<option value="${k}"${fxOf(b, id) === k ? ' selected' : ''}>${n}</option>`).join('') : isOut(id) ? EXITS.map(([k, n]) => `<option value="${k}"${((b.fx || {})[id] || 'fade') === k ? ' selected' : ''}>${n}</option>`).join('')
     : FX.filter(([k]) => k !== '#').map(([k, n]) => `<option value="${k}"${fxOf(b, id) === k ? ' selected' : ''}>${n}</option>`).join('');
   return `<div class="cuelist"><div class="cuelh">Cues on this slide <span>in script order</span></div>${order.map(id => { const miss = !allItems(b).some(x => x.id === baseId(id));
-    return `<div class="cuerow${chipOn(id) ? ' on' : ''}${isOut(id) ? ' out' : isMv(id) ? ' mv' : ''}" data-cuesel="${esc(id)}"><i style="--lc:${cueCol(id)}">${pinNo(b, id)}</i><span class="cn" title="${esc(itemLabel(b, id))}">${miss ? 'Missing item' : esc(itemLabel(b, id))}</span><select class="tsel" data-ed-fxsel="${esc(id)}" aria-label="Animation for cue ${pinNo(b, id)}">${opts(id)}</select><button class="cux" data-cuex="${esc(id)}" aria-label="Remove cue ${pinNo(b, id)}" title="Remove cue">×</button></div>`; }).join('')}</div>`; }
+    return `<div class="cuerow${chipOn(id) ? ' on' : ''}${isOut(id) ? ' out' : isMv(id) ? ' mv' : isTx(id) ? ' txc' : ''}" data-cuesel="${esc(id)}"><i style="--lc:${cueCol(id)}">${pinNo(b, id)}</i><span class="cn" title="${esc(itemLabel(b, id))}">${miss ? 'Missing item' : esc(itemLabel(b, id))}</span><select class="tsel" data-ed-fxsel="${esc(id)}" aria-label="Animation for cue ${pinNo(b, id)}">${opts(id)}</select><button class="cux" data-cuex="${esc(id)}" aria-label="Remove cue ${pinNo(b, id)}" title="Remove cue">×</button></div>`; }).join('')}</div>`; }
 function cueListSync(){ const b = curB(), old = document.querySelector('.edx .cuelist'), sc = $('edScript'); if (!b || !sc) return; const html = cueListHTML(b); if (old){ if (html) old.outerHTML = html; else old.remove(); } else if (html){ const mn = $('cueMenu'); (mn || sc).insertAdjacentHTML('afterend', html); } }
 function _unusedChip(){
 }
@@ -4829,7 +4874,7 @@ function ribbonHTML(b){
   else if (tab === 'insert') row = insertRowHTML();
   else if (tab === 'animate') row = '<div class="rg"><div class="rr"><button class="rb rbig1" data-ed-act="preview" title="Play this slide\'s animations">' + RI(ED.preview ? 'M6 6h12v12H6z' : 'M7 4l13 8-13 8z') + '<span>' + (ED.preview ? 'Stop' : 'Preview') + '</span></button></div><span class="rl">Preview</span></div>' + `
     <div class="rg grow"><div class="galw"><div class="rr gal${has ? '' : ' nosel'}">${FX.map(([k, n]) => k === '#' ? `<span class="galh">${n}</span>` : `<button class="gal1${has && fxOf(b, selId) === k ? ' on' : ''}" data-ed-fx="${k}" title="${n}${has ? '' : ' · select an item on the slide first'}"><i class="fxi fxi-${k}" aria-hidden="true"></i><span>${n.replace(/ \(.*\)/,'')}</span></button>`).join('')}</div><span class="galctl"><button class="galb" data-galstep="-1" title="Previous row" aria-label="Previous row">▲</button><button class="galb" data-galstep="1" title="Next row" aria-label="Next row">▼</button><button class="galb" data-galstep="x" title="Show all" aria-label="Show all">☰</button></span></div><span class="rl">${has ? 'Entrance effect · ' + (multi ? ED.msel.length + ' items' : esc(itemLabel(b, selId))) : 'Entrance effects · select an item on the slide to apply one'}</span></div>`
-    + (has && ['path','travel','rotate'].includes(fxOf(b, selId)) ? mpCtlHTML(b, selId, multi) : '') + (has ? (multi ? '' : exitGroupHTML(b, selId) + ((b.fx || {})['out:' + selId] === 'path' && cueOrder(b).includes('out:' + selId) ? mpCtlHTML(b, 'out:' + selId, false) : '') + motionGroupHTML(b, selId)) + startGroupHTML(b, selId) + `<div class="rg"><div class="rr">${SPEEDS.map(([k, n]) => `<button class="rb${((b.fxs||{})[selId] || 'normal') === k ? ' on' : ''}" data-ed-sp="${k}">${n}</button>`).join('')}</div><div class="rr">${b.voice != null ? (multi && !gsel ? `<span class="rhint">Group the items (Ctrl+G) to give them one cue</span>` : cued ? `<button class="rb" data-cuex="${esc(cueId)}">Remove ${gsel ? "group " : ""}cue ${pinNo(b, cueId)}</button>` : `<button class="rb" data-ed-cuehere="${esc(cueId)}" title="${gsel ? "The whole group appears at this cue" : "Add a cue at the cursor in the script"}">+ Cue ${gsel ? "group " : ""}at cursor</button>`) : ''}</div><span class="rl">Timing</span></div>` : '');
+    + (has && ['path','travel','rotate'].includes(fxOf(b, selId)) ? mpCtlHTML(b, selId, multi) : '') + (has ? (multi ? '' : exitGroupHTML(b, selId) + ((b.fx || {})['out:' + selId] === 'path' && cueOrder(b).includes('out:' + selId) ? mpCtlHTML(b, 'out:' + selId, false) : '') + textCueHTML(b, selId) + motionGroupHTML(b, selId)) + startGroupHTML(b, selId) + `<div class="rg"><div class="rr">${SPEEDS.map(([k, n]) => `<button class="rb${((b.fxs||{})[selId] || 'normal') === k ? ' on' : ''}" data-ed-sp="${k}">${n}</button>`).join('')}</div><div class="rr">${b.voice != null ? (multi && !gsel ? `<span class="rhint">Group the items (Ctrl+G) to give them one cue</span>` : cued ? `<button class="rb" data-cuex="${esc(cueId)}">Remove ${gsel ? "group " : ""}cue ${pinNo(b, cueId)}</button>` : `<button class="rb" data-ed-cuehere="${esc(cueId)}" title="${gsel ? "The whole group appears at this cue" : "Add a cue at the cursor in the script"}">+ Cue ${gsel ? "group " : ""}at cursor</button>`) : ''}</div><span class="rl">Timing</span></div>` : '');
   else if (tab === 'design'){ const sk = sizeKey(), all = ED.thMore || THEMES.findIndex(q => q[0] === ED.theme) >= 12 || ED.theme === 'custom', list = all ? THEMES : THEMES.slice(0, 12), c = edCustom();
     const szb = ([k2, [w, h2, n, use]]) => { const s = 20 / Math.max(w, h2); return '<button class="dsz' + (sk === k2 ? ' on' : '') + '" data-ed-sz="' + k2 + '" title="' + esc(n) + ': ' + esc(use || '') + '" aria-label="Slide size ' + esc(n) + '" aria-pressed="' + (sk === k2) + '"><i style="width:' + Math.round(w * s) + 'px;height:' + Math.round(h2 * s) + 'px"></i><span>' + esc(k2 === 'a4' ? 'A4' : k2) + '</span></button>'; };
     row = '<div class="rg"><div class="rr"><label class="dfl dttl"><span>Slide title</span><input class="rin" id="edTitle" data-path="title" value="' + esc(T().title) + '"></label></div><span class="rl">Slide</span></div>'
@@ -4940,6 +4985,16 @@ function fmtTabHTML(b, selId, multi){
       + sec('Align text') + row(SG('ta', 'left', 'Left', 'Align left', 'left') + SG('ta', 'center', 'Centre', 'Centre', 'left') + SG('ta', 'right', 'Right', 'Align right', 'left')) + row(SG('va', 'top', 'Top', 'Top of the box', 'mid') + SG('va', 'mid', 'Middle', 'Middle of the box', 'mid') + SG('va', 'bot', 'Bottom', 'Bottom of the box', 'mid'))
       + sec('Spacing') + R('pd', ex.pd ?? 6, 30, 'Padding') + R('tg', ex.tg ?? 2, 30, 'Title gap') + sec('Move text') + R('ox', ex.ox ?? 0, 40, 'Sideways', -40) + R('oy', ex.oy ?? 0, 40, 'Up / down', -40));
     out += G(fillB + borderB + textB + layB + '<button class="rb sfreset" data-sf="alreset:1" title="Back to the design\'s own look">Reset</button>', 'Box');
+  }
+  else if (!multi && ex && ubOn(ex)){ /* every other card and callout: Background and Border */
+    const R = (key, val, max, lab, min) => '<label class="sfr"><span>' + lab + '</span><input type="range" min="' + (min || 0) + '" max="' + max + '" step="1" value="' + val + '" data-sfi="' + key + '"><output>' + val + '</output></label>';
+    const SG = (prop, val, lab, ti, def) => '<button class="rb' + (String(ex[prop] ?? def) === String(val) ? ' on' : '') + '" data-sf="' + prop + ':' + val + '" title="' + ti + '">' + lab + '</button>';
+    const sec = (t) => '<div class="fddh">' + t + '</div>', row = (s2) => '<div class="alsg">' + s2 + '</div>';
+    const auto = (key) => '<button class="cgauto' + (ex[key] ? '' : ' on') + '" data-sf="' + key + ':">Design colour</button>';
+    const sws = (key) => '<div class="sfrow">' + SF_COLS.map(c => '<button class="sfsw' + (String(ex[key] || '').toLowerCase() === c.toLowerCase() ? ' on' : '') + '" style="background:' + c + '" data-sf="' + key + ':' + c + '" title="' + c + '"></button>').join('') + '<label class="sfsw pick" title="Any colour"><input type="color" value="' + hex(ex[key] && ex[key] !== 'none' ? ex[key] : '#1B2A47') + '" data-sfi="' + key + '"></label></div>';
+    const fillB = DD('ubg', chip(ex.abg && ex.abg !== 'none' ? ex.abg : '#FFFFFF', 'Background'), 'Box background', sec('Background') + auto('abg') + sws('abg') + row(SG('abg', 'none', 'No fill', 'See-through box', '')));
+    const borderB = DD('ubc', chip(ex.abc && ex.abc !== 'none' ? ex.abc : '#7D8893', 'Border'), 'Border', sec('Border colour') + auto('abc') + sws('abc') + row(SG('abc', 'none', 'No border', 'No border', '')) + sec('Style') + row([['solid','Solid'],['dashed','Dashed'],['dotted','Dotted'],['double','Double']].map(([v2, n]) => SG('abs', v2, n, n, 'solid')).join('')) + R('abw', ex.abw ?? 1.5, 8, 'Thickness') + R('abr', ex.abr ?? 6, 30, 'Corners'));
+    out += G(fillB + borderB + '<button class="rb sfreset" data-sf="ubreset:1" title="Back to the design\'s own background and border">Reset</button>', 'Box');
   }
   if (!multi && ex && ex.kind !== 'arrow'){ /* Size: height and width in cm (16:9 slide = 33.87 x 19.05 cm), typed or nudged with the arrows */
     const sz = (k, lab) => '<label class="xsz"><span>' + lab + '</span><input class="rsel" type="number" min="0.2" step="0.1" data-xsz="' + k + '" value="' + xszCm(ex, k) + '" aria-label="' + (k === 'h' ? 'Height' : 'Width') + ' in cm"><em>cm</em><span class="xsza"><button class="rb" data-xszs="' + k + ':1" title="Bigger" aria-label="Increase ' + (k === 'h' ? 'height' : 'width') + '">▲</button><button class="rb" data-xszs="' + k + ':-1" title="Smaller" aria-label="Decrease ' + (k === 'h' ? 'height' : 'width') + '">▼</button></span></label>';
@@ -5101,15 +5156,16 @@ async function startPreview(){
   const order = cueOrder(b), times = cueTimesFor(b); const dur = Math.max(1, b.audioDur || estDur(b));
   ED.preview = true; ED.previewDur = dur; edRefreshSlide();
   const from = Math.min(Math.max(0, pvFrom(b)), dur - 0.2); ED.previewFrom = from; ED.previewDur = dur - from; tlRedraw();
-  const sl = $('edSlide'); if (sl && !from && b.trans && b.trans !== 'none'){ sl.classList.remove(...[...sl.classList].filter(c => c.startsWith('tr-'))); void sl.offsetWidth; sl.classList.add('tr-' + b.trans); }
+  const sl = $('edSlide'); if (sl && !from && b.trans === 'morph') morphPreview(); else if (sl && !from && b.trans && b.trans !== 'none'){ sl.classList.remove(...[...sl.classList].filter(c => c.startsWith('tr-'))); void sl.offsetWidth; sl.classList.add('tr-' + b.trans); }
   const tg = trigInfo(b); order.forEach(id => { const t = (times[id]?.t || 0) + (tg[id]?.start || 0) + (b.trans && !from ? 0.5 : 0) - from;
+    if (isTx(id)){ const bid = baseId(id); prevExits.push(setTimeout(() => { if (!ED.preview) return; sl.querySelectorAll(cueSel(b, bid)).forEach(el => { el.classList.remove('txh'); el.classList.add('txin', 'txfx-' + fxOf(b, id)); applyTextFx(el); }); }, Math.max(0, t) * 1000)); return; }
     if (isMv(id)){ const bid = baseId(id); prevExits.push(setTimeout(() => { if (!ED.preview) return; sl.querySelectorAll(cueSel(b, bid)).forEach(el => { [...el.classList].forEach(c => { if (/^(fx[a-z]*|sp)-/.test(c)) el.classList.remove(c); }); el.style.animationDelay = t < 0 ? Math.max(-30, t) + 's' : '0s'; void el.offsetWidth; el.classList.add(...fxCls(b, id).trim().split(' ')); }); }, Math.max(0, t) * 1000)); return; }
     if (isOut(id)){ const bid = baseId(id); prevExits.push(setTimeout(() => { if (!ED.preview) return; sl.querySelectorAll(cueSel(b, bid)).forEach(el => { const late = t < 0; const moved = [...el.classList].some(c => /^fxt-/.test(c)) && cueOrder(b).includes('mv:' + bid); [...el.classList].forEach(c => { if (/^(fx[a-z]*|sp)-/.test(c)) el.classList.remove(c); }); if (moved) el.classList.add(mpEndCls(b, 'mv:' + bid).trim()); el.style.animationDelay = late ? Math.max(-30, t) + 's' : '0s'; void el.offsetWidth; el.classList.add(...fxoCls(b, id).trim().split(' ')); }); }, Math.max(0, t) * 1000)); return; } sl.querySelectorAll(cueSel(b, id)).forEach(el => { el.style.animationDelay = t + 's'; el.querySelectorAll('.ln,.hd').forEach(p => p.style.animationDelay = t + 's'); }); });
   if (b.audio){ try { const blob = await idb.get(b.audio); if (blob && ED.preview){ prevAudio = clipAudio(new Audio(URL.createObjectURL(blob)), b); if (from){ const a = prevAudio, go = () => { try { a.currentTime = clipIn(b) + from; } catch(e){} }; if (a.readyState >= 1) go(); else a.addEventListener('loadedmetadata', go, { once:true }); } prevAudio.play().catch(() => {}); } } catch(e){} }
   applyTextFx(sl); drawTlWave(); prevTimer = setTimeout(() => stopPreview(), (dur - from + 3) * 1000);
 }
 function stopPreview(quiet){ clearTimeout(prevTimer); prevExits.forEach(clearTimeout); prevExits = []; if (prevAudio){ prevAudio.pause(); try { URL.revokeObjectURL(prevAudio.src); } catch(e){} prevAudio = null; } if (!ED.preview) return; ED.preview = false; const sl = $('edSlide'); if (sl) sl.className = 'eslide'; if (!quiet) edRefreshSlide(); }
-function previewTrans(){ const b = curB(); const sl = $('edSlide'); if (!sl) return; sl.className = 'eslide'; void sl.offsetWidth; if (b.trans && b.trans !== 'none') sl.classList.add('tr-' + b.trans); }
+function previewTrans(){ const b = curB(); const sl = $('edSlide'); if (!sl) return; sl.className = 'eslide'; void sl.offsetWidth; if (b.trans === 'morph'){ morphPreview(); return; } if (b.trans && b.trans !== 'none') sl.classList.add('tr-' + b.trans); }
 
 /* ---------- full editor ---------- */
 function edPanel(b){ return { script: panelScript, voice: panelVoice, slides: panelSlides, insert: panelInsert, media: panelMedia, generate: panelGenerate, check: panelCheck }[ED.tab](b); }
@@ -5185,7 +5241,7 @@ function placeCue(id, range){
   const tmp = document.createElement('span'); tmp.dataset.tmp = '1'; r.collapse(true); r.insertNode(tmp);
   ed.querySelectorAll('.cue').forEach(c => { if (c.dataset.cue === id) c.remove(); }); ed.querySelectorAll('[data-mark]').forEach(m => m.remove());
   const chip = document.createElement('span'); chip.dataset.cue = id; tmp.replaceWith(chip); chip.after(document.createTextNode(' '));
-  pushHist(); b.voice = serScript(ed).replace(/ {2,}/g, ' '); save(); savedRange = null; ED.picking = false; document.body.classList.remove('picking'); ED.sel = baseId(id); ED.flash = isOut(id) || isMv(id) ? null : id; if (isOut(id) || isMv(id)) ED.rib = 'animate';
+  pushHist(); b.voice = serScript(ed).replace(/ {2,}/g, ' '); save(); savedRange = null; ED.picking = false; document.body.classList.remove('picking'); ED.sel = baseId(id); ED.flash = isOut(id) || isSub(id) ? null : id; if (isOut(id) || isSub(id)) ED.rib = 'animate';
   if ($('cueMenu')) $('cueMenu').hidden = true; edRefreshPanel(); edRefreshSlide(); ED.flash = null;
 }
 function removeCue(id){ const b = curB(); pushHist(); b.voice = String(b.voice||'').replace(new RegExp('\\s?⟦' + escRe(id) + '⟧','g'), ''); if (b.cueTimes) delete b.cueTimes[id]; save(); edRefreshPanel(); edRefreshSlide(); flash('Cue removed: that item now shows from the start of the slide.'); }
@@ -5330,7 +5386,7 @@ function edClick(e){
   if (d.edTab === 'slides'){ ED.addOpen = true; render(); fitFrames(); document.querySelector('.adddlg .lpt')?.focus(); return true; }
   if (d.edTab){ if (d.edTab === 'insert'){ ED.rib = 'insert'; ED.menu = 'insert'; $('edTools') && ($('edTools').innerHTML = toolsHTML(curB())); return true; } ED.tab = d.edTab; ED.menu = ''; render(); return true; }
   if (d.edSlide != null){ S.i = +d.edSlide; ED.sel = null; ED.menu = ''; if (ED.tap) tapStop(false); render(); return true; }
-  if (d.edPick){ if (isOut(d.edPick) || isMv(d.edPick)){ ED.sel = baseId(d.edPick); ED.rib = 'animate'; } else ED.sel = d.edPick; edRefreshSlide(); edRefreshPanel(); return true; }
+  if (d.edPick){ if (isOut(d.edPick) || isSub(d.edPick)){ ED.sel = baseId(d.edPick); ED.rib = 'animate'; } else ED.sel = d.edPick; edRefreshSlide(); edRefreshPanel(); return true; }
   if (d.edMenu){ ED.menu = ED.menu === d.edMenu ? '' : d.edMenu; $('edTools').innerHTML = toolsHTML(b); return true; }
   if (d.rpst){ const x = selExtra(); if (x){ pushHist(); x.pst = d.rpst; if (d.rpst === 'split' && x.title == null) x.title = 'Grade'; save(); edRefreshSlide(); } return true; }
   if (d.edAdd){ const [k, o] = d.edAdd.split(':'); addExtra(k, o); return true; }
@@ -5345,13 +5401,15 @@ function edClick(e){
   if (d.edCsty){ ED.cardStyle = d.edCsty; if (ED.menu) $('edTools').innerHTML = toolsHTML(b); else edRefreshPanel(); return true; }
   const x = selExtra();
   if (d.edCol && x){ pushHist(); x.color = d.edCol; if (x.kind === 'arrow') delete x.lc; if (x.kind === 'callout' && /^toast/.test(x.ctype)) x.tcol = 1; save(); edRefreshSlide(); return true; }
-  if (d.sf && x){ pushHist(); const [key, v] = d.sf.split(':'); if (key === '__cell') tblCellFill(x, v); else if (key === 'reset') [...SF_KEYS, 'op'].forEach(z => delete x[z]); else if (key === 'alreset') AL_FMT.forEach(z => delete x[z]); else if (v === '') delete x[key]; else x[key] = v; save(); edRefreshSlide(); return true; }
+  if (d.sf && x){ pushHist(); const [key, v] = d.sf.split(':'); if (key === '__cell') tblCellFill(x, v); else if (key === 'reset') [...SF_KEYS, 'op'].forEach(z => delete x[z]); else if (key === 'alreset') AL_FMT.forEach(z => delete x[z]); else if (key === 'ubreset') ['abg','abc','abw','abs','abr'].forEach(z => delete x[z]); else if (v === '') delete x[key]; else x[key] = v; save(); edRefreshSlide(); return true; }
   if (d.aop && x && x.kind === 'arrow'){ pushHist(); arrowOp(x, d.aop); save(); edRefreshSlide(); return true; }
   if (d.edSty && x){ pushHist(); x.style = d.edSty; save(); edRefreshSlide(); return true; }
   if (d.edFill && x){ pushHist(); x.fill = x.fill === 'solid' ? 'soft' : 'solid'; save(); edRefreshSlide(); return true; }
   if (d.edFs && x){ pushHist(); x.fs = Math.max(0.6, Math.min(2.2, (x.fs || 1) + 0.15 * +d.edFs)); save(); edRefreshSlide(); return true; }
   if (d.edFxo && ED.sel){ pushHist(); b.fx = b.fx || {}; b.fx['out:' + ED.sel] = d.edFxo; save(); edRefreshSlide(); return true; }
   if (d.edSpo && ED.sel){ pushHist(); b.fxs = b.fxs || {}; if (d.edSpo === 'normal') delete b.fxs['out:' + ED.sel]; else b.fxs['out:' + ED.sel] = d.edSpo; save(); edRefreshSlide(); return true; }
+  if (d.edFxtx && ED.sel){ pushHist(); b.fx = b.fx || {}; b.fx['tx:' + ED.sel] = d.edFxtx; save(); edRefreshSlide(); const el = document.querySelector('#edSlide .xe[data-x="' + CSS.escape(ED.sel) + '"]'); if (el){ el.classList.add('txin', 'txfx-' + d.edFxtx); applyTextFx(el); setTimeout(() => edRefreshSlide(), 3200); } return true; }
+  if (d.edTxhere){ const tid = 'tx:' + d.edTxhere; if (ED.tab === 'script' && $('edScript')) placeCue(tid); else { pushHist(); ensureVoice(b); b.voice = String(b.voice).trim() + ` ⟦${tid}⟧ `; save(); render(); } return true; }
   if (d.edFxmv && ED.sel){ pushHist(); b.fx = b.fx || {}; b.fx['mv:' + ED.sel] = d.edFxmv; save(); edRefreshSlide(); mpReplayMv([ED.sel]); return true; }
   if (d.edMvhere){ const mid = 'mv:' + d.edMvhere; if (ED.tab === 'script' && $('edScript')) placeCue(mid); else { pushHist(); ensureVoice(b); b.voice = String(b.voice).trim() + ` ⟦${mid}⟧ `; save(); render(); } return true; }
   if (d.edExithere){ const oid = 'out:' + d.edExithere; if (ED.tab === 'script' && $('edScript')) placeCue(oid); else { pushHist(); ensureVoice(b); b.voice = String(b.voice).trim() + ` ⟦${oid}⟧ `; save(); render(); } return true; }
@@ -5854,7 +5912,7 @@ function mxBegin(st){
   cls.push('mx-t-' + tier);
   MX.cls = cls.join(' '); MX.tier = tier;
   /* Fade / Cross dissolve keep the previous slide underneath while the new one fades in on top: whatever is the same on both slides does not change, only what differs fades. */
-  const xf = tier === 'custom' && ['fade','fadein'].includes(b.trans);
+  const xf = tier === 'custom' && ['fade','fadein','morph'].includes(b.trans);
   MX.old = (['wipe','kin','fade','sub','within'].includes(tier) || xf) && !mxReduced() ? st.querySelector('.fhost>.frame:not([data-mx])') : null;
   MX.holdUntil = tier === 'kin' && !mxReduced() ? performance.now() + 1440 : 0; MX.coverUntil = MX.holdUntil ? performance.now() + 600 : 0;
 }
@@ -5867,12 +5925,40 @@ function mxSplit(fr){
     const all = h.querySelectorAll('.mx-ch'); if (all.length) all[all.length - 1].classList.add('mx-last'); } }
   if (blk.classList.contains('mx-sec')){ const h = blk.querySelector('.sec h2'); if (h && !h.dataset.txfx && !h.querySelector('*:not(br)')){ h.dataset.txfx = '1'; h.innerHTML = mxWords(h.textContent, 'mx-kw'); } }
 }
+/* Morph from the old slide (a frame still on the page) to the new one. Items are matched by id (a duplicated slide keeps
+   its items' ids), slide parts by id and the same text, and otherwise by the same text or picture. */
+function morphRun(old, fr){ if (mxReduced()) return;
+  /* rects in each slide's own units (the new slide may not be scaled to fit yet) */
+  const loc = (e, f) => { const fb = f.getBoundingClientRect(), s = fb.width / f.offsetWidth || 1, r = e.getBoundingClientRect(); return { x: (r.left - fb.left) / s, y: (r.top - fb.top) / s, w: r.width / s, h: r.height / s }; };
+  const items = (root) => { const all = [...root.querySelectorAll('.blk .xe[data-x], .blk [data-item]')]; return all.filter(e => !all.some(a => a !== e && a.contains(e))); };
+  const txt = (e) => e.textContent.replace(/\s+/g, ' ').trim(); const key = (e) => e.dataset.x ? 'x:' + e.dataset.x : 'i:' + e.dataset.item;
+  const sig = (e) => { const im = e.querySelector('img'); return (im ? im.getAttribute('src') : '') + '|' + txt(e).slice(0, 160); };
+  const shown = (e) => { if (e.classList.contains('hid')) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+  const O = items(old).filter(shown), N = items(fr), used = new Set(), pair = new Map();
+  N.forEach(n => { const o = O.find(o => !used.has(o) && key(o) === key(n) && (n.dataset.x || txt(o) === txt(n))); if (o){ used.add(o); pair.set(n, o); } });
+  N.forEach(n => { if (pair.has(n)) return; const s = sig(n); if (s.length < 8) return; const o = O.find(o => !used.has(o) && sig(o) === s); if (o){ used.add(o); pair.set(n, o); } });
+  old.classList.add('mx-old-morph'); const D = 1000, ease = 'cubic-bezier(.65,0,.35,1)';
+  N.forEach(n => { if (!shown(n)) return; const o = pair.get(n);
+    if (!o){ n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 300, easing: 'ease', fill: 'backwards' }); return; }
+    const a = loc(o, old), z = loc(n, fr); o.style.visibility = 'hidden';
+    const dx = (a.x + a.w / 2) - (z.x + z.w / 2), dy = (a.y + a.h / 2) - (z.y + z.h / 2), sx = a.w / z.w, sy = a.h / z.h;
+    const base = getComputedStyle(n).transform, B = base && base !== 'none' ? ' ' + base : '';
+    const k = Math.abs(sx - 1) < .02 && Math.abs(sy - 1) < .02 ? '' : ' scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
+    if (Math.abs(dx) < .5 && Math.abs(dy) < .5 && !k) return;
+    n.animate([{ transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)' + k + B }, { transform: B.trim() || 'none' }], { duration: D, easing: ease }); });
+  old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 550, easing: 'ease', fill: 'forwards' }); }
+/* Editor Preview of a Morph: draw the slide before this one over the editor's slide, then morph */
+function morphPreview(){ const B = T().blocks || [], p = B[S.i - 1], sl = $('edSlide'), fr = sl && sl.querySelector('.fhost>.frame'); if (!p || !fr) return;
+  const tmp = document.createElement('div'); tmp.innerHTML = frameHTML(`<article class="blk" style="animation:none">${blockHTML(p, S.i - 1)}</article>`, 'nar', S.i - 1); const old = tmp.querySelector('.frame'); if (!old) return;
+  old.setAttribute('style', fr.getAttribute('style') || ''); old.setAttribute('data-mx', ''); old.classList.add('mx-old'); old.removeAttribute('data-k'); fr.parentElement.appendChild(old);
+  morphRun(old, fr); setTimeout(() => old.remove(), 1100); }
 function mxAfter(st){
   MX.timers.forEach(clearTimeout); MX.timers = []; st.querySelectorAll('[data-mx]').forEach(n => n.remove());
   const host = st.querySelector('.fhost'), fr = host && host.querySelector('.frame'); const old = MX.old; MX.old = null; if (!fr) return;
   mxSplit(fr); if (mxReduced()) return;
   const later = (ms, fn) => MX.timers.push(setTimeout(fn, ms)); const tier = MX.tier;
   if (old && old !== fr){ old.setAttribute('data-mx', ''); old.classList.add('mx-old', 'mx-old-' + tier); old.removeAttribute('data-k'); host.appendChild(old); later({ wipe:820, fade:620, sub:640, within:800, kin:600, custom:1100 }[tier] || 600, () => old.remove()); }
+  if (old && old !== fr && tier === 'custom' && fr.querySelector('.blk.tr-morph')) morphRun(old, fr);
   if (tier === 'kin'){
     const ov = document.createElement('div'); ov.className = 'mx-kin'; ov.setAttribute('data-mx', ''); ov.setAttribute('aria-hidden', 'true');
     ov.innerHTML = `<div class="mx-kin-fill"><p class="mx-kin-bg">${S.t + 1}</p><div class="mx-kin-box"><p class="mx-kin-k">MODULE ${S.t + 1}</p><p class="mx-kin-t">${mxWords(T().title || '', 'mx-wd')}</p></div></div>`;
@@ -6017,7 +6103,7 @@ function sfLive(){ const b = curB(), s = $('edSlide'); if (!b || !s) return;
   const bar = $('ctxBar'), rib = $('edTools'); if ((bar && bar.contains(document.activeElement)) || (rib && rib.contains(document.activeElement))){ fmtShapes().forEach(x => {
     const opa = x.op != null && +x.op < 100 ? String(Math.max(0, +x.op) / 100) : '';
     if (x.kind === 'arrow'){ const sv = s.querySelector('svg.xa[data-x="' + CSS.escape(x.id) + '"]'); if (sv){ sv.dataset.color = x.lc || (COL[x.color] || COL.navy)[0]; sv.dataset.bend = x.bend ?? ''; sv.dataset.hsz = x.hsz ?? ''; if (x.ld) sv.dataset.ld = x.ld; sv.style.opacity = opa; drawArrows(); } return; }
-    const el = s.querySelector('.xe[data-x="' + CSS.escape(x.id) + '"]'); if (!el) return; el.style.opacity = opa; const tmp = document.createElement('div'); tmp.innerHTML = extraInner(x, S.i, b.extras.indexOf(x)); const nv = tmp.querySelector('svg'), ov = el.querySelector('svg'); if (nv && ov) ov.replaceWith(nv); }); return; } s.innerHTML = edSlideHTML(b); fitSlide(); applyTextFx(s); showHandles(); }
+    const el = s.querySelector('.xe[data-x="' + CSS.escape(x.id) + '"]'); if (!el) return; el.style.opacity = opa; ubApply(el, x); const tmp = document.createElement('div'); tmp.innerHTML = extraInner(x, S.i, b.extras.indexOf(x)); const nv = tmp.querySelector('svg'), ov = el.querySelector('svg'); if (nv && ov) ov.replaceWith(nv); }); return; } s.innerHTML = edSlideHTML(b); fitSlide(); applyTextFx(s); showHandles(); }
 const fmtShapes = () => mselOn() ? (curB().extras || []).filter(z => ED.msel.includes(z.id) && z.kind === 'shape') : [selExtra()].filter(Boolean);
 document.addEventListener('input', (e) => { const el = e.target; if (!el.dataset || !el.dataset.sfi) return; const xs = fmtShapes(); if (!xs.length) return;
   if (!ED.sfDrag){ pushHist(); ED.sfDrag = true; } const key = el.dataset.sfi; xs.forEach(x => { if (key === '__cell') tblCellFill(x, el.value); else x[key] = el.type === 'range' ? +el.value : el.value; });
