@@ -4110,7 +4110,10 @@ function startDraw(mode = 'scribble'){
   ov.innerHTML = '<svg class="drawsv" aria-hidden="true"><path/><g class="dvx"></g></svg><div class="drawtip" role="status">' + tips[mode] + '</div>';
   blk.appendChild(ov); const svg = ov.querySelector('svg'), path = ov.querySelector('path'), vx = ov.querySelector('.dvx');
   let r = blk.getBoundingClientRect(); svg.setAttribute('viewBox', '0 0 ' + r.width + ' ' + r.height);
-  const P = (e) => [e.clientX - r.left, e.clientY - r.top];
+  /* the tip keeps its size on screen whatever the zoom (it sits inside the scaled slide) */
+  { const s = r.width / (blk.offsetWidth || r.width) || 1, tp = ov.querySelector('.drawtip'); if (tp && s > 1.05){ tp.style.transform = 'translateX(-50%) scale(' + (0.75 / s).toFixed(3) + ')'; tp.style.transformOrigin = '50% 0'; } }
+  /* read the slide's place on every move: zoomed in, the slide scrolls (or the zoom changes) while drawing; points stay in the units of the slide as it was when drawing began */
+  const P = (e) => { const q = blk.getBoundingClientRect(), k = q.width ? r.width / q.width : 1; return [(e.clientX - q.left) * k, (e.clientY - q.top) * k]; };
   const stop = (e) => { e.preventDefault(); e.stopPropagation(); };
   ov.addEventListener('click', (e) => e.stopPropagation()); ov.addEventListener('mousedown', (e) => e.stopPropagation());
   if (mode === 'scribble'){
