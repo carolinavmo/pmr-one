@@ -4479,8 +4479,14 @@ function fieldSize(ted, px){ pushHist(); ted.querySelectorAll('*').forEach(n => 
   [...ted.querySelectorAll('span')].reverse().forEach(n => { if (!n.attributes.length){ while (n.firstChild) n.parentNode.insertBefore(n.firstChild, n); n.remove(); } }); // plain wrappers left behind
   const sp = document.createElement('span'); sp.style.fontSize = px + 'px'; while (ted.firstChild) sp.appendChild(ted.firstChild); ted.appendChild(sp);
   const fc = fieldCaret; ted.dispatchEvent(new Event('input', { bubbles:true })); fieldCaret = fc; }
-/* the whole item changes size: words sized on their own keep their proportion to the rest */
-function scaleOwnSizes(t, k){ if (!t || !k || k === 1) return; t.querySelectorAll('.ted').forEach(ted => { let ch = false; ted.querySelectorAll('*').forEach(n => { const v = n.style && n.style.fontSize; if (v && /px$/.test(v)){ const nv = (Math.round(parseFloat(v) * k * 10) / 10) + 'px'; const o = ST0.get(n); if (o) o.fontSize = nv; n.style.fontSize = nv; ch = true; } }); if (ch) ted.dispatchEvent(new Event('input', { bubbles:true })); }); }
+/* the whole item changes size: every text part comes out at one even size. Words sized on their own lose that size;
+   a part sized as a whole (the label, or the body, via the caret) keeps its own size, scaled with the item. */
+function scaleOwnSizes(t, k){ if (!t) return; t.querySelectorAll('.ted').forEach(ted => { const txt = ted.textContent.trim(); let ch = false;
+    const kids = [...ted.childNodes].filter(n => n.nodeType === 1 || n.textContent.trim()); const wrap = kids.length === 1 && kids[0].nodeType === 1 && kids[0].style && /px$/.test(kids[0].style.fontSize || '') && kids[0].textContent.trim() === txt ? kids[0] : null;
+    ted.querySelectorAll('*').forEach(n => { const v = n.style && n.style.fontSize; if (!v) return; const o = ST0.get(n); ch = true;
+      if (n === wrap){ const nv = (Math.round(parseFloat(v) * (k || 1) * 10) / 10) + 'px'; if (o) o.fontSize = nv; n.style.fontSize = nv; }
+      else { if (o) o.fontSize = ''; n.style.fontSize = ''; if (!n.getAttribute('style')) n.removeAttribute('style'); } });
+    if (ch) ted.dispatchEvent(new Event('input', { bubbles:true })); }); }
 function richSize(px){ const t = liveTextSel(); if (!t) return false; pushHist(); restoreSel(t); const r = getSelection().getRangeAt(0); const sp = document.createElement('span'); sp.style.fontSize = px + 'px'; sp.appendChild(r.extractContents()); sp.querySelectorAll('[style]').forEach(n => n.style.fontSize = ''); r.insertNode(sp); const s = getSelection(); s.removeAllRanges(); const r2 = document.createRange(); r2.selectNodeContents(sp); s.addRange(r2); t.ted.dispatchEvent(new Event('input', { bubbles:true })); return true; }
 const tplCache = new Map();
 function plainOf(html){ if (tplCache.has(html)) return tplCache.get(html); const t = document.createElement('template'); t.innerHTML = html.replace(/<br\s*\/?>/gi, '\n'); const v = t.content.textContent.replace(/\s+/g, ' ').trim(); tplCache.set(html, v); return v; }
