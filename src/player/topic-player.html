@@ -5612,6 +5612,23 @@ function edPointerDown(e){
         if (el){ Object.assign(el.style, { left:x.x + '%', top:x.y + '%', width:x.w + '%', height:x.h + '%' }); const p = cropPos(x); el.querySelectorAll('.xcrop img, .xcghost').forEach(q => q.style.cssText = p); }
         measTip(ev, 'Cut <b>' + Math.round(c.l * 100) + '%</b> left · <b>' + Math.round(c.r * 100) + '%</b> right · <b>' + Math.round(c.t * 100) + '%</b> top · <b>' + Math.round(c.b * 100) + '%</b> bottom'); },
         () => { measEnd(); save(); edRefreshSlide(); }); return; }
+    if (x && x.kind === 'image'){ /* pictures always keep their proportions; the frame first snaps to the picture so there is no empty band */
+      const el = slide.querySelector('.xe[data-x="' + CSS.escape(id) + '"]'), im = el && el.querySelector('img');
+      let ar = x.crop ? null : (im && im.naturalWidth ? im.naturalHeight / im.naturalWidth : null); // picture height / width, in pixels
+      if (x.crop) ar = (x.h * Lr.height) / (x.w * Lr.width);
+      if (ar){ const R = ar * Lr.width / Lr.height; // height% per width%
+        if (!x.crop){ const bw = x.w, bh = x.h; if (bh > bw * R){ x.h = bw * R; x.y += (bh - x.h) / 2; } else { x.w = bh / R; x.x += (bw - x.w) / 2; } }
+        const o = { ...x }, [sx, sy] = pct(e), MINW = 3;
+        track((ev) => { const [px, py] = pct(ev); const dx = px - sx, dy = py - sy; let w;
+          if (dir === 'e' || dir === 'w') w = o.w + (dir === 'e' ? dx : -dx);
+          else if (dir === 'n' || dir === 's') w = (o.h + (dir === 's' ? dy : -dy)) / R;
+          else { const wx = o.w + (dir.includes('e') ? dx : -dx), wy = (o.h + (dir.includes('s') ? dy : -dy)) / R; w = Math.abs(wx - o.w) >= Math.abs(wy - o.w) ? wx : wy; }
+          w = Math.max(MINW, w); const hh = w * R;
+          if (dir.includes('w')) x.x = o.x + o.w - w; else if (dir.includes('e')) x.x = o.x; else x.x = o.x + (o.w - w) / 2;
+          if (dir.includes('n')) x.y = o.y + o.h - hh; else if (dir.includes('s')) x.y = o.y; else x.y = o.y + (o.h - hh) / 2;
+          x.w = w; x.h = hh;
+          if (el) Object.assign(el.style, { left:x.x + '%', top:x.y + '%', width:x.w + '%', height:x.h + '%' });
+          measTip(ev, 'Width <b>' + measCm(x.w, 'w') + '</b> cm × Height <b>' + measCm(x.h, 'h') + '</b> cm'); }, () => { measEnd(); save(); edRefreshSlide(); }); return; } }
     if (x){ const o = { ...x }; const [sx, sy] = pct(e);
       track((ev) => { const [px, py] = pct(ev); let dx = px - sx, dy = py - sy; if ((ev.shiftKey || (x.kind === 'image' && x.crop)) && /^(nw|ne|se|sw)$/.test(dir)){ const r0 = o.h / o.w; dy = (dir === 'se' || dir === 'nw' ? 1 : -1) * dx * r0 * Lr.width / Lr.height; }
         if (dir.includes('e')) x.w = Math.max(3, o.w + dx); if (dir.includes('s')) x.h = Math.max(3, o.h + dy);
