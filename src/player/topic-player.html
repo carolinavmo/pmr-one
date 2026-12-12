@@ -5881,6 +5881,16 @@ $('prev').onclick = () => go(-1); $('next').onclick = () => go(1);
 $('reveal').onchange = () => { S.rev = {}; try { localStorage.setItem('tp-reveal', $('reveal').checked ? '1' : ''); } catch(e){} render(); };
 document.addEventListener('pointerdown', (e) => { if (NAR.menu && !e.target.closest('.nmenu,[data-nmenu]')){ NAR.menu = false; render(); } }, true);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && NAR.menu){ NAR.menu = false; render(); document.querySelector('[data-nmenu]')?.focus(); } });
+/* Clicking an item on the slide selects it without moving keyboard focus (pointerdown is prevented),
+   so focus could stay in the script, a toolbar field or another item's text, and Delete would edit that text.
+   Release focus from any text field that isn't the one being clicked, so Delete / Backspace remove the selected item. */
+document.addEventListener('pointerdown', (e) => {
+  if (S.mode !== 'edit' || !e.target.closest || !e.target.closest('#edSlide')) return;
+  const ae = document.activeElement; if (!ae || ae === document.body) return;
+  if (!(ae.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(ae.tagName))) return;
+  if (ae.contains(e.target)) return; /* clicking inside the text being edited: keep the caret */
+  ae.blur(); getSelection()?.removeAllRanges();
+}, true);
 document.addEventListener('keydown', (e) => {
   if (S.mode === 'edit' && !ED.advanced){
     const inText = e.target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
