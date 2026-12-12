@@ -1431,6 +1431,19 @@ body.narlight{background:#E9EEF3}
 body.dark{background:#0A111E}
 .wrap.full{grid-template-columns:minmax(0,1fr);max-width:1180px}
 .nar{display:flex;flex-direction:column;gap:14px;color:#fff}
+/* subtitles: their own strip under the slide, two lines tall so the slide never jumps */
+.nar>.nsub{display:flex;align-items:center;justify-content:center;min-height:3.1em;margin:-4px 0 -2px;padding:0 12px}.nar>.nsub[hidden]{display:none}
+.nar>.nsub .cap{min-height:0;max-width:900px;display:flex;flex-wrap:wrap;justify-content:center;column-gap:.28em;line-height:1.4;padding:0}
+.nar>.nsub .cap.s{font-size:15px}.nar>.nsub .cap.m{font-size:17.5px}.nar>.nsub .cap.l{font-size:21px}.nar>.nsub .cap .w.now{color:#7FCBD1}
+.nar.light>.nsub .cap .w{color:rgba(27,42,71,.45)}.nar.light>.nsub .cap .w.on{color:#1B2A47}.nar.light>.nsub .cap .w.now{color:#0B7A83}.nar.light>.nsub .cap .hint{color:#985807}
+/* volume */
+.nvolw{display:flex;align-items:center;gap:4px}
+.nvol{-webkit-appearance:none;appearance:none;width:88px;height:4px;border-radius:99px;background:linear-gradient(90deg,#7FCBD1 var(--v,100%),rgba(255,255,255,.22) var(--v,100%));cursor:pointer;margin:0 6px 0 0}
+.nvol::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.nvol::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:0}
+.nvol:focus-visible{outline:2px solid #7FCBD1;outline-offset:4px}
+.nar.light .nvol{background:linear-gradient(90deg,#0B7A83 var(--v,100%),rgba(27,42,71,.18) var(--v,100%))}
+@media(max-width:560px){.nvol{width:60px}}
 /* the lesson container carries its own Full screen button, so the player's top bar goes */
 body:has(.lunit) .top{display:none}body:has(.lunit) .wrap.full{padding:12px}body.tp-embed:has(.lunit) .wrap.full{padding:0}
 .uhd .ufs{background:transparent;border:1px solid #33415a;color:#fff;border-radius:8px;padding:6px 12px;font:600 12.5px var(--tpf,Roboto),Inter,sans-serif;min-height:0;cursor:pointer}.uhd .ufs:hover{border-color:#7FCBD1}
@@ -2021,9 +2034,13 @@ function summaryHTML(){
 }
 
 /* ---------- narration (N1) ---------- */
-const NAR = { seenCues:new Set(), enter:new Set(), curCue:null, cur:-1, spotOn:true, theme:'dark', playing:false, active:false, line:0, shown:0, spot:0, char:-1, wait:false, audio:null, audioBlock:-1, token:0, rate:1, cc:true, size:'m', voice:'', lastBlock:-1 };
+const NAR = { seenCues:new Set(), enter:new Set(), curCue:null, cur:-1, spotOn:true, theme:'dark', playing:false, active:false, line:0, shown:0, spot:0, char:-1, wait:false, audio:null, audioBlock:-1, token:0, rate:1, cc:true, size:'m', voice:'', lastBlock:-1, vol:1, muted:false };
 try { Object.assign(NAR, JSON.parse(localStorage.getItem('tp-nar-prefs') || '{}')); } catch(e){}
-const savePrefs = () => { try { localStorage.setItem('tp-nar-prefs', JSON.stringify({spotOn:NAR.spotOn, theme:NAR.theme, cc:NAR.cc, size:NAR.size, rate:NAR.rate, voice:NAR.voice})); } catch(e){} };
+const savePrefs = () => { try { localStorage.setItem('tp-nar-prefs', JSON.stringify({spotOn:NAR.spotOn, theme:NAR.theme, cc:NAR.cc, size:NAR.size, rate:NAR.rate, voice:NAR.voice, vol:NAR.vol, muted:NAR.muted})); } catch(e){} };
+/* player volume: applies to recordings now, and to the computer voice from its next line */
+const narVol = () => NAR.muted ? 0 : Math.max(0, Math.min(1, +NAR.vol || 0));
+const VOLI = (v) => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke-width="1.4"/>' + (v <= 0 ? '<path d="M16 9.5l5 5M21 9.5l-5 5"/>' : (v < .5 ? '<path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/>' : '<path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>')) + '</svg>';
+function narVolApply(){ const v = narVol(); if (NAR.audio) NAR.audio.volume = v; const b = document.querySelector('[data-nmute]'); if (b){ b.innerHTML = VOLI(v); b.setAttribute('aria-label', v ? 'Mute' : 'Unmute'); b.title = v ? 'Mute (M)' : 'Unmute (M)'; } const s = $('nvol'); if (s){ s.value = Math.round(v * 100); s.style.setProperty('--v', Math.round(v * 100) + '%'); s.setAttribute('aria-valuetext', Math.round(v * 100) + '%'); } }
 const splitS = (t) => String(t || '').split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean);
 const itemCount = (b) => b.type === 'concept' ? (b.cards||[]).length : b.type === 'ladder' ? (b.levels||[]).length : b.type === 'hotspot' ? (b.spots||[]).length : b.type === 'pathway' ? (b.steps||[]).length + ((b.branches||[]).length ? 1 : 0) : ITEMS[b.type] ? ITEMS[b.type](b).length : 0;
 function autoMeta(b){
@@ -2167,7 +2184,7 @@ function speakLine(){
   const est = Math.max(1800, m[NAR.line].t.split(' ').length * 380 / NAR.rate); NAR.lineAt = performance.now(); NAR.lineDur = est;
   if (!t){ setTimeout(next, est); return; }
   try { t.cancel(); } catch(e){}
-  const u = new SpeechSynthesisUtterance(m[NAR.line].t); u.rate = NAR.rate; const v = pickVoice(); if (v){ u.voice = v; u.lang = v.lang; }
+  const u = new SpeechSynthesisUtterance(m[NAR.line].t); u.rate = NAR.rate; u.volume = narVol(); const v = pickVoice(); if (v){ u.voice = v; u.lang = v.lang; }
   u.onboundary = (e) => { if (tk !== NAR.token) return; NAR.char = e.charIndex; renderCap(); };
   u.onend = next; u.onerror = (e) => { if (e.error !== 'interrupted' && e.error !== 'canceled') next(); };
   t.speak(u);
@@ -2211,7 +2228,7 @@ async function playAudio(b, m, tk){
       dropAudio();
       if (urlKey(b.audio)){ a = new Audio(b.audio.slice(4)); a.preload = 'auto'; }
       else { const blob = await idb.get(b.audio); if (tk !== NAR.token) return; if (!blob) throw new Error('missing'); a = new Audio(URL.createObjectURL(blob)); }
-      NAR.audio = a; NAR.audioBlock = S.i;
+      NAR.audio = a; NAR.audioBlock = S.i; a.volume = narVol();
       let starts = null; const ci = clipIn(b), cd = () => (b.aOut != null ? b.aOut - ci : (a.duration - ci)) || b.audioDur;
       if (ci || b.aOut != null) clipAudio(a, b);
       a.ontimeupdate = () => { if (!a.duration) return; if (!starts) starts = lineStarts(b, m, cd()); const ct = a.currentTime - ci; let k = 0; for (let q = 0; q < starts.length; q++) if (ct >= starts[q] - 0.05) k = q; if (k !== NAR.line){ NAR.line = k; NAR.char = -1; syncReveal(); render(); } };
@@ -2269,7 +2286,8 @@ function narHTML0(){
   const src = b.audio ? 'Your recording' : (tts() ? 'Computer voice' : 'Captions only');
   const vs = voices(); const cur = pickVoice();
   return `<div class="nar ${lt ? 'light' : ''}">
-  <div class="slide">${frameHTML(`<article class="blk${(same && !keep) || S.done ? '' : trCls(b)}${mxCls()}" ${trStyle}>${S.done ? `<div class="fitc">${summaryHTML()}</div>` : blockHTML(b, S.i)}</article>`, 'nar', S.done ? null : S.i)}<div class="lower" ${NAR.cc ? '' : 'hidden'}><div class="cap ${NAR.size}" id="cap" aria-live="polite">${capHTML()}</div></div></div>
+  <div class="slide">${frameHTML(`<article class="blk${(same && !keep) || S.done ? '' : trCls(b)}${mxCls()}" ${trStyle}>${S.done ? `<div class="fitc">${summaryHTML()}</div>` : blockHTML(b, S.i)}</article>`, 'nar', S.done ? null : S.i)}</div>
+  <div class="nsub" ${NAR.cc ? '' : 'hidden'}><div class="cap ${NAR.size}" id="cap" aria-live="polite">${capHTML()}</div></div>
   <div class="segs">${segs}</div>
   <div class="nbar">
     <button class="ic" data-nprev aria-label="Previous slide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -2277,6 +2295,7 @@ function narHTML0(){
     <button class="ic" data-nnext aria-label="Next slide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></button>
     <span class="nnow">${S.done ? 'Module complete' : `Slide ${S.i + 1} of ${B.length}<em> · ${esc(b.title || b.q || '')}</em>`}</span>
     <span class="nsp"></span>
+    <span class="nvolw"><button class="ib" data-nmute aria-label="${narVol() ? 'Mute' : 'Unmute'}" title="${narVol() ? 'Mute' : 'Unmute'} (M)">${VOLI(narVol())}</button><input type="range" id="nvol" class="nvol" min="0" max="100" step="1" value="${Math.round(narVol() * 100)}" style="--v:${Math.round(narVol() * 100)}%" aria-label="Volume" aria-valuetext="${Math.round(narVol() * 100)}%"></span>
     <button class="ib${NAR.cc ? ' on' : ''}" data-ncc aria-pressed="${NAR.cc}" aria-label="Subtitles" title="Subtitles"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button class="ib${NAR.menu ? ' open' : ''}" data-nmenu aria-expanded="${!!NAR.menu}" aria-haspopup="true" aria-label="Settings" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     ${NAR.menu ? `<div class="nmenu" role="group" aria-label="Settings">
@@ -2945,6 +2964,8 @@ const sizeKey = (t) => SIZES[(t || T() || {}).size] ? (t || T()).size : '16:9';
 const sizeOf = (t) => SIZES[sizeKey(t)];
 const frameHTML = (inner, fit, k) => { const [w, h] = sizeOf(), M = mstAttr(); return `<div class="fhost" data-fit="${fit}"><div class="frame${M.cls}"${k != null ? ` data-k="${k}"` : ''} style="width:${w}px;height:${h}px${M.st}">${inner}</div></div>`; };
 const FIT_LAST = {};
+/* height of the subtitle strip under the slide (0 when subtitles are off), so the slide shrinks to make room */
+const narSubH = () => { const q = document.querySelector('.nar>.nsub:not([hidden])'); return q ? q.offsetHeight + 10 : 0; };
 function fitFrames(){
   document.querySelectorAll('.fhost').forEach(host => {
     const f = host.firstElementChild; if (!f) return; const w = parseFloat(f.style.width), h = parseFloat(f.style.height);
@@ -2955,7 +2976,7 @@ function fitFrames(){
     const nx = fit === 'nar' && host.closest('.narx'), side = nx && getComputedStyle(nx).flexDirection === 'row';
     const unit = nx && nx.closest('.lunit'), rail = nx && nx.querySelector('.nmods');
     const maxW = side ? unit.parentElement.clientWidth - rail.offsetWidth - 30 : (par.clientWidth || w);
-    const maxH = fit === 'thumb' ? 9999 : fit === 'edit' ? Math.max(260, innerHeight * 0.6) : fit === 'nar' ? Math.max(240, innerHeight - (document.fullscreenElement ? 190 : 260)) : Math.max(260, innerHeight - 170);
+    const maxH = fit === 'thumb' ? 9999 : fit === 'edit' ? Math.max(260, innerHeight * 0.6) : fit === 'nar' ? Math.max(240, innerHeight - (document.fullscreenElement ? 190 : 260) - narSubH()) : Math.max(260, innerHeight - 170);
     let mh = maxH;
     // Embedded on the site: size the slide so slide + controls fit the visitor's screen (the lesson page's window, not the iframe); the iframe then grows to the player's height (siteReportHeight), so nothing is clipped or scrolls inside the frame.
     if (typeof SITE !== 'undefined' && SITE && SITE.viewer && !document.fullscreenElement && (fit === 'nar' || fit === 'pres')) { const chrome = document.body.offsetHeight - host.offsetHeight; let vh = innerHeight, bar = 0; try { vh = window.parent.innerHeight || vh; if (window.parent !== window){ const hd = window.parent.document.querySelector('header'); const ps = hd && getComputedStyle(hd).position; if (ps === 'sticky' || ps === 'fixed') bar = hd.getBoundingClientRect().height; const fe = window.frameElement; if (fe) bar = Math.max(bar, Math.min(fe.getBoundingClientRect().top + window.parent.scrollY, bar + 120)); } } catch (e) {} mh = Math.max(200, vh - bar - chrome - 24); }
@@ -5157,6 +5178,7 @@ function applyGenTheme(){ const st = document.body.style; let pair = null;
   if (ED.theme === 'custom'){ const c = edCustom(); pair = [c.bg, c.ac]; } else if (GEN_TH.includes(ED.theme)){ const t = THEMES.find(z => z[0] === ED.theme); if (t) pair = [t[2], t[3]]; }
   if (!pair){ TV_KEYS.forEach(k => st.removeProperty('--' + k)); return; }
   const v = themeVars(pair[0], pair[1]); TV_KEYS.forEach(k => st.setProperty('--' + k, v[k])); }
+document.addEventListener('input', (e) => { if (e.target && e.target.id === 'nvol'){ NAR.vol = (+e.target.value || 0) / 100; NAR.muted = false; narVolApply(); savePrefs(); } });
 document.addEventListener('input', (e) => { const el = e.target; if (!el.dataset || !el.dataset.thc) return; const c = edCustom(); c[el.dataset.thc] = el.value; try { localStorage.setItem('tp-ed-custom', JSON.stringify(c)); localStorage.setItem('tp-ed-theme', 'custom'); } catch(err){} ED.theme = 'custom'; document.body.dataset.edtheme = 'custom'; applyGenTheme(); const l = el.closest('label'); if (l) l.style.background = el.value; el.closest('.thcus')?.classList.add('on'); document.querySelectorAll('.thsw .sw.on').forEach(s => s.classList.remove('on')); });
 /* The Insert gallery floats over the slide (like PowerPoint): it closes when you insert something or click elsewhere. */
 function drawerClose(){ if (!ED.drawer) return; ED.drawer = null; const t = $('edTools'), b = curB(); if (t && b) t.innerHTML = toolsHTML(b); }
@@ -5816,6 +5838,7 @@ document.addEventListener('click', (e) => {
   if (d.seg != null){ if (performance.now() - (NAR.scrubEnd || 0) < 500) return; narJump(+d.seg); return; }
   if (d.nfs != null){ $('fs').click(); return; }
   if (d.nmod != null){ const play = NAR.playing; pickTopic(+d.nmod); if (play) narPlay(); return; }
+  if (d.nmute != null){ if (NAR.muted || !NAR.vol){ NAR.muted = false; if (!NAR.vol) NAR.vol = .6; } else NAR.muted = true; savePrefs(); narVolApply(); return; }
   if (d.ncc != null){ NAR.cc = !NAR.cc; savePrefs(); render(); return; }
   if (d.nspot != null){ NAR.spotOn = !NAR.spotOn; savePrefs(); render(); return; }
   if (d.ntheme != null){ NAR.theme = NAR.theme === 'light' ? 'dark' : 'light'; savePrefs(); render(); return; }
@@ -5974,7 +5997,7 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape'){ if ($('cueMenu')) $('cueMenu').hidden = true; ED.menu = ''; if (inText){ e.target.blur(); } else { ED.sel = null; } edRefreshSlide(); return; }
     return;
   }
-  if (S.mode === 'narrate' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){ if (e.key === ' '){ e.preventDefault(); NAR.playing ? narPause() : narPlay(); } if (e.key === 'ArrowRight') narJump(S.i + 1); if (e.key === 'ArrowLeft') narJump(S.i - 1); return; } if (S.mode !== 'present' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowRight' || e.key === ' ' && e.target === document.body){ e.preventDefault(); go(1); } if (e.key === 'ArrowLeft') go(-1); });
+  if (S.mode === 'narrate' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){ if (e.key === ' '){ e.preventDefault(); NAR.playing ? narPause() : narPlay(); } if (e.key === 'ArrowRight') narJump(S.i + 1); if (e.key === 'ArrowLeft') narJump(S.i - 1); if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey){ if (NAR.muted || !NAR.vol){ NAR.muted = false; if (!NAR.vol) NAR.vol = .6; } else NAR.muted = true; savePrefs(); narVolApply(); } return; } if (S.mode !== 'present' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowRight' || e.key === ' ' && e.target === document.body){ e.preventDefault(); go(1); } if (e.key === 'ArrowLeft') go(-1); });
 $('topicSel').onchange = (e) => pickTopic(+e.target.value);
 document.addEventListener('fullscreenchange', () => { if (S.mode === 'narrate') { render(); fitFrames(); } });
 function newDialog(){
