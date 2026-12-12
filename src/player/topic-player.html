@@ -737,7 +737,8 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .co-toast{gap:.75em;padding:.55em .8em .55em .6em;border-radius:.7em;background:var(--tb);color:#1F2430}
 .co-toast .tsi{flex:none;width:2.1em;height:2.1em;border-radius:.5em;background:#fff;display:grid;place-items:center;color:var(--ti)}.co-toast .tsi svg{width:1.25em;height:1.25em}
 .co-toast .tst{flex:1;min-width:0;display:flex;flex-direction:column;gap:.05em}.co-toast .tst b{font-weight:700;line-height:1.25}.co-toast .tst > span{font-size:.85em;font-weight:400;color:#5B6170}
-.co-toast .tsx{flex:none;width:1.1em;height:1.1em;color:var(--tx)}
+/* a colour picked on the toast (colour dots, Format) replaces its built-in tint and icon colour */
+.co-toast.tsc{--tb:color-mix(in srgb,var(--c) 14%,#fff);--ti:var(--c)}
 .ts-toastn{--tb:#E4E5E8;--ti:#2B2F38;--tx:#4A4F5A}.ts-toastb{--tb:#E7ECFD;--ti:#4F6BED;--tx:#1F2430}.ts-toasts{--tb:#E4F5EC;--ti:#2FA36B;--tx:#9AA3AE}.ts-toastw{--tb:#FDEEE3;--ti:#E8862A;--tx:#9AA3AE}.ts-toaste{--tb:#FCE6E6;--ti:#D9474B;--tx:#9AA3AE}
 .co-line,.co-twopt{position:relative}.xco .lsv{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.xco .lsv path{fill:none;stroke:#1B2A47;stroke-width:1.6px}
 .co-line .ldot{position:absolute;left:8%;top:88%;width:.6em;height:.6em;margin:-.3em;border-radius:50%;background:var(--c);box-shadow:0 0 0 .45em color-mix(in srgb,var(--c) 18%,transparent)}
@@ -2826,7 +2827,7 @@ function calloutHTML(x, k, P){
     case 'rwrap': return wrap('rwrap', `<div class="rwb"><span class="rwl">${F('label')}</span><i class="rwf"></i><b>${F('title')}</b><span class="rwt">${F('text')}</span></div>`);
     case 'offteal': return wrap('offteal', `<div class="otb"><b>${F('title')}</b><span>${F('text')}</span></div>`);
     case 'toastn': case 'toastb': case 'toasts': case 'toastw': case 'toaste': { const ic = {"toastn":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5M12 8h.01\"/>","toastb":"<path d=\"M6 16V11a6 6 0 0 1 10-4.5M18 11v5l1.5 2H8M10 21h4M3 3l18 18\"/>","toasts":"<path d=\"M2 13l4 4 8-9M10 15l2 2 8-9\"/>","toastw":"<path d=\"M12 4L2.5 20h19zM12 10v4.5M12 17.5h.01\"/>","toaste":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M5.6 5.6l12.8 12.8\"/>"}[x.ctype];
-      return wrap('toast ts-' + x.ctype, `<span class="tsi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg></span><div class="tst"><b>${F('title')}</b><span>${F('text')}</span></div><svg class="tsx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`); }
+      return wrap('toast ts-' + x.ctype + (x.tcol ? ' tsc' : ''), `<span class="tsi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg></span><div class="tst"><b>${F('title')}</b><span>${F('text')}</span></div>`); }
     case 'hl': return wrap('hl', `<span class="hlt">${F('text')}</span>`);
     case 'ul': return wrap('ul', `<span class="ult">${F('text')}</span>`);
     case 'speech': return wrap('speech', `<div class="spb">${F('text')}</div>`);
@@ -5222,7 +5223,7 @@ function edClick(e){
   if (d.libgo){ const t = document.getElementById(d.libgo); t && t.scrollIntoView({ block:'start', behavior:'smooth' }); return true; }
   if (d.edCsty){ ED.cardStyle = d.edCsty; if (ED.menu) $('edTools').innerHTML = toolsHTML(b); else edRefreshPanel(); return true; }
   const x = selExtra();
-  if (d.edCol && x){ pushHist(); x.color = d.edCol; if (x.kind === 'arrow') delete x.lc; save(); edRefreshSlide(); return true; }
+  if (d.edCol && x){ pushHist(); x.color = d.edCol; if (x.kind === 'arrow') delete x.lc; if (x.kind === 'callout' && /^toast/.test(x.ctype)) x.tcol = 1; save(); edRefreshSlide(); return true; }
   if (d.sf && x){ pushHist(); const [key, v] = d.sf.split(':'); if (key === '__cell') tblCellFill(x, v); else if (key === 'reset') [...SF_KEYS, 'op'].forEach(z => delete x[z]); else if (key === 'alreset') AL_FMT.forEach(z => delete x[z]); else if (v === '') delete x[key]; else x[key] = v; save(); edRefreshSlide(); return true; }
   if (d.aop && x && x.kind === 'arrow'){ pushHist(); arrowOp(x, d.aop); save(); edRefreshSlide(); return true; }
   if (d.edSty && x){ pushHist(); x.style = d.edSty; save(); edRefreshSlide(); return true; }
