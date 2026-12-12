@@ -4460,7 +4460,12 @@ const FSIZES = [10,11,12,14,16,18,20,24,28,32,36,40,44,48,56,64,72,88];
 const PALETTE = ['#1B2A47','#2A3954','#526276','#9FB0C4','#FFFFFF','#2A6F75','#7CC4C8','#985807','#F0A83C','#B3361C','#D9534F','#5B4A9E','#2D6FDB','#3DAA77','#000000'];
 const HILITE = ['#FFF1A8','#CFE8E2','#F8D3CC','#E6E0F8','#D6E6FB','transparent'];
 let lastTextSel = null;
-document.addEventListener('selectionchange', () => { const s = getSelection(); if (!s.rangeCount) return; const r = s.getRangeAt(0); const n = r.commonAncestorContainer; const h = (n.nodeType === 1 ? n : n.parentElement)?.closest?.('#edSlide .ted'); if (h && !s.isCollapsed) lastTextSel = { ted: h, r: r.cloneRange() }; else if (h || !document.activeElement?.closest?.('#edTools,#ctxBar')) lastTextSel = null; }); // kept only while you use the toolbar (font list, size box); clicking anywhere else forgets the old word selection
+let fieldCaret = null; // { id, i }: the text field (by item and position) where the caret was last placed
+/* the text field the size box should act on: only while the caret sits in a field of the selected item */
+function caretField(){ if (!fieldCaret || fieldCaret.id !== ED.sel) return null; const t = selTarget(); const L = t ? [...t.querySelectorAll('.ted')] : []; return L[fieldCaret.i] || null; }
+document.addEventListener('pointerdown', (e) => { const sl = e.target.closest && e.target.closest('#edSlide'); if (!sl) return; const ted = e.target.closest('.ted'); if (!ted){ fieldCaret = null; lastTextSel = null; } }, true);
+document.addEventListener('selectionchange', () => { const s = getSelection(); if (!s.rangeCount){ if (!document.activeElement?.closest?.('#edTools,#ctxBar')) lastTextSel = null; return; } const r = s.getRangeAt(0); const n = r.commonAncestorContainer; const h = (n.nodeType === 1 ? n : n.parentElement)?.closest?.('#edSlide .ted'); if (h && !s.isCollapsed) lastTextSel = { ted: h, r: r.cloneRange() }; else if (h || !document.activeElement?.closest?.('#edTools,#ctxBar')) lastTextSel = null;
+  if (h){ const it = h.closest('[data-item], .xe[data-x]'); const id = it && (it.dataset.item || it.dataset.x); if (id && id === ED.sel && s.isCollapsed) fieldCaret = { id, i: [...it.querySelectorAll('.ted')].indexOf(h) }; } }); // kept only while you use the toolbar (font list, size box); clicking anywhere else forgets the old word selection
 function liveTextSel(){ const s = getSelection(); if (s.rangeCount && !s.isCollapsed){ const n = s.getRangeAt(0).commonAncestorContainer; const h = (n.nodeType === 1 ? n : n.parentElement)?.closest?.('#edSlide .ted'); if (h) return { ted: h, r: s.getRangeAt(0) }; } if (lastTextSel && lastTextSel.ted.isConnected && !lastTextSel.r.collapsed) return lastTextSel; return null; }
 function restoreSel(t){ t.ted.focus({ preventScroll:true }); const s = getSelection(); s.removeAllRanges(); s.addRange(t.r); }
 /* bullet levels: move the list lines touched by the caret/selection d levels in (1) or out (-1), 0-4 */
@@ -4469,6 +4474,13 @@ function listLevel(d){ const s = getSelection(); if (!s.rangeCount) return false
   lis.forEach(li => { const v = Math.max(0, Math.min(4, (+li.dataset.lv || 0) + d)); if (v) li.dataset.lv = v; else delete li.dataset.lv; });
   ted.dispatchEvent(new Event('input', { bubbles:true })); return true; }
 function richCmd(cmd, val){ const t = liveTextSel(); if (!t) return false; pushHist(); restoreSel(t); try { document.execCommand('styleWithCSS', false, true); } catch(e){} document.execCommand(cmd, false, val); lastTextSel = null; return true; }
+/* one text field (e.g. a callout's label, or its body) at one size: mixed sizes inside it are cleared */
+function fieldSize(ted, px){ pushHist(); ted.querySelectorAll('*').forEach(n => { const o = ST0.get(n); if (o) o.fontSize = ''; if (n.style && n.style.fontSize){ n.style.fontSize = ''; if (!n.getAttribute('style')) n.removeAttribute('style'); } });
+  [...ted.querySelectorAll('span')].reverse().forEach(n => { if (!n.attributes.length){ while (n.firstChild) n.parentNode.insertBefore(n.firstChild, n); n.remove(); } }); // plain wrappers left behind
+  const sp = document.createElement('span'); sp.style.fontSize = px + 'px'; while (ted.firstChild) sp.appendChild(ted.firstChild); ted.appendChild(sp);
+  const fc = fieldCaret; ted.dispatchEvent(new Event('input', { bubbles:true })); fieldCaret = fc; }
+/* the whole item changes size: words sized on their own keep their proportion to the rest */
+function scaleOwnSizes(t, k){ if (!t || !k || k === 1) return; t.querySelectorAll('.ted').forEach(ted => { let ch = false; ted.querySelectorAll('*').forEach(n => { const v = n.style && n.style.fontSize; if (v && /px$/.test(v)){ const nv = (Math.round(parseFloat(v) * k * 10) / 10) + 'px'; const o = ST0.get(n); if (o) o.fontSize = nv; n.style.fontSize = nv; ch = true; } }); if (ch) ted.dispatchEvent(new Event('input', { bubbles:true })); }); }
 function richSize(px){ const t = liveTextSel(); if (!t) return false; pushHist(); restoreSel(t); const r = getSelection().getRangeAt(0); const sp = document.createElement('span'); sp.style.fontSize = px + 'px'; sp.appendChild(r.extractContents()); sp.querySelectorAll('[style]').forEach(n => n.style.fontSize = ''); r.insertNode(sp); const s = getSelection(); s.removeAllRanges(); const r2 = document.createRange(); r2.selectNodeContents(sp); s.addRange(r2); t.ted.dispatchEvent(new Event('input', { bubbles:true })); return true; }
 const tplCache = new Map();
 function plainOf(html){ if (tplCache.has(html)) return tplCache.get(html); const t = document.createElement('template'); t.innerHTML = html.replace(/<br\s*\/?>/gi, '\n'); const v = t.content.textContent.replace(/\s+/g, ' ').trim(); tplCache.set(html, v); return v; }
@@ -4690,7 +4702,7 @@ function fmtShown(s, t, key){
   if (s && s[key] != null) return !!s[key]; if (!t) return false; const els = t.querySelectorAll('.ted'); // on only when all of the box's text shows it (a bold title over plain text counts as off, so B bolds it all)
   return [...(els.length ? els : [t])].every(e => { const cs = getComputedStyle(e); return key === 'b' ? (parseInt(cs.fontWeight) || 400) >= 600 : key === 'i' ? cs.fontStyle === 'italic' : /underline/.test(cs.textDecorationLine || cs.textDecoration); });
 }
-function curFontPx(){ const el = selTarget(); if (!el) return ''; const t = el.querySelector('.ted') || el; return Math.round(parseFloat(getComputedStyle(t).fontSize)) || ''; }
+function curFontPx(){ { const ls = liveTextSel(); if (ls){ const c = ls.r.startContainer; const e = c.nodeType === 1 ? (c.childNodes[ls.r.startOffset] && c.childNodes[ls.r.startOffset].nodeType === 1 ? c.childNodes[ls.r.startOffset] : c) : c.parentElement; if (e) return Math.round(parseFloat(getComputedStyle(e).fontSize)) || ''; } } { const f = caretField(); if (f){ const tw = document.createTreeWalker(f, NodeFilter.SHOW_TEXT); let tn = tw.nextNode(); while (tn && !tn.textContent.trim()) tn = tw.nextNode(); const n = tn ? tn.parentElement : f; return Math.round(parseFloat(getComputedStyle(n).fontSize)) || ''; } } const el = selTarget(); if (!el) return ''; const t = el.querySelector('.ted') || el; return Math.round(parseFloat(getComputedStyle(t).fontSize)) || ''; }
 function nudge(dx, dy){
   const b = curB(); const x = selExtra();
   if (x && x.kind !== 'arrow'){ pushHist(); x.x = Math.max(0, Math.min(100 - x.w, x.x + dx * 0.25)); x.y = Math.max(0, Math.min(100 - x.h, x.y + dy * 0.4)); save(); edRefreshSlide(); return; }
@@ -4927,7 +4939,7 @@ function ribClick(e){
     if (richCmd(d.fmt)) return true; const key = { bold:'b', italic:'i', underline:'u' }[d.fmt]; if (!key) return true;
     boxStyle((s, t) => { s[key] = !fmtShown(s, t, key); }); return true; }
   if (d.edList){ const v = d.edList; boxStyle(s => { s.list = s.list === v ? undefined : v; }); return true; }
-  if (d.fk){ boxStyle(s => { s.fk = Math.max(0.4, Math.min(4, (s.fk || 1) * +d.fk)); }); return true; }
+  if (d.fk){ boxStyle((s, t) => { const was = s.fk || 1; s.fk = Math.max(0.4, Math.min(4, was * +d.fk)); scaleOwnSizes(t, s.fk / was); }); return true; }
   if (d.al){ boxStyle(s => { s.al = s.al === d.al ? undefined : d.al; }); return true; }
   if (d.tva){ boxStyle(s => { s.va = s.va === d.tva ? undefined : d.tva; }); return true; }
   { const menuDone = () => { ED.menu = ''; const t = $('edTools'); if (t) t.innerHTML = toolsHTML(curB()); };
@@ -5243,7 +5255,7 @@ function edClick(e){
   if (d.dgop){ dgOp(d.dgop); return true; }
   if (d.cxm){ ED.cxm = ED.cxm === d.cxm ? null : d.cxm; placeCtx(); return true; }
   if (d.xszs){ const [k, dir] = d.xszs.split(':'); const x = selExtra(); if (x) setXsz(k, (+xszCm(x, k)) + (+dir) * 0.1); return true; }
-  if (d.fsstep){ const inp = el.parentElement.querySelector('[data-rfs]'); const v = Math.max(6, Math.min(300, (Math.round(+inp.value) || curFontPx() || 16) + (+d.fsstep))); inp.value = v; inp.dispatchEvent(new Event('change', { bubbles:true })); return true; }
+  if (d.fsstep){ const inp = el.parentElement.querySelector('[data-rfs]'); const v = Math.max(6, Math.min(300, (curFontPx() || Math.round(+inp.value) || 16) + (+d.fsstep))); inp.value = v; inp.dispatchEvent(new Event('change', { bubbles:true })); return true; }
   if (d.edZoom){ d.edZoom === 'fit' ? setZoom(1) : stepZoom(d.edZoom === 'in' ? 1 : -1); return true; }
   if (d.edAct === 'pickExit'){ ED.picking ? stopPick() : startPick(true); return true; }
   if (ED.picking && el && !e.target.closest('#edScript')) stopPick();
@@ -5980,7 +5992,9 @@ document.addEventListener('change', (e) => {
   if (el.dataset && el.dataset.edSpsel){ const b = curB(); pushHist(); b.fxs = b.fxs || {}; b.fxs[el.dataset.edSpsel] = el.value; save(); ED.flash = el.dataset.edSpsel; edRefreshSlide(); ED.flash = null; return; }
   if (el.dataset && el.dataset.rff){ const v = el.value; if (!v) return; if (mselOn()){ multiRun(() => boxStyle(s => { s.ff = v; })); return; } if (!richCmd('fontName', v)) boxStyle(s => { s.ff = v; }); else $('edTools').innerHTML = toolsHTML(curB()); return; }
   if (el.dataset && el.dataset.xsz){ setXsz(el.dataset.xsz, +el.value); return; }
-  if (el.dataset && el.dataset.rfs){ const v = Math.max(6, Math.min(300, Math.round(+el.value))); if (!v) return; const fsz = () => boxStyle((s, t) => { const cur = parseFloat(getComputedStyle((t && (t.querySelector('.ted') || t)) || document.body).fontSize) || 16; const base = cur / (s.fk || 1); s.fk = v / base; }); if (mselOn()){ multiRun(fsz); return; } if (!richSize(v)) boxStyle((s, t) => { const cur = parseFloat(getComputedStyle((t && (t.querySelector('.ted') || t)) || document.body).fontSize) || 16; const base = cur / (s.fk || 1); s.fk = v / base; }); else $('edTools').innerHTML = toolsHTML(curB()); return; }
+  if (el.dataset && el.dataset.rfs){ const v = Math.max(6, Math.min(300, Math.round(+el.value))); if (!v) return; const fsz = () => boxStyle((s, t) => { const cur = parseFloat(getComputedStyle((t && (t.querySelector('.ted') || t)) || document.body).fontSize) || 16; const base = cur / (s.fk || 1); s.fk = v / base; }); if (mselOn()){ multiRun(fsz); return; } if (richSize(v)){ lastTextSel = null; $('edTools').innerHTML = toolsHTML(curB()); return; }
+    { const fld = caretField(); if (fld){ fieldSize(fld, v); const t2 = $('edTools'); if (t2) t2.innerHTML = toolsHTML(curB()); const f2 = caretField(); if (f2){ f2.focus({ preventScroll:true }); const r = document.createRange(); r.selectNodeContents(f2); r.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } return; } }
+    boxStyle((s, t) => { const cur = parseFloat(getComputedStyle((t && (t.querySelector('.ted') || t)) || document.body).fontSize) || 16; const base = cur / (s.fk || 1); const was = s.fk || 1; s.fk = v / base; scaleOwnSizes(t, s.fk / was); }); return; }
   if (el.dataset && (el.dataset.rfin || el.dataset.rgrade || el.dataset.rpct || el.dataset.ricon)){ const x = selExtra(); if (!x) return; pushHist(); if (el.dataset.rfin){ x.finish = el.value || undefined; SF_KEYS.forEach(z => delete x[z]); } if (el.dataset.rgrade) x.active = +el.value; if (el.dataset.rpct) x.pct = +el.value; if (el.dataset.ricon) x.icon = el.value; save(); edRefreshSlide(); return; }
   if (el.dataset && el.dataset.rdsp){ const x = selExtra(); if (!x || !x.nodes?.[0]) return; pushHist(); x.nodes[0].s = String(Math.round(+el.value)); const ta = document.querySelector('[data-rdout]'); if (ta) ta.value = outlineOf(x.nodes); save(); edRefreshSlide(); return; }
   if (el.dataset && el.dataset.rdlk){ const x = selExtra(); if (!x) return; pushHist(); if (el.value === 'soft') delete x.dlk; else x.dlk = el.value; save(); edRefreshSlide(); return; }
