@@ -611,8 +611,10 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 @keyframes dgbLv{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}@keyframes dgbLh{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 .xe.dgb .xdg[class*="bld-"] [data-di]{animation:dgbF .55s var(--fe) backwards;animation-delay:calc(var(--bd0,0s) + var(--di) * var(--bst,.45s))}
 .xe.dgb .xdg.bld-rise [data-di]{animation-name:dgbR}.xe.dgb .xdg.bld-zoom [data-di]{animation-name:dgbZ}.xe.dgb .xdg.bld-pop [data-di]{animation-name:dgbP}
-.xe.dgb .xdg[class*="bld-"] svg.dgl{animation:dgbLv calc(var(--bn,4) * var(--bst,.45s)) linear backwards;animation-delay:calc(var(--bd0,0s) + var(--bst,.45s) * .5)}
-.xe.dgb .xdg:is(.dg-route,.dg-flow,.dg-process,.dg-steps,.dg-snake,.dg-roadmap,.dg-timeline,.dg-swim,.dg-converge) svg.dgl{animation-name:dgbLh}
+@keyframes dgbDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.xe.dgb .xdg[class*="bld-"] .dgseg .dgdraw{stroke-dasharray:1 1;animation:dgbDraw calc(var(--bst,.45s) * .85) cubic-bezier(.45,0,.55,1) backwards;animation-delay:calc(var(--bd0,0s) + (var(--di,1) - .85) * var(--bst,.45s))}
+.xe.dgb .xdg[class*="bld-"] .dgseg > :not(.dgdraw){animation:dgbF .2s ease backwards;animation-delay:calc(var(--bd0,0s) + (var(--di,1) - .1) * var(--bst,.45s))}
+.xe.dgb .xdg[class*="bld-"] .dgseg > circle{animation-delay:calc(var(--bd0,0s) + (var(--di,1) - .9) * var(--bst,.45s))}
 .xdg .dnb{--bg:var(--dt);--fg:var(--dk);--bd:transparent;background:var(--bg);color:var(--fg);border:1.5px solid var(--bd)}
 .xdg .dnb.dalt{--bg:#F3F5F8}
 .lk-solid .dnb{--bg:var(--dc);--fg:#fff}
@@ -4005,7 +4007,7 @@ function drawDiagrams(root = document){
     const brace = (p, q) => { if (Math.abs(p[0] - q[0]) < 1) return 'M' + f1(p[0]) + ' ' + f1(p[1]) + 'V' + f1(q[1]); const my = p[1] + (q[1] - p[1]) * .42, s = Math.sign(q[0] - p[0]), rr = Math.min(r, Math.abs(q[0] - p[0]) / 2, (q[1] - p[1]) / 3);
       return 'M' + f1(p[0]) + ' ' + f1(p[1]) + 'V' + f1(my - rr) + 'Q' + f1(p[0]) + ' ' + f1(my) + ' ' + f1(p[0] + s * rr) + ' ' + f1(my) + 'H' + f1(q[0] - s * rr) + 'Q' + f1(q[0]) + ' ' + f1(my) + ' ' + f1(q[0]) + ' ' + f1(my + rr) + 'V' + f1(q[1]); };
     let out = '', rings = '';
-    nodes.forEach(n => { const pi = n.dataset.p; const c = box(n);
+    const one = (n) => { const pi = n.dataset.p; const c = box(n);
       if (n.dataset.end){ // flowchart: every box with nothing below it runs into the end box
         nodes.filter(m => !m.dataset.end && !nodes.some(o => o.dataset.p === m.dataset.i)).forEach(m => { const a = box(m), p = [a.cx, a.t + a.h], col = '#1B2A47';
           if (a.cx > c.l + c.w * .15 && a.cx < c.l + c.w * .85){ out += ln('M' + f1(p[0]) + ' ' + f1(p[1]) + 'V' + f1(c.t - hs * .5), col); out += head([p[0], c.t], Math.PI / 2, col); }
@@ -4020,8 +4022,12 @@ function drawDiagrams(root = document){
         const p = [side > 0 ? a.l + a.w : a.l, a.t + a.h * (cnt === 1 ? .5 : .24 + .52 * k / (cnt - 1))], q = [side > 0 ? c.l : c.l + c.w, c.cy], dx = q[0] - p[0];
         out += ln('M' + f1(p[0]) + ' ' + f1(p[1]) + 'C' + f1(p[0] + dx * .45) + ' ' + f1(p[1]) + ' ' + f1(q[0] - dx * .45) + ' ' + f1(q[1]) + ' ' + f1(q[0]) + ' ' + f1(q[1]), col); rings += ring(p, col) + ring(q, col); }
       else { const p = [a.cx, a.t + a.h], q = [c.cx, c.t - hs * .5]; out += ln(dt === 'decide' && lvl >= 2 ? 'M' + f1(p[0]) + ' ' + f1(p[1]) + 'V' + f1(q[1]) : brace(p, q), col, dt === 'decide' && lvl >= 2); if (dt !== 'org') out += head([c.cx, c.t], Math.PI / 2, col); }
-    });
+    };
+    /* each box's lines in a group carrying the box's turn in a build, so a line can draw itself just before its box comes in */
+    const grp = (s, n) => '<g class="dgseg" data-for="' + n.dataset.i + '"' + (n.dataset.di != null ? ' style="--di:' + n.dataset.di + '"' : '') + '>' + s + '</g>';
+    nodes.forEach(n => { const o0 = out.length, r0 = rings.length; one(n); if (out.length > o0) out = out.slice(0, o0) + grp(out.slice(o0), n); if (rings.length > r0) rings = rings.slice(0, r0) + grp(rings.slice(r0), n); });
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.innerHTML = out + rings;
+    if (/\bbld-/.test(el.className)) svg.querySelectorAll('.dgseg path[fill="none"]:not([stroke-dasharray])').forEach(p => { p.setAttribute('pathLength', '1'); p.classList.add('dgdraw'); });
   });
 }
 /* Dashed / dotted lines. The line uses pathLength="1" (for the Draw animation), so the dash sizes are
