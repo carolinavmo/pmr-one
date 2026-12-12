@@ -654,6 +654,52 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .co-side .ctx{padding-left:1.4em}.co-side .cbg{filter:drop-shadow(0 .15em .3em rgba(0,0,0,.15))}
 .co-badgec{flex-direction:column;justify-content:flex-start}.co-badgec .bdgc{background:var(--c);color:#fff;border-radius:99px;padding:.35em 1em;font-weight:700;white-space:nowrap}.co-badgec .bdt{width:0;height:0;border:.45em solid transparent;border-top:.55em solid var(--c);border-bottom:0}.co-badgec .bdd{width:.55em;height:.55em;border-radius:50%;background:var(--c);margin-top:.35em}
 .co-glass{flex-direction:column;justify-content:flex-start}.co-glass .gls{width:100%;flex:1;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:.3em .8em;border-radius:.7em;background:rgba(255,255,255,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 .2em .8em rgba(0,0,0,.12)}.co-glass .glt{width:0;height:0;border:.55em solid transparent;border-top:.65em solid rgba(255,255,255,.72);border-bottom:0}
+/* label callouts: textbook label, elbow pill, map tag; measuring: measurement, angle; corner ribbon; compare pair */
+.co-tlabel,.co-epill,.co-maptag,.co-cmeas,.co-cangle,.co-cribbon{position:relative}
+.xco .tld{position:absolute;left:6%;top:90%;width:.55em;height:.55em;margin:-.275em;border-radius:50%;background:#1B2A47}
+.co-tlabel .tlt{position:absolute;left:38%;right:0;bottom:79%;font-weight:700;line-height:1.2}
+.xco.co-epill .lsv path{stroke:var(--c)}.co-epill .tld{left:8%;background:var(--c)}
+.co-epill .epl{position:absolute;left:44%;top:30%;transform:translateY(-50%);max-width:56%;box-sizing:border-box;background:var(--c);color:var(--fg);border-radius:999px;padding:.25em .9em;font-weight:700;line-height:1.2}
+.co-maptag .mtr{position:absolute;left:10%;top:86%;width:.7em;height:.7em;margin:-.35em;border-radius:50%;background:#fff;border:.16em solid #1B2A47;box-sizing:border-box}
+.co-maptag .mtc{position:absolute;left:38%;right:0;top:2%;display:flex;flex-direction:column;background:#fff;border:1px solid #C9D3DF;border-radius:.6em;padding:.4em .7em;box-shadow:0 .15em .5em rgba(27,42,71,.14)}
+.co-maptag .mtc b{font-weight:700;line-height:1.2}.co-maptag .mtc > span{font-size:.8em;font-weight:400;color:#4A5A70}
+.xco.co-cmeas .lsv path,.xco.co-cangle .cga path{stroke:var(--c);stroke-width:2px}
+.co-cmeas .cml{position:absolute;left:0;right:0;bottom:48%;text-align:center;font-weight:700;color:var(--c)}
+.co-cangle .cgl{position:absolute;left:44%;top:56%;font-weight:700;color:var(--c)}
+.co-cribbon .crb{position:relative;width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:.2em;background:#fff;border:1px solid #C9D3DF;border-radius:.6em;padding:.5em 2.6em .5em .9em;overflow:hidden}
+.co-cribbon .crb b{font-weight:700}.co-cribbon .crb > span{font-size:.82em;font-weight:400;color:#4A5A70}
+.co-cribbon .crr{position:absolute;right:-2.3em;top:.75em;width:7.4em;transform:rotate(45deg);text-align:center;background:var(--c);color:var(--fg);font:700 .66em/1.7 Roboto,sans-serif;letter-spacing:.06em;text-transform:uppercase;font-style:normal}
+.co-cpair{justify-content:space-around;gap:.8em}.co-cpair b{flex:1;text-align:center;font-weight:700}.co-cpair .cpr{color:var(--c)}.co-cpair .cpd{align-self:stretch;width:1px;background:#C9D3DF}
+/* bubbles, alerts, notes, quote, ribbon, offset (set 2) */
+.co-bhair,.co-bnavy,.co-stteal,.co-stslate,.co-rwrap{position:relative}
+.xco .bhb{position:relative;width:100%;box-sizing:border-box;padding:.5em .9em;border-radius:.75em;text-align:center}
+.co-bhair .bhb{background:#fff;border:1px solid #C9D3DF}
+.co-bhair .bhb i{position:absolute;left:1.1em;bottom:-.42em;width:.8em;height:.8em;background:#fff;border-right:1px solid #C9D3DF;border-bottom:1px solid #C9D3DF;transform:rotate(45deg)}
+.co-bnavy .bhb{background:#1B2A47;color:#fff}
+.co-bnavy .bhb i{position:absolute;right:1.2em;bottom:-.38em;width:.8em;height:.8em;background:#1B2A47;transform:rotate(45deg)}
+.co-ainfo,.co-acoral{gap:.6em;align-items:flex-start;padding:.6em .75em;border-radius:.65em}
+.co-ainfo{background:color-mix(in srgb,var(--c) 13%,#fff)}
+.co-acoral{border:1.5px solid #D85A30;background:#fff}
+.xco .aic{flex:0 0 auto;width:1.45em;height:1.45em;border-radius:50%;display:grid;place-items:center;font-weight:700;font-style:normal;line-height:1}
+.co-ainfo .aic{background:var(--c);color:var(--fg)}.co-acoral .aic{border:1.5px solid #D85A30;color:#993C1D;box-sizing:border-box}
+.xco .atx{display:flex;flex-direction:column;gap:.1em;min-width:0}.xco .atx b{font-weight:700}.xco .atx > span{font-size:.85em;font-weight:400;color:#4A5A70}
+.co-acoral .atx b{color:#993C1D}
+.co-ablock{align-items:stretch;border:1px solid #C9D3DF;border-radius:.65em;overflow:hidden;background:#fff}
+.co-ablock .aic{width:2.2em;height:auto;border-radius:0;background:var(--c);color:var(--fg)}.co-ablock .atx{justify-content:center;padding:.5em .75em}
+.xco .snt{width:100%;height:100%;box-sizing:border-box;padding:.8em .75em;font-weight:500}
+.co-stteal .snt{background:color-mix(in srgb,var(--c) 20%,#fff);color:#1B2A47;clip-path:polygon(0 0,100% 0,100% calc(100% - 1.5em),calc(100% - 1.5em) 100%,0 100%)}
+.co-stteal .sfc{position:absolute;right:0;bottom:0;width:1.5em;height:1.5em;background:color-mix(in srgb,var(--c) 40%,#fff);clip-path:polygon(0 0,100% 0,0 100%)}
+.co-stslate .snt{background:#E4E9F1;padding-top:1.2em;transform:rotate(-2deg);box-shadow:0 .15em .4em rgba(27,42,71,.12)}
+.co-stslate .stp{position:absolute;left:50%;top:-.35em;width:2.6em;height:.9em;margin-left:-1.3em;background:rgba(201,211,223,.85);transform:rotate(-3deg)}
+.co-qattr .qbd{width:100%}.co-qattr .qtx,.co-qattr .qtx .tx{font:400 1.1em/1.4 Georgia,'Times New Roman',serif}.co-qattr .qtx .tx{font-size:1em}
+.co-qattr .qby{display:flex;align-items:center;gap:.5em;margin-top:.5em;font-size:.78em;font-weight:500;color:#4A5A70}.co-qattr .qby i{width:1.6em;height:2px;background:var(--c)}
+.co-rwrap .rwb{position:relative;width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:.15em;background:#fff;border:1px solid #C9D3DF;border-radius:.5em;padding:1.9em .9em .6em}
+.co-rwrap .rwb b{font-weight:700}.co-rwrap .rwt{font-size:.85em;font-weight:400;color:#4A5A70}
+.co-rwrap .rwl{position:absolute;left:-.5em;top:.6em;background:var(--c);color:var(--fg);font-size:.72em;font-weight:700;letter-spacing:.04em;padding:.2em .9em}
+.co-rwrap .rwf{position:absolute;left:-.5em;top:calc(.6em + 1.55em*.72);border-top:.4em solid color-mix(in srgb,var(--c) 55%,#000);border-left:.5em solid transparent}
+.co-offteal{padding:0 .45em .45em 0}
+.co-offteal .otb{width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:.15em;background:#fff;border:1.5px solid #1B2A47;border-radius:.4em;padding:.6em .85em;box-shadow:.4em .4em 0 var(--c)}
+.co-offteal .otb b{font-weight:700}.co-offteal .otb > span{font-size:.85em;font-weight:400;color:#4A5A70}
 .co-line,.co-twopt{position:relative}.xco .lsv{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.xco .lsv path{fill:none;stroke:#1B2A47;stroke-width:1.6px}
 .co-line .ldot{position:absolute;left:8%;top:88%;width:.6em;height:.6em;margin:-.3em;border-radius:50%;background:var(--c);box-shadow:0 0 0 .45em color-mix(in srgb,var(--c) 18%,transparent)}
 .co-line .ltx{position:absolute;left:36%;right:0;bottom:62%;display:flex;flex-direction:column;align-items:center}.co-line .ltx b{font-weight:700}
@@ -2285,7 +2331,7 @@ const ICONS = { bone:['Bone','M7 4a2 2 0 0 0-2 3 2 2 0 0 0 3 2l7 7a2 2 0 0 0 2 3
 const CARD_GALLERY = ['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11','p12'];
 const CSTYLES = [['p1','Hairline box'],['p2','Soft tint'],['p3','Slate tint'],['p4','Outline'],['p5','Title bar'],['p6','Two-tone'],['p7','Solid colour'],['p8','Lifted'],['p9','Dashed'],['p10','Double line'],['p11','Ruled'],['p12','Corner frame'],['s1','Simple box'],['s2','Box with arrow'],['s3','Box with side arrow'],['n1','Top line'],['n3','Ticket'],['n4','Dark'],['n5','Quote'],['n6','Tag on border'],['r2','Margin note'],['r7','Offset shadow'],['r8','Centred'],['a1','Soft tint'],['a2','Header strip'],['a3','Pastel'],['a4','Outlined'],['a5','Side tab'],['b1','Editorial'],['d2','Split block'],['d3','Poster'],['d6','Stacked']];
 const FINISHES = [['flat','Flat tint'],['line','Line'],['dashed','Dashed'],['offset','Offset shadow'],['duo','Duotone']];
-const CALLOUTS = [['hl','Highlighter'],['ul','Underline marker'],['speech','Speech bubble'],['hotspot','Numbered hotspot'],['sticky','Sticky note'],['warn','Warning box'],
+const CALLOUTS = [['tlabel','Textbook label'],['epill','Elbow pill'],['maptag','Map tag'],['cmeas','Measurement'],['cangle','Angle'],['cribbon','Corner ribbon'],['cpair','Compare pair'],['bhair','Hairline bubble'],['bnavy','Solid bubble'],['ainfo','Soft info'],['acoral','Coral caution'],['ablock','Icon-block alert'],['stteal','Folded-corner note'],['stslate','Taped note'],['qattr','Quote + attribution'],['rwrap','Wrap ribbon box'],['offteal','Solid offset box'],['hl','Highlighter'],['ul','Underline marker'],['speech','Speech bubble'],['hotspot','Numbered hotspot'],['sticky','Sticky note'],['warn','Warning box'],
   ['box','Rounded callout'],['filled','Filled callout'],['cloud','Thought cloud'],['oval','Oval speech'],['side','Side-tab callout'],['badgec','Badge callout'],['glass','Glass callout'],
   ['line','Line callout'],['marker','Numbered marker'],['pin','Pin'],['ring','Circle + label'],['twopt','Two-point callout'],
   ['accent','Accent-bar note'],['question','Question callout'],['bracket','Bracket callout'],['fold','Folded note'],
@@ -2296,6 +2342,8 @@ const AL_ICON = { alertg:'autoinv', alertsoft:'autot', alertcaut:'warn', alertul
 const CALLOUT_DEF = { alertg:{title:'Key point',text:'One line that explains it.',w:32,h:16}, alertsoft:{title:'Key point',text:'One line that explains it.',w:32,h:16}, alertcaut:{title:'Caution',text:'One line that explains it.',w:32,h:18}, alertcorn:{title:'Key point',text:'One line that explains it.',w:32,h:16}, alertdbl:{title:'Key point',text:'One line that explains it.',w:32,h:16}, alertul:{title:'Key point',text:'One line that explains it.',w:32,h:16}, alertrib:{title:'Key point',text:'One line that explains it.',w:32,h:19,label:'Remember'}, alertsplit:{title:'Key point',text:'One line that explains it.',w:32,h:16,isz:24}, alertoff:{title:'Key point',text:'One line that explains it.',w:32,h:16}, alertdark:{title:'Key point',text:'One line that explains it.',w:32,h:16}, alertnum:{title:'Key point',text:'One line that explains it.',w:32,h:16,label:'1'}, alertbub:{title:'Key point',text:'One line that explains it.',w:32,h:17}, alert:{ title:'Key point', text:'One line that explains it.', w:32, h:15 }, alerth:{ title:'Key point', text:'One line that explains it.', w:30, h:20 }, alerts:{ title:'Key point', text:'One line that explains it.', w:32, h:15 }, alertp:{ title:'Key point', text:'one line that explains it', w:36, h:11 }, alertd:{ title:'Key point', text:'One line that explains it.', w:32, h:15 }, alertt:{ title:'Key point', text:'One line that explains it.', w:34, h:15 }, alertc:{ label:'Note', title:'Key point', text:'One line that explains it.', w:32, h:18 }, alertl:{ title:'Key point', text:'One line that explains it.', w:32, h:16 }, alerto:{ title:'Key point', text:'One line that explains it.', w:32, h:15 }, alertq:{ title:'', text:'A short quote or a sentence worth remembering.', w:32, h:15 }, box:{ text:'Step-off here', w:22, h:14 }, filled:{ text:'Grade III', w:20, h:14 }, cloud:{ text:'Which ligament?', w:24, h:18 }, oval:{ text:'“It popped out!”', w:24, h:16 }, side:{ text:'Clavicle rides up', w:24, h:11 }, badgec:{ text:'+ 2 cm', w:12, h:13 }, glass:{ text:'Glenohumeral joint', w:24, h:12 },
   line:{ title:'Acromion', text:'flat surface', w:26, h:16 }, marker:{ num:'1', text:'AC ligament', w:24, h:9 }, pin:{ text:'Tender here', w:22, h:13 }, ring:{ text:'Swelling', w:24, h:18 }, twopt:{ text:'Compare sides', w:34, h:20 },
   accent:{ title:'Red flag', text:'Skin tenting: refer today', w:28, h:13 }, question:{ text:'What grade is this?', w:28, h:13 }, bracket:{ title:'Rockwood I–III', text:'usually treated without surgery', w:30, h:14 }, fold:{ text:'Ice 20 min, 3× a day', w:20, h:16 },
+  tlabel:{ title:'Coracoid', w:26, h:14 }, epill:{ title:'Coracoid', w:26, h:16 }, maptag:{ title:'Coracoid', text:'Anchors the CC ligaments', w:30, h:20 }, cmeas:{ title:'6 mm', w:30, h:12 }, cangle:{ title:'38°', w:22, h:20 }, cribbon:{ title:'Exam tip', text:'Check the skin first.', label:'Tip', w:28, h:18 }, cpair:{ title:'Normal', title2:'Injured', w:36, h:10 },
+  bhair:{ text:'Does it hurt to lift?', w:24, h:12 }, bnavy:{ text:'Does it hurt to lift?', w:24, h:12 }, ainfo:{ title:'Note', text:'Image both sides.', w:28, h:14 }, acoral:{ title:'Caution', text:'Check the skin over the clavicle.', w:30, h:14 }, ablock:{ title:'Remember', text:'Image both sides.', w:28, h:14 }, stteal:{ text:'Ice 20 min, 3× a day', w:16, h:22 }, stslate:{ text:'Ice 20 min, 3× a day', w:16, h:22 }, qattr:{ text:'The shoulder never forgets.', title:'Senior physio', w:32, h:16 }, rwrap:{ label:'New', title:'Key point', text:'One line that explains it.', w:28, h:18 }, offteal:{ title:'Key point', text:'One line that explains it.', w:28, h:16 },
   hl:{ text:'Key words to remember', w:30, h:10 }, ul:{ text:'Check the skin first', w:28, h:10 }, speech:{ text:'Does it hurt when you lift the arm?', w:28, h:16 }, hotspot:{ num:'1', text:'Trapezoid', det:'Lateral, more horizontal. Resists compression of the AC joint.', w:24, h:9 }, sticky:{ text:'Weighted views are rarely needed', w:20, h:22 }, warn:{ title:'Watch out', text:'Check the skin over the clavicle.', w:30, h:16 } };
 const TSTYLES = [['kicker','Kicker + heading'],['section','Section number'],['pull','Pull quote'],['quote','Big quote marks'],['numlist','Numbered list'],['checklist','Checklist'],['term','Key term'],['question','Question banner'],['stat','Stat line'],['compare','Two-column compare'],['caption','Caption'],['summary','Summary strip']];
 const TBOX_DEF = { kicker:{ kicker:'ANATOMY', title:'When the AC joint fails', w:40, h:16 }, section:{ kicker:'02', title:'The two systems', w:30, h:14 }, pull:{ text:'“Most grade III injuries do well without surgery.”', w:34, h:16 }, quote:{ text:'Look at the skin before the X-ray.', w:32, h:16 },
@@ -2696,6 +2744,23 @@ const alS = (x) => { let s = ''; const bc = x.abc && x.abc !== 'none' ? x.abc : 
 function calloutHTML(x, k, P){
   const v = colVars(x), F = (f) => E(k, P+f, x[f] || ''), wrap = (cls, inner) => `<div class="xco co-${cls}" style="${v};font-size:${x.fs||1}em">${inner}</div>`;
   switch (x.ctype){
+    case 'tlabel': return wrap('tlabel', `<svg class="lsv" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M6 90L36 22H100" vector-effect="non-scaling-stroke"/></svg><i class="tld"></i><b class="tlt">${F('title')}</b>`);
+    case 'epill': return wrap('epill', `<svg class="lsv" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M8 90V30H44" vector-effect="non-scaling-stroke"/></svg><i class="tld"></i><b class="epl">${F('title')}</b>`);
+    case 'maptag': return wrap('maptag', `<svg class="lsv" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M10 86L40 50" vector-effect="non-scaling-stroke"/></svg><i class="mtr"></i><div class="mtc"><b>${F('title')}</b><span>${F('text')}</span></div>`);
+    case 'cmeas': return wrap('cmeas', `<svg class="lsv" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M6 66H94M6 52V80M94 52V80M13 60L6 66L13 72M87 60L94 66L87 72" vector-effect="non-scaling-stroke"/></svg><b class="cml">${F('title')}</b>`);
+    case 'cangle': return wrap('cangle', `<svg class="lsv" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M8 90H96M8 90L80 14" vector-effect="non-scaling-stroke"/></svg><svg class="lsv cga" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M40 90A32 32 0 0 0 30 66.8" vector-effect="non-scaling-stroke"/></svg><b class="cgl">${F('title')}</b>`);
+    case 'cribbon': return wrap('cribbon', `<div class="crb"><b>${F('title')}</b><span>${F('text')}</span><i class="crr">${F('label')}</i></div>`);
+    case 'cpair': return wrap('cpair', `<b class="cpl">${F('title')}</b><i class="cpd"></i><b class="cpr">${F('title2')}</b>`);
+    case 'bhair': return wrap('bhair', `<div class="bhb">${F('text')}<i></i></div>`);
+    case 'bnavy': return wrap('bnavy', `<div class="bhb">${F('text')}<i></i></div>`);
+    case 'ainfo': return wrap('ainfo', `<span class="aic">i</span><div class="atx"><b>${F('title')}</b><span>${F('text')}</span></div>`);
+    case 'acoral': return wrap('acoral', `<span class="aic">!</span><div class="atx"><b>${F('title')}</b><span>${F('text')}</span></div>`);
+    case 'ablock': return wrap('ablock', `<span class="aic">!</span><div class="atx"><b>${F('title')}</b><span>${F('text')}</span></div>`);
+    case 'stteal': return wrap('stteal', `<div class="snt">${F('text')}</div><i class="sfc"></i>`);
+    case 'stslate': return wrap('stslate', `<div class="snt">${F('text')}</div><i class="stp"></i>`);
+    case 'qattr': return wrap('qattr', `<div class="qbd"><div class="qtx">“${F('text')}”</div><div class="qby"><i></i>${F('title')}</div></div>`);
+    case 'rwrap': return wrap('rwrap', `<div class="rwb"><span class="rwl">${F('label')}</span><i class="rwf"></i><b>${F('title')}</b><span class="rwt">${F('text')}</span></div>`);
+    case 'offteal': return wrap('offteal', `<div class="otb"><b>${F('title')}</b><span>${F('text')}</span></div>`);
     case 'hl': return wrap('hl', `<span class="hlt">${F('text')}</span>`);
     case 'ul': return wrap('ul', `<span class="ult">${F('text')}</span>`);
     case 'speech': return wrap('speech', `<div class="spb">${F('text')}</div>`);
@@ -4737,6 +4802,7 @@ function drawerHTML(){
   else if (k === 'callout'){ label = 'Callouts'; tiles = CALLOUTS.map(([t, n]) => tile(`data-ed-add="callout:${t}"`, calloutHTML(Object.assign({ kind:'callout', ctype:t, color: t === 'speech' ? 'navy' : t === 'hotspot' ? 'amber' : ED.cardColor }, CALLOUT_DEF[t]), -1, 'p.'), n)).join(''); }
   else if (k === 'tstyle'){ label = 'Text styles'; tiles = TSTYLES.map(([t, n]) => tile(`data-ed-add="tbox:${t}"`, tboxHTML(Object.assign({ kind:'tbox', tstyle:t, color: t === 'question' ? 'navy' : ED.cardColor }, TBOX_DEF[t]), -1, 'p.'), n)).join(''); }
   else if (k === 'badge'){ label = 'Badges'; tiles = pillTiles(tile, ED.cardColor) + BADGES.filter(q => q[0] !== 'status').map(([t, n]) => tile(`data-ed-add="badge:${t}"`, badgeHTML(Object.assign({ kind:'badge', btype:t, color: t === 'stamp' ? 'red' : t === 'ribbon' ? 'amber' : ED.cardColor }, BADGE_DEF[t]), -1, 'p.'), n)).join(''); }
+  if (['callout','tstyle','badge'].includes(k)) tiles = '<div class="shgA shgC">' + tiles + '</div>'; /* same navy gallery as cards, shapes, arrows */
   const dots = Object.keys(COL).map(c => `<button class="dot${ED.cardColor === c ? ' on' : ''}" style="background:${COL[c][0]}" data-ed-ccol="${c}" aria-label="Colour ${c}"></button>`).join('');
   return `<div class="rdrawer" role="region" aria-label="${label}"><div class="rdh"><b>${label}</b>${ctrl}<span class="sp"></span><span class="dots">${dots}</span><button class="rb" data-drawer-close="1" aria-label="Close">✕</button></div><div class="rds" id="rds">${tiles}</div></div>`;
 }
