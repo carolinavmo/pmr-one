@@ -727,7 +727,10 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .co-qattr .qbd{width:100%}.co-qattr .qtx,.co-qattr .qtx .tx{font:400 1.1em/1.4 Georgia,'Times New Roman',serif}.co-qattr .qtx .tx{font-size:1em}
 .co-qattr .qby{display:flex;align-items:center;gap:.5em;margin-top:.5em;font-size:.78em;font-weight:500;color:#4A5A70}.co-qattr .qby i{width:1.6em;height:2px;background:var(--c)}
 .co-rwrap .rwb{position:relative;width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:.15em;background:#fff;border:1px solid #C9D3DF;border-radius:.5em;padding:1.9em .9em .6em}
-.co-rwrap .rwb b{font-weight:700}.co-rwrap .rwt{font-size:.85em;font-weight:400;color:#4A5A70}
+.co-rwrap .rwb b{font-weight:700}
+/* Align text top / middle / bottom: middle centres the text in the whole box (the tab sits over the corner), top keeps it clear below the tab */
+[data-tva="middle"] .co-rwrap .rwb{padding-top:.6em;padding-bottom:.6em;justify-content:center}[data-tva="top"] .co-rwrap .rwb{justify-content:flex-start}[data-tva="bottom"] .co-rwrap .rwb{justify-content:flex-end}
+.co-rwrap .rwb > b:empty{display:none}.co-rwrap .rwt{font-size:.85em;font-weight:400;color:#4A5A70}
 .co-rwrap .rwl{position:absolute;left:-.5em;top:.6em;background:var(--c);color:var(--fg);font-size:.72em;font-weight:700;letter-spacing:.04em;padding:.2em .9em}
 .co-rwrap .rwf{position:absolute;left:-.5em;top:calc(.6em + 1.55em*.72);border-top:.4em solid color-mix(in srgb,var(--c) 55%,#000);border-left:.5em solid transparent}
 .co-offteal{padding:0 .45em .45em 0}
