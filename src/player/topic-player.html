@@ -4375,12 +4375,12 @@ function pasteImageFile(file){ const b = curB(); if (!b || S.mode !== 'edit') re
     im.src = rd.result; }; rd.readAsDataURL(file); }
 const clipImage = (e) => { const it = [...(e.clipboardData?.items || [])].find(i => i.kind === 'file' && i.type.startsWith('image/')); return it ? it.getAsFile() : null; };
 document.addEventListener('paste', (e) => {
-  if (S.mode === 'edit' && document.getElementById('edSlide')){ const tg = e.target; const inField = tg && tg.closest && (tg.closest('input,textarea,select') || tg.closest('#edScript'));
+  if (S.mode === 'edit' && document.getElementById('edSlide')){ const tg = e.target; const inField = tg && tg.closest && (isTyping(tg) || tg.closest('#edScript'));
     const txt = e.clipboardData && e.clipboardData.getData('text/plain');
     if (!inField && clipAdopt(txt)){ e.preventDefault(); ED.clipWait = 0; pasteClip(); return; }
     const img = !inField && clipImage(e);
     if (img && !(txt && tg.closest && tg.closest('[contenteditable="true"]'))){ e.preventDefault(); ED.clipWait = 0; pasteImageFile(img); return; }
-    if (ED.clipWait && Date.now() - ED.clipWait < 400 && !(tg.closest && tg.closest('[contenteditable="true"],input,textarea'))){ e.preventDefault(); ED.clipWait = 0; pasteClip(); return; } }
+    if (ED.clipWait && Date.now() - ED.clipWait < 400 && !(tg.closest && (tg.closest('[contenteditable="true"]') || isTyping(tg)))){ e.preventDefault(); ED.clipWait = 0; pasteClip(); return; } }
   const t = e.target && e.target.closest ? e.target.closest('[contenteditable="true"],[contenteditable=""]') : null; if (!t) return;
   const txt = e.clipboardData && e.clipboardData.getData('text/plain'); if (txt == null) return;
   e.preventDefault(); document.execCommand('insertText', false, txt.split(String.fromCharCode(13,10)).join(String.fromCharCode(10)));
@@ -4388,6 +4388,8 @@ document.addEventListener('paste', (e) => {
 /* Slide items on the system clipboard: a marked JSON text, so Ctrl+V works across slides, tabs and lectures,
    and a copy made here always wins over whatever was on the clipboard before. */
 const CLIP_PFX = 'pmr-atlas-slide-items:';
+/* a field you type text into (sliders, colour pickers, drop-downs and buttons are not: Ctrl+C/V there copy and paste slide items) */
+const isTyping = (el) => !!el && (el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|number|search|email|url|password|tel)?$/i.test(el.getAttribute('type') || '')));
 function clipWrite(C){ const txt = CLIP_PFX + JSON.stringify({ v: 1, key: C.key, from: (T().slug || T().id || '') + '|' + C.from, items: C.items });
   const hnd = (e) => { e.clipboardData.setData('text/plain', txt); e.preventDefault(); }; document.addEventListener('copy', hnd, true); let ok = false; try { ok = document.execCommand('copy'); } catch(err){} document.removeEventListener('copy', hnd, true);
   if (!ok && navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {}); }
@@ -6429,7 +6431,7 @@ document.addEventListener('keydown', (e) => {
     if (!inText && ED.sel && e.key === 'Enter'){ if (ctxEdit()){ e.preventDefault(); } return; }
     if (!inText && ED.sel && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd'){ e.preventDefault(); dupSel(); return; }
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'c' && e.target.isContentEditable && e.target.closest && e.target.closest('#edSlide') && getSelection().isCollapsed && (ED.sel || mselOn())){ e.preventDefault(); copySel(false); return; }
-    if (!inText && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && document.querySelector('#edSlide') && !ED.addOpen && !getSelection().toString()){ const k3 = e.key.toLowerCase();
+    if (!isTyping(e.target) && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && document.querySelector('#edSlide') && !ED.addOpen && !(getSelection().toString() && !/INPUT|SELECT|BUTTON/.test(e.target.tagName))){ const k3 = e.key.toLowerCase();
       if ((k3 === 'c' || k3 === 'x') && (ED.sel || mselOn())){ e.preventDefault(); copySel(k3 === 'x'); return; }
       /* let the paste event decide: an image copied outside wins over items copied here; if no paste event comes, paste the items */
       if (k3 === 'v' && ED.clip){ const t0 = ED.clipWait = Date.now(); setTimeout(() => { if (ED.clipWait === t0){ ED.clipWait = 0; pasteClip(); } }, 250); return; } }
