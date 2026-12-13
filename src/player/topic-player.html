@@ -5701,17 +5701,31 @@ function grpResize(e, dir){ const b = curB(), g = rszSet(); if (!b || !g || g.le
   const xs = (b.extras || []).filter(x => ids.has(x.id)).map(x => { const c = clone(x); if (x.kind === 'text' && !c.tfs){ const el = selEl(x.id)?.querySelector('.xtext'); if (el) c.tfs0 = parseFloat(getComputedStyle(el).fontSize) || 0; } return { x, c }; });
   const ps = lay.map(i => b.pos && b.pos[i] ? { p: b.pos[i], c: { ...b.pos[i] } } : null).filter(Boolean);
   const ax = (Ax - Lr.left) / Lr.width * 100, ay = (Ay - Lr.top) / Lr.height * 100, axp = (Ax - cr.left) / kk, ayp = (Ay - cr.top) / kk;
-  const r2 = (v) => Math.round(v * 100) / 100; let raf = 0;
+  const r2 = (v) => Math.round(v * 100) / 100; let raf = 0, gd = null;
+  /* snapping: the dragged sides of the selection line up with the slide's edges and centre and with the items around it (screen px) */
+  const tg = { x: [[Lr.left, null], [Lr.left + Lr.width / 2, null], [Lr.right, null]], y: [[Lr.top, null], [Lr.top + Lr.height / 2, null], [Lr.bottom, null]] };
+  document.querySelectorAll('#edSlide [data-item], #edSlide .xe[data-x]').forEach(el => { const id = el.dataset.item || el.dataset.x; if (ids.has(id) || el.parentElement.closest('[data-item]') || !el.offsetParent) return; if (el.classList.contains('xe') && el.closest('[data-item]')) return; const q = el.getBoundingClientRect(); if (q.width < 4 || q.height < 4) return; const o = { x: (q.left - Lr.left) / Lr.width * 100, y: (q.top - Lr.top) / Lr.height * 100, w: q.width / Lr.width * 100, h: q.height / Lr.height * 100 }; tg.x.push([q.left, o], [q.left + q.width / 2, o], [q.right, o]); tg.y.push([q.top, o], [q.top + q.height / 2, o], [q.bottom, o]); });
+  const near = (v, ts) => { let b2 = null; ts.forEach(([t2, o]) => { const d = Math.abs(v - t2); if (d < 6 && (!b2 || d < b2.d)) b2 = { d, t: t2, o }; }); return b2; };
+  const edgeX = (s) => dir.includes('w') ? Ax - W0 * s : Ax + W0 * s, edgeY = (s) => dir.includes('n') ? Ay - H0 * s : Ay + H0 * s;
+  const drawG = () => { if (!gd) return; measDraw(gd.gx, gd.gy, gd.refs); };
   const mv = (ev) => { let sx = /[ew]/.test(dir) ? Math.abs(ev.clientX - Ax) / (W0 || 1) : 1, sy = /[ns]/.test(dir) ? Math.abs(ev.clientY - Ay) / (H0 || 1) : 1;
-    if (corner){ const s = W0 && H0 ? (sx + sy) / 2 : W0 ? sx : sy; sx = sy = s; } sx = Math.max(.1, Math.min(10, sx)); sy = Math.max(.1, Math.min(10, sy));
+    if (corner){ const s = W0 && H0 ? (sx + sy) / 2 : W0 ? sx : sy; sx = sy = s; }
+    gd = { gx: null, gy: null, refs: [] };
+    if (!ev.altKey){ const hx = /[ew]/.test(dir) && W0 ? near(edgeX(sx), tg.x) : null, hy = /[ns]/.test(dir) && H0 ? near(edgeY(sy), tg.y) : null;
+      if (corner){ const pick = hx && (!hy || hx.d <= hy.d) ? 'x' : hy ? 'y' : null;
+        if (pick === 'x'){ sx = sy = Math.abs(hx.t - Ax) / W0; } else if (pick === 'y'){ sx = sy = Math.abs(hy.t - Ay) / H0; }
+        const ax2 = W0 ? near(edgeX(sx), tg.x) : null, ay2 = H0 ? near(edgeY(sy), tg.y) : null;
+        if (ax2 && ax2.d < 1.5){ gd.gx = (ax2.t - Lr.left) / Lr.width * 100; gd.refs.push(ax2.o); } if (ay2 && ay2.d < 1.5){ gd.gy = (ay2.t - Lr.top) / Lr.height * 100; gd.refs.push(ay2.o); } }
+      else { if (hx){ sx = Math.abs(hx.t - Ax) / W0; gd.gx = (hx.t - Lr.left) / Lr.width * 100; gd.refs.push(hx.o); } if (hy){ sy = Math.abs(hy.t - Ay) / H0; gd.gy = (hy.t - Lr.top) / Lr.height * 100; gd.refs.push(hy.o); } } }
+    sx = Math.max(.1, Math.min(10, sx)); sy = Math.max(.1, Math.min(10, sy));
     const X = (v) => r2(ax + (v - ax) * sx), Y = (v) => r2(ay + (v - ay) * sy);
     xs.forEach(({ x, c }) => { if (x.kind === 'arrow'){ x.x1 = X(c.x1); x.y1 = Y(c.y1); x.x2 = X(c.x2); x.y2 = Y(c.y2); return; }
       x.x = X(+c.x); x.y = Y(+c.y); x.w = r2(+c.w * sx); x.h = r2(+c.h * sy);
       if (corner){ if (x.kind === 'text'){ const f0 = +c.tfs || c.tfs0; if (f0) x.tfs = Math.round(f0 * sx * 10) / 10; } else if (x.kind !== 'image') x.fs = r2((+c.fs || 1) * sx); } });
     ps.forEach(({ p, c }) => { p.x = Math.round(axp + (c.x - axp) * sx); p.y = Math.round(ayp + (c.y - ayp) * sy); p.w = Math.max(30, Math.round(c.w * sx)); p.h = Math.max(16, Math.round(c.h * sy)); });
     measTip(ev, (corner ? 'Scale <b>' + Math.round(sx * 100) + '%</b>' : /[ew]/.test(dir) ? 'Width <b>' + Math.round(sx * 100) + '%</b>' : 'Height <b>' + Math.round(sy * 100) + '%</b>') + ' · ' + g.length + ' items');
-    if (!raf) raf = requestAnimationFrame(() => { raf = 0; edRefreshSlide(); }); };
-  const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); if (raf) cancelAnimationFrame(raf); raf = 0; measEnd(); save(); edRefreshSlide(); };
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; edRefreshSlide(); drawG(); }); };
+  const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); if (raf) cancelAnimationFrame(raf); raf = 0; gd = null; measEnd(); save(); edRefreshSlide(); };
   document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); }
 function delAny(){ if (mselOn()) return mselDelete(); if (!ED.sel) return; if (ED.sel.startsWith('x')) return delSel(); const b = curB(); pushHist(); b.hide = b.hide || {}; b.hide[ED.sel] = true; ED.sel = null; save(); edRefreshSlide(); }
 /* where the menu was opened, in % of the slide (for Paste) */
