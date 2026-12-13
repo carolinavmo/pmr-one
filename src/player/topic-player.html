@@ -604,6 +604,10 @@ body.splitting{user-select:none}body.splitting.sv,body.splitting.sv *{cursor:col
 .xdg.u-fg :is(.dnb,.dal,.dgn,.dfl-f),.xdg.u-fg :is(.dnb,.dal,.dgn,.dfl-f) :not(svg):not(svg *){color:var(--utxt)!important}
 .xdg.u-bd :is(.dnb,.dal,.dgn,.dfl-f){border:1.5px solid var(--ubdr)!important;--bd:var(--ubdr)}.xdg.u-bd .dnbg path{stroke:var(--ubdr)!important}
 .xdg.u-ln svg.dgl [stroke]:not([stroke="none"]){stroke:var(--uline)!important}.xdg.u-ln svg.dgl path:not([fill="none"]):not([fill="#fff"]){fill:var(--uline)!important}
+.xdg .n-bg.n-bg,.xdg .n-bg .dfl-f{background:var(--nbox)!important;--bg:var(--nbox)}.xdg .n-bg.n-bg .dnbg path{fill:var(--nbox)!important}
+.xdg .n-fg.n-fg,.xdg .n-fg.n-fg :not(svg):not(svg *){color:var(--ntxt)!important}
+.xdg .n-bd.n-bd{border:1.5px solid var(--nbdr)!important;--bd:var(--nbdr)}.xdg .n-bd.n-bd .dnbg path{stroke:var(--nbdr)!important}
+.xdg svg.dgl .dgseg.n-ln [stroke]:not([stroke="none"]){stroke:var(--nln)!important}.xdg svg.dgl .dgseg.n-ln path:not([fill="none"]):not([fill="#fff"]),.xdg svg.dgl .dgseg.n-ln circle{fill:var(--nln)!important}
 /* Diagram build: at the diagram's cue its boxes come in one by one (or level by level) and its lines draw in.
    Each box carries its turn (data-di); the item gets .dgb while its entrance plays. Individual translate/scale keep the boxes' own transform. */
 .xdg [data-di="0"]{--di:0}.xdg [data-di="1"]{--di:1}.xdg [data-di="2"]{--di:2}.xdg [data-di="3"]{--di:3}.xdg [data-di="4"]{--di:4}.xdg [data-di="5"]{--di:5}.xdg [data-di="6"]{--di:6}.xdg [data-di="7"]{--di:7}.xdg [data-di="8"]{--di:8}.xdg [data-di="9"]{--di:9}.xdg [data-di="10"]{--di:10}.xdg [data-di="11"]{--di:11}.xdg [data-di="12"]{--di:12}.xdg [data-di="13"]{--di:13}.xdg [data-di="14"]{--di:14}.xdg [data-di="15"]{--di:15}.xdg [data-di="16"]{--di:16}.xdg [data-di="17"]{--di:17}.xdg [data-di="18"]{--di:18}.xdg [data-di="19"]{--di:19}.xdg [data-di="20"]{--di:20}.xdg [data-di="21"]{--di:21}.xdg [data-di="22"]{--di:22}.xdg [data-di="23"]{--di:23}.xdg [data-di="24"]{--di:24}.xdg [data-di="25"]{--di:25}.xdg [data-di="26"]{--di:26}.xdg [data-di="27"]{--di:27}.xdg [data-di="28"]{--di:28}.xdg [data-di="29"]{--di:29}.xdg [data-di="30"]{--di:30}.xdg [data-di="31"]{--di:31}.xdg [data-di="32"]{--di:32}.xdg [data-di="33"]{--di:33}.xdg [data-di="34"]{--di:34}.xdg [data-di="35"]{--di:35}.xdg [data-di="36"]{--di:36}.xdg [data-di="37"]{--di:37}.xdg [data-di="38"]{--di:38}.xdg [data-di="39"]{--di:39}.xdg [data-di="40"]{--di:40}.xdg [data-di="41"]{--di:41}.xdg [data-di="42"]{--di:42}.xdg [data-di="43"]{--di:43}.xdg [data-di="44"]{--di:44}.xdg [data-di="45"]{--di:45}.xdg [data-di="46"]{--di:46}.xdg [data-di="47"]{--di:47}.xdg [data-di="48"]{--di:48}.xdg [data-di="49"]{--di:49}.xdg [data-di="50"]{--di:50}.xdg [data-di="51"]{--di:51}.xdg [data-di="52"]{--di:52}.xdg [data-di="53"]{--di:53}.xdg [data-di="54"]{--di:54}.xdg [data-di="55"]{--di:55}.xdg [data-di="56"]{--di:56}.xdg [data-di="57"]{--di:57}.xdg [data-di="58"]{--di:58}.xdg [data-di="59"]{--di:59}
@@ -3914,6 +3918,10 @@ function diagTones(x, T){
 const DGC = [['dbg','--ubox','u-bg'],['dfg','--utxt','u-fg'],['dbd','--ubdr','u-bd'],['dln','--uline','u-ln']];
 const dgCls = (x) => DGC.filter(([k2]) => x[k2]).map(([, , c]) => ' ' + c).join('');
 const dgSty = (x) => esc(DGC.filter(([k2]) => x[k2]).map(([k2, v2]) => ';' + v2 + ':' + (x[k2] === 'none' ? 'transparent' : x[k2])).join(''));
+/* colours of one box (stored on the node): fill, text, border, and the line that leads into it */
+const NBC = [['cbg','--nbox','n-bg'],['cfg','--ntxt','n-fg'],['cbd','--nbdr','n-bd'],['cln','--nln','n-ln']];
+const nbCls = (n) => n ? NBC.filter(([k2]) => n[k2]).map(([, , c]) => ' ' + c).join('') : '';
+const nbSty = (n) => n ? esc(NBC.filter(([k2]) => n[k2]).map(([k2, v2]) => ';' + v2 + ':' + (n[k2] === 'none' ? 'transparent' : n[k2])).join('')) : '';
 function dgApply(el, x){ DGC.forEach(([k2, v2, c]) => { el.classList.toggle(c, !!x[k2]); if (x[k2]) el.style.setProperty(v2, x[k2] === 'none' ? 'transparent' : x[k2]); else el.style.removeProperty(v2); }); }
 const DGB_FX = [['fade','Fade'],['rise','Rise'],['zoom','Zoom'],['pop','Pop']];
 const dgBld = (b, id) => { const x = (b.extras || []).find(z => z.id === id); return x && x.kind === 'diagram' && x.bld ? x : null; };
@@ -3929,9 +3937,9 @@ function diagramHTML0(x, k, P){
   const selN = isEd(k) && ED.sel === x.id && ED.dgn != null ? ED.dgn : -1;
   const wrap = (inner) => '<div class="xdg dg-' + dt + (DNEW.includes(dt) ? ' lk-' + (x.dlk || 'soft') : '') + dgCls(x) + '" data-dt="' + dt + '" style="font-size:' + (x.fs || 1) + 'em' + dgSty(x) + '"><svg class="dgl" aria-hidden="true"></svg>' + inner + '</div>';
   if (dt === 'alerts' || dt === 'alertbar'){ const AI = { grey:'info', teal:'bell', green:'check', amber:'warn', red:'ban', navy:'info', lilac:'info' }; const AI2 = { grey:'info', teal:'info', green:'ok', amber:'warn', red:'ban', navy:'info', lilac:'q' };
-    return wrap(N.map((n, i) => '<div class="dal' + (i === selN ? ' on' : '') + '" data-i="' + i + '" style="' + tv(i) + '">' + ico(n.ic || (dt === 'alerts' ? AI : AI2)[tones[i]] || 'info', 'dai') + '<div class="dat"><b>' + F(i, 't') + '</b><span>' + F(i, 's') + '</span></div></div>').join(''));
+    return wrap(N.map((n, i) => '<div class="dal' + nbCls(n) + (i === selN ? ' on' : '') + '" data-i="' + i + '" style="' + tv(i) + nbSty(n) + '">' + ico(n.ic || (dt === 'alerts' ? AI : AI2)[tones[i]] || 'info', 'dai') + '<div class="dat"><b>' + F(i, 't') + '</b><span>' + F(i, 's') + '</span></div></div>').join(''));
   }
-  const box = (i, cls, inner, st = '') => '<div class="dal ' + cls + (i === selN ? ' on' : '') + '" data-i="' + i + '" style="' + tv(i) + st + '">' + inner + '</div>';
+  const box = (i, cls, inner, st = '') => '<div class="dal ' + cls + nbCls(N[i]) + (i === selN ? ' on' : '') + '" data-i="' + i + '" style="' + tv(i) + nbSty(N[i]) + st + '">' + inner + '</div>';
   if (dt === 'timeline') return wrap('<i class="dtl-line"></i>' + N.map((n, i) => box(i, 'dtl', '<i class="dtl-dot"></i><b>' + F(i, 't') + '</b><span>' + F(i, 's') + '</span>')).join(''));
   if (dt === 'stairs') return wrap(N.map((n, i) => box(i, 'dst', '<em>' + (i + 1) + '</em><b>' + F(i, 't') + '</b>' + (n.s || isEd(k) && n.s != null ? '<span>' + F(i, 's') + '</span>' : ''), ';height:' + Math.round(28 + 72 * (i + 1) / N.length) + '%;--sh:' + (0.18 + 0.82 * (i + 1) / N.length).toFixed(2))).join(''));
   if (dt === 'cycle') return wrap('<i class="dcy-ring"></i>' + N.map((n, i) => { const a = -Math.PI / 2 + i / N.length * 2 * Math.PI; return box(i, 'dcy', '<b>' + F(i, 't') + '</b>' + (n.s ? '<span>' + F(i, 's') + '</span>' : ''), ';left:' + (50 + 38 * Math.cos(a)).toFixed(1) + '%;top:' + (50 + 38 * Math.sin(a)).toFixed(1) + '%'); }).join(''));
@@ -3994,9 +4002,9 @@ function diagramHTML0(x, k, P){
     ends.forEach((i, j) => { pos[i] = { x: (j + .5) / ends.length * 100, y: (rows - .5) / rows * 100, w: 34 }; });
   }
   const nodeHTML = (i) => { const n = N[i], l = n.l || 0, root = T.par[i] < 0 && !ends.includes(i);
-    const st = 'left:' + (pos[i].x + (+n.ox || 0)).toFixed(2) + '%;top:' + (pos[i].y + (+n.oy || 0)).toFixed(2) + '%;width:' + pos[i].w.toFixed(2) + '%;' + tv(i);
+    const st = 'left:' + (pos[i].x + (+n.ox || 0)).toFixed(2) + '%;top:' + (pos[i].y + (+n.oy || 0)).toFixed(2) + '%;width:' + pos[i].w.toFixed(2) + '%;' + tv(i) + nbSty(n);
     const da = ' data-i="' + i + '" data-p="' + T.par[i] + '"' + (ends.includes(i) ? ' data-end="1"' : '') + (pos[i].side ? ' data-side="' + pos[i].side + '"' : '');
-    const cls = 'dgn l' + Math.min(l, 3) + (root ? ' root' : '') + (n.em ? ' em' : '') + (i === selN ? ' on' : ''); let inner;
+    const cls = 'dgn l' + Math.min(l, 3) + (root ? ' root' : '') + (n.em ? ' em' : '') + nbCls(n) + (i === selN ? ' on' : ''); let inner;
     if (dt === 'tree' || dt === 'mind'){ const defs = ['user','pulse','search','target','clock','bulb']; const ic = n.ic || (root ? 'layers' : defs[(i - 1 + defs.length) % defs.length]);
       inner = ico(ic) + '<div class="dtx"><b>' + F(i, 't') + '</b>' + (n.s || isEd(k) ? '<span>' + F(i, 's') + '</span>' : '') + '</div>' + (dt === 'mind' && !root && (T.kids[main] || []).includes(i) ? '<em class="dno">' + String(T.kids[main].indexOf(i) + 1).padStart(2, '0') + '</em>' : ''); }
     else if (dt === 'decide'){ inner = l === 1 ? ico('q', 'dqi') + '<b>' + F(i, 't') + '</b>' : l >= 2 ? ico(n.ic || (tones[i] === 'red' ? 'x' : tones[i] === 'green' ? 'play' : 'info'), 'dqi') + '<b>' + F(i, 't') + '</b>' : '<b>' + F(i, 't') + '</b>'; }
@@ -4080,7 +4088,7 @@ function drawDiagrams(root = document){
       else { const p = [a.cx, a.t + a.h], q = [c.cx, c.t - hs * .5]; out += ln(dt === 'decide' && lvl >= 2 ? 'M' + f1(p[0]) + ' ' + f1(p[1]) + 'V' + f1(q[1]) : brace(p, q), col, dt === 'decide' && lvl >= 2); if (dt !== 'org') out += head([c.cx, c.t], Math.PI / 2, col); }
     };
     /* each box's lines in a group carrying the box's turn in a build, so a line can draw itself just before its box comes in */
-    const grp = (s, n) => '<g class="dgseg" data-for="' + n.dataset.i + '"' + (n.dataset.di != null ? ' style="--di:' + n.dataset.di + '"' : '') + '>' + s + '</g>';
+    const grp = (s, n) => { const lc = n.classList.contains('n-ln') ? n.style.getPropertyValue('--nln') : ''; return '<g class="dgseg' + (lc ? ' n-ln' : '') + '" data-for="' + n.dataset.i + '" style="' + (n.dataset.di != null ? '--di:' + n.dataset.di + ';' : '') + (lc ? '--nln:' + esc(lc) : '') + '">' + s + '</g>'; };
     nodes.forEach(n => { const o0 = out.length, r0 = rings.length; one(n); if (out.length > o0) out = out.slice(0, o0) + grp(out.slice(o0), n); if (rings.length > r0) rings = rings.slice(0, r0) + grp(rings.slice(r0), n); });
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.innerHTML = out + rings;
     svg.querySelectorAll('.dgseg path[fill="none"]:not([stroke-dasharray])').forEach(p => { p.setAttribute('pathLength', '1'); p.classList.add('dgdraw'); });
@@ -5031,6 +5039,17 @@ function fmtTabHTML(b, selId, multi){
         + DD('dbd', chip(ex.dbd && ex.dbd !== 'none' ? ex.dbd : '#C9D3DF', 'Border'), 'Box border', sec('Box border') + sws('dbd') + none('dbd', 'No border'))
         + DD('dln', chip(ex.dln && ex.dln !== 'none' ? ex.dln : '#1B2A47', 'Lines'), 'Lines and arrows', sec('Lines and arrows') + sws('dln'))
         + '<button class="rb sfreset" data-sf="dgreset:1" title="Back to the diagram\'s own colours">Reset</button>', 'Diagram colours'); }
+    const nb = ex.kind === 'diagram' && ED.sel === ex.id && ED.dgn != null && ex.nodes && ex.nodes[ED.dgn];
+    if (nb){ const sec = (t) => '<div class="fddh">' + t + '</div>', K = (k2) => 'nb.' + k2;
+      const sws = (k2, def) => '<button class="cgauto' + (nb[k2] ? '' : ' on') + '" data-sf="' + K(k2) + ':">Same as the diagram</button><div class="sfrow">' + SF_COLS.map(c => '<button class="sfsw' + (String(nb[k2] || '').toLowerCase() === c.toLowerCase() ? ' on' : '') + '" style="background:' + c + '" data-sf="' + K(k2) + ':' + c + '" title="' + c + '"></button>').join('') + '<label class="sfsw pick" title="Any colour"><input type="color" value="' + hex(nb[k2] && nb[k2] !== 'none' ? nb[k2] : def) + '" data-sfi="' + K(k2) + '"></label></div>';
+      const none = (k2, lab) => '<div class="alsg"><button class="rb' + (nb[k2] === 'none' ? ' on' : '') + '" data-sf="' + K(k2) + ':none">' + lab + '</button></div>';
+      const lines = ['route','tree','mind','decide','flow','org'].includes(ex.dtype || 'route') && (diagTree(ex).par[ED.dgn] >= 0);
+      const nm = String(nb.t || '').replace(/<[^>]*>/g, '').trim().slice(0, 22) || 'Box ' + (ED.dgn + 1);
+      out += G(DD('nbbg', chip(nb.cbg && nb.cbg !== 'none' ? nb.cbg : nb.cbg === 'none' ? 'none' : '#E6EAF5', 'Fill'), 'Fill of this box', sec('Fill of this box') + sws('cbg', '#E6EAF5') + none('cbg', 'No fill'))
+        + DD('nbfg', chip(nb.cfg || '#1B2A47', 'Text'), 'Text colour of this box', sec('Text colour of this box') + sws('cfg', '#1B2A47'))
+        + DD('nbbd', chip(nb.cbd && nb.cbd !== 'none' ? nb.cbd : nb.cbd === 'none' ? 'none' : '#C9D3DF', 'Border'), 'Border of this box', sec('Border of this box') + sws('cbd', '#C9D3DF') + none('cbd', 'No border'))
+        + (lines ? DD('nbln', chip(nb.cln || '#1B2A47', 'Line in'), 'Colour of the line leading into this box', sec('Line leading into this box') + sws('cln', '#1B2A47')) : '')
+        + '<button class="rb sfreset" data-sf="nb.reset:1" title="This box goes back to the diagram\'s colours">Reset box</button>', 'This box · ' + esc(nm)); }
     if (ex.kind === 'diagram') out += G(dgOpsHTML(ex) || '<span class="rhint">Click a box in the diagram to add, move or delete boxes.</span>', 'Diagram box');
   }
   if (hasText){
@@ -5506,7 +5525,7 @@ function edClick(e){
   if (d.edCsty){ ED.cardStyle = d.edCsty; if (ED.menu) $('edTools').innerHTML = toolsHTML(b); else edRefreshPanel(); return true; }
   const x = selExtra();
   if (d.edCol && x){ pushHist(); x.color = d.edCol; if (x.kind === 'arrow') delete x.lc; if (x.kind === 'callout' && /^toast/.test(x.ctype)) x.tcol = 1; save(); edRefreshSlide(); return true; }
-  if (d.sf && x){ pushHist(); const [key, v] = d.sf.split(':'); if (key === '__cell') tblCellFill(x, v); else if (key === 'reset') [...SF_KEYS, 'op'].forEach(z => delete x[z]); else if (key === 'alreset') AL_FMT.forEach(z => delete x[z]); else if (key === 'dgreset') ['dbg','dfg','dbd','dln'].forEach(z => delete x[z]); else if (key === 'ubreset') ['abg','abc','abw','abs','abr'].forEach(z => delete x[z]); else if (v === '') delete x[key]; else x[key] = v; save(); edRefreshSlide(); return true; }
+  if (d.sf && x){ pushHist(); const [key, v] = d.sf.split(':'); if (key === '__cell') tblCellFill(x, v); else if (key.startsWith('nb.')){ const n = x.nodes && x.nodes[ED.dgn], k2 = key.slice(3); if (n){ if (k2 === 'reset') NBC.forEach(([z]) => delete n[z]); else if (v === '') delete n[k2]; else n[k2] = v; } } else if (key === 'reset') [...SF_KEYS, 'op'].forEach(z => delete x[z]); else if (key === 'alreset') AL_FMT.forEach(z => delete x[z]); else if (key === 'dgreset') ['dbg','dfg','dbd','dln'].forEach(z => delete x[z]); else if (key === 'ubreset') ['abg','abc','abw','abs','abr'].forEach(z => delete x[z]); else if (v === '') delete x[key]; else x[key] = v; save(); edRefreshSlide(); return true; }
   if (d.aop && x && x.kind === 'arrow'){ pushHist(); arrowOp(x, d.aop); save(); edRefreshSlide(); return true; }
   if (d.edSty && x){ pushHist(); x.style = d.edSty; save(); edRefreshSlide(); return true; }
   if (d.edFill && x){ pushHist(); x.fill = x.fill === 'solid' ? 'soft' : 'solid'; save(); edRefreshSlide(); return true; }
@@ -6217,7 +6236,7 @@ function sfLive(){ const b = curB(), s = $('edSlide'); if (!b || !s) return;
     const el = s.querySelector('.xe[data-x="' + CSS.escape(x.id) + '"]'); if (!el) return; el.style.opacity = opa; ubApply(el, x); if (x.kind === 'diagram'){ const dg = el.querySelector('.xdg'); if (dg) dgApply(dg, x); return; } const tmp = document.createElement('div'); tmp.innerHTML = extraInner(x, S.i, b.extras.indexOf(x)); const nv = tmp.querySelector('svg'), ov = el.querySelector('svg'); if (nv && ov) ov.replaceWith(nv); }); return; } s.innerHTML = edSlideHTML(b); fitSlide(); applyTextFx(s); showHandles(); }
 const fmtShapes = () => mselOn() ? (curB().extras || []).filter(z => ED.msel.includes(z.id) && z.kind === 'shape') : [selExtra()].filter(Boolean);
 document.addEventListener('input', (e) => { const el = e.target; if (!el.dataset || !el.dataset.sfi) return; const xs = fmtShapes(); if (!xs.length) return;
-  if (!ED.sfDrag){ pushHist(); ED.sfDrag = true; } const key = el.dataset.sfi; xs.forEach(x => { if (key === '__cell') tblCellFill(x, el.value); else x[key] = el.type === 'range' ? +el.value : el.value; });
+  if (!ED.sfDrag){ pushHist(); ED.sfDrag = true; } const key = el.dataset.sfi; xs.forEach(x => { if (key === '__cell') tblCellFill(x, el.value); else if (key.startsWith('nb.')){ const n = x.nodes && x.nodes[ED.dgn]; if (n) n[key.slice(3)] = el.value; } else x[key] = el.type === 'range' ? +el.value : el.value; });
   const o = el.parentElement.querySelector('output'); if (o) o.textContent = el.value + (key === 'lw' ? 'px' : '%'); sfLive(); }, true);
 document.addEventListener('change', (e) => { const el = e.target; if (!el.dataset) return;
   if (el.dataset.sfi){ ED.sfDrag = false; save(); edRefreshSlide(); return; }
