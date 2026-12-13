@@ -4875,6 +4875,27 @@ function showHandles(){
   placeCtx();
 }
 const frameInfo = () => { const f = document.querySelector('#edSlide .frame'); const c = f?.querySelector('.fitc'); const sc = 1 / (parseFloat(f?.style.getPropertyValue('--inv')) || 1); const z = parseFloat(c?.style.zoom) || 1; const blk = f?.querySelector('.blk'); const cs = blk && getComputedStyle(blk); const W = blk ? (blk.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / z : 1000, H = blk ? (blk.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) / z : 560; return { f, c, sc, z, W, H }; };
+/* guides while resizing a part of the layout (positions in px of the slide): the edge being dragged snaps to the slide's
+   edges and centre and to every other part and added item, the item it lines up with is outlined, and the size snaps
+   to the width or height of another item. Alt skips snapping. */
+function layResizeGuides(id, p, dir, ev){ const { W, H, c } = frameInfo(), fi = frameInfo(), k = fi.sc * fi.z, cR = c.getBoundingClientRect(), TH = 6 / k;
+  c.querySelectorAll('.guide,.mgo,.mgs').forEach(g => g.remove()); if (ev.altKey) return;
+  const boxes = [...c.querySelectorAll('[data-item], .xe[data-x]')].filter(e => e.dataset.item !== id && !e.parentElement.closest('[data-item]') && (!e.classList.contains('xe') || !e.closest('[data-item]')) && e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return { x: (r.left - cR.left) / k, y: (r.top - cR.top) / k, w: r.width / k, h: r.height / k }; }).filter(o => o.w > 4 && o.h > 4);
+  const xs = [[0, null], [W / 2, null], [W, null]], ys = [[0, null], [H / 2, null], [H, null]]; boxes.forEach(o => { xs.push([o.x, o], [o.x + o.w / 2, o], [o.x + o.w, o]); ys.push([o.y, o], [o.y + o.h / 2, o], [o.y + o.h, o]); });
+  const near = (v, ts) => { let b = null; ts.forEach(([t, o]) => { const d = Math.abs(v - t); if (d < TH && (!b || d < b.d)) b = { d, t, o }; }); return b; };
+  let gx = null, gy = null; const refs = [], same = []; let tip = '';
+  if (dir.includes('e')){ const g = near(p.x + p.w, xs); if (g && g.t - p.x >= 30){ p.w = Math.round(g.t - p.x); gx = g.t; refs.push(g.o); } }
+  else if (dir.includes('w')){ const g = near(p.x, xs); if (g && p.x + p.w - g.t >= 30){ const r = p.x + p.w; p.x = Math.round(g.t); p.w = r - p.x; gx = g.t; refs.push(g.o); } }
+  if (dir.includes('s')){ const g = near(p.y + p.h, ys); if (g && g.t - p.y >= 16){ p.h = Math.round(g.t - p.y); gy = g.t; refs.push(g.o); } }
+  else if (dir.includes('n')){ const g = near(p.y, ys); if (g && p.y + p.h - g.t >= 16){ const r = p.y + p.h; p.y = Math.round(g.t); p.h = r - p.y; gy = g.t; refs.push(g.o); } }
+  const match = (kk, v) => { let b = null; boxes.forEach(o => { const d = Math.abs(o[kk] - v); if (d < TH && (!b || d < b.d)) b = { d, o }; }); return b; };
+  if (/[ew]/.test(dir) && gx == null){ const m = match('w', p.w); if (m){ const nw = Math.round(m.o.w); if (dir.includes('w')) p.x = p.x + p.w - nw; p.w = nw; same.push([m.o, 'w'], [p, 'w']); tip += ' · <b>same width</b>'; } }
+  if (/[ns]/.test(dir) && gy == null){ const m = match('h', p.h); if (m){ const nh = Math.round(m.o.h); if (dir.includes('n')) p.y = p.y + p.h - nh; p.h = nh; same.push([m.o, 'h'], [p, 'h']); tip += ' · <b>same height</b>'; } }
+  const add = (cls, st) => { const g = document.createElement('i'); g.className = cls; Object.assign(g.style, st); c.appendChild(g); };
+  if (gx != null) add('guide gv', { left: gx + 'px' }); if (gy != null) add('guide gh', { top: gy + 'px' });
+  [...new Set(refs.filter(Boolean))].forEach(o => add('mgo', { left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px' }));
+  same.forEach(([o, kk]) => add('mgs ' + kk, kk === 'w' ? { left: o.x + 'px', top: (o.y + o.h + 5) + 'px', width: o.w + 'px' } : { left: (o.x + o.w + 5) + 'px', top: o.y + 'px', height: o.h + 'px' }));
+  measTip(ev, 'Width <b>' + measCm(p.w / W * 100, 'w') + '</b> cm × Height <b>' + measCm(p.h / H * 100, 'h') + '</b> cm' + tip); }
 function guidesFor(b, id, p){
   const { W, H, c } = frameInfo(); const TH = 6; const xs = [0, W/2, W], ys = [0, H/2, H];
   Object.entries(b.pos || {}).forEach(([k, q]) => { if (k === id || (b.hide||{})[k]) return; xs.push(q.x, q.x + q.w/2, q.x + q.w); ys.push(q.y, q.y + q.h/2, q.y + q.h); });
@@ -5926,7 +5947,8 @@ function edPointerDown(e){
     track((ev) => { const dx = (ev.clientX - sx) / k, dy = (ev.clientY - sy) / k;
       if (dir.includes('e')) p.w = Math.max(30, Math.round(o.w + dx)); if (dir.includes('s')) p.h = Math.max(16, Math.round(o.h + dy));
       if (dir.includes('w')){ const nx = Math.min(o.x + o.w - 30, Math.round(o.x + dx)); p.w = o.w - (nx - o.x); p.x = nx; } if (dir.includes('n')){ const ny = Math.min(o.y + o.h - 16, Math.round(o.y + dy)); p.h = o.h - (ny - o.y); p.y = ny; }
-      const el = slide.querySelector(`[data-item="${CSS.escape(id)}"]`); if (el) Object.assign(el.style, { left:p.x+'px', top:p.y+'px', width:p.w+'px', minHeight:p.h+'px' }); }, () => { save(); edRefreshSlide(); }); return; }
+      layResizeGuides(id, p, dir, ev);
+      const el = slide.querySelector(`[data-item="${CSS.escape(id)}"]`); if (el) Object.assign(el.style, { left:p.x+'px', top:p.y+'px', width:p.w+'px', minHeight:p.h+'px' }); }, () => { measEnd(); frameInfo().c.querySelectorAll('.guide,.mgo,.mgs').forEach(g => g.remove()); save(); edRefreshSlide(); }); return; }
   if (hit){ const id = hit.dataset.x, was = ED.sel; ED.sel = id; ED.menu = ''; if (was !== id){ edRefreshSlide(); if (ED.tab === 'script' || ED.tab === 'voice') edRefreshPanel(); }
     // Press on the line and drag: the whole arrow moves (Shift keeps it level or upright).
     const x = (b.extras || []).find(z => z.id === id); if (!x || e.button) return; e.preventDefault(); const [sx, sy] = pct(e), o = { x1:x.x1, y1:x.y1, x2:x.x2, y2:x.y2 }; let moved = false; const r4 = (v) => Math.round(v * 4) / 4;
