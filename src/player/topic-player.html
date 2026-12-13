@@ -385,6 +385,7 @@ body.edmoving,body.edmoving *{cursor:move!important}
 .adjh{position:absolute;left:0;width:calc(10px*var(--inv,1));height:calc(10px*var(--inv,1));background:#F2C230;border:calc(1.5px*var(--inv,1)) solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);border-radius:50%;z-index:9;transform:translate(-50%,-50%);box-sizing:border-box;cursor:ns-resize;pointer-events:auto}.rh-ne{left:100%;top:0;cursor:nesw-resize!important}.rh-e{left:100%;top:50%;cursor:ew-resize!important}.rh-se{left:100%;top:100%;cursor:nwse-resize!important}.rh-s{left:50%;top:100%;cursor:ns-resize!important}.rh-sw{left:0;top:100%;cursor:nesw-resize!important}.rh-w{left:0;top:50%;cursor:ew-resize!important}
 .mvg{position:absolute;left:50%;top:0;transform:translate(-50%,calc(-100% - 6px*var(--inv,1)));width:calc(22px*var(--inv,1));height:calc(22px*var(--inv,1));border-radius:50%;background:var(--ka,#2D6FDB);color:#fff;font-size:calc(13px*var(--inv,1));display:flex;align-items:center;justify-content:center;cursor:move!important;z-index:9;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .mg{position:absolute;z-index:60;pointer-events:none;background:#E5398A}.mg.mgv{top:0;bottom:0;width:calc(1px*var(--inv,1));margin-left:calc(-.5px*var(--inv,1))}.mg.mgh{left:0;right:0;height:calc(1px*var(--inv,1));margin-top:calc(-.5px*var(--inv,1))}
+.mg.mgr{height:calc(1px*var(--inv,1));translate:-50% -50%;background:repeating-linear-gradient(90deg,#E5398A 0 6px,transparent 6px 10px)}
 .mgo{position:absolute;z-index:59;pointer-events:none;outline:calc(1px*var(--inv,1)) dashed #E5398A;outline-offset:calc(2px*var(--inv,1));border-radius:3px}
 .mgs{position:absolute;z-index:60;pointer-events:none;--c:#E5398A}.mgs.w{height:calc(7px*var(--inv,1));border:solid var(--c);border-width:0 calc(1px*var(--inv,1));background:linear-gradient(var(--c),var(--c)) center/100% calc(1px*var(--inv,1)) no-repeat}.mgs.h{width:calc(7px*var(--inv,1));border:solid var(--c);border-width:calc(1px*var(--inv,1)) 0;background:linear-gradient(var(--c),var(--c)) center/calc(1px*var(--inv,1)) 100% no-repeat}
 .mtip{position:fixed;z-index:9999;pointer-events:none;background:#1B2A47;color:#fff;font:500 11.5px var(--tpf,Roboto),sans-serif;padding:4px 8px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.25);white-space:nowrap}.mtip b{font-weight:700}
@@ -5042,7 +5043,7 @@ function measSame(boxes, k, v, th){ let best = null; boxes.forEach(o => { const 
 function measDraw(gx, gy, refs, same){ const blk = document.querySelector('#edSlide .edblk'); if (!blk) return; blk.querySelectorAll('.mg,.mgo,.mgs').forEach(g => g.remove());
   if (gx != null){ const g = document.createElement('i'); g.className = 'mg mgv'; g.style.left = gx + '%'; blk.appendChild(g); }
   if (gy != null){ const g = document.createElement('i'); g.className = 'mg mgh'; g.style.top = gy + '%'; blk.appendChild(g); }
-  const put = (o, cls) => { const g = document.createElement('i'); g.className = cls; Object.assign(g.style, { left: o.x + '%', top: o.y + '%', width: o.w + '%', height: o.h + '%' }); blk.appendChild(g); };
+  const put = (o, cls) => { const g = document.createElement('i'); g.className = cls; Object.assign(g.style, { left: o.x + '%', top: o.y + '%', width: o.w + '%', height: o.h + '%' }); if (o.r) g.style.rotate = o.r + 'deg'; blk.appendChild(g); };
   [...new Set((refs || []).filter(Boolean))].forEach(o => put(o, 'mgo'));
   (same || []).forEach(([o, k]) => { const g = document.createElement('i'); g.className = 'mgs ' + k; Object.assign(g.style, k === 'w' ? { left: o.x + '%', top: 'calc(' + (o.y + o.h) + '% + 5px)', width: o.w + '%' } : { left: 'calc(' + (o.x + o.w) + '% + 5px)', top: o.y + '%', height: o.h + '%' }); blk.appendChild(g); }); }
 function measTip(ev, html){ let t = document.getElementById('mtip'); if (!t){ t = document.createElement('div'); t.id = 'mtip'; t.className = 'mtip'; t.setAttribute('aria-hidden', 'true'); document.body.appendChild(t); } t.innerHTML = html; t.style.left = Math.min(innerWidth - t.offsetWidth - 6, ev.clientX + 16) + 'px'; t.style.top = Math.min(innerHeight - t.offsetHeight - 6, ev.clientY + 18) + 'px'; }
@@ -5859,8 +5860,20 @@ function rotDrag(e, xe){
   e.preventDefault(); e.stopPropagation(); const b = curB(); const x = xe && (b.extras || []).find(z => z.id === xe.dataset.x); if (!x) return;
   const r = xe.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; const ang = (ev) => Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI;
   const a0 = ang(e), o = +x.rot || 0; let moved = false, v = o;
-  const mv = (ev) => { let a = o + ang(ev) - a0; if (ev.shiftKey) a = Math.round(a / 15) * 15; else { const s = Math.round(a / 90) * 90; if (Math.abs(a - s) < 4) a = s; } v = normRot(a); if (!moved){ moved = true; pushHist(); } xe.style.rotate = v + 'deg'; };
-  const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); if (!moved) return; if (v) x.rot = v; else delete x.rot; save(); edRefreshSlide(); };
+  /* rotation guides: snap to every 45° and to the angle of any other rotated item; a pink line through the item shows the
+     angle and the item with the same angle is outlined. Shift: 15° steps. Alt: no snapping. */
+  const blk = document.querySelector('#edSlide .edblk'), Lr = blk ? blk.getBoundingClientRect() : r, kz = blk ? (Lr.width / blk.offsetWidth) || 1 : 1, diag = Math.hypot(r.width, r.height);
+  const others = (b.extras || []).filter(z => z.id !== x.id && z.kind !== 'arrow' && +z.rot).map(z => ({ a: normRot(+z.rot), o: { x: +z.x, y: +z.y, w: +z.w, h: +z.h, r: +z.rot } }));
+  const adiff = (p, q) => { const d = ((p - q) % 360 + 540) % 360 - 180; return Math.abs(d); };
+  const mv = (ev) => { let a = o + ang(ev) - a0, ref = null, snapped = false;
+    if (ev.shiftKey){ a = Math.round(a / 15) * 15; snapped = true; }
+    else if (!ev.altKey){ const s = Math.round(a / 45) * 45; let best = Math.abs(a - s) < 4 ? { a: s, d: Math.abs(a - s), o: null } : null;
+      others.forEach(t => { const d = adiff(a, t.a); if (d < 4 && (!best || d < best.d)){ const k2 = Math.round((a - t.a) / 360); best = { a: t.a + k2 * 360, d, o: t.o }; } });
+      if (best){ a = best.a; ref = best.o; snapped = true; } }
+    v = normRot(a); if (!moved){ moved = true; pushHist(); } xe.style.rotate = v + 'deg';
+    if (blk){ measDraw(null, null, ref ? [ref] : []); if (snapped){ const g = document.createElement('i'); g.className = 'mg mgr'; Object.assign(g.style, { left: ((cx - Lr.left) / Lr.width * 100) + '%', top: ((cy - Lr.top) / Lr.height * 100) + '%', width: (diag * 1.5 / kz) + 'px', rotate: v + 'deg' }); blk.appendChild(g); } }
+    measTip(ev, 'Rotation <b>' + Math.round(v) + '°</b>' + (ref ? ' · <b>same angle</b>' : '')); };
+  const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); measEnd(); if (!moved) return; if (v) x.rot = v; else delete x.rot; save(); edRefreshSlide(); };
   document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up);
 }
 document.addEventListener('dblclick', (e) => { const ah = e.target.closest && e.target.closest('#edSlide [data-adjh="r"]'); if (!ah) return; const x = (curB().extras || []).find(z => z.id === ah.closest('.xe')?.dataset.x); if (!x) return; e.preventDefault(); e.stopPropagation(); pushHist(); x.rad = (x.rad ?? 26) > 0 ? 0 : 26; save(); edRefreshSlide(); });
