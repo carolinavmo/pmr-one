@@ -5803,19 +5803,28 @@ function decoFollow(dxPx, dyPx){ const sl = $('edSlide'); if (!sl) return; if (!
 function decoReset(){ (dragDeco?.els || []).forEach(el => { el.style.translate = ''; }); dragDeco = null; }
 function groupDrag(e, slide, drill, onClick){
   let b = curB(); const ids = ED.msel.slice(); const parts = ids.filter(i => !(b.extras || []).some(x => x.id === i));
-  const blkEl = slide.querySelector('.edblk'); const Lr = blkEl.getBoundingClientRect(); const sx = e.clientX, sy = e.clientY; let moved = false, k = 1, o = {};
+  let Lr = slide.querySelector('.edblk').getBoundingClientRect(); const sx = e.clientX, sy = e.clientY; let moved = false, k = 1, o = {}, bx = null, tg = null;
   const mv = (ev) => { if (!moved){ if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return; moved = true; pushHist();
       if (parts.some(i => !b.pos || !b.pos[i])){ freeze(b); edRefreshSlide(); }
       const fi = frameInfo(); k = fi.sc * fi.z;
-      ids.forEach(i => { const x = (b.extras || []).find(z => z.id === i); o[i] = x ? { ...x } : (b.pos && b.pos[i] ? { ...b.pos[i] } : null); }); }
+      ids.forEach(i => { const x = (b.extras || []).find(z => z.id === i); o[i] = x ? { ...x } : (b.pos && b.pos[i] ? { ...b.pos[i] } : null); });
+      /* snapping: the selection's edges and centre line up with the slide's edges and centre and with the items around it */
+      const blk = document.querySelector('#edSlide .edblk'); if (blk) Lr = blk.getBoundingClientRect(); const set = new Set(ids);
+      let l = 1e9, t = 1e9, r = -1e9, bt = -1e9; ids.forEach(i => { const q = selRect(i); if (!q) return; l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); bt = Math.max(bt, q.bottom); }); bx = { l, t, r, b: bt };
+      tg = { x: [[Lr.left, null], [Lr.left + Lr.width / 2, null], [Lr.right, null]], y: [[Lr.top, null], [Lr.top + Lr.height / 2, null], [Lr.bottom, null]] };
+      document.querySelectorAll('#edSlide [data-item], #edSlide .xe[data-x]').forEach(el => { const id = el.dataset.item || el.dataset.x; if (set.has(id) || el.parentElement.closest('[data-item]') || !el.offsetParent) return; if (el.classList.contains('xe') && el.closest('[data-item]')) return; const q = el.getBoundingClientRect(); if (q.width < 4 || q.height < 4) return; const ob = { x: (q.left - Lr.left) / Lr.width * 100, y: (q.top - Lr.top) / Lr.height * 100, w: q.width / Lr.width * 100, h: q.height / Lr.height * 100 }; tg.x.push([q.left, ob], [q.left + q.width / 2, ob], [q.right, ob]); tg.y.push([q.top, ob], [q.top + q.height / 2, ob], [q.bottom, ob]); }); }
     let ddx = ev.clientX - sx, ddy = ev.clientY - sy; if (ev.shiftKey){ if (Math.abs(ddx) > Math.abs(ddy)) ddy = 0; else ddx = 0; } /* Shift: move in a straight line */
+    { let gx = null, gy = null; const refs = []; if (!ev.altKey && bx && tg){ const best = (vs, ts) => { let b2 = null; vs.forEach(v => ts.forEach(([t2, ob]) => { const d = t2 - v; if (Math.abs(d) < 6 && (!b2 || Math.abs(d) < Math.abs(b2.d))) b2 = { d, t: t2, ob }; })); return b2; };
+        const ax = !(ev.shiftKey && ddx === 0) ? best([bx.l + ddx, (bx.l + bx.r) / 2 + ddx, bx.r + ddx], tg.x) : null, ay = !(ev.shiftKey && ddy === 0) ? best([bx.t + ddy, (bx.t + bx.b) / 2 + ddy, bx.b + ddy], tg.y) : null;
+        if (ax){ ddx += ax.d; gx = (ax.t - Lr.left) / Lr.width * 100; refs.push(ax.ob); } if (ay){ ddy += ay.d; gy = (ay.t - Lr.top) / Lr.height * 100; refs.push(ay.ob); } }
+      measDraw(gx, gy, refs); }
     const dxp = ddx / Lr.width * 100, dyp = ddy / Lr.height * 100, dx = ddx / k, dy = ddy / k;
     ids.forEach(i => { const q = o[i]; if (!q) return; const x = (b.extras || []).find(z => z.id === i); const el = selEl(i);
       if (x){ if (x.kind === 'arrow'){ x.x1 = q.x1 + dxp; x.x2 = q.x2 + dxp; x.y1 = q.y1 + dyp; x.y2 = q.y2 + dyp; arrowSync(x); } else { x.x = Math.round((q.x + dxp) * 4) / 4; x.y = Math.round((q.y + dyp) * 4) / 4; if (el){ el.style.left = x.x + '%'; el.style.top = x.y + '%'; } } }
       else { const p = b.pos[i]; p.x = Math.round(q.x + dx); p.y = Math.round(q.y + dy); if (el){ el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; } } });
     document.body.classList.add('edmoving'); decoFollow(ddx, ddy);
     if (ids.some(i => (b.extras || []).some(x => x.id === i && x.kind === 'arrow'))) drawArrows(); };
-  const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.body.classList.remove('edmoving'); decoReset(); if (moved){ save(); edRefreshSlide(); } else if (onClick) onClick(); else if (drill) mselSet([drill]); };
+  const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.body.classList.remove('edmoving'); decoReset(); measEnd(); if (moved){ save(); edRefreshSlide(); } else if (onClick) onClick(); else if (drill) mselSet([drill]); };
   document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up);
 }
 // Run a one-item action on every selected item as one undo step.
