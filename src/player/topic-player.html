@@ -2028,7 +2028,7 @@ function openSctx(j, x, y, from){
 document.addEventListener('change', (e) => { const el = e.target; if (el.type === 'color' && el.closest && el.closest('.cgw')) cgRemember(el.value);
   if (el.dataset && el.dataset.coli && S.mode === 'edit'){ const t = document.createElement('button'); t.dataset.edCol = colKeyOf(el.value); t.hidden = true; el.closest('.cgw').appendChild(t); t.click(); t.remove(); return; } });
 document.addEventListener('click', (e) => { const c = e.target.closest && e.target.closest('.cgc'); if (c) cgRemember(c.style.backgroundColor ? rgb2hx((c.style.backgroundColor.match(/\d+/g) || []).slice(0, 3).map(Number)) : ''); }, true);
-document.addEventListener('change', (e) => { const el = e.target; if (!el.dataset || !el.dataset.fci || S.mode !== 'edit') return; const c = el.value; if (!richCmd('foreColor', c)) boxStyle(s => { s.c = c; }); else edRefreshSlide(); });
+document.addEventListener('change', (e) => { const el = e.target; if (!el.dataset || !el.dataset.fci || S.mode !== 'edit') return; const c = el.value; if (!richCmd('foreColor', c) && !dgBoxColor(c)) boxStyle(s => { s.c = c; }); else edRefreshSlide(); });
 document.addEventListener('pointerdown', (e) => { if (!ED.fdd || (e.target.closest && e.target.closest('.fdd'))) return; ED.fdd = null; document.querySelectorAll('#edTools .fdd.open').forEach(x => { x.classList.remove('open'); x.querySelector('.fddpop')?.remove(); x.querySelector('.fddb')?.setAttribute('aria-expanded', 'false'); }); }, true);
 document.addEventListener('click', (e) => { const g = e.target.closest && e.target.closest('[data-galstep]'); if (!g) return; e.preventDefault(); e.stopPropagation(); const w = g.closest('.galw'), gal = w?.querySelector('.gal'); if (!gal) return;
   if (g.dataset.galstep === 'x'){ w.classList.toggle('gopen'); if (!w.classList.contains('gopen')) galShow(gal); return; }
@@ -4902,6 +4902,8 @@ function changeCase(mode){ const t = selTarget(); if (!t) return; const teds = t
 function clearRichColor(b, id){ if (!b || !b.rich || !id) return; const el = document.querySelector(`#edSlide [data-item="${CSS.escape(id)}"], #edSlide .xe[data-x="${CSS.escape(id)}"]`); if (!el) return;
   el.querySelectorAll('[data-ed]').forEach(t => { const rel = t.dataset.ed.split('.').slice(2).join('.'); const v = b.rich[rel]; if (!v) return;
     b.rich[rel] = v.replace(/(style="[^"]*?)(?<![-\w])color\s*:[^;"]*;?\s*/gi, '$1').replace(/<font\b([^>]*?)\scolor="[^"]*"/gi, '<font$1').replace(/\sstyle="\s*"/g, ''); }); }
+/* with one box of a diagram selected (and no words highlighted), the font colour colours only that box */
+function dgBoxColor(c){ const x = typeof dgSel === 'function' && dgSel(); if (!x) return false; pushHist(); const n = x.nodes[ED.dgn]; if (c) n.cfg = c; else delete n.cfg; save(); edRefreshSlide(); return true; }
 function boxStyle(fn){ const b = curB(); if (!ED.sel) return; pushHist(); b.st = b.st || {}; const s = b.st[ED.sel] = b.st[ED.sel] || {}; fn(s, selTarget()); Object.keys(s).forEach(k => s[k] === undefined && delete s[k]); save(); edRefreshSlide(); }
 /* Is bold / italic / underline currently visible on the box? Uses the saved setting, else what the text looks like
    (titles are bold already, so the first press of B un-bolds them instead of doing nothing). */
@@ -5187,7 +5189,7 @@ function ribClick(e){
     if (d.tcols){ boxStyle(s => { s.cols = +d.tcols > 1 ? +d.tcols : undefined; }); menuDone(); return true; }
     if (d.tcase){ changeCase(d.tcase); menuDone(); return true; }
     if (d.tsym){ if (!insertSym(d.tsym)) flash('Click in a text box on the slide first, then pick the symbol.'); return true; } }
-  if (d.fc != null){ ED.menu = ''; if (!richCmd('foreColor', d.fc || '#1B2A47')) boxStyle(s => { s.c = d.fc || undefined; clearRichColor(b, ED.sel); }); else $('edTools').innerHTML = toolsHTML(b); return true; }
+  if (d.fc != null){ ED.menu = ''; if (!richCmd('foreColor', d.fc || '#1B2A47') && !dgBoxColor(d.fc)) boxStyle(s => { s.c = d.fc || undefined; clearRichColor(b, ED.sel); }); else $('edTools').innerHTML = toolsHTML(b); return true; }
   if (d.hl != null){ ED.menu = ''; if (!richCmd('hiliteColor', d.hl)) boxStyle(s => { s.bg = d.hl === 'transparent' ? undefined : d.hl; }); else $('edTools').innerHTML = toolsHTML(b); return true; }
   if (d.fl != null){ ED.menu = ''; boxStyle(s => { s.bg = d.fl || undefined; }); return true; }
   return false;
