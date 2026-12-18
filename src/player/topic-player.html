@@ -1726,6 +1726,7 @@ body.edmode{background:#E9EEF3}
 .ximg{width:100%;height:100%;object-fit:contain;border-radius:10px}
 .ximg.xcrop{position:relative;overflow:hidden;display:block}.xcrop img{position:absolute;max-width:none;max-height:none;object-fit:fill;display:block}
 .xcghost{position:absolute;max-width:none;max-height:none;object-fit:fill;opacity:.32;pointer-events:none;z-index:0;filter:grayscale(.2)}
+.edlasso #edSlide .xe.edsel,.edlasso #edSlide .xe.edsel *{cursor:crosshair!important}.xe svg.lasso{position:absolute;inset:0;width:100%;height:100%;z-index:20;pointer-events:none;overflow:visible}.xe svg.lasso polyline{fill:rgba(229,57,138,.12);stroke:#E5398A;stroke-width:2;stroke-dasharray:5 4}
 .xe.cropping .xcrop{border-radius:0;outline:1.5px solid #1B2A47;z-index:1}
 .xe.cropping>.rh{background:#1B2A47;border-color:#fff;border-radius:2px}.ximg.empty{display:flex;align-items:center;justify-content:center;background:#F0F3F6;font-size:12px;color:#526276}
 svg.xa{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}svg.xa .hit{pointer-events:stroke;cursor:default}
@@ -3621,7 +3622,7 @@ function extraInner(x, k, idx){
   }
   if (x.kind === 'text') return `<div class="xtext"${x.tfs ? ` style="font-size:${+x.tfs}px"` : ''}>${E(k, P+'text', x.text || '')}</div>`;
   if (x.kind === 'icon') return iconSVG(x, 'xsv');
-  if (x.kind === 'image'){ const m = mediaOf(x); if (m && x.crop) return `<div class="ximg xcrop"><img src="${esc(m.src)}" alt="${esc(m.alt || '')}" style="${cropPos(x)}"></div>`; return m ? `<img src="${esc(m.src)}" alt="${esc(m.alt || '')}" class="ximg">` : `<div class="ximg empty">Image missing</div>`; }
+  if (x.kind === 'image'){ const m = mediaOf(x); if (m && x.crop) return `<div class="ximg xcrop"${clipSty(x) ? ` style="${clipSty(x)}"` : ''}><img src="${esc(m.src)}" alt="${esc(m.alt || '')}" style="${cropPos(x)}"></div>`; return m ? `<img src="${esc(m.src)}" alt="${esc(m.alt || '')}" class="ximg"${clipSty(x) ? ` style="${clipSty(x)}"` : ''}>` : `<div class="ximg empty">Image missing</div>`; }
   return '';
 }
 /* Spotlight: lit when cued with the current item, or when it holds a lit item (a picture stays bright while a shape or label drawn on it is the one being talked about). */
@@ -4855,14 +4856,72 @@ function ctxEdit(){ const sl = $('edSlide'); const el = sl && sl.querySelector(`
 /* image crop: x.crop = {l,t,r,b}, the fraction cut from each side. The item box is the part that shows;
    the picture inside is scaled so the kept part fills it. */
 const cropPos = (x) => { const c = x.crop || {}, l = +c.l || 0, t = +c.t || 0, vw = Math.max(.02, 1 - l - (+c.r || 0)), vh = Math.max(.02, 1 - t - (+c.b || 0)); return 'left:' + (-l / vw * 100).toFixed(3) + '%;top:' + (-t / vh * 100).toFixed(3) + '%;width:' + (100 / vw).toFixed(3) + '%;height:' + (100 / vh).toFixed(3) + '%'; };
-function cropStart(x){ const el = document.querySelector('#edSlide .xe[data-x="' + CSS.escape(x.id) + '"]'); const im = el && el.querySelector('img');
-  if (!x.crop){ if (!im || !im.naturalWidth){ flash('The picture is still loading. Try again in a moment.'); return; }
-    pushHist(); const r = el.getBoundingClientRect(), ar = im.naturalWidth / im.naturalHeight;
-    if (r.width / r.height > ar){ const nw = x.w * (r.height * ar) / r.width; x.x += (x.w - nw) / 2; x.w = nw; } else { const nh = x.h * (r.width / ar) / r.height; x.y += (x.h - nh) / 2; x.h = nh; }
-    x.crop = { l:0, t:0, r:0, b:0 }; save(); }
+/* crop shapes: x.cshape = 'circle' | 'round' | 'free'; a freehand outline (x.cpath) is kept in fractions of the whole
+   picture, so it stays put when the crop edges or the box change */
+function clipSty(x){ const s = x.cshape; if (!s) return ''; if (s === 'circle') return 'clip-path:ellipse(50% 50% at 50% 50%)'; if (s === 'round') return 'clip-path:inset(0 round 18%)';
+  if (s === 'free' && x.cpath && x.cpath.length > 2){ const c = x.crop || {}, l = +c.l || 0, t = +c.t || 0, vw = Math.max(.02, 1 - l - (+c.r || 0)), vh = Math.max(.02, 1 - t - (+c.b || 0));
+    return 'clip-path:polygon(' + x.cpath.map(([a, b2]) => ((a - l) / vw * 100).toFixed(2) + '% ' + ((b2 - t) / vh * 100).toFixed(2) + '%').join(',') + ')'; } return ''; }
+const fmtRefresh = () => { const t = $('edTools'); if (t) t.innerHTML = toolsHTML(curB()); };
+/* the box takes the picture's own proportions, so a shape or outline is cut from the picture itself */
+function ensureCrop(x){ if (x.crop) return true; const el = document.querySelector('#edSlide .xe[data-x="' + CSS.escape(x.id) + '"]'); const im = el && el.querySelector('img');
+  if (!im || !im.naturalWidth){ flash('The picture is still loading. Try again in a moment.'); return false; }
+  pushHist(); const r = el.getBoundingClientRect(), ar = im.naturalWidth / im.naturalHeight;
+  if (r.width / r.height > ar){ const nw = x.w * (r.height * ar) / r.width; x.x += (x.w - nw) / 2; x.w = nw; } else { const nh = x.h * (r.width / ar) / r.height; x.y += (x.h - nh) / 2; x.h = nh; }
+  x.crop = { l:0, t:0, r:0, b:0 }; save(); return true; }
+function lassoEnd(){ ED.lasso = null; document.body.classList.remove('edlasso'); }
+function cropShape(x, s){
+  if (s === 'free'){ if (ED.lasso === x.id){ lassoEnd(); edRefreshSlide(); fmtRefresh(); return; } if (!ensureCrop(x)) return; ED.crop = null; ED.lasso = x.id; document.body.classList.add('edlasso'); edRefreshSlide(); fmtRefresh(); flash('Draw around the part of the picture you want to keep. Esc cancels.'); return; }
+  if (s !== 'rect' && !ensureCrop(x)) return; lassoEnd(); pushHist(); delete x.cpath; if (s === 'rect') delete x.cshape; else x.cshape = s; save(); edRefreshSlide(); fmtRefresh(); }
+/* freehand crop: draw on the picture; the box shrinks to the outline and everything outside it is hidden */
+function lassoDraw(e, xe){ e.preventDefault(); e.stopPropagation(); const b = curB(), x = (b.extras || []).find(z => z.id === ED.lasso); if (!x) return;
+  const R = xe.getBoundingClientRect(), NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'), pl = document.createElementNS(NS, 'polyline'); const pts = [];
+  sv.setAttribute('class', 'lasso'); sv.setAttribute('viewBox', '0 0 100 100'); sv.setAttribute('preserveAspectRatio', 'none'); pl.setAttribute('vector-effect', 'non-scaling-stroke'); sv.appendChild(pl); xe.appendChild(sv);
+  const add = (ev) => { const u = Math.max(0, Math.min(1, (ev.clientX - R.left) / R.width)), v = Math.max(0, Math.min(1, (ev.clientY - R.top) / R.height)), p = pts[pts.length - 1];
+    if (p && Math.hypot((u - p[0]) * R.width, (v - p[1]) * R.height) < 3) return; pts.push([u, v]); pl.setAttribute('points', pts.map(q => (q[0] * 100).toFixed(2) + ',' + (q[1] * 100).toFixed(2)).join(' ')); };
+  add(e);
+  const up = () => { document.removeEventListener('pointermove', add); document.removeEventListener('pointerup', up); sv.remove(); lassoEnd();
+    const us = pts.map(p => p[0]), vs = pts.map(p => p[1]);
+    if (pts.length < 3 || (Math.max(...us) - Math.min(...us)) * R.width < 8 || (Math.max(...vs) - Math.min(...vs)) * R.height < 8){ flash('Draw a closed outline around the part of the picture you want to keep.'); edRefreshSlide(); fmtRefresh(); return; }
+    pushHist(); const c = x.crop || { l:0, t:0, r:0, b:0 }, vw = 1 - c.l - c.r, vh = 1 - c.t - c.b, FW = x.w / vw, FH = x.h / vh;
+    let P = pts.map(([u, v]) => [c.l + u * vw, c.t + v * vh]); if (P.length > 240){ const k = Math.ceil(P.length / 240); P = P.filter((p, i) => i % k === 0); }
+    const xs = P.map(p => p[0]), ys = P.map(p => p[1]), nl = Math.min(...xs), nr = 1 - Math.max(...xs), nt = Math.min(...ys), nb = 1 - Math.max(...ys);
+    x.x += (nl - c.l) * FW; x.y += (nt - c.t) * FH; x.w = FW * (1 - nl - nr); x.h = FH * (1 - nt - nb); x.crop = { l:nl, t:nt, r:nr, b:nb };
+    x.cpath = P.map(p => [+p[0].toFixed(4), +p[1].toFixed(4)]); x.cshape = 'free'; save(); edRefreshSlide(); fmtRefresh(); flash('Cropped to your outline'); };
+  document.addEventListener('pointermove', add); document.addEventListener('pointerup', up); }
+/* remove the background: the plain colour around the edges of the picture (and anything close to it that touches it)
+   becomes transparent. Saved as a new picture; the original is kept, so it can be restored or redone stronger or gentler. */
+function bgRemove(x, lvl){ const T0 = T(); T0.media = T0.media || []; const gen = x.bgOrig && x.media !== x.bgOrig ? x.media : null;
+  const dropGen = () => { if (gen && !(T0.blocks || []).some(bk => (bk.extras || []).some(z => z !== x && z.media === gen))) T0.media = T0.media.filter(m => m.id !== gen); };
+  if (!lvl){ if (!x.bgOrig) return; pushHist(); x.media = x.bgOrig; delete x.bgOrig; delete x.bgs; dropGen(); save(); edRefreshSlide(); fmtRefresh(); flash('Background restored'); return; }
+  const src0 = T0.media.find(m => m.id === (x.bgOrig || x.media)); if (!src0 || !src0.src){ flash('The original picture is missing.'); return; }
+  flash('Removing the background…'); const im = new Image(); if (!/^data:/.test(src0.src)) im.crossOrigin = 'anonymous';
+  im.onerror = () => flash('The picture could not be loaded.');
+  im.onload = () => { let out, gone = 0, N = 0;
+    try { const sc = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), W = Math.max(1, Math.round(im.naturalWidth * sc)), H = Math.max(1, Math.round(im.naturalHeight * sc)); N = W * H;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, W, H); const D = g.getImageData(0, 0, W, H), a = D.data;
+      const TOL = [0, 32, 52, 78][lvl], STEP = [0, 16, 22, 30][lvl], T2 = TOL * TOL, S2 = STEP * STEP;
+      const d2 = (i, j) => { const p = i * 4, r = j * 4, dr = a[p] - a[r], dg = a[p + 1] - a[r + 1], db = a[p + 2] - a[r + 2]; return dr * dr + dg * dg + db * db; };
+      const border = []; for (let i = 0; i < W; i++){ border.push(i, (H - 1) * W + i); } for (let j = 1; j < H - 1; j++){ border.push(j * W, j * W + W - 1); }
+      /* the most common colour along the edges is the background */
+      const bins = new Map(); border.forEach(i => { if (a[i * 4 + 3] < 16) return; const k = (a[i * 4] >> 4) << 8 | (a[i * 4 + 1] >> 4) << 4 | (a[i * 4 + 2] >> 4); bins.set(k, (bins.get(k) || 0) + 1); });
+      let mk = -1, mc = 0; bins.forEach((c, k) => { if (c > mc){ mc = c; mk = k; } }); const ref = [((mk >> 8) & 15) * 16 + 8, ((mk >> 4) & 15) * 16 + 8, (mk & 15) * 16 + 8];
+      const seen = new Uint8Array(N), seed = new Int32Array(N), q = new Int32Array(N); let qh = 0, qt = 0;
+      border.forEach(i => { if (seen[i]) return; const p = i * 4, dr = a[p] - ref[0], dg = a[p + 1] - ref[1], db = a[p + 2] - ref[2]; if (a[p + 3] < 16 || dr * dr + dg * dg + db * db <= T2 * 1.3){ seen[i] = 1; seed[i] = i; q[qt++] = i; } });
+      const tryP = (j, i) => { if (seen[j]) return; if (a[j * 4 + 3] < 16 || (d2(j, i) <= S2 && d2(j, seed[i]) <= T2)){ seen[j] = 1; seed[j] = seed[i]; q[qt++] = j; } };
+      while (qh < qt){ const i = q[qh++], cx = i % W; if (cx > 0) tryP(i - 1, i); if (cx < W - 1) tryP(i + 1, i); if (i >= W) tryP(i - W, i); if (i < N - W) tryP(i + W, i); }
+      for (let i = 0; i < N; i++){ if (seen[i]){ a[i * 4 + 3] = 0; gone++; } }
+      for (let i = 0; i < N; i++){ if (seen[i]) continue; const cx = i % W; if ((cx > 0 && seen[i - 1]) || (cx < W - 1 && seen[i + 1]) || (i >= W && seen[i - W]) || (i < N - W && seen[i + W])) a[i * 4 + 3] = Math.round(a[i * 4 + 3] * .55); }
+      g.putImageData(D, 0, 0); out = cv.toDataURL('image/webp', .92); if (!/^data:image\/webp/.test(out)) out = cv.toDataURL('image/png');
+    } catch (err){ flash('This picture is stored on another site, so its background can\'t be removed here. Save it and add it to the lecture again, then try.'); return; }
+    if (gone < N * .01){ flash('No plain background was found around the edges of this picture. Try More.'); return; }
+    if (gone > N * .97){ flash('That would remove almost the whole picture. Try Less.'); return; }
+    pushHist(); const id = uid('m'); T0.media.push({ id, src: out, alt: src0.alt || '', name: (src0.name || 'Picture') + ' (no background)' });
+    if (!x.bgOrig) x.bgOrig = x.media; x.media = id; x.bgs = lvl; dropGen(); save(); edRefreshSlide(); fmtRefresh(); flash('Background removed'); };
+  im.src = src0.src; }
+function cropStart(x){ if (!ensureCrop(x)) return; lassoEnd();
   ED.crop = x.id; edRefreshSlide(); if (ED.rib === 'fmt') { const t = $('edTools'); if (t) t.innerHTML = toolsHTML(curB()); } }
 function cropEnd(){ ED.crop = null; edRefreshSlide(); const t = $('edTools'); if (t && ED.rib === 'fmt') t.innerHTML = toolsHTML(curB()); }
-function cropReset(x){ if (!x || !x.crop) return; pushHist(); const c = x.crop, FW = x.w / (1 - c.l - c.r), FH = x.h / (1 - c.t - c.b); x.x -= c.l * FW; x.y -= c.t * FH; x.w = FW; x.h = FH; delete x.crop; ED.crop = null; save(); edRefreshSlide(); const t = $('edTools'); if (t && ED.rib === 'fmt') t.innerHTML = toolsHTML(curB()); }
+function cropReset(x){ if (!x || !x.crop) return; pushHist(); const c = x.crop, FW = x.w / (1 - c.l - c.r), FH = x.h / (1 - c.t - c.b); x.x -= c.l * FW; x.y -= c.t * FH; x.w = FW; x.h = FH; delete x.crop; delete x.cshape; delete x.cpath; ED.crop = null; save(); edRefreshSlide(); const t = $('edTools'); if (t && ED.rib === 'fmt') t.innerHTML = toolsHTML(curB()); }
 function showHandles(){
   if (ED.crop && ED.crop !== ED.sel) ED.crop = null;
   document.querySelectorAll('#edSlide .xcghost').forEach(g => g.remove()); document.querySelectorAll('#edSlide .xe.cropping').forEach(g => g.classList.remove('cropping'));
@@ -5132,7 +5191,9 @@ function fmtTabHTML(b, selId, multi){
     const on = ED.crop === ex.id;
     out += G('<button class="rb' + (on ? ' on' : '') + '" data-ed-act="crop" aria-pressed="' + on + '" title="' + (on ? 'Done cropping (Enter)' : 'Crop: drag the handles to cut the edges off the picture') + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14M18 22V8a2 2 0 0 0-2-2H2"/></svg> ' + (on ? 'Done' : 'Crop') + '</button>'
       + (ex.crop ? '<button class="rb" data-ed-act="cropReset" title="Show the whole picture again">Reset crop</button>' : '')
-      + (on ? '<span class="rhint">Drag the handles to cut the edges</span>' : ''), 'Picture');
+      + (on ? '<span class="rhint">Drag the handles to cut the edges</span>' : ''), 'Picture')
+      + G('<span class="rr">' + [['rect','Rectangle','Back to a rectangle'],['circle','Circle','Cut the picture to a circle (an oval if the box is not square)'],['round','Rounded','Cut the picture with rounded corners'],['free',ED.lasso === ex.id ? 'Cancel' : '✎ Draw','Draw around the part of the picture to keep']].map(([k, n, tt]) => '<button class="rb' + ((k === 'rect' ? !ex.cshape : ex.cshape === k) || (k === 'free' && ED.lasso === ex.id) ? ' on' : '') + '" data-cshape="' + k + '" title="' + tt + '">' + n + '</button>').join('') + '</span>' + (ED.lasso === ex.id ? '<span class="rhint">Draw around the part to keep</span>' : ''), 'Crop shape')
+      + G(ex.bgOrig ? '<span class="rr">' + [[1,'Less'],[2,'Normal'],[3,'More']].map(([k, n]) => '<button class="rb' + (+ex.bgs === k ? ' on' : '') + '" data-bgrm="' + k + '" title="Redo with ' + n.toLowerCase() + ' removed">' + n + '</button>').join('') + '<button class="rb" data-bgrm="0" title="Put the original background back">Restore</button></span>' : '<button class="rb" data-bgrm="2" title="Make the plain background around the picture transparent (works best on a white or single-colour background)">Remove background</button>', 'Background');
   } else if (ex && ex.kind !== 'image'){
     const c0 = (COL[ex.color] || COL.navy)[0];
     out += G(DD('col', chip(c0, ex.kind === 'icon' ? 'Colour' : 'Fill'), 'Colour', '<div class="fddh">Colour</div>' + colorGridHTML('item', c0)) + (ex.kind === 'icon' ? '<span class="rr">' + ICON_STY.map(([s, n]) => '<button class="rb' + ((ex.ist || '') === s ? ' on' : '') + '" data-sf="ist:' + s + '" title="' + n + '">' + n + '</button>').join('') + '</span>' : ''), 'Colour');
@@ -5571,6 +5632,8 @@ function edClick(e){
   if (d.edCsty){ ED.cardStyle = d.edCsty; if (ED.menu) $('edTools').innerHTML = toolsHTML(b); else edRefreshPanel(); return true; }
   const x = selExtra();
   if (d.edCol && x){ pushHist(); x.color = d.edCol; if (x.kind === 'arrow') delete x.lc; if (x.kind === 'callout' && /^toast/.test(x.ctype)) x.tcol = 1; save(); edRefreshSlide(); return true; }
+  if (d.cshape && x && x.kind === 'image'){ cropShape(x, d.cshape); return true; }
+  if (d.bgrm != null && x && x.kind === 'image'){ bgRemove(x, +d.bgrm); return true; }
   if (d.sf && x){ pushHist(); const [key, v] = d.sf.split(':'); if (key === '__cell') tblCellFill(x, v); else if (key.startsWith('nb.')){ const n = x.nodes && x.nodes[ED.dgn], k2 = key.slice(3); if (n){ if (k2 === 'reset') NBC.forEach(([z]) => delete n[z]); else if (v === '') delete n[k2]; else n[k2] = v; } } else if (key === 'reset') [...SF_KEYS, 'op'].forEach(z => delete x[z]); else if (key === 'alreset') AL_FMT.forEach(z => delete x[z]); else if (key === 'dgreset') ['dbg','dfg','dbd','dln'].forEach(z => delete x[z]); else if (key === 'ubreset') ['abg','abc','abw','abs','abr'].forEach(z => delete x[z]); else if (v === '') delete x[key]; else x[key] = v; save(); edRefreshSlide(); return true; }
   if (d.aop && x && x.kind === 'arrow'){ pushHist(); arrowOp(x, d.aop); save(); edRefreshSlide(); return true; }
   if (d.edSty && x){ pushHist(); x.style = d.edSty; save(); edRefreshSlide(); return true; }
@@ -5920,6 +5983,7 @@ function edPointerDown(e){
   if (S.mode !== 'edit' || ED.advanced) return;
   const slide = e.target.closest('#edSlide'); if (!slide) return;
   if (e.target.closest('.ctxbar')) return;
+  if (ED.lasso){ const lx = e.target.closest('.xe[data-x="' + CSS.escape(ED.lasso) + '"]'); if (lx){ lassoDraw(e, lx); return; } lassoEnd(); edRefreshSlide(); fmtRefresh(); }
   if (ED.picking){ e.preventDefault(); const t = e.target.closest('[data-spot],[data-item],.xe[data-x]') || e.target.closest('.hit'); let id = null;
     if (t){ id = t.dataset.item || t.dataset.x || (t.dataset.spot != null ? 'i' + t.dataset.spot : null); }
     { const bx = ED.picking !== 'out' && e.target.closest('.xdg [data-i]'), xe = bx && bx.closest('.xe[data-x]'); if (bx && xe) id = 'dn:' + xe.dataset.x + ':' + bx.dataset.i; }
@@ -6442,6 +6506,7 @@ document.addEventListener('keydown', (e) => {
       if (k3 === 'v' && ED.clip){ const t0 = ED.clipWait = Date.now(); setTimeout(() => { if (ED.clipWait === t0){ ED.clipWait = 0; pasteClip(); } }, 250); return; } }
     if (e.key === 'Escape' && ED.addOpen){ ED.addOpen = false; render(); document.querySelector('.phadd, .addbtn')?.focus(); return; }
     if (e.key === 'Escape' && ED.picking){ stopPick(); return; }
+    if (e.key === 'Escape' && ED.lasso){ lassoEnd(); edRefreshSlide(); fmtRefresh(); return; }
     if (e.key === 'Escape' && ED.preview){ stopPreview(); return; }
     if (e.key === 'Escape'){ if ($('cueMenu')) $('cueMenu').hidden = true; ED.menu = ''; if (inText){ e.target.blur(); } else { ED.sel = null; } edRefreshSlide(); return; }
     return;
