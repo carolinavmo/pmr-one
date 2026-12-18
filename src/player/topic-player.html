@@ -6075,9 +6075,13 @@ function edPointerDown(e){
       () => { document.body.classList.remove('edmoving'); decoReset(); if (moved){ save(); edRefreshSlide(); } });
     return; }
   const mvg = e.target.closest('[data-mvg]');
+  let dgFresh = false;
   if (xe && !mvg){ const x = b.extras.find(z => z.id === xe.dataset.x); const dn = x && x.kind === 'diagram' ? e.target.closest('.dgn,.dal') : null;
     if (x && x.kind === 'diagram' && !dn && ED.sel === x.id && ED.dgn != null){ ED.dgn = null; setTimeout(placeCtx, 0); xe.querySelectorAll('.xdg .on').forEach(o => o.classList.remove('on')); xe.querySelectorAll('.xdg').forEach(dgHandles); }
-    if (dn){ const id = x.id, i = +dn.dataset.i, ted = e.target.closest('.ted');
+    /* a box that is not selected yet: select it, and a drag moves the whole diagram; drag the selected box to move just that box */
+    if (dn && !(ED.sel === x.id && ED.dgn === +dn.dataset.i && dn.classList.contains('dgn'))){ const i = +dn.dataset.i;
+      if (!(ED.sel === x.id && ED.dgn === i)){ if (ED.sel !== x.id){ ED.sel = x.id; ED.menu = ''; selectQuiet(x.id); } ED.dgn = i; const xdg = dn.closest('.xdg'); xdg.querySelectorAll('.on').forEach(q => q.classList.remove('on')); dn.classList.add('on'); placeCtx(); dgHandles(xdg); dgFresh = true; } }
+    else if (dn){ const id = x.id, i = +dn.dataset.i, ted = e.target.closest('.ted');
       if (ED.sel === id && ED.dgn === i && ted && document.activeElement === ted) return;
       e.preventDefault(); const again = ED.sel === id && ED.dgn === i; if (ED.sel !== id){ ED.sel = id; ED.menu = ''; selectQuiet(id); } ED.dgn = i;
       const n = x.nodes[i], xdg = dn.closest('.xdg'), dr = xdg.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, o = { ox: +n.ox || 0, oy: +n.oy || 0 };
@@ -6095,7 +6099,7 @@ function edPointerDown(e){
     track((ev) => { const [px, py] = pct(ev); if (!moved && Math.hypot(px - sx, py - sy) < 0.6) return; if (!moved){ pushHist(); moved = true; } document.body.classList.add('edmoving'); x.x = Math.max(0, Math.min(100 - x.w, Math.round((ox + px - sx)*4)/4)); x.y = Math.max(0, Math.min(100 - x.h, Math.round((oy + py - sy)*4)/4));
       { let gx = null, gy = null; if (!ev.altKey){ const T = measTargets(b, [id]); var mref = []; const a = measSnap([[x.x, 0], [x.x + x.w / 2, x.w / 2], [x.x + +x.w, +x.w]], T.xs, 6 / Lr.width * 100, T.xo), c = measSnap([[x.y, 0], [x.y + x.h / 2, x.h / 2], [x.y + +x.h, +x.h]], T.ys, 6 / Lr.height * 100, T.yo); if (a){ x.x = Math.round((a.t - a.off) * 100) / 100; gx = a.t; mref.push(a.o); } if (c){ x.y = Math.round((c.t - c.off) * 100) / 100; gy = c.t; mref.push(c.o); } } measDraw(gx, gy, typeof mref !== 'undefined' ? mref : []); measTip(ev, 'Left <b>' + measCm(x.x, 'w') + '</b> cm · Top <b>' + measCm(x.y, 'h') + '</b> cm'); }
       xe.style.left = x.x + '%'; xe.style.top = x.y + '%'; decoFollow(ev.clientX - e.clientX, ev.clientY - e.clientY); },
-      (ev) => { document.body.classList.remove('edmoving'); decoReset(); measEnd(); if (moved){ save(); edRefreshSlide(); if (ED.tab === 'script' || ED.tab === 'voice') edRefreshPanel(); } else if (was === id){ const tt = ted || (x.kind === 'text' ? xe.querySelector('.xtext>.ted') : x.kind === 'shape' ? xe.querySelector('.xst>.ted') : null); if (tt) caretInto(tt, ev); } });
+      (ev) => { document.body.classList.remove('edmoving'); decoReset(); measEnd(); if (moved){ save(); edRefreshSlide(); if (ED.tab === 'script' || ED.tab === 'voice') edRefreshPanel(); } else if (was === id && !dgFresh){ const tt = ted || (x.kind === 'text' ? xe.querySelector('.xtext>.ted') : x.kind === 'shape' ? xe.querySelector('.xst>.ted') : null); if (tt) caretInto(tt, ev); } });
     return; }
   if (item){ const id = item.dataset.item; const ted = mvg ? null : e.target.closest('.ted');
     if (ED.sel === id && ted && document.activeElement === ted) return;
