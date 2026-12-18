@@ -2870,7 +2870,8 @@ function lineIcon(st){ const a = [12, 52], z = [108, 12], w = 3.2; let X = null;
     else { s = ln('M' + a + 'L' + z, st === 'dashed' ? ' stroke-dasharray="9 7"' : '') + '<path d="' + fh(z, an, hs) + '" fill="currentColor"/>' + (st === 'double' ? '<path d="' + fh(a, an + Math.PI, hs) + '" fill="currentColor"/>' : ''); } }
   return '<svg width="30" height="20" viewBox="0 0 120 64" overflow="visible" aria-hidden="true">' + s + '</svg>'; }
 /* the arrows offered when inserting (the older styles still draw on slides that use them) */
-const ARROWS_SHOW = () => ARROWS.filter(q => ARROWS_NEW.has(q[0]));
+/* the plain line comes first, then the newer arrow and line styles */
+const ARROWS_SHOW = () => [ARROWS.find(q => q[0] === 'line'), ...ARROWS.filter(q => ARROWS_NEW.has(q[0]))].filter(Boolean);
 /* arrows gallery: same dark design as the shapes */
 function arrowGallery(){ const t = (a, n) => '<button class="dtile sm" data-ed-add="arrow:' + a + '" title="' + esc(n) + '"><span class="dpv">' + lineIcon(a) + '</span></button>';
   return '<div class="shgA"><div class="rdsec">Lines</div>' + ARROWS_SHOW().map(([a, n]) => t(a, n)).join('') + '</div>'; }
