@@ -2,7 +2,10 @@
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocale } from "next-intl";
-import { MessageCircleQuestion, X, ArrowUp, Square } from "lucide-react";
+import { MessageCircleQuestion, X, ArrowUp, Square, SlidersHorizontal, Check } from "lucide-react";
+import { ASK_STYLE_OPTIONS, ASK_STYLE_EXTRAS, DEFAULT_ASK_STYLE, parseAskStyle, type AskStyle } from "@/lib/ai/ask-style";
+
+const STYLE_KEY = "pmr.askStyle";
 
 // "Ask this lesson": a floating chat for signed-in readers. Answers come
 // from /api/lessons/[slug]/ask, are grounded in this page, and cite
@@ -20,6 +23,24 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [sections, setSections] = useState<Section[]>([]);
+  const [showStyle, setShowStyle] = useState(false);
+  // Read once on mount; the style isn't part of the closed button's markup,
+  // so the server render (defaults) can't mismatch on hydration.
+  const [style, setStyle] = useState<AskStyle>(() => {
+    if (typeof window === "undefined") return DEFAULT_ASK_STYLE;
+    try {
+      const saved = localStorage.getItem(STYLE_KEY);
+      return saved ? parseAskStyle(JSON.parse(saved)) : DEFAULT_ASK_STYLE;
+    } catch {
+      return DEFAULT_ASK_STYLE;
+    }
+  });
+  function updateStyle(next: AskStyle) {
+    setStyle(next);
+    try {
+      localStorage.setItem(STYLE_KEY, JSON.stringify(next));
+    } catch {}
+  }
   const abortRef = useRef<AbortController | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -35,6 +56,7 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
     const q = question.trim();
     if (!q || busy) return;
     const history = turns.filter((t) => !t.error).map(({ role, text }) => ({ role, text }));
+    setShowStyle(false);
     setTurns((prev) => [...prev, { role: "user", text: q }, { role: "assistant", text: "" }]);
     setInput("");
     setBusy(true);
@@ -45,7 +67,7 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
       const res = await fetch(`/api/lessons/${encodeURIComponent(slug)}/ask`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: q, history, locale }),
+        body: JSON.stringify({ question: q, history, locale, style }),
         signal: ctrl.signal,
       });
       if (!res.body) throw new Error("no body");
@@ -107,12 +129,24 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
           <div className="font-ui text-sm font-semibold">Ask this lesson</div>
           <div className="truncate font-ui text-[11px] text-white/70">{lessonName}</div>
         </div>
+        <button
+          type="button"
+          onClick={() => setShowStyle((s) => !s)}
+          aria-label="Answer style"
+          aria-pressed={showStyle}
+          title="Answer style"
+          className={`flex items-center gap-1 rounded px-1.5 py-1 font-ui text-[11px] hover:bg-white/10 ${showStyle ? "bg-white/15" : ""}`}
+        >
+          <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+          Style
+        </button>
         <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="rounded p-1 hover:bg-white/10">
           <X className="size-4" aria-hidden="true" />
         </button>
       </header>
 
-      <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-3" aria-live="polite">
+      {showStyle && <StylePanel style={style} onChange={updateStyle} onDone={() => setShowStyle(false)} />}
+      <div ref={listRef} className={`flex-1 space-y-3 overflow-y-auto px-4 py-3 ${showStyle ? "hidden" : ""}`} aria-live="polite">
         {turns.length === 0 && (
           <div className="space-y-3">
             <p className="font-ui text-sm text-secondary">
@@ -251,6 +285,64 @@ function Answer({ text, onCite, known }: { text: string; onCite: (n: string) => 
           </p>
         );
       })}
+    </div>
+  );
+}
+
+function StylePanel({ style, onChange, onDone }: { style: AskStyle; onChange: (s: AskStyle) => void; onDone: () => void }) {
+  const groups: { key: keyof typeof ASK_STYLE_OPTIONS; title: string }[] = [
+    { key: "tone", title: "Tone" },
+    { key: "length", title: "Length" },
+    { key: "level", title: "Level" },
+  ];
+  return (
+    <div className="flex-1 space-y-4 overflow-y-auto px-4 py-3">
+      <p className="font-ui text-xs text-secondary">Choose how answers are written. Saved on this device.</p>
+      {groups.map((g) => (
+        <fieldset key={g.key} className="space-y-1.5">
+          <legend className="font-ui text-[11px] font-semibold tracking-wide text-secondary uppercase">{g.title}</legend>
+          <div className="flex flex-wrap gap-1.5">
+            {ASK_STYLE_OPTIONS[g.key].map((o) => {
+              const on = style[g.key] === o.value;
+              return (
+                <button
+                  key={o.value}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => onChange({ ...style, [g.key]: o.value })}
+                  className={`rounded-full border px-3 py-1 font-ui text-xs ${on ? "border-accent bg-accent text-white" : "border-border text-primary hover:border-accent"}`}
+                >
+                  {o.label}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      ))}
+      <fieldset className="space-y-1.5">
+        <legend className="font-ui text-[11px] font-semibold tracking-wide text-secondary uppercase">Extras</legend>
+        {ASK_STYLE_EXTRAS.map((e) => {
+          const on = style.extras.includes(e.value);
+          return (
+            <button
+              key={e.value}
+              type="button"
+              role="checkbox"
+              aria-checked={on}
+              onClick={() => onChange({ ...style, extras: on ? style.extras.filter((x) => x !== e.value) : [...style.extras, e.value] })}
+              className="flex w-full items-center gap-2 rounded px-1 py-1 text-left font-ui text-sm text-primary hover:bg-border/40"
+            >
+              <span className={`flex size-4 shrink-0 items-center justify-center rounded border ${on ? "border-accent bg-accent text-white" : "border-border"}`}>
+                {on && <Check className="size-3" aria-hidden="true" />}
+              </span>
+              {e.label}
+            </button>
+          );
+        })}
+      </fieldset>
+      <button type="button" onClick={onDone} className="w-full rounded-md bg-accent px-3 py-1.5 font-ui text-sm font-medium text-white hover:bg-accent-hover">
+        Done
+      </button>
     </div>
   );
 }

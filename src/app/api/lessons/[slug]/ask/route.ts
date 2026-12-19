@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { getDiseaseBySlug } from "@/lib/disease-loader";
 import { buildLessonText } from "@/lib/ai/lesson-text";
 import { getClaude, modelFor, fallbackParams } from "@/lib/ai/claude";
+import { parseAskStyle, askStyleInstructions } from "@/lib/ai/ask-style";
 
 // "Ask this lesson": a signed-in reader asks about the page they are on.
 // Answers come from the lesson's own text (sent as a cached system block),
@@ -20,7 +21,7 @@ How to answer:
 - Base every answer on the lesson. Section headings are marked like "## [6] Physical examination" and "### [6.2] Palpation".
 - After each claim taken from the lesson, cite the section in square brackets with its number only, e.g. [6.2] or [8.1]. Cite the most specific numbered section. Never invent a section number.
 - If the lesson does not cover the question, say so plainly in one sentence. You may then add a brief, clearly labelled general note ("Outside this lesson:"), kept short and standard. Never present outside knowledge as if it came from the lesson.
-- Be concise: usually 2–6 sentences or a short list. Use plain language a medical student can follow; keep the lesson's terminology.
+- Keep the lesson's terminology. Length, tone and level follow the reader's chosen style below.
 - Answer in the language the question is written in.
 - This is education, not clinical advice. If someone asks what to do for a specific real patient, give the educational answer and remind them that decisions for a real patient belong with the treating clinician.
 - Format with short paragraphs, "- " bullets and **bold** only. No headings, no tables.`;
@@ -50,11 +51,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
   if (!session) return json(401, "Sign in to ask questions about this lesson.");
 
   const { slug } = await params;
-  const body = (await req.json().catch(() => null)) as { question?: unknown; history?: unknown; locale?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as { question?: unknown; history?: unknown; locale?: unknown; style?: unknown } | null;
   const question = typeof body?.question === "string" ? body.question.trim() : "";
   if (!question) return json(400, "Type a question first.");
   if (question.length > MAX_QUESTION) return json(400, `Keep questions under ${MAX_QUESTION} characters.`);
   const locale = typeof body?.locale === "string" ? body.locale : undefined;
+  const style = parseAskStyle(body?.style);
 
   const disease = await getDiseaseBySlug(slug, locale);
   const canSeeUnpublished = session.user.role === "editor" || session.user.role === "admin";
@@ -100,6 +102,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
             system: [
               { type: "text", text: INSTRUCTIONS },
               { type: "text", text: lessonText, cache_control: { type: "ephemeral" } },
+              // after the cache breakpoint, so changing style keeps the lesson cached
+              { type: "text", text: askStyleInstructions(style) },
             ],
             messages: [...history, { role: "user", content: question }],
           },
