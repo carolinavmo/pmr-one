@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocale } from "next-intl";
-import { MessageCircleQuestion, X, ArrowUp, Square, SlidersHorizontal, Check, Lightbulb } from "lucide-react";
+import { Search, X, Minus, ArrowUp, Square, SlidersHorizontal, Check, Lightbulb } from "lucide-react";
 import { ASK_STYLE_OPTIONS, ASK_STYLE_EXTRAS, DEFAULT_ASK_STYLE, EXPLAIN_APPROACHES, parseAskStyle, type AskStyle, type ExplainApproach } from "@/lib/ai/ask-style";
 
 const STYLE_KEY = "pmr.askStyle";
@@ -17,12 +17,31 @@ type Mode = "ask" | "explain";
 const MAX_PASSAGE = 1600;
 type Section = { number: string; title: string; anchor: string };
 
-const STARTERS = ["Summarise this lesson in five points", "Explain the hardest part simply", "Quiz me with three questions"];
+const STARTERS = ["Where does this lesson cover the examination?", "Which sections should I read first?", "Summarise this lesson in five points"];
+const EXPLAIN_STARTERS = ["Explain the hardest idea in this lesson", "Explain the key concept of this lesson"];
+const TIP_KEY = "pmr.explainTipSeen";
 
 export function AskLesson({ slug, lessonName }: { slug: string; lessonName: string }) {
   const locale = useLocale();
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<Mode>("ask");
+  const [mode, setMode] = useState<Mode>("explain");
+  // One-time tip pointing readers at Explain this (select text → explain).
+  const [tip, setTip] = useState(false);
+  useEffect(() => {
+    let seen = true;
+    try {
+      seen = !!localStorage.getItem(TIP_KEY);
+    } catch {}
+    if (seen) return;
+    const t = setTimeout(() => setTip(true), 1200);
+    return () => clearTimeout(t);
+  }, []);
+  function dismissTip() {
+    setTip(false);
+    try {
+      localStorage.setItem(TIP_KEY, "1");
+    } catch {}
+  }
   const [threads, setThreads] = useState<Record<Mode, Turn[]>>({ ask: [], explain: [] });
   const turns = threads[mode];
   const [passage, setPassage] = useState<string | null>(null);
@@ -187,7 +206,7 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
       onMouseDown={(e) => e.preventDefault()}
       onClick={explainSelection}
       style={{ left: selection.x, top: selection.y }}
-      className="fixed z-50 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-navy px-3 py-1.5 font-ui text-xs font-semibold text-white shadow-lg hover:bg-accent print:hidden"
+      className="fixed z-50 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 font-ui text-xs font-semibold text-white shadow-lg hover:bg-navy print:hidden"
     >
       <Lightbulb className="size-3.5" aria-hidden="true" />
       Explain this
@@ -198,13 +217,34 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
     return (
       <>
       {selectionButton}
+      {tip && (
+        <div role="status" className="fixed right-20 bottom-20 z-30 w-72 rounded-xl border border-accent/30 bg-surface-card p-3 shadow-lg print:hidden">
+          <div className="flex items-start gap-2">
+            <Lightbulb className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
+            <p className="font-ui text-xs leading-relaxed text-primary">
+              <strong>Stuck on a sentence?</strong> Select it and click <strong>Explain this</strong>. It&rsquo;s explained simply, the way a professor would.
+            </p>
+          </div>
+          <div className="mt-2 flex justify-end">
+            <button type="button" onClick={dismissTip} className="rounded-md px-2 py-1 font-ui text-xs font-semibold text-accent hover:bg-accent-bg">
+              Got it
+            </button>
+          </div>
+        </div>
+      )}
       <button
         type="button"
-        onClick={() => setOpen(true)}
-        className="fixed right-20 bottom-6 z-30 flex h-11 items-center gap-2 rounded-full bg-navy px-4 font-ui text-sm font-semibold text-white shadow-md hover:bg-accent print:hidden"
+        onClick={() => {
+          dismissTip();
+          setOpen(true);
+        }}
+        className="fixed right-20 bottom-6 z-30 flex h-11 items-center gap-2 rounded-full bg-accent px-4 font-ui text-sm font-semibold text-white shadow-md hover:bg-navy print:hidden"
       >
-        <MessageCircleQuestion className="size-4" aria-hidden="true" />
-        Ask this lesson
+        <Lightbulb className="size-4" aria-hidden="true" />
+        Explain this
+        {(threads.explain.length > 0 || threads.ask.length > 0) && (
+          <span className="size-2 rounded-full bg-white" aria-label="Conversation in progress" />
+        )}
       </button>
       </>
     );
@@ -215,13 +255,13 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
     {selectionButton}
     <section
       data-ask-panel
-      aria-label="Ask this lesson"
+      aria-label="Explain and find in this lesson"
       className="fixed right-14 bottom-6 z-40 flex h-[min(600px,calc(100vh-7rem))] w-[min(400px,calc(100vw-5rem))] flex-col overflow-hidden rounded-2xl border border-border bg-surface-card shadow-xl print:hidden"
     >
       <header className="flex items-center gap-2 bg-navy px-4 py-3 text-white">
-        <MessageCircleQuestion className="size-4 text-accent-bg" aria-hidden="true" />
+        {mode === "explain" ? <Lightbulb className="size-4 text-accent-bg" aria-hidden="true" /> : <Search className="size-4 text-accent-bg" aria-hidden="true" />}
         <div className="min-w-0 flex-1">
-          <div className="font-ui text-sm font-semibold">Ask this lesson</div>
+          <div className="font-ui text-sm font-semibold">{mode === "explain" ? "Explain" : "Find in this lesson"}</div>
           <div className="truncate font-ui text-[11px] text-white/70">{lessonName}</div>
         </div>
         <button
@@ -235,13 +275,29 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
           <SlidersHorizontal className="size-3.5" aria-hidden="true" />
           Style
         </button>
-        <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="rounded p-1 hover:bg-white/10">
+        <button type="button" onClick={() => setOpen(false)} aria-label="Minimize" title="Minimize (keeps the conversation)" className="rounded p-1 hover:bg-white/10">
+          <Minus className="size-4" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            abortRef.current?.abort();
+            setThreads({ ask: [], explain: [] });
+            setPassage(null);
+            setInput("");
+            setShowStyle(false);
+            setOpen(false);
+          }}
+          aria-label="Close"
+          title="Close and clear the conversation"
+          className="rounded p-1 hover:bg-white/10"
+        >
           <X className="size-4" aria-hidden="true" />
         </button>
       </header>
 
       <div role="tablist" aria-label="Mode" className="flex border-b border-border bg-surface px-2">
-        {([["ask", "Ask"], ["explain", "Explain"]] as const).map(([v, l]) => (
+        {([["explain", "Explain"], ["ask", "Find in lesson"]] as const).map(([v, l]) => (
           <button
             key={v}
             type="button"
@@ -262,14 +318,26 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
       <div ref={listRef} className={`flex-1 space-y-3 overflow-y-auto px-4 py-3 ${showStyle ? "hidden" : ""}`} aria-live="polite">
         {mode === "explain" && turns.length === 0 && !passage && (
           <div className="space-y-2 font-ui text-sm text-secondary">
-            <p>Stuck on something? Get it explained in a different way.</p>
-            <p className="text-xs">Select any text in the lesson and click <strong className="text-primary">Explain this</strong>, or type what you don&rsquo;t understand below, and it will be explained simply.</p>
+            <p className="text-primary">Stuck on something? Get it explained simply, the way a professor would.</p>
+            <p className="text-xs">Select any text in the lesson and click <strong className="text-primary">Explain this</strong>, or type what you don&rsquo;t understand below.</p>
+            <div className="flex flex-col items-start gap-1.5 pt-1">
+              {EXPLAIN_STARTERS.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => ask(s)}
+                  className="rounded-full border border-accent/30 bg-accent-bg px-3 py-1 text-left font-ui text-xs text-accent hover:border-accent"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
           </div>
         )}
         {mode === "ask" && turns.length === 0 && (
           <div className="space-y-3">
             <p className="font-ui text-sm text-secondary">
-              Ask anything about this lesson. Answers are based on this page and point to the section they come from.
+              Looking for something? Ask where a topic is covered and jump straight to that section.
             </p>
             <div className="flex flex-col items-start gap-1.5">
               {STARTERS.map((s) => (
@@ -319,7 +387,7 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
             }}
             rows={1}
             maxLength={1000}
-            placeholder={mode === "explain" ? (passage ? "What's unclear about it? (optional)" : "What don't you understand?") : "Ask a question…"}
+            placeholder={mode === "explain" ? (passage ? "What's unclear about it? (optional)" : "What don't you understand?") : "Find something in this lesson…"}
             className="max-h-28 min-h-6 flex-1 resize-none bg-transparent font-ui text-sm text-primary outline-none placeholder:text-secondary"
           />
           {busy ? (
