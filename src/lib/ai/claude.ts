@@ -15,10 +15,10 @@ export function getClaude(): Anthropic {
 // Which model each feature uses. Set in Railway (Variables) to switch
 // without a code change; an unknown value falls back to the default.
 //   AI_MODEL_ASK   — Ask this lesson       (default: Haiku 5.5)
-//   AI_MODEL_TABLE — Table from screenshot (default: Opus 5.5)
+//   AI_MODEL_TABLE — Table from screenshot (default: Haiku 5.5)
 const KNOWN_MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"] as const;
 type KnownModel = (typeof KNOWN_MODELS)[number];
-const DEFAULTS = { ask: "claude-haiku-5-5", table: "claude-opus-5-5" } satisfies Record<string, KnownModel>;
+const DEFAULTS = { ask: "claude-haiku-5-5", table: "claude-haiku-5-5" } satisfies Record<string, KnownModel>;
 const ENV = { ask: "AI_MODEL_ASK", table: "AI_MODEL_TABLE" } as const;
 
 export function modelFor(feature: keyof typeof DEFAULTS): KnownModel {
