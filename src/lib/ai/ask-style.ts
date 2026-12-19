@@ -68,7 +68,7 @@ export function askStyleInstructions(s: AskStyle, opts: { explain?: boolean } = 
   const lines = opts.explain ? [LEVEL[s.level]] : [TONE[s.tone], LENGTH[s.length], LEVEL[s.level]];
   if (s.extras.includes("mnemonic")) lines.push("If a short, accurate mnemonic genuinely helps remember the answer, add one (label it \"Mnemonic:\"). Do not force one.");
   if (s.extras.includes("related") && !opts.explain) lines.push("When other sections of the lesson are closely related, end with one line: \"See also:\" followed by their section numbers in square brackets.");
-  if (s.extras.includes("takeaway")) lines.push("Finish with a final line starting \"**Key takeaway:**\" giving the single most important point in one sentence.");
+  if (s.extras.includes("takeaway") && !opts.explain) lines.push("Finish with a final line starting \"**Key takeaway:**\" giving the single most important point in one sentence.");
   if (s.length === "short" && !opts.explain) lines.push("Even with these extras, keep the whole answer brief.");
   return "Answer style chosen by this reader (apply it; the rules above still take priority):\n- " + lines.join("\n- ");
 }
@@ -114,7 +114,7 @@ How to teach it:
 - No section numbers at all: this overrides the rule above about citing sections. Never write [6.2]-style citations, "section 6.2", "See also" lines or any other reference to where something sits in the lesson.
 - Keep it focused on the selected phrase: around 120–220 words, short paragraphs, bullets only where they truly help.
 - Facts must come from the lesson's content; any extra fact goes on a line starting "Outside this lesson:".
-- End with one short line starting "**Check yourself:**" — a simple question the student can answer to see if they've got it (no answer given).
+- End with one final line starting "**Key takeaway:**" — the single most important point in one sentence. Do not add any quiz or "check yourself" question.
 - If the student asks a follow-up, keep teaching the same idea in the same voice unless they change topic.
 - ${APPROACH[approach]}`;
 }

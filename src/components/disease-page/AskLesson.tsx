@@ -263,7 +263,7 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
         {mode === "explain" && turns.length === 0 && !passage && (
           <div className="space-y-2 font-ui text-sm text-secondary">
             <p>Stuck on something? Get it explained in a different way.</p>
-            <p className="text-xs">Select any text in the lesson and click <strong className="text-primary">Explain this</strong>, or type what you don&rsquo;t understand below, then pick how you&rsquo;d like it explained.</p>
+            <p className="text-xs">Select any text in the lesson and click <strong className="text-primary">Explain this</strong>, or type what you don&rsquo;t understand below, and it will be explained simply.</p>
           </div>
         )}
         {mode === "ask" && turns.length === 0 && (
@@ -299,40 +299,12 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
         )}
       </div>
 
-      {mode === "explain" && !showStyle && (passage || input.trim() || (turns.length > 0 && !busy)) && (
-        <div className="space-y-2 border-t border-border bg-surface px-3 pt-2.5 pb-1">
-          {passage && (
-            <div className="flex items-start gap-2 rounded-lg border border-accent/30 bg-accent-bg px-2.5 py-1.5">
-              <blockquote className="line-clamp-3 flex-1 font-ui text-xs text-primary italic">&ldquo;{passage}&rdquo;</blockquote>
-              <button type="button" onClick={() => setPassage(null)} aria-label="Remove passage" className="text-secondary hover:text-primary">
-                <X className="size-3.5" aria-hidden="true" />
-              </button>
-            </div>
-          )}
-          <div className="font-ui text-[11px] font-semibold tracking-wide text-secondary uppercase">
-            {passage || input.trim() ? "Explain it…" : "Explain it differently…"}
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {EXPLAIN_APPROACHES.map((a) => (
-              <button
-                key={a.value}
-                type="button"
-                disabled={busy}
-                onClick={() => ask(input, { approach: a.value })}
-                className="rounded-full border border-accent/30 bg-surface-card px-2.5 py-1 font-ui text-xs text-accent hover:border-accent disabled:opacity-40"
-              >
-                {a.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           ask(input);
         }}
-        className={`p-3 ${mode === "explain" && !showStyle && (passage || input.trim() || (turns.length > 0 && !busy)) ? "" : "border-t border-border"}`}
+        className="border-t border-border p-3"
       >
         <div className="flex items-end gap-2 rounded-xl border border-border bg-surface px-3 py-2 focus-within:border-accent">
           <textarea
@@ -360,7 +332,7 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
             </button>
           )}
         </div>
-        <p className="mt-1.5 font-ui text-[10.5px] text-secondary">For learning only, not clinical advice. Answers can be wrong; check the cited section.</p>
+        <p className="mt-1.5 font-ui text-[10.5px] text-secondary">{mode === "explain" ? "For learning only, not clinical advice. Explanations can be wrong; check them against the lesson." : "For learning only, not clinical advice. Answers can be wrong; check the cited section."}</p>
       </form>
     </section>
     </>
