@@ -103,31 +103,33 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
   function explainSelection() {
     if (!selection) return;
     const t = selection.text;
-    setPassage(t.length > MAX_PASSAGE ? t.slice(0, MAX_PASSAGE - 1) + "…" : t);
     setMode("explain");
     setShowStyle(false);
     setOpen(true);
     setSelection(null);
     window.getSelection()?.removeAllRanges();
+    // Explain straight away, in the plain teaching style.
+    void ask("", { mode: "explain", approach: "simpler", passage: t.length > MAX_PASSAGE ? t.slice(0, MAX_PASSAGE - 1) + "…" : t });
   }
 
-  async function ask(question: string, chosen?: ExplainApproach) {
+  async function ask(question: string, opts: { approach?: ExplainApproach; mode?: Mode; passage?: string } = {}) {
     const q = question.trim();
-    const m = mode;
+    const m = opts.mode ?? mode;
+    const chosen = opts.approach;
     const how = chosen ?? approach;
-    const quoted = m === "explain" ? passage : null;
+    const quoted = m === "explain" ? (opts.passage ?? passage) : null;
     if ((!q && !quoted) || busy) return;
     if (chosen) setApproach(chosen);
     const howLabel = EXPLAIN_APPROACHES.find((a) => a.value === how)?.label ?? "";
     // Explain turns carry the quoted passage in the text the model sees, so
     // follow-ups keep it in the history.
     const sent = quoted
-      ? `Explain this part of the lesson (${howLabel.toLowerCase()}):\n"""\n${quoted}\n"""${q ? "\n\n" + q : ""}`
+      ? `Explain this to me${how === "simpler" ? "" : ` (${howLabel.toLowerCase()})`}:\n"""\n${quoted}\n"""${q ? "\n\n" + q : ""}`
       : m === "explain" && chosen && !q
         ? `Explain that again, ${howLabel.toLowerCase()}.`
         : q;
-    const user: Turn = { role: "user", text: sent, label: q || (m === "explain" ? `Explain — ${howLabel.toLowerCase()}` : q), passage: quoted ?? undefined };
-    const history = turns.filter((t) => !t.error).map(({ role, text }) => ({ role, text }));
+    const user: Turn = { role: "user", text: sent, label: q || (m === "explain" ? (how === "simpler" ? "Explain this to me" : `Explain — ${howLabel.toLowerCase()}`) : q), passage: quoted ?? undefined };
+    const history = threads[m].filter((t) => !t.error).map(({ role, text }) => ({ role, text }));
     setShowStyle(false);
     setPassage(null);
     const setTurns = (fn: (prev: Turn[]) => Turn[]) => setThreads((all) => ({ ...all, [m]: fn(all[m]) }));
@@ -316,7 +318,7 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
                 key={a.value}
                 type="button"
                 disabled={busy}
-                onClick={() => ask(input, a.value)}
+                onClick={() => ask(input, { approach: a.value })}
                 className="rounded-full border border-accent/30 bg-surface-card px-2.5 py-1 font-ui text-xs text-accent hover:border-accent disabled:opacity-40"
               >
                 {a.label}

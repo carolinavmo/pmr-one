@@ -62,18 +62,20 @@ const LEVEL = {
   board: "Level: board-exam preparation. Use high-yield framing: lead with the testable fact, flag classic pitfalls and look-alikes when the lesson covers them.",
 };
 
-export function askStyleInstructions(s: AskStyle): string {
-  const lines = [TONE[s.tone], LENGTH[s.length], LEVEL[s.level]];
+// In Explain mode the voice is fixed (professor teaching a student), so the
+// reader's tone and length choices are left out; level and extras still apply.
+export function askStyleInstructions(s: AskStyle, opts: { explain?: boolean } = {}): string {
+  const lines = opts.explain ? [LEVEL[s.level]] : [TONE[s.tone], LENGTH[s.length], LEVEL[s.level]];
   if (s.extras.includes("mnemonic")) lines.push("If a short, accurate mnemonic genuinely helps remember the answer, add one (label it \"Mnemonic:\"). Do not force one.");
   if (s.extras.includes("related")) lines.push("When other sections of the lesson are closely related, end with one line: \"See also:\" followed by their section numbers in square brackets.");
   if (s.extras.includes("takeaway")) lines.push("Finish with a final line starting \"**Key takeaway:**\" giving the single most important point in one sentence.");
-  if (s.length === "short") lines.push("Even with these extras, keep the whole answer brief.");
+  if (s.length === "short" && !opts.explain) lines.push("Even with these extras, keep the whole answer brief.");
   return "Answer style chosen by this reader (apply it; the rules above still take priority):\n- " + lines.join("\n- ");
 }
 
 // "Explain" mode: re-teach something from the lesson in a different way.
 export const EXPLAIN_APPROACHES = [
-  { value: "simpler", label: "Simpler" },
+  { value: "simpler", label: "Even simpler" },
   { value: "analogy", label: "With an analogy" },
   { value: "steps", label: "Step by step" },
   { value: "picture", label: "As a picture" },
@@ -88,24 +90,30 @@ export function parseApproach(raw: unknown): ExplainApproach {
 
 const APPROACH: Record<ExplainApproach, string> = {
   simpler:
-    "Approach — simpler: re-explain in the plainest words possible, as to someone meeting the topic for the first time. Replace or define every technical term; short sentences; one idea at a time.",
+    "Keep it as simple as you can: plain everyday words, short sentences, one idea at a time. If this is a repeat request, go even simpler than your last explanation.",
   analogy:
-    "Approach — analogy: build ONE vivid everyday analogy (mechanical, household, sport…), then map each part of the analogy back to the real anatomy or clinical idea, and say briefly where the analogy breaks down.",
+    "Teach it through ONE everyday analogy (mechanical, household, sport…): introduce the analogy, then map each part of it back to the real anatomy or clinical idea, and say briefly where the analogy stops working.",
   steps:
-    "Approach — step by step: break it into a short numbered sequence (cause → effect, or structure → function → clinical consequence). Each step one line.",
+    "Teach it as a short numbered sequence the student can follow (structure → function → what happens in the patient), one line per step.",
   picture:
-    "Approach — as a picture: describe a simple mental image or sketch the reader could draw (shapes, positions, arrows), walking through it in order, then tie it back to the concept.",
+    "Teach it by guiding the student to draw a simple sketch in their head or on paper (shapes, positions, arrows), walking through it in order, then tie it back to the idea.",
   why:
-    "Approach — why it matters: start from the practical consequence (what goes wrong, what you see in a patient, why an exam asks it), then work back to the underlying idea.",
+    "Teach it starting from why it matters: what goes wrong, what you would see in a patient, or why exams ask it, then work back to the idea itself.",
   different:
-    "Approach — a different angle: explain it from a starting point the lesson does NOT use (e.g. the opposite case, a comparison with a look-alike, or the patient's experience). Do not repeat the lesson's own wording.",
+    "Teach it from a starting point the lesson does NOT use (the opposite case, a comparison with a look-alike, or the patient's experience). Do not reuse the lesson's wording.",
 };
 
 export function explainInstructions(approach: ExplainApproach): string {
-  return `Mode: EXPLAIN. The reader found something in this lesson hard to understand and wants it taught again, more simply or in a different way than the lesson does.
-- Teach, don't summarise: never just paraphrase the lesson's sentences in the same order.
-- Facts must come from the lesson (cite sections as usual). Analogies, images and everyday comparisons may come from general knowledge, but must not introduce new clinical claims; any extra fact goes on a line starting "Outside this lesson:".
-- If the reader quoted a passage, explain that passage. If they ask a follow-up, keep explaining the same thing unless they change topic.
-- Finish with one short line starting "**Check yourself:**" — a quick question the reader can answer to test their understanding (no answer given).
+  return `Mode: EXPLAIN. A student selected a phrase or passage from this lesson because they don't fully understand it. Teach it to them.
+Voice: you are their professor in a one-to-one tutorial, explaining at the whiteboard. Speak directly to the student ("you", "let's", "notice that…"), warm, patient and clear. Never condescending, never a dry summary.
+How to teach it:
+- Start by saying in one or two plain sentences what the phrase actually means.
+- Then unpack it: explain each technical word or idea in it, simply, and build up the reasoning step by step so the student sees WHY it is true, not just what it says.
+- Give one concrete example or picture that makes it click (a patient, a movement, an everyday comparison).
+- Connect it back to the lesson: where it fits and why it matters, citing the section like [6.2].
+- Keep it focused on the selected phrase: around 120–220 words, short paragraphs, bullets only where they truly help.
+- Facts must come from the lesson. Analogies and everyday examples may come from general knowledge but must not add new clinical claims; any extra fact goes on a line starting "Outside this lesson:".
+- End with one short line starting "**Check yourself:**" — a simple question the student can answer to see if they've got it (no answer given).
+- If the student asks a follow-up, keep teaching the same idea in the same voice unless they change topic.
 - ${APPROACH[approach]}`;
 }

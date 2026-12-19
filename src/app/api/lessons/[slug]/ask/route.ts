@@ -109,7 +109,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
               // after the cache breakpoint, so changing style keeps the lesson cached
               {
                 type: "text",
-                text: [askStyleInstructions(style), explain ? explainInstructions(parseApproach(body?.approach)) : ""].filter(Boolean).join("\n\n"),
+                text: [askStyleInstructions(style, { explain }), explain ? explainInstructions(parseApproach(body?.approach)) : ""].filter(Boolean).join("\n\n"),
               },
             ],
             messages: [...history, { role: "user", content: question }],
