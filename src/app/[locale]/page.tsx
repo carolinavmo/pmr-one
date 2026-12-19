@@ -9,7 +9,6 @@ import {
   getFavoriteDiseases,
   getFavoriteCalculators,
 } from "@/lib/workspace";
-import { getAllAnnotationsForUser } from "@/lib/annotations";
 import { getHomepageHero } from "@/lib/homepage-hero";
 import { getDashboardStats, getSampleQuestion } from "@/lib/question-bank";
 import { getAllCalculators } from "@/lib/clinical-tools";
@@ -51,12 +50,11 @@ export default async function Home({ searchParams }: HomeProps) {
   const previewingHero = preview === "hero" && canReview;
 
   if (session && !previewingHero) {
-    const [recentlyViewed, favoriteDiseases, favoriteCalculators, annotations, newConditions] =
+    const [recentlyViewed, favoriteDiseases, favoriteCalculators, newConditions] =
       await Promise.all([
         getRecentlyViewed(session.user.id, undefined, 6),
         getFavoriteDiseases(session.user.id),
         getFavoriteCalculators(session.user.id),
-        getAllAnnotationsForUser(session.user.id),
         getRecentlyPublishedDiseases(4),
       ]);
 
@@ -66,7 +64,6 @@ export default async function Home({ searchParams }: HomeProps) {
         recentlyViewed={recentlyViewed}
         favoriteDiseases={favoriteDiseases}
         favoriteCalculators={favoriteCalculators}
-        annotations={annotations}
         newConditions={newConditions}
       />
     );

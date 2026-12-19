@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { getDiseaseBySlug } from "@/lib/disease-loader";
-import { recordPageView, getSavedPearlIds, isDiseaseFavorited } from "@/lib/workspace";
-import { getAnnotationsForDisease, type Annotation } from "@/lib/annotations";
+import { recordPageView, isDiseaseFavorited } from "@/lib/workspace";
 import { estimateReadingMinutes } from "@/lib/reading-time";
 import { getSectionSummaries } from "@/lib/sections";
 import { getBreadcrumbPath, getAdjacentDiseases, getFolderAdjacentDiseases } from "@/lib/topics";
@@ -15,9 +14,7 @@ import { BackToTop } from "@/components/disease-page/BackToTop";
 import { AskLesson } from "@/components/disease-page/AskLesson";
 import { DiseaseSnapshot, extractSnapshot } from "@/components/disease-page/DiseaseSnapshot";
 import { DiseaseHeader } from "@/components/disease-page/DiseaseHeader";
-import { WorkspacePanel } from "@/components/disease-page/WorkspacePanel";
 import { EditModeProvider } from "@/components/disease-page/EditMode";
-import { AnnotationProvider } from "@/components/annotations/AnnotationProvider";
 import { categoryForRegions } from "@/lib/disease-icons";
 
 interface DiseasePageProps {
@@ -52,19 +49,12 @@ export default async function DiseasePage({ params }: DiseasePageProps) {
     getFolderAdjacentDiseases(slug, canSeeUnpublished),
   ]);
 
-  // Personal Workspace is signed-in only — a visitor's layout and
-  // rendering stay exactly as they were before this feature existed.
-  let workspaceContext: { diseaseSlug: string; savedPearlIds: Set<string> } | undefined;
+  // Notes/highlights and the Workspace drawer (with saved pearls) were
+  // removed; signed-in readers keep page-view history and favourites.
   let isFavorited = false;
-  let annotations: Annotation[] = [];
   if (session) {
     await recordPageView(session.user.id, disease.id);
-    workspaceContext = {
-      diseaseSlug: disease.slug,
-      savedPearlIds: await getSavedPearlIds(session.user.id),
-    };
     isFavorited = await isDiseaseFavorited(session.user.id, disease.id);
-    annotations = await getAnnotationsForDisease(session.user.id, disease.id);
   }
 
   const readingMinutes = estimateReadingMinutes(disease.blocks);
@@ -124,7 +114,6 @@ export default async function DiseasePage({ params }: DiseasePageProps) {
       <OnThisPage sections={sectionSummaries} diseaseId={disease.id} canEdit={canEdit} />
       <BlockSequence
         blocks={bodyBlocks}
-        workspaceContext={workspaceContext}
         diseaseId={disease.id}
         diseaseSlug={disease.slug}
         canEdit={canEdit}
@@ -179,27 +168,8 @@ export default async function DiseasePage({ params }: DiseasePageProps) {
 
   return (
     <main className="flex items-start px-[36px] py-[26px]">
-      {session ? (
-        // One AnnotationProvider wraps both the reading column (where
-        // AnnotatableProse instances relocate/render markers) and the
-        // Workspace drawer (whose management-list card needs the same
-        // locatedIds/allAnnotations) — the drawer can't independently
-        // probe the reading column's DOM itself (some fields, e.g. a
-        // SelfCheckBlock's answer, aren't even mounted until "Show
-        // answer" is clicked), so a shared Context is the only single
-        // source of truth for both. Same composition shape as
-        // `{canEdit ? <EditModeProvider>{headerContent}</EditModeProvider> : headerContent}`
-        // above — a Server Component passing a Server Component as
-        // `children` into a Client Component, already proven in this
-        // file.
-        <AnnotationProvider diseaseId={disease.id} initialAnnotations={annotations}>
-          {readingColumn}
-          <WorkspacePanel userId={session.user.id} diseaseId={disease.id} diseaseSlug={disease.slug} />
-          <AskLesson slug={disease.slug} lessonName={disease.canonicalName} />
-        </AnnotationProvider>
-      ) : (
-        readingColumn
-      )}
+      {readingColumn}
+      {session && <AskLesson slug={disease.slug} lessonName={disease.canonicalName} />}
     </main>
   );
 }

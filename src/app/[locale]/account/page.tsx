@@ -1,9 +1,9 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
-import { FileText, Star, Eye, StickyNote } from "lucide-react";
+import { FileText, Eye } from "lucide-react";
 import { auth } from "@/auth";
 import { pool } from "@/lib/db";
-import { getAllNotes, getSavedPearls, getFavoriteDiseases, getPageViewCount } from "@/lib/workspace";
+import { getFavoriteDiseases, getPageViewCount } from "@/lib/workspace";
 import { Button } from "@/components/ui/Button";
 import { StatTile } from "@/components/ui/StatTile";
 import { AvatarUploader } from "@/components/account/AvatarUploader";
@@ -39,10 +39,8 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
   const { error, success, nameError, nameSuccess } = await searchParams;
   const t = await getTranslations("account");
 
-  const [{ rows: userRows }, notes, savedPearls, favorites, viewCount] = await Promise.all([
+  const [{ rows: userRows }, favorites, viewCount] = await Promise.all([
     pool.query<{ created_at: string }>(`SELECT created_at FROM users WHERE id = $1`, [session.user.id]),
-    getAllNotes(session.user.id),
-    getSavedPearls(session.user.id),
     getFavoriteDiseases(session.user.id),
     getPageViewCount(session.user.id),
   ]);
@@ -74,9 +72,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
 
         <section className="flex flex-col gap-3">
           <h2 className="font-ui text-sm font-medium text-primary">{t("activityHeading")}</h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <StatTile icon={StickyNote} label={t("notesLabel")} value={notes.length} color="violet" />
-            <StatTile icon={Star} label={t("savedPearlsLabel")} value={savedPearls.length} color="insight" />
+          <div className="grid grid-cols-2 gap-3">
             <StatTile icon={FileText} label={t("favouritesLabel")} value={favorites.length} color="accent" />
             <StatTile icon={Eye} label={t("viewedLabel")} value={viewCount} color="trust" />
           </div>
