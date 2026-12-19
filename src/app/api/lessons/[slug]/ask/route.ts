@@ -3,7 +3,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { auth } from "@/auth";
 import { getDiseaseBySlug } from "@/lib/disease-loader";
 import { buildLessonText } from "@/lib/ai/lesson-text";
-import { getClaude, CLAUDE_MODEL, FALLBACK_BETA } from "@/lib/ai/claude";
+import { getClaude, modelFor, fallbackParams } from "@/lib/ai/claude";
 
 // "Ask this lesson": a signed-in reader asks about the page they are on.
 // Answers come from the lesson's own text (sent as a cached system block),
@@ -86,16 +86,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
     }
   };
 
+  const model = modelFor("ask");
   const stream = new ReadableStream({
     async start(controller) {
       send(controller, { t: "sections", sections });
       try {
         const s = getClaude().beta.messages.stream(
           {
-            model: CLAUDE_MODEL,
+            model,
             max_tokens: 64000,
-            betas: [FALLBACK_BETA],
-            fallbacks: "default",
+            ...fallbackParams(model),
             output_config: { effort: "low" },
             system: [
               { type: "text", text: INSTRUCTIONS },

@@ -1,4 +1,4 @@
-import { getClaude, CLAUDE_MODEL, FALLBACK_BETA } from "@/lib/ai/claude";
+import { getClaude, modelFor, fallbackParams } from "@/lib/ai/claude";
 
 export interface ExtractedTable {
   columns: string[];
@@ -33,11 +33,11 @@ export async function extractTableFromImage(bytes: Buffer, mediaType: string): P
   if (!ALLOWED_TYPES.includes(mediaType as AllowedType)) throw new Error("Use a PNG, JPEG, WebP or GIF image.");
   if (bytes.length > MAX_TABLE_IMAGE_BYTES) throw new Error("The image is larger than 5 MB.");
 
+  const model = modelFor("table");
   const response = await getClaude().beta.messages.create({
-    model: CLAUDE_MODEL,
+    model,
     max_tokens: 16000,
-    betas: [FALLBACK_BETA],
-    fallbacks: "default",
+    ...fallbackParams(model),
     output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
     messages: [
       {
