@@ -27,6 +27,7 @@ import { Link } from "@/i18n/navigation";
 import { buttonBaseClasses } from "@/components/ui/button-styles";
 import { objectIcons } from "@/components/ui/objectIcons";
 import { MemberDashboard } from "@/components/dashboard/MemberDashboard";
+import { STUDY_PLANNER_ENABLED } from "@/lib/features";
 import { SAMPLE_PAGE_TITLE } from "@/lib/atlas-sample-content";
 
 interface HomeProps {
@@ -296,6 +297,7 @@ export default async function Home({ searchParams }: HomeProps) {
         />
       )}
 
+      {STUDY_PLANNER_ENABLED && (
       <FeatureHeroSection
         band="surface"
         reverse={true}
@@ -309,6 +311,7 @@ export default async function Home({ searchParams }: HomeProps) {
         ctaHref="/register"
         visual={<StudyPlannerMockup dayLabels={WEEK_DAY_LABELS} taskLabel={t("featureStudyPlannerTaskLabel")} />}
       />
+      )}
 
       <div className="w-full max-w-6xl px-6 py-16">
         {/* Closing CTA — the app's one real brand color (teal), not an

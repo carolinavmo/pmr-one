@@ -14,6 +14,7 @@ import {
   ListChecks,
   NotebookPen,
 } from "lucide-react";
+import { STUDY_PLANNER_ENABLED } from "@/lib/features";
 import { CommandPalette } from "./CommandPalette";
 import { UserMenu } from "./UserMenu";
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -37,6 +38,9 @@ const TOOLS = [
   { key: "questionBank", href: "/question-bank", Icon: ListChecks },
   { key: "courses", href: "/courses", Icon: GraduationCap },
 ] as const;
+
+// Study Planner is hidden for now (src/lib/features.ts).
+const VISIBLE_TOOLS = TOOLS.filter((tool) => tool.key !== "studyPlanner" || STUDY_PLANNER_ENABLED);
 
 interface NavbarFrameProps {
   signedIn: boolean;
@@ -77,7 +81,7 @@ export function NavbarFrame({
     return null;
   }
 
-  const activeTool = TOOLS.find(
+  const activeTool = VISIBLE_TOOLS.find(
     (tool) => pathname === tool.href || pathname.startsWith(`${tool.href}/`)
   );
 
@@ -151,7 +155,7 @@ export function NavbarFrame({
             {t("exploreLibrary")}
           </Link>
           <div className="mx-3 h-7 w-px shrink-0 bg-white/20" aria-hidden="true" />
-          {TOOLS.map((tool) => {
+          {VISIBLE_TOOLS.map((tool) => {
             const isActive = tool === activeTool;
             return (
               <Link
