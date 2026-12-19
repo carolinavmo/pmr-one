@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Search, Plus, ArrowLeft, Clipboard } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Search, Plus, ArrowLeft, Clipboard, ScanText } from "lucide-react";
 import {
   BLOCK_REGISTRY,
   BLOCK_GROUPS,
@@ -29,6 +29,7 @@ import {
   insertRehabilitationProtocolBlockAction,
   insertCardGridBlockAction,
   pasteBlockAction,
+  insertTableFromScreenshotAction,
 } from "@/lib/actions/authoring";
 import { IllustrationPicker } from "@/components/disease-page/IllustrationPicker";
 import { notifySectionIndexChanged } from "@/lib/section-events";
@@ -76,6 +77,7 @@ export function BlockPicker({
   // "picker just opened" — exactly when a clipboard written on a
   // different page needs to be picked up.
   const [clipboard] = useState<BlockClipboardEntry | null>(() => readBlockClipboard());
+  const [shotOpen, setShotOpen] = useState(false);
 
   const suggested = useMemo(() => suggestedBlockTypes(contextHint), [contextHint]);
   const filtered = useMemo(() => {
@@ -131,6 +133,17 @@ export function BlockPicker({
       return;
     }
     setObjectSearch({ type: entry.type, query: "" });
+  }
+
+  if (shotOpen) {
+    return (
+      <ScreenshotTablePanel
+        diseaseId={diseaseId}
+        afterPosition={afterPosition}
+        onBack={() => setShotOpen(false)}
+        onDone={onClose}
+      />
+    );
   }
 
   if (objectSearch?.type === "risk_factor") {
@@ -284,6 +297,18 @@ export function BlockPicker({
               <span className="flex-1">
                 Paste <span className="text-primary">{clipboard.label}</span>
               </span>
+            </button>
+          </div>
+        )}
+        {(!query || /screen|shot|image|table|picture/i.test(query)) && (
+          <div className="mb-1 border-b border-border pb-1">
+            <button
+              type="button"
+              onClick={() => setShotOpen(true)}
+              className="flex w-full items-center gap-2.5 rounded px-3 py-1.5 text-left font-ui text-sm text-accent hover:bg-accent/10"
+            >
+              <ScanText className="size-4 shrink-0" aria-hidden="true" />
+              <span className="flex-1">Table from screenshot</span>
             </button>
           </div>
         )}
@@ -1541,3 +1566,126 @@ function RehabilitationProtocolSearchPanel({
   );
 }
 
+
+// Paste (Ctrl+V), drop or choose an image of a table; Claude transcribes it
+// and a filled-in Comparison Table is inserted at this spot.
+function ScreenshotTablePanel({
+  diseaseId,
+  afterPosition,
+  onBack,
+  onDone,
+}: {
+  diseaseId: string;
+  afterPosition: number;
+  onBack: () => void;
+  onDone: () => void;
+}) {
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  function take(f: File | null | undefined) {
+    if (!f) return;
+    if (!f.type.startsWith("image/")) {
+      setError("That isn't an image.");
+      return;
+    }
+    setError(null);
+    setFile(f);
+    setPreview((old) => {
+      if (old) URL.revokeObjectURL(old);
+      return URL.createObjectURL(f);
+    });
+  }
+
+  useEffect(() => {
+    function onPaste(e: ClipboardEvent) {
+      const item = Array.from(e.clipboardData?.items ?? []).find((i) => i.type.startsWith("image/"));
+      if (!item) return;
+      e.preventDefault();
+      take(item.getAsFile());
+    }
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, []);
+
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+
+  async function create() {
+    if (!file || busy) return;
+    setBusy(true);
+    setError(null);
+    const fd = new FormData();
+    fd.append("file", file);
+    try {
+      const res = await insertTableFromScreenshotAction(diseaseId, afterPosition, fd);
+      if (res && "error" in res && res.error) {
+        setError(res.error);
+        setBusy(false);
+        return;
+      }
+      onDone();
+    } catch {
+      setError("The table could not be created. Try again in a moment.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="w-72 rounded-lg border border-border bg-surface-raised shadow-md">
+      <div className="flex items-center gap-2 border-b border-border px-3 py-2">
+        <button type="button" onClick={onBack} aria-label="Back to block types" className="text-secondary hover:text-primary">
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
+        </button>
+        <span className="font-ui text-sm font-medium text-primary">Table from screenshot</span>
+      </div>
+      <div className="flex flex-col gap-2 p-3">
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            take(e.dataTransfer.files?.[0]);
+          }}
+          className="flex min-h-24 w-full flex-col items-center justify-center gap-1 overflow-hidden rounded-md border border-dashed border-border bg-surface px-2 py-3 text-center font-ui text-xs text-secondary hover:border-accent hover:text-primary"
+        >
+          {preview ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={preview} alt="Screenshot to turn into a table" className="max-h-40 w-full object-contain" />
+          ) : (
+            <>
+              <ScanText className="size-5" aria-hidden="true" />
+              <span>
+                Press <kbd className="rounded border border-border px-1">Ctrl</kbd>+<kbd className="rounded border border-border px-1">V</kbd> to paste a screenshot,
+                <br />
+                drop an image here, or click to choose one.
+              </span>
+            </>
+          )}
+        </button>
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif"
+          className="hidden"
+          onChange={(e) => take(e.target.files?.[0])}
+        />
+        {error && <p role="alert" className="font-ui text-xs text-red-600">{error}</p>}
+        <button
+          type="button"
+          disabled={!file || busy}
+          onClick={create}
+          className="rounded-md bg-accent px-3 py-1.5 font-ui text-sm font-medium text-white disabled:opacity-50"
+        >
+          {busy ? "Reading the table…" : "Create table"}
+        </button>
+        <p className="font-ui text-[11px] leading-snug text-secondary">
+          The table is added here as a Comparison Table. Check it against the screenshot before publishing.
+        </p>
+      </div>
+    </div>
+  );
+}

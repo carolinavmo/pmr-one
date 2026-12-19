@@ -3037,3 +3037,35 @@ export async function updateTopicOfWeekPitchAction(diseaseId: string, pitch: str
   await pool.query(`UPDATE disease SET topic_of_week_pitch = $2 WHERE id = $1`, [diseaseId, pitch]);
   revalidateDiseaseSurfaces();
 }
+
+// "Table from screenshot": an editor pastes or picks an image of a table;
+// Claude transcribes it and a comparison_table block is inserted after
+// `afterPosition`, exactly like choosing Comparison Table from the picker
+// but already filled in. Cells are sanitized like every other rich-text write.
+export async function insertTableFromScreenshotAction(diseaseId: string, afterPosition: number, formData: FormData) {
+  await requireEditor();
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose or paste an image first." };
+  const { extractTableFromImage } = await import("@/lib/ai/table-from-image");
+  let table: { columns: string[]; rows: string[][] };
+  try {
+    table = await extractTableFromImage(Buffer.from(await file.arrayBuffer()), file.type);
+  } catch (err) {
+    // Server Action errors reach the client without their message in
+    // production, so the reason is returned instead (and logged).
+    console.error("insertTableFromScreenshotAction", err);
+    const msg = err instanceof Error ? err.message : "";
+    return { error: /^(Use a|The |No table)/.test(msg) ? msg : "The table could not be read. Try again in a moment." };
+  }
+  const columns = table.columns.map((c) => sanitizeRichText(c));
+  const rows = table.rows.map((r) => r.map((c) => sanitizeRichText(c)));
+
+  await makeRoomAfter(diseaseId, afterPosition);
+  await pool.query(
+    `INSERT INTO editorial_block (disease_id, position, block_type, content_config)
+     VALUES ($1, $2, 'comparison_table', $3)`,
+    [diseaseId, afterPosition + 1, { columns, rows }]
+  );
+  revalidateDiseaseSurfaces();
+  return { columns: columns.length, rows: rows.length };
+}

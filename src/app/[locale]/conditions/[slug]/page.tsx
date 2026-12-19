@@ -12,6 +12,7 @@ import { OnThisPage } from "@/components/disease-page/OnThisPage";
 import { AdjacentDiseaseNav } from "@/components/disease-page/AdjacentDiseaseNav";
 import { EndOfPageBar } from "@/components/disease-page/EndOfPageBar";
 import { BackToTop } from "@/components/disease-page/BackToTop";
+import { AskLesson } from "@/components/disease-page/AskLesson";
 import { DiseaseSnapshot, extractSnapshot } from "@/components/disease-page/DiseaseSnapshot";
 import { DiseaseHeader } from "@/components/disease-page/DiseaseHeader";
 import { WorkspacePanel } from "@/components/disease-page/WorkspacePanel";
@@ -194,6 +195,7 @@ export default async function DiseasePage({ params }: DiseasePageProps) {
         <AnnotationProvider diseaseId={disease.id} initialAnnotations={annotations}>
           {readingColumn}
           <WorkspacePanel userId={session.user.id} diseaseId={disease.id} diseaseSlug={disease.slug} />
+          <AskLesson slug={disease.slug} lessonName={disease.canonicalName} />
         </AnnotationProvider>
       ) : (
         readingColumn
