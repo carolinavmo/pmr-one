@@ -1115,6 +1115,23 @@ function RegionNode({
   onNavigate?: () => void;
 }) {
   const RegionIcon = region.icon ? topicIcons[region.icon] : null;
+  // No lessons anywhere under it yet (its folders, if any, are all empty):
+  // a "Coming soon" row instead of a branch that opens onto nothing.
+  const isEmpty = region.loosePages.length === 0 && region.folders.every((f) => f.pages.length === 0);
+  if (isEmpty) {
+    return (
+      <div className={`${TREE_ROW_CLASS} cursor-default`} aria-label={`${region.name}, coming soon`}>
+        <span
+          className={`${TREE_TILE_CLASS} ${region.color ? CARD_COLOR_CHIP[region.color] : TREE_TILE_REGION_DEFAULT_CLASS} opacity-50`}
+          aria-hidden="true"
+        >
+          {RegionIcon && <RegionIcon className="size-3" />}
+        </span>
+        <span className="min-w-0 flex-1 opacity-60">{region.name}</span>
+        <ComingSoon />
+      </div>
+    );
+  }
   return (
     <>
       <button type="button" onClick={() => onToggleRegion(region.id)} aria-expanded={isOpen} className={TREE_ROW_CLASS}>
@@ -1154,6 +1171,15 @@ function RegionNode({
         ))}
       </TreeBranch>
     </>
+  );
+}
+
+// Shown in place of the arrow on a folder or area with no lessons yet.
+function ComingSoon() {
+  return (
+    <span className="ml-auto shrink-0 rounded-full border border-[#8FA6CB]/40 px-1.5 py-px font-ui text-[9px] font-semibold tracking-wide whitespace-nowrap text-[#8FA6CB] uppercase">
+      Coming soon
+    </span>
   );
 }
 
@@ -1205,16 +1231,17 @@ function FolderNode({
         disabled={!hasPages}
         onClick={() => onToggleFolder(folder.id)}
         aria-expanded={hasPages ? isOpen : undefined}
-        className={`${TREE_ROW_CLASS} disabled:opacity-40`}
+        aria-label={hasPages ? undefined : `${folder.name}, coming soon`}
+        className={`${TREE_ROW_CLASS} disabled:cursor-default`}
       >
         <span
-          className={`${TREE_TILE_CLASS} ${folder.color ? CARD_COLOR_CHIP[folder.color] : TREE_TILE_FOLDER_DEFAULT_CLASS}`}
+          className={`${TREE_TILE_CLASS} ${folder.color ? CARD_COLOR_CHIP[folder.color] : TREE_TILE_FOLDER_DEFAULT_CLASS} ${hasPages ? "" : "opacity-50"}`}
           aria-hidden="true"
         >
           {FolderIcon && <FolderIcon className="size-3" />}
         </span>
-        <span className={`min-w-0 flex-1 ${isOpen ? "text-white" : ""}`}>{folder.name}</span>
-        {hasPages && <TreeChevron isOpen={isOpen} />}
+        <span className={`min-w-0 flex-1 ${isOpen ? "text-white" : ""} ${hasPages ? "" : "opacity-60"}`}>{folder.name}</span>
+        {hasPages ? <TreeChevron isOpen={isOpen} /> : <ComingSoon />}
       </button>
       {hasPages && (
         <TreeBranch isOpen={isOpen}>
