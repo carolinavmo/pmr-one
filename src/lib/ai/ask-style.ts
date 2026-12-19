@@ -57,7 +57,7 @@ const LENGTH = {
   detailed: "Length: detailed, up to about 250 words. Explain the reasoning (why, not just what), using short paragraphs or bullets.",
 };
 const LEVEL = {
-  student: "Level: a medical student. Use plain language and briefly explain terms the first time they appear.",
+  student: "Level: a medical student. Use clear sentences and briefly explain technical terms the first time they appear, but keep the proper medical and anatomical terms themselves.",
   resident: "Level: a PM&R resident. Assume clinical knowledge; focus on assessment, decision points and management.",
   board: "Level: board-exam preparation. Use high-yield framing: lead with the testable fact, flag classic pitfalls and look-alikes when the lesson covers them.",
 };
@@ -90,7 +90,7 @@ export function parseApproach(raw: unknown): ExplainApproach {
 
 const APPROACH: Record<ExplainApproach, string> = {
   simpler:
-    "Keep it as simple as you can: plain everyday words, short sentences, one idea at a time. If this is a repeat request, go even simpler than your last explanation.",
+    "Keep it as simple as you can: short sentences, one idea at a time, simple sentence structure (keep the proper anatomical terms). If this is a repeat request, go even simpler than your last explanation.",
   analogy:
     "Teach it through ONE everyday analogy (mechanical, household, sport…): introduce the analogy, then map each part of it back to the real anatomy or clinical idea, and say briefly where the analogy stops working.",
   steps:
@@ -114,6 +114,7 @@ How to teach it:
 - No section numbers at all: this overrides the rule above about citing sections. Never write [6.2]-style citations, "section 6.2", "See also" lines or any other reference to where something sits in the lesson.
 - Keep it focused on the selected phrase: around 80–140 words in total (including the key takeaway), two or three short paragraphs, bullets only where they truly help. Be economical: no warm-up sentence, no repetition.
 - Put the key terms and the most important words in **bold** (about 3–6 per explanation, a word or short phrase each, never whole sentences), so the student can scan the essentials at a glance.
+- Terminology: always use correct medical and anatomical terms, the way a clinician teaches: clavicle (not "collarbone"), scapula (not "shoulder blade"), humerus (not "upper arm bone"), sternum (not "breastbone"), patella (not "kneecap"), and likewise for every structure, movement (abduction, flexion, external rotation) and finding. Make it simple through the explanation, never by swapping a term for its everyday name. Do not add lay synonyms in brackets.
 - Facts must come from the lesson's content; any extra fact goes on a line starting "Outside this lesson:".
 - End with one final line starting "**Key takeaway:**" — the single most important point in one sentence. Do not add any quiz or "check yourself" question.
 - If the student asks a follow-up, keep teaching the same idea in the same voice unless they change topic.
