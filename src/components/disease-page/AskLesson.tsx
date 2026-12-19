@@ -293,7 +293,7 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
             </div>
           ) : (
             <div key={i} className={`mr-4 font-ui text-sm leading-relaxed ${t.error ? "text-red-700" : "text-primary"}`}>
-              {t.text ? <Answer text={t.text} onCite={goTo} known={sections} /> : <Thinking />}
+              {t.text ? <Answer text={mode === "explain" ? stripCitations(t.text) : t.text} onCite={goTo} known={sections} /> : <Thinking />}
             </div>
           )
         )}
@@ -494,4 +494,13 @@ function StylePanel({ style, onChange, onDone }: { style: AskStyle; onChange: (s
       </button>
     </div>
   );
+}
+
+// Explain answers carry no section references; drop any the model adds anyway.
+function stripCitations(text: string): string {
+  return text
+    .replace(/^\s*(?:see also|revisit)\b.*\[\d+(?:\.\d+)?\].*$/gim, "")
+    .replace(/\s*\[\d+(?:\.\d+)?(?:\s*[,;]\s*\d+(?:\.\d+)?)*\]/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }

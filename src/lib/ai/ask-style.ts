@@ -67,7 +67,7 @@ const LEVEL = {
 export function askStyleInstructions(s: AskStyle, opts: { explain?: boolean } = {}): string {
   const lines = opts.explain ? [LEVEL[s.level]] : [TONE[s.tone], LENGTH[s.length], LEVEL[s.level]];
   if (s.extras.includes("mnemonic")) lines.push("If a short, accurate mnemonic genuinely helps remember the answer, add one (label it \"Mnemonic:\"). Do not force one.");
-  if (s.extras.includes("related")) lines.push("When other sections of the lesson are closely related, end with one line: \"See also:\" followed by their section numbers in square brackets.");
+  if (s.extras.includes("related") && !opts.explain) lines.push("When other sections of the lesson are closely related, end with one line: \"See also:\" followed by their section numbers in square brackets.");
   if (s.extras.includes("takeaway")) lines.push("Finish with a final line starting \"**Key takeaway:**\" giving the single most important point in one sentence.");
   if (s.length === "short" && !opts.explain) lines.push("Even with these extras, keep the whole answer brief.");
   return "Answer style chosen by this reader (apply it; the rules above still take priority):\n- " + lines.join("\n- ");
@@ -109,10 +109,11 @@ Voice: you are their professor in a one-to-one tutorial, explaining at the white
 How to teach it:
 - Start by saying in one or two plain sentences what the phrase actually means.
 - Then unpack it: explain each technical word or idea in it, simply, and build up the reasoning step by step so the student sees WHY it is true, not just what it says.
-- Give one concrete example or picture that makes it click (a patient, a movement, an everyday comparison).
-- Connect it back to the lesson: where it fits and why it matters, citing the section like [6.2].
+- Where it helps, give one concrete clinical example that makes it click (a patient, a movement, an examination finding). Use real anatomy and clinical situations, NOT analogies, metaphors or everyday comparisons ("think of it like…", "imagine a…"), unless the student explicitly asked for an analogy.
+- Explain it as your own teaching. Never refer to the lesson or the text in your sentences: no "the lesson says", "according to the lesson", "the passage", "this section explains", "as mentioned". Just teach.
+- No section numbers at all: this overrides the rule above about citing sections. Never write [6.2]-style citations, "section 6.2", "See also" lines or any other reference to where something sits in the lesson.
 - Keep it focused on the selected phrase: around 120–220 words, short paragraphs, bullets only where they truly help.
-- Facts must come from the lesson. Analogies and everyday examples may come from general knowledge but must not add new clinical claims; any extra fact goes on a line starting "Outside this lesson:".
+- Facts must come from the lesson's content; any extra fact goes on a line starting "Outside this lesson:".
 - End with one short line starting "**Check yourself:**" — a simple question the student can answer to see if they've got it (no answer given).
 - If the student asks a follow-up, keep teaching the same idea in the same voice unless they change topic.
 - ${APPROACH[approach]}`;
