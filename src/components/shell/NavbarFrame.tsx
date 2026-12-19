@@ -39,14 +39,12 @@ const TOOLS = [
   { key: "courses", href: "/courses", Icon: GraduationCap },
 ] as const;
 
-// Hidden for now (src/lib/features.ts): Study Planner for everyone;
-// Courses for readers (editors and admins still see it).
-function visibleTools(canReview: boolean) {
-  return TOOLS.filter(
-    (tool) =>
-      (tool.key !== "studyPlanner" || STUDY_PLANNER_ENABLED) && (tool.key !== "courses" || COURSES_ENABLED || canReview)
-  );
-}
+// Hidden for now (src/lib/features.ts): Study Planner and Courses are
+// out of the menu for everyone. Editors still reach Courses by direct
+// link (the lecture editor's back button goes there).
+const VISIBLE_TOOLS = TOOLS.filter(
+  (tool) => (tool.key !== "studyPlanner" || STUDY_PLANNER_ENABLED) && (tool.key !== "courses" || COURSES_ENABLED)
+);
 
 interface NavbarFrameProps {
   signedIn: boolean;
@@ -73,7 +71,6 @@ export function NavbarFrame({
   const t = useTranslations("nav");
   const tCommon = useTranslations("common");
   const pathname = usePathname();
-  const VISIBLE_TOOLS = visibleTools(canReview);
 
   // FLASHCARDS-SPEC.md's study screen — "no navbar, no sidebar." Same
   // per-route chrome opt-out SidebarFrame.tsx already uses for My
