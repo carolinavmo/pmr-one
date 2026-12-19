@@ -4,7 +4,7 @@ import { auth } from "@/auth";
 import { getDiseaseBySlug } from "@/lib/disease-loader";
 import { buildLessonText } from "@/lib/ai/lesson-text";
 import { getClaude, modelFor, fallbackParams } from "@/lib/ai/claude";
-import { parseAskStyle, askStyleInstructions } from "@/lib/ai/ask-style";
+import { parseAskStyle, askStyleInstructions, parseApproach, explainInstructions } from "@/lib/ai/ask-style";
 
 // "Ask this lesson": a signed-in reader asks about the page they are on.
 // Answers come from the lesson's own text (sent as a cached system block),
@@ -27,6 +27,7 @@ How to answer:
 - Format with short paragraphs, "- " bullets and **bold** only. No headings, no tables.`;
 
 const MAX_QUESTION = 1000;
+const MAX_PASSAGE = 1600;
 const MAX_TURNS = 8;
 const LIMIT_PER_HOUR = 40;
 const usage = new Map<string, number[]>();
@@ -51,10 +52,13 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
   if (!session) return json(401, "Sign in to ask questions about this lesson.");
 
   const { slug } = await params;
-  const body = (await req.json().catch(() => null)) as { question?: unknown; history?: unknown; locale?: unknown; style?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as { question?: unknown; history?: unknown; locale?: unknown; style?: unknown; mode?: unknown; approach?: unknown } | null;
+  const explain = body?.mode === "explain";
   const question = typeof body?.question === "string" ? body.question.trim() : "";
   if (!question) return json(400, "Type a question first.");
-  if (question.length > MAX_QUESTION) return json(400, `Keep questions under ${MAX_QUESTION} characters.`);
+  // Explain turns may carry a quoted passage from the lesson.
+  const limit = explain ? MAX_QUESTION + MAX_PASSAGE : MAX_QUESTION;
+  if (question.length > limit) return json(400, `Keep questions under ${MAX_QUESTION} characters.`);
   const locale = typeof body?.locale === "string" ? body.locale : undefined;
   const style = parseAskStyle(body?.style);
 
@@ -103,7 +107,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
               { type: "text", text: INSTRUCTIONS },
               { type: "text", text: lessonText, cache_control: { type: "ephemeral" } },
               // after the cache breakpoint, so changing style keeps the lesson cached
-              { type: "text", text: askStyleInstructions(style) },
+              {
+                type: "text",
+                text: [askStyleInstructions(style), explain ? explainInstructions(parseApproach(body?.approach)) : ""].filter(Boolean).join("\n\n"),
+              },
             ],
             messages: [...history, { role: "user", content: question }],
           },

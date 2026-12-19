@@ -2,8 +2,8 @@
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocale } from "next-intl";
-import { MessageCircleQuestion, X, ArrowUp, Square, SlidersHorizontal, Check } from "lucide-react";
-import { ASK_STYLE_OPTIONS, ASK_STYLE_EXTRAS, DEFAULT_ASK_STYLE, parseAskStyle, type AskStyle } from "@/lib/ai/ask-style";
+import { MessageCircleQuestion, X, ArrowUp, Square, SlidersHorizontal, Check, Lightbulb } from "lucide-react";
+import { ASK_STYLE_OPTIONS, ASK_STYLE_EXTRAS, DEFAULT_ASK_STYLE, EXPLAIN_APPROACHES, parseAskStyle, type AskStyle, type ExplainApproach } from "@/lib/ai/ask-style";
 
 const STYLE_KEY = "pmr.askStyle";
 
@@ -11,7 +11,10 @@ const STYLE_KEY = "pmr.askStyle";
 // from /api/lessons/[slug]/ask, are grounded in this page, and cite
 // sections as [6.2] — rendered here as buttons that scroll to that section.
 
-type Turn = { role: "user" | "assistant"; text: string; error?: boolean };
+// text = what is sent to the model; label/passage = how a user turn is shown.
+type Turn = { role: "user" | "assistant"; text: string; error?: boolean; label?: string; passage?: string };
+type Mode = "ask" | "explain";
+const MAX_PASSAGE = 1600;
 type Section = { number: string; title: string; anchor: string };
 
 const STARTERS = ["Summarise this lesson in five points", "Explain the hardest part simply", "Quiz me with three questions"];
@@ -19,7 +22,12 @@ const STARTERS = ["Summarise this lesson in five points", "Explain the hardest p
 export function AskLesson({ slug, lessonName }: { slug: string; lessonName: string }) {
   const locale = useLocale();
   const [open, setOpen] = useState(false);
-  const [turns, setTurns] = useState<Turn[]>([]);
+  const [mode, setMode] = useState<Mode>("ask");
+  const [threads, setThreads] = useState<Record<Mode, Turn[]>>({ ask: [], explain: [] });
+  const turns = threads[mode];
+  const [passage, setPassage] = useState<string | null>(null);
+  const [approach, setApproach] = useState<ExplainApproach>("simpler");
+  const [selection, setSelection] = useState<{ text: string; x: number; y: number } | null>(null);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [sections, setSections] = useState<Section[]>([]);
@@ -52,12 +60,78 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
     if (open) inputRef.current?.focus();
   }, [open]);
 
-  async function ask(question: string) {
+  // "Explain this" on selected lesson text: a small button above the selection.
+  useEffect(() => {
+    function check() {
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0) return setSelection(null);
+      // Snap a selection that starts or ends mid-word to whole words.
+      const range = sel.getRangeAt(0).cloneRange();
+      const isWord = (c: string | undefined) => !!c && /[\p{L}\p{N}]/u.test(c);
+      if (range.startContainer.nodeType === Node.TEXT_NODE) {
+        const s = range.startContainer.textContent ?? "";
+        let i = range.startOffset;
+        while (i > 0 && isWord(s[i - 1]) && isWord(s[i])) i--;
+        range.setStart(range.startContainer, i);
+      }
+      if (range.endContainer.nodeType === Node.TEXT_NODE) {
+        const s = range.endContainer.textContent ?? "";
+        let i = range.endOffset;
+        while (i < s.length && isWord(s[i - 1]) && isWord(s[i])) i++;
+        range.setEnd(range.endContainer, i);
+      }
+      const text = range.toString().replace(/\s+/g, " ").trim();
+      if (text.length < 12) return setSelection(null);
+      const node = sel.anchorNode instanceof Element ? sel.anchorNode : sel.anchorNode?.parentElement;
+      if (!node || !node.closest("main") || node.closest("[data-ask-panel], input, textarea, [contenteditable='true']")) return setSelection(null);
+      const r = sel.getRangeAt(0).getBoundingClientRect();
+      if (!r.width && !r.height) return setSelection(null);
+      setSelection({ text, x: Math.min(Math.max(r.left + r.width / 2, 70), window.innerWidth - 70), y: r.top > 56 ? r.top - 42 : r.bottom + 8 });
+    }
+    const later = () => setTimeout(check, 0);
+    const clear = () => setSelection(null);
+    document.addEventListener("mouseup", later);
+    document.addEventListener("keyup", later);
+    window.addEventListener("scroll", clear, true);
+    return () => {
+      document.removeEventListener("mouseup", later);
+      document.removeEventListener("keyup", later);
+      window.removeEventListener("scroll", clear, true);
+    };
+  }, []);
+
+  function explainSelection() {
+    if (!selection) return;
+    const t = selection.text;
+    setPassage(t.length > MAX_PASSAGE ? t.slice(0, MAX_PASSAGE - 1) + "…" : t);
+    setMode("explain");
+    setShowStyle(false);
+    setOpen(true);
+    setSelection(null);
+    window.getSelection()?.removeAllRanges();
+  }
+
+  async function ask(question: string, chosen?: ExplainApproach) {
     const q = question.trim();
-    if (!q || busy) return;
+    const m = mode;
+    const how = chosen ?? approach;
+    const quoted = m === "explain" ? passage : null;
+    if ((!q && !quoted) || busy) return;
+    if (chosen) setApproach(chosen);
+    const howLabel = EXPLAIN_APPROACHES.find((a) => a.value === how)?.label ?? "";
+    // Explain turns carry the quoted passage in the text the model sees, so
+    // follow-ups keep it in the history.
+    const sent = quoted
+      ? `Explain this part of the lesson (${howLabel.toLowerCase()}):\n"""\n${quoted}\n"""${q ? "\n\n" + q : ""}`
+      : m === "explain" && chosen && !q
+        ? `Explain that again, ${howLabel.toLowerCase()}.`
+        : q;
+    const user: Turn = { role: "user", text: sent, label: q || (m === "explain" ? `Explain — ${howLabel.toLowerCase()}` : q), passage: quoted ?? undefined };
     const history = turns.filter((t) => !t.error).map(({ role, text }) => ({ role, text }));
     setShowStyle(false);
-    setTurns((prev) => [...prev, { role: "user", text: q }, { role: "assistant", text: "" }]);
+    setPassage(null);
+    const setTurns = (fn: (prev: Turn[]) => Turn[]) => setThreads((all) => ({ ...all, [m]: fn(all[m]) }));
+    setTurns((prev) => [...prev, user, { role: "assistant", text: "" }]);
     setInput("");
     setBusy(true);
     const ctrl = new AbortController();
@@ -67,7 +141,7 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
       const res = await fetch(`/api/lessons/${encodeURIComponent(slug)}/ask`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: q, history, locale, style }),
+        body: JSON.stringify({ question: sent, history, locale, style, mode: m, approach: how }),
         signal: ctrl.signal,
       });
       if (!res.body) throw new Error("no body");
@@ -105,8 +179,23 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  const selectionButton = selection && (
+    <button
+      type="button"
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={explainSelection}
+      style={{ left: selection.x, top: selection.y }}
+      className="fixed z-50 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-navy px-3 py-1.5 font-ui text-xs font-semibold text-white shadow-lg hover:bg-accent print:hidden"
+    >
+      <Lightbulb className="size-3.5" aria-hidden="true" />
+      Explain this
+    </button>
+  );
+
   if (!open) {
     return (
+      <>
+      {selectionButton}
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -115,11 +204,15 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
         <MessageCircleQuestion className="size-4" aria-hidden="true" />
         Ask this lesson
       </button>
+      </>
     );
   }
 
   return (
+    <>
+    {selectionButton}
     <section
+      data-ask-panel
       aria-label="Ask this lesson"
       className="fixed right-14 bottom-6 z-40 flex h-[min(600px,calc(100vh-7rem))] w-[min(400px,calc(100vw-5rem))] flex-col overflow-hidden rounded-2xl border border-border bg-surface-card shadow-xl print:hidden"
     >
@@ -145,9 +238,33 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
         </button>
       </header>
 
+      <div role="tablist" aria-label="Mode" className="flex border-b border-border bg-surface px-2">
+        {([["ask", "Ask"], ["explain", "Explain"]] as const).map(([v, l]) => (
+          <button
+            key={v}
+            type="button"
+            role="tab"
+            aria-selected={mode === v}
+            onClick={() => {
+              if (busy) return;
+              setMode(v);
+              setShowStyle(false);
+            }}
+            className={`-mb-px border-b-2 px-3 py-2 font-ui text-xs font-semibold ${mode === v ? "border-accent text-accent" : "border-transparent text-secondary hover:text-primary"}`}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
       {showStyle && <StylePanel style={style} onChange={updateStyle} onDone={() => setShowStyle(false)} />}
       <div ref={listRef} className={`flex-1 space-y-3 overflow-y-auto px-4 py-3 ${showStyle ? "hidden" : ""}`} aria-live="polite">
-        {turns.length === 0 && (
+        {mode === "explain" && turns.length === 0 && !passage && (
+          <div className="space-y-2 font-ui text-sm text-secondary">
+            <p>Stuck on something? Get it explained in a different way.</p>
+            <p className="text-xs">Select any text in the lesson and click <strong className="text-primary">Explain this</strong>, or type what you don&rsquo;t understand below, then pick how you&rsquo;d like it explained.</p>
+          </div>
+        )}
+        {mode === "ask" && turns.length === 0 && (
           <div className="space-y-3">
             <p className="font-ui text-sm text-secondary">
               Ask anything about this lesson. Answers are based on this page and point to the section they come from.
@@ -168,8 +285,9 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
         )}
         {turns.map((t, i) =>
           t.role === "user" ? (
-            <div key={i} className="ml-8 rounded-2xl rounded-br-sm bg-accent px-3 py-2 font-ui text-sm text-white">
-              {t.text}
+            <div key={i} className="ml-8 space-y-1.5 rounded-2xl rounded-br-sm bg-accent px-3 py-2 font-ui text-sm text-white">
+              {t.passage && <blockquote className="line-clamp-4 border-l-2 border-white/50 pl-2 text-xs text-white/85 italic">{t.passage}</blockquote>}
+              <div>{t.label ?? t.text}</div>
             </div>
           ) : (
             <div key={i} className={`mr-4 font-ui text-sm leading-relaxed ${t.error ? "text-red-700" : "text-primary"}`}>
@@ -179,12 +297,40 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
         )}
       </div>
 
+      {mode === "explain" && !showStyle && (passage || input.trim() || (turns.length > 0 && !busy)) && (
+        <div className="space-y-2 border-t border-border bg-surface px-3 pt-2.5 pb-1">
+          {passage && (
+            <div className="flex items-start gap-2 rounded-lg border border-accent/30 bg-accent-bg px-2.5 py-1.5">
+              <blockquote className="line-clamp-3 flex-1 font-ui text-xs text-primary italic">&ldquo;{passage}&rdquo;</blockquote>
+              <button type="button" onClick={() => setPassage(null)} aria-label="Remove passage" className="text-secondary hover:text-primary">
+                <X className="size-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+          <div className="font-ui text-[11px] font-semibold tracking-wide text-secondary uppercase">
+            {passage || input.trim() ? "Explain it…" : "Explain it differently…"}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {EXPLAIN_APPROACHES.map((a) => (
+              <button
+                key={a.value}
+                type="button"
+                disabled={busy}
+                onClick={() => ask(input, a.value)}
+                className="rounded-full border border-accent/30 bg-surface-card px-2.5 py-1 font-ui text-xs text-accent hover:border-accent disabled:opacity-40"
+              >
+                {a.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           ask(input);
         }}
-        className="border-t border-border p-3"
+        className={`p-3 ${mode === "explain" && !showStyle && (passage || input.trim() || (turns.length > 0 && !busy)) ? "" : "border-t border-border"}`}
       >
         <div className="flex items-end gap-2 rounded-xl border border-border bg-surface px-3 py-2 focus-within:border-accent">
           <textarea
@@ -199,7 +345,7 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
             }}
             rows={1}
             maxLength={1000}
-            placeholder="Ask a question…"
+            placeholder={mode === "explain" ? (passage ? "What's unclear about it? (optional)" : "What don't you understand?") : "Ask a question…"}
             className="max-h-28 min-h-6 flex-1 resize-none bg-transparent font-ui text-sm text-primary outline-none placeholder:text-secondary"
           />
           {busy ? (
@@ -207,7 +353,7 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
               <Square className="size-3" aria-hidden="true" />
             </button>
           ) : (
-            <button type="submit" disabled={!input.trim()} aria-label="Send" className="flex size-7 items-center justify-center rounded-full bg-accent text-white disabled:opacity-40">
+            <button type="submit" disabled={!input.trim() && !(mode === "explain" && passage)} aria-label="Send" className="flex size-7 items-center justify-center rounded-full bg-accent text-white disabled:opacity-40">
               <ArrowUp className="size-4" aria-hidden="true" />
             </button>
           )}
@@ -215,6 +361,7 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
         <p className="mt-1.5 font-ui text-[10.5px] text-secondary">For learning only, not clinical advice. Answers can be wrong; check the cited section.</p>
       </form>
     </section>
+    </>
   );
 }
 

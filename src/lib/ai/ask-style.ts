@@ -70,3 +70,42 @@ export function askStyleInstructions(s: AskStyle): string {
   if (s.length === "short") lines.push("Even with these extras, keep the whole answer brief.");
   return "Answer style chosen by this reader (apply it; the rules above still take priority):\n- " + lines.join("\n- ");
 }
+
+// "Explain" mode: re-teach something from the lesson in a different way.
+export const EXPLAIN_APPROACHES = [
+  { value: "simpler", label: "Simpler" },
+  { value: "analogy", label: "With an analogy" },
+  { value: "steps", label: "Step by step" },
+  { value: "picture", label: "As a picture" },
+  { value: "why", label: "Why it matters" },
+  { value: "different", label: "A different angle" },
+] as const;
+export type ExplainApproach = (typeof EXPLAIN_APPROACHES)[number]["value"];
+
+export function parseApproach(raw: unknown): ExplainApproach {
+  return EXPLAIN_APPROACHES.some((a) => a.value === raw) ? (raw as ExplainApproach) : "simpler";
+}
+
+const APPROACH: Record<ExplainApproach, string> = {
+  simpler:
+    "Approach — simpler: re-explain in the plainest words possible, as to someone meeting the topic for the first time. Replace or define every technical term; short sentences; one idea at a time.",
+  analogy:
+    "Approach — analogy: build ONE vivid everyday analogy (mechanical, household, sport…), then map each part of the analogy back to the real anatomy or clinical idea, and say briefly where the analogy breaks down.",
+  steps:
+    "Approach — step by step: break it into a short numbered sequence (cause → effect, or structure → function → clinical consequence). Each step one line.",
+  picture:
+    "Approach — as a picture: describe a simple mental image or sketch the reader could draw (shapes, positions, arrows), walking through it in order, then tie it back to the concept.",
+  why:
+    "Approach — why it matters: start from the practical consequence (what goes wrong, what you see in a patient, why an exam asks it), then work back to the underlying idea.",
+  different:
+    "Approach — a different angle: explain it from a starting point the lesson does NOT use (e.g. the opposite case, a comparison with a look-alike, or the patient's experience). Do not repeat the lesson's own wording.",
+};
+
+export function explainInstructions(approach: ExplainApproach): string {
+  return `Mode: EXPLAIN. The reader found something in this lesson hard to understand and wants it taught again, more simply or in a different way than the lesson does.
+- Teach, don't summarise: never just paraphrase the lesson's sentences in the same order.
+- Facts must come from the lesson (cite sections as usual). Analogies, images and everyday comparisons may come from general knowledge, but must not introduce new clinical claims; any extra fact goes on a line starting "Outside this lesson:".
+- If the reader quoted a passage, explain that passage. If they ask a follow-up, keep explaining the same thing unless they change topic.
+- Finish with one short line starting "**Check yourself:**" — a quick question the reader can answer to test their understanding (no answer given).
+- ${APPROACH[approach]}`;
+}
