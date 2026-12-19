@@ -1157,3 +1157,43 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .explain-pulse { animation: none; }
 }
+
+/* Explain panel: grows out of the launcher corner, and shrinks back into it. */
+@keyframes explain-panel-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes explain-panel-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(16px) scale(0.92); }
+}
+@keyframes explain-launcher-in {
+  0% { opacity: 0; transform: scale(0.6); }
+  70% { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 1; transform: none; }
+}
+.explain-panel-in {
+  transform-origin: bottom right;
+  animation: explain-panel-in 240ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.explain-panel-out {
+  transform-origin: bottom right;
+  animation: explain-panel-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+  pointer-events: none;
+}
+.explain-launcher-in {
+  transform-origin: bottom right;
+  animation: explain-launcher-in 280ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.explain-launcher-in.explain-pulse {
+  animation: explain-launcher-in 280ms cubic-bezier(0.2, 0.9, 0.3, 1) both, explain-pulse 2.2s ease-out 300ms infinite;
+}
+.explain-launcher-in.explain-pulse:hover {
+  animation: explain-launcher-in 280ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .explain-panel-in,
+  .explain-panel-out,
+  .explain-launcher-in,
+  .explain-launcher-in.explain-pulse { animation: none; }
+}

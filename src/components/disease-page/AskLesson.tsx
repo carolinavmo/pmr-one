@@ -27,6 +27,19 @@ const PULSE_UNTIL_OPENS = 3;
 export function AskLesson({ slug, lessonName }: { slug: string; lessonName: string }) {
   const locale = useLocale();
   const [open, setOpen] = useState(false);
+  // True while the panel plays its shrink-away animation before unmounting.
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function collapse(after?: () => void) {
+    if (closeTimer.current) return;
+    setClosing(true);
+    closeTimer.current = setTimeout(() => {
+      closeTimer.current = null;
+      after?.();
+      setClosing(false);
+      setOpen(false);
+    }, 170);
+  }
   const [mode, setMode] = useState<Mode>("explain");
   // One-time tip pointing readers at Explain this (select text → explain).
   const [tip, setTip] = useState(false);
@@ -260,7 +273,7 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
           dismissTip();
           setOpen(true);
         }}
-        className={`${pulse ? "explain-pulse " : ""}fixed right-20 bottom-6 z-30 flex items-center gap-2.5 rounded-full bg-accent py-1.5 pr-5 pl-1.5 text-left font-ui text-white shadow-lg transition-colors hover:bg-navy print:hidden`}
+        className={`explain-launcher-in ${pulse ? "explain-pulse " : ""}fixed right-20 bottom-6 z-30 flex items-center gap-2.5 rounded-full bg-accent py-1.5 pr-5 pl-1.5 text-left font-ui text-white shadow-lg transition-colors hover:bg-navy print:hidden`}
       >
         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/20" aria-hidden="true">
           <Lightbulb className="size-[18px]" />
@@ -283,7 +296,7 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
     <section
       data-ask-panel
       aria-label="Explain and find in this lesson"
-      className="fixed right-14 bottom-6 z-40 flex h-[min(600px,calc(100vh-7rem))] w-[min(400px,calc(100vw-5rem))] lg:h-[min(780px,calc(100vh-10rem))] lg:w-[min(540px,calc(100vw-5rem))] flex-col overflow-hidden rounded-2xl border border-border bg-surface-card shadow-xl print:hidden"
+      className={`${closing ? "explain-panel-out" : "explain-panel-in"} fixed right-14 bottom-6 z-40 flex h-[min(600px,calc(100vh-7rem))] w-[min(400px,calc(100vw-5rem))] lg:h-[min(780px,calc(100vh-10rem))] lg:w-[min(540px,calc(100vw-5rem))] flex-col overflow-hidden rounded-2xl border border-border bg-surface-card shadow-xl print:hidden`}
     >
       <header className="flex items-center gap-2 bg-navy px-4 py-3 text-white">
         {mode === "explain" ? <Lightbulb className="size-4 text-accent-bg" aria-hidden="true" /> : <Search className="size-4 text-accent-bg" aria-hidden="true" />}
@@ -302,18 +315,19 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
           <SlidersHorizontal className="size-3.5" aria-hidden="true" />
           Style
         </button>
-        <button type="button" onClick={() => setOpen(false)} aria-label="Minimize" title="Minimize (keeps the conversation)" className="rounded p-1 hover:bg-white/10">
+        <button type="button" onClick={() => collapse()} aria-label="Minimize" title="Minimize (keeps the conversation)" className="rounded p-1 hover:bg-white/10">
           <Minus className="size-4" aria-hidden="true" />
         </button>
         <button
           type="button"
           onClick={() => {
             abortRef.current?.abort();
-            setThreads({ ask: [], explain: [] });
-            setPassage(null);
-            setInput("");
-            setShowStyle(false);
-            setOpen(false);
+            collapse(() => {
+              setThreads({ ask: [], explain: [] });
+              setPassage(null);
+              setInput("");
+              setShowStyle(false);
+            });
           }}
           aria-label="Close"
           title="Close and clear the conversation"
