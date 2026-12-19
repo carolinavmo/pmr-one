@@ -20,6 +20,9 @@ type Section = { number: string; title: string; anchor: string };
 const STARTERS = ["Where does this lesson cover the examination?", "Which sections should I read first?", "Summarise this lesson in five points"];
 const EXPLAIN_STARTERS = ["Explain the hardest idea in this lesson", "Explain the key concept of this lesson"];
 const TIP_KEY = "pmr.explainTipSeen";
+// The launcher pulses until the reader has opened the panel this many times.
+const OPENS_KEY = "pmr.explainOpens";
+const PULSE_UNTIL_OPENS = 3;
 
 export function AskLesson({ slug, lessonName }: { slug: string; lessonName: string }) {
   const locale = useLocale();
@@ -36,6 +39,25 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
     const t = setTimeout(() => setTip(true), 1200);
     return () => clearTimeout(t);
   }, []);
+  const [pulse, setPulse] = useState(false);
+  useEffect(() => {
+    let opens = PULSE_UNTIL_OPENS;
+    try {
+      opens = Number(localStorage.getItem(OPENS_KEY) ?? 0) || 0;
+    } catch {}
+    if (opens < PULSE_UNTIL_OPENS) {
+      const t = setTimeout(() => setPulse(true), 0);
+      return () => clearTimeout(t);
+    }
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    try {
+      const n = (Number(localStorage.getItem(OPENS_KEY) ?? 0) || 0) + 1;
+      localStorage.setItem(OPENS_KEY, String(n));
+      if (n >= PULSE_UNTIL_OPENS) setTimeout(() => setPulse(false), 0);
+    } catch {}
+  }, [open]);
   function dismissTip() {
     setTip(false);
     try {
@@ -238,10 +260,15 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
           dismissTip();
           setOpen(true);
         }}
-        className="fixed right-20 bottom-6 z-30 flex h-11 items-center gap-2 rounded-full bg-accent px-4 font-ui text-sm font-semibold text-white shadow-md hover:bg-navy print:hidden"
+        className={`${pulse ? "explain-pulse " : ""}fixed right-20 bottom-6 z-30 flex items-center gap-2.5 rounded-full bg-accent py-1.5 pr-5 pl-1.5 text-left font-ui text-white shadow-lg transition-colors hover:bg-navy print:hidden`}
       >
-        <Lightbulb className="size-4" aria-hidden="true" />
-        Explain this
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/20" aria-hidden="true">
+          <Lightbulb className="size-[18px]" />
+        </span>
+        <span className="flex flex-col leading-tight">
+          <span className="text-sm font-semibold">Explain this</span>
+          <span className="hidden text-[11px] text-white/80 sm:block">Like a professor would</span>
+        </span>
         {(threads.explain.length > 0 || threads.ask.length > 0) && (
           <span className="size-2 rounded-full bg-white" aria-label="Conversation in progress" />
         )}

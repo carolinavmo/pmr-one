@@ -1141,3 +1141,19 @@ body {
     break-inside: avoid;
   }
 }
+
+/* "Explain this" launcher: a soft teal halo that breathes outward. */
+@keyframes explain-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 55%, transparent), 0 10px 15px -3px rgb(0 0 0 / 0.1); }
+  70% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--color-accent) 0%, transparent), 0 10px 15px -3px rgb(0 0 0 / 0.1); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 0%, transparent), 0 10px 15px -3px rgb(0 0 0 / 0.1); }
+}
+.explain-pulse {
+  animation: explain-pulse 2.2s ease-out infinite;
+}
+.explain-pulse:hover {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .explain-pulse { animation: none; }
+}
