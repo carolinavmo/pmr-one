@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { STUDY_PLANNER_ENABLED } from "@/lib/features";
+import { STUDY_PLANNER_ENABLED, COURSES_ENABLED } from "@/lib/features";
 import { Link } from "@/i18n/navigation";
 
 // Sits outside the Sidebar+content row (see AppShell.tsx) rather than
@@ -23,7 +23,7 @@ export async function Footer() {
     ...(STUDY_PLANNER_ENABLED ? [{ key: "studyPlanner", href: "/study-planner" as const }] : []),
     { key: "flashcards", href: "/flashcards" },
     { key: "questionBank", href: "/question-bank" },
-    { key: "courses", href: "/courses" },
+    ...(COURSES_ENABLED ? [{ key: "courses", href: "/courses" as const }] : []),
   ];
 
   return (

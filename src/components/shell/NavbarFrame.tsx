@@ -14,7 +14,7 @@ import {
   ListChecks,
   NotebookPen,
 } from "lucide-react";
-import { STUDY_PLANNER_ENABLED } from "@/lib/features";
+import { STUDY_PLANNER_ENABLED, COURSES_ENABLED } from "@/lib/features";
 import { CommandPalette } from "./CommandPalette";
 import { UserMenu } from "./UserMenu";
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -39,8 +39,14 @@ const TOOLS = [
   { key: "courses", href: "/courses", Icon: GraduationCap },
 ] as const;
 
-// Study Planner is hidden for now (src/lib/features.ts).
-const VISIBLE_TOOLS = TOOLS.filter((tool) => tool.key !== "studyPlanner" || STUDY_PLANNER_ENABLED);
+// Hidden for now (src/lib/features.ts): Study Planner for everyone;
+// Courses for readers (editors and admins still see it).
+function visibleTools(canReview: boolean) {
+  return TOOLS.filter(
+    (tool) =>
+      (tool.key !== "studyPlanner" || STUDY_PLANNER_ENABLED) && (tool.key !== "courses" || COURSES_ENABLED || canReview)
+  );
+}
 
 interface NavbarFrameProps {
   signedIn: boolean;
@@ -67,6 +73,7 @@ export function NavbarFrame({
   const t = useTranslations("nav");
   const tCommon = useTranslations("common");
   const pathname = usePathname();
+  const VISIBLE_TOOLS = visibleTools(canReview);
 
   // FLASHCARDS-SPEC.md's study screen — "no navbar, no sidebar." Same
   // per-route chrome opt-out SidebarFrame.tsx already uses for My
