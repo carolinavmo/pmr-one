@@ -256,7 +256,7 @@ export function AskLesson({ slug, lessonName }: { slug: string; lessonName: stri
     <section
       data-ask-panel
       aria-label="Explain and find in this lesson"
-      className="fixed right-14 bottom-6 z-40 flex h-[min(600px,calc(100vh-7rem))] w-[min(400px,calc(100vw-5rem))] flex-col overflow-hidden rounded-2xl border border-border bg-surface-card shadow-xl print:hidden"
+      className="fixed right-14 bottom-6 z-40 flex h-[min(600px,calc(100vh-7rem))] w-[min(400px,calc(100vw-5rem))] lg:h-[min(780px,calc(100vh-10rem))] lg:w-[min(540px,calc(100vw-5rem))] flex-col overflow-hidden rounded-2xl border border-border bg-surface-card shadow-xl print:hidden"
     >
       <header className="flex items-center gap-2 bg-navy px-4 py-3 text-white">
         {mode === "explain" ? <Lightbulb className="size-4 text-accent-bg" aria-hidden="true" /> : <Search className="size-4 text-accent-bg" aria-hidden="true" />}
