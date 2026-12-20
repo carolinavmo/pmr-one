@@ -31,6 +31,7 @@ import { useEditMode } from "@/components/disease-page/EditMode";
 import { preserveScrollAcrossSave } from "@/lib/preserve-scroll";
 import { ColorSwatchPicker } from "@/components/ui/ColorSwatchPicker";
 import { AnnotatableProse } from "@/components/annotations/AnnotatableProse";
+import { replaceArrowOnKey } from "@/lib/typing-shortcuts";
 import type { EditorialBlock, HorizontalAlign } from "@/lib/editorial-blocks";
 import { updateBlockAlignmentAction } from "@/lib/actions/authoring";
 import {
@@ -1727,6 +1728,7 @@ export const RichEditableText = forwardRef<RichEditableTextHandle, RichEditableT
           onChange?.(editableRef.current?.innerHTML ?? "");
         },
         onKeyDown: (e: React.KeyboardEvent) => {
+          if (replaceArrowOnKey(e)) return;
           if (e.key === "Enter" && !isWithinList()) {
             e.preventDefault();
             document.execCommand("insertLineBreak");
