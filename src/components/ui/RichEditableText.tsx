@@ -175,7 +175,7 @@ const FORMAT_EQUIVALENT_TAGS: Record<string, string[]> = {
 // both inline and block content — only when the content actually has
 // something a <p> can't hold; the common no-list case keeps its <p>
 // unchanged.
-const BLOCK_LEVEL_CONTENT_PATTERN = /<(ul|ol|blockquote)[\s>]/i;
+const BLOCK_LEVEL_CONTENT_PATTERN = /<(ul|ol|blockquote|p)[\s>]/i;
 function resolveTag(tag: ElementType, html: string): ElementType {
   return tag === "p" && BLOCK_LEVEL_CONTENT_PATTERN.test(html) ? "div" : tag;
 }
