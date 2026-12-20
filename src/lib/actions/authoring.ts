@@ -3062,9 +3062,11 @@ export async function insertTableFromScreenshotAction(diseaseId: string, afterPo
 
   await makeRoomAfter(diseaseId, afterPosition);
   await pool.query(
-    `INSERT INTO editorial_block (disease_id, position, block_type, content_config)
-     VALUES ($1, $2, 'comparison_table', $3)`,
-    [diseaseId, afterPosition + 1, { columns, rows }]
+    `INSERT INTO editorial_block (disease_id, position, block_type, content_config, display_config)
+     VALUES ($1, $2, 'comparison_table', $3, $4)`,
+    // Screenshot tables start at 75% width, centred (founder request);
+    // the block's own width/alignment controls change it afterwards.
+    [diseaseId, afterPosition + 1, { columns, rows }, { layout: { width: "3/4", align: "center" } }]
   );
   revalidateDiseaseSurfaces();
   return { columns: columns.length, rows: rows.length };
