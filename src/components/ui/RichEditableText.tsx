@@ -777,7 +777,7 @@ export const RichEditableText = forwardRef<RichEditableTextHandle, RichEditableT
   // produce (rich-text.ts's ALLOWED_TAGS, minus the block-level
   // ul/ol/li/blockquote — clearing character formatting should never
   // touch list/quote structure).
-  const INLINE_FORMATTING_TAGS = new Set(["SPAN", "A", "B", "STRONG", "U", "I", "EM", "S"]);
+  const INLINE_FORMATTING_TAGS = new Set(["SPAN", "A", "B", "STRONG", "U", "I", "EM", "S", "FONT"]);
 
   // Moves `node` outward past any inline formatting ancestor between it
   // and the editable root, splitting each one around it —
@@ -810,6 +810,29 @@ export const RichEditableText = forwardRef<RichEditableTextHandle, RichEditableT
     }
   };
 
+  // The size/bold can also live on the *line* rather than on inline tags:
+  // a pasted <h1>/<h2>/<h3> (Google Docs, Word, web pages), or a <p> that
+  // carries the formatting classes or an inline style. Escaping inline
+  // ancestors can't touch those, so the cleared text kept rendering big and
+  // bold. A heading line becomes a plain <p> (as "clear formatting" does in
+  // Docs/Word); a <p> just loses its class and style. Card <div>s and
+  // list/quote structure are left alone.
+  const resetFormattedBlockAncestors = (node: Node) => {
+    let el: Node | null = node.parentNode;
+    while (el && el !== editableRef.current && el instanceof HTMLElement) {
+      const parent: Node | null = el.parentNode;
+      if (/^H[1-6]$/.test(el.tagName)) {
+        const p = document.createElement("p");
+        while (el.firstChild) p.appendChild(el.firstChild);
+        el.replaceWith(p);
+      } else if (el.tagName === "P") {
+        el.removeAttribute("class");
+        el.removeAttribute("style");
+      }
+      el = parent;
+    }
+  };
+
   // Strips all markup from the selection down to plain text — the one
   // "undo my styling" action, rather than trying to intelligently
   // toggle each individual attribute back off.
@@ -823,6 +846,7 @@ export const RichEditableText = forwardRef<RichEditableTextHandle, RichEditableT
     const textNode = document.createTextNode(text);
     range.insertNode(textNode);
     escapeFormattingAncestors(textNode);
+    resetFormattedBlockAncestors(textNode);
     const newRange = document.createRange();
     newRange.selectNode(textNode);
     sel.removeAllRanges();
