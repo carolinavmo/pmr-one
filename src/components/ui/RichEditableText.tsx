@@ -833,6 +833,59 @@ export const RichEditableText = forwardRef<RichEditableTextHandle, RichEditableT
     }
   };
 
+  // Bulleted/numbered list via the browser's own command, guarded against
+  // Chrome's "preserve the style" side effect: when it moves a line into
+  // the new <li> it sometimes wraps the text in bold markup copied from a
+  // neighbouring bold line (founder report: "the whole phrase turns bold
+  // if the next line is bold"). So remember which text was bold before,
+  // and afterwards strip any bold wrapper the command put around text
+  // that wasn't bold. Text nodes are moved, not copied, so identity works;
+  // the text-content map covers the case where Chrome clones them.
+  const runListCommand = (cmd: "insertUnorderedList" | "insertOrderedList") => {
+    const root = editableRef.current;
+    const isBold = (el: Element | null) => !!el && Number(getComputedStyle(el).fontWeight) >= 600;
+    const textNodes = (within: Node | null = root): Text[] => {
+      if (!within) return [];
+      const out: Text[] = [];
+      const walker = document.createTreeWalker(within, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) if ((n as Text).data.trim()) out.push(n as Text);
+      return out;
+    };
+    const wasBoldByNode = new Map<Text, boolean>();
+    const wasBoldByText = new Map<string, boolean>();
+    for (const t of textNodes()) {
+      const b = isBold(t.parentElement);
+      wasBoldByNode.set(t, b);
+      wasBoldByText.set(t.data, (wasBoldByText.get(t.data) ?? false) || b);
+    }
+    document.execCommand(cmd);
+    if (!root) return;
+    const wasBold = (t: Text) => wasBoldByNode.get(t) ?? wasBoldByText.get(t.data);
+    let changed = false;
+    for (const t of textNodes()) {
+      if (wasBold(t) !== false || !isBold(t.parentElement)) continue;
+      let el: Element | null = t.parentElement;
+      while (el && el !== root) {
+        const parent: Element | null = el.parentElement;
+        // Only strip a wrapper whose every word was normal weight before —
+        // real bold the editor applied on purpose is left alone.
+        if (textNodes(el).every((n) => wasBold(n) === false)) {
+          if (el.tagName === "B" || el.tagName === "STRONG") {
+            el.replaceWith(...Array.from(el.childNodes));
+            changed = true;
+          } else if (el instanceof HTMLElement) {
+            if (el.style.fontWeight) { el.style.removeProperty("font-weight"); changed = true; }
+            if (el.classList.contains(BOLD_CLASS)) { el.classList.remove(BOLD_CLASS); changed = true; }
+            if (el.getAttribute("style") === "") el.removeAttribute("style");
+            if (el.getAttribute("class") === "") el.removeAttribute("class");
+          }
+        }
+        el = parent;
+      }
+    }
+    if (changed) onChange?.(root.innerHTML);
+  };
+
   // Strips all markup from the selection down to plain text — the one
   // "undo my styling" action, rather than trying to intelligently
   // toggle each individual attribute back off.
@@ -957,7 +1010,7 @@ export const RichEditableText = forwardRef<RichEditableTextHandle, RichEditableT
           <button
             type="button"
             aria-label="Bulleted list"
-            onClick={() => document.execCommand("insertUnorderedList")}
+            onClick={() => runListCommand("insertUnorderedList")}
             className="flex size-7 items-center justify-center rounded text-secondary hover:bg-border/40 hover:text-primary"
           >
             <List className="size-3.5" aria-hidden="true" />
@@ -965,7 +1018,7 @@ export const RichEditableText = forwardRef<RichEditableTextHandle, RichEditableT
           <button
             type="button"
             aria-label="Numbered list"
-            onClick={() => document.execCommand("insertOrderedList")}
+            onClick={() => runListCommand("insertOrderedList")}
             className="flex size-7 items-center justify-center rounded text-secondary hover:bg-border/40 hover:text-primary"
           >
             <ListOrdered className="size-3.5" aria-hidden="true" />
@@ -1349,7 +1402,7 @@ export const RichEditableText = forwardRef<RichEditableTextHandle, RichEditableT
           <button
             type="button"
             aria-label="Bulleted list"
-            onClick={() => document.execCommand("insertUnorderedList")}
+            onClick={() => runListCommand("insertUnorderedList")}
             className="flex size-7 items-center justify-center rounded text-secondary hover:bg-border/40 hover:text-primary"
           >
             <List className="size-3.5" aria-hidden="true" />
@@ -1357,7 +1410,7 @@ export const RichEditableText = forwardRef<RichEditableTextHandle, RichEditableT
           <button
             type="button"
             aria-label="Numbered list"
-            onClick={() => document.execCommand("insertOrderedList")}
+            onClick={() => runListCommand("insertOrderedList")}
             className="flex size-7 items-center justify-center rounded text-secondary hover:bg-border/40 hover:text-primary"
           >
             <ListOrdered className="size-3.5" aria-hidden="true" />
@@ -1648,7 +1701,7 @@ export const RichEditableText = forwardRef<RichEditableTextHandle, RichEditableT
         <button
           type="button"
           aria-label="Bulleted list"
-          onClick={() => document.execCommand("insertUnorderedList")}
+          onClick={() => runListCommand("insertUnorderedList")}
           className="flex size-7 items-center justify-center rounded text-secondary hover:bg-border/40 hover:text-primary"
         >
           <List className="size-3.5" aria-hidden="true" />
@@ -1656,7 +1709,7 @@ export const RichEditableText = forwardRef<RichEditableTextHandle, RichEditableT
         <button
           type="button"
           aria-label="Numbered list"
-          onClick={() => document.execCommand("insertOrderedList")}
+          onClick={() => runListCommand("insertOrderedList")}
           className="flex size-7 items-center justify-center rounded text-secondary hover:bg-border/40 hover:text-primary"
         >
           <ListOrdered className="size-3.5" aria-hidden="true" />
