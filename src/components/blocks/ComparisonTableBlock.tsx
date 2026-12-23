@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, X, ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, X, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Bold } from "lucide-react";
 import type { ComparisonTableBlock } from "@/lib/editorial-blocks";
 import { useEditMode } from "@/components/disease-page/EditMode";
 import {
@@ -11,7 +11,7 @@ import {
   setComparisonTableGroupRowsAction,
 } from "@/lib/actions/authoring";
 import { RichEditableText, LIST_CONTENT_CLASS } from "@/components/ui/RichEditableText";
-import { sanitizeRichText, richTextToPlainText } from "@/lib/rich-text";
+import { sanitizeRichText, richTextToPlainText, BOLD_CLASS } from "@/lib/rich-text";
 import { TEXT_ALIGN_CLASS } from "@/lib/block-alignment";
 import { preserveScrollAcrossSave } from "@/lib/preserve-scroll";
 
@@ -26,6 +26,47 @@ function isSeparatorRow(row: string[]): boolean {
   if (row.length < 2) return false;
   const text = (cell: string) => richTextToPlainText(cell).trim();
   return text(row[0]) !== "" && row.slice(1).every((cell) => text(cell) === "");
+}
+
+// "Bold column" (founder request): bold or un-bold every cell of one
+// column in a single click. A cell counts as bold when every word in it
+// sits inside <b>/<strong>/the toolbar's font-bold span; the button
+// un-bolds the column only when all its non-empty cells already are.
+const isBoldEl = (el: Element) => el.tagName === "B" || el.tagName === "STRONG" || el.classList.contains(BOLD_CLASS);
+
+function parseCell(html: string): HTMLElement {
+  const doc = new DOMParser().parseFromString(`<div>${html}</div>`, "text/html");
+  return doc.body.firstElementChild as HTMLElement;
+}
+
+function cellIsBold(html: string): boolean {
+  const root = parseCell(html);
+  const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let any = false;
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (!(n as Text).data.trim()) continue;
+    any = true;
+    let el = n.parentElement;
+    while (el && el !== root && !isBoldEl(el)) el = el.parentElement;
+    if (!el || el === root) return false;
+  }
+  return any;
+}
+
+function stripBold(html: string): string {
+  const root = parseCell(html);
+  for (const el of Array.from(root.querySelectorAll("b, strong"))) el.replaceWith(...Array.from(el.childNodes));
+  for (const el of Array.from(root.querySelectorAll(`.${BOLD_CLASS}`))) {
+    el.classList.remove(BOLD_CLASS);
+    if (!el.getAttribute("class")) el.removeAttribute("class");
+  }
+  return root.innerHTML;
+}
+
+function setCellBold(html: string, bold: boolean): string {
+  if (!richTextToPlainText(html).trim()) return html;
+  const plain = stripBold(html);
+  return bold ? `<strong>${plain}</strong>` : plain;
 }
 
 // A grid, not a list — add/remove row and column controls sit at the
@@ -79,6 +120,15 @@ export function ComparisonTableBlockView({
     commit(
       swap(columns, index, target),
       rows.map((row) => swap(row, index, target))
+    );
+  };
+
+  const toggleColumnBold = (colIndex: number) => {
+    const filled = rows.map((r) => r[colIndex] ?? "").filter((c) => richTextToPlainText(c).trim());
+    const makeBold = !(filled.length > 0 && filled.every(cellIsBold));
+    commit(
+      columns,
+      rows.map((r) => r.map((c, j) => (j === colIndex ? setCellBold(c, makeBold) : c)))
     );
   };
 
@@ -204,6 +254,15 @@ export function ComparisonTableBlockView({
                       onSave={(html) => saveColumn(colIndex, html)}
                       className="min-w-24 flex-1 font-medium text-primary"
                     />
+                    <button
+                      type="button"
+                      aria-label="Bold column"
+                      title="Bold / un-bold every cell in this column"
+                      onClick={() => toggleColumnBold(colIndex)}
+                      className="flex size-5 shrink-0 items-center justify-center rounded text-secondary hover:bg-border/40 hover:text-primary"
+                    >
+                      <Bold className="size-3" aria-hidden="true" />
+                    </button>
                     {columns.length > 1 && (
                       <>
                         <button
