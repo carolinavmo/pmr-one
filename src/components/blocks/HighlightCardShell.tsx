@@ -84,7 +84,8 @@ const WIDTH_OPTIONS: { value: ImageWidth; label: string }[] = [
 ];
 
 // "Dark navy" fill (founder request, modelled on a "Key takeaways" box):
-// a solid navy card with a light teal label and white body text. Stored
+// a solid navy card with a larger, normal-case light teal label (no
+// star chip) and white body text. Stored
 // as color "dark" — a Highlight Card-only value offered as an extra
 // option in the picker, not a CardColor, so no other palette consumer
 // has to handle it. bg-navy-fill already has a dark-mode step lighter
@@ -94,7 +95,6 @@ const DARK = {
   card: "bg-navy-fill",
   strip: "bg-white/5",
   label: "text-[#7fd4dc]",
-  chip: "bg-white/10 text-[#7fd4dc]",
   // While a field is being edited it gets the editor's own light
   // background, so the text goes back to normal ink there.
   body: "text-white/90 [&[contenteditable]]:text-primary",
@@ -175,7 +175,11 @@ export function HighlightCardShell({
     <EditableText
       as="span"
       multiline={false}
-      className={`font-ui text-[11px] font-black tracking-[1.6px] uppercase ${isDark ? DARK.label : CARD_COLOR_TEXT[color]}`}
+      className={
+        isDark
+          ? `font-ui text-[17px] font-bold ${DARK.label}`
+          : `font-ui text-[11px] font-black tracking-[1.6px] uppercase ${CARD_COLOR_TEXT[color]}`
+      }
       value={block.label}
       onSave={(value) => updateBlockTextAction(block.id, "label", value)}
     />
@@ -187,11 +191,13 @@ export function HighlightCardShell({
   // beside the label.
   const labelRow = (
     <div className="flex items-center gap-2">
-      <span
-        className={`flex size-6 shrink-0 items-center justify-center rounded-full ${isDark ? DARK.chip : CARD_COLOR_CHIP[color]}`}
-      >
-        <Star className="size-3.5" aria-hidden="true" />
-      </span>
+      {!isDark && (
+        <span
+          className={`flex size-6 shrink-0 items-center justify-center rounded-full ${CARD_COLOR_CHIP[color]}`}
+        >
+          <Star className="size-3.5" aria-hidden="true" />
+        </span>
+      )}
       {labelText}
     </div>
   );
@@ -443,11 +449,13 @@ export function HighlightCardShell({
       <div className={`relative overflow-hidden rounded-[13px] ${isDark ? DARK.card : CARD_COLOR_TINT[color]}`}>
         {colorButton}
         <div className={`flex items-center gap-2 px-4 py-2.5 ${isDark ? DARK.strip : CARD_COLOR_MID[color]}`}>
-          <span
-            className={`flex size-6 shrink-0 items-center justify-center rounded-full ${isDark ? DARK.chip : CARD_COLOR_CHIP[color]}`}
-          >
-            <Star className="size-3.5" aria-hidden="true" />
-          </span>
+          {!isDark && (
+            <span
+              className={`flex size-6 shrink-0 items-center justify-center rounded-full ${CARD_COLOR_CHIP[color]}`}
+            >
+              <Star className="size-3.5" aria-hidden="true" />
+            </span>
+          )}
           {labelText}
         </div>
         <div className={`flex p-4 ${rowClass}`}>{content}</div>
