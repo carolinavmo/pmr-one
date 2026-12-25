@@ -13,12 +13,21 @@ import { CARD_COLOR_ORDER, CARD_COLOR_LABEL, CARD_COLOR_SWATCH } from "@/lib/car
 // original 4) so the widened 20-color palette lands in 4 even rows
 // instead of 5 — a slightly smaller swatch (size-6, was size-7) keeps
 // the popover from getting noticeably wider.
+// `extraOptions` lets one picker offer a choice outside the shared
+// palette (Highlight Card's "Dark navy" fill) without adding a new
+// CardColor that every other picker and lookup table would then need.
+export type ExtraSwatchOption = { value: string; label: string; swatchClass: string };
+
 export function ColorSwatchPicker({
   onPick,
   className = "absolute top-6 right-0 z-10 w-48",
+  extraOptions,
+  onPickExtra,
 }: {
   onPick: (color: CardColor) => void;
   className?: string;
+  extraOptions?: ExtraSwatchOption[];
+  onPickExtra?: (value: string) => void;
 }) {
   return (
     <div className={`${className} rounded-lg border border-border bg-surface-raised p-2 shadow-md`}>
@@ -33,6 +42,21 @@ export function ColorSwatchPicker({
           />
         ))}
       </div>
+      {extraOptions && extraOptions.length > 0 && (
+        <div className="mt-2 flex flex-col gap-1 border-t border-border pt-2">
+          {extraOptions.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => onPickExtra?.(option.value)}
+              className="flex items-center gap-2 rounded px-1 py-0.5 font-ui text-xs text-secondary hover:bg-border/40 hover:text-primary"
+            >
+              <span className={`size-6 shrink-0 rounded-full ${option.swatchClass}`} aria-hidden="true" />
+              {option.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
