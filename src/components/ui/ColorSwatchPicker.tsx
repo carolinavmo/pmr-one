@@ -22,11 +22,13 @@ export function ColorSwatchPicker({
   onPick,
   className = "absolute top-6 right-0 z-10 w-48",
   extraOptions,
+  extraOptionsTitle,
   onPickExtra,
 }: {
   onPick: (color: CardColor) => void;
   className?: string;
   extraOptions?: ExtraSwatchOption[];
+  extraOptionsTitle?: string;
   onPickExtra?: (value: string) => void;
 }) {
   return (
@@ -43,18 +45,22 @@ export function ColorSwatchPicker({
         ))}
       </div>
       {extraOptions && extraOptions.length > 0 && (
-        <div className="mt-2 flex flex-col gap-1 border-t border-border pt-2">
-          {extraOptions.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              onClick={() => onPickExtra?.(option.value)}
-              className="flex items-center gap-2 rounded px-1 py-0.5 font-ui text-xs text-secondary hover:bg-border/40 hover:text-primary"
-            >
-              <span className={`size-6 shrink-0 rounded-full ${option.swatchClass}`} aria-hidden="true" />
-              {option.label}
-            </button>
-          ))}
+        <div className="mt-2 border-t border-border pt-2">
+          {extraOptionsTitle && (
+            <p className="mb-1.5 font-ui text-[11px] font-semibold text-secondary">{extraOptionsTitle}</p>
+          )}
+          <div className="grid grid-cols-5 gap-1.5">
+            {extraOptions.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                title={option.label}
+                aria-label={option.label}
+                onClick={() => onPickExtra?.(option.value)}
+                className={`size-6 rounded-full ${option.swatchClass} transition-transform duration-base hover:scale-110`}
+              />
+            ))}
+          </div>
         </div>
       )}
     </div>

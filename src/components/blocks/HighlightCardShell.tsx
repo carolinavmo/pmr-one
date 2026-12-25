@@ -36,6 +36,7 @@ import { CARD_COLOR_TINT, CARD_COLOR_MID, CARD_COLOR_CHIP, CARD_COLOR_TEXT } fro
 import { TEXT_ALIGN_CLASS, ROW_ITEMS_CLASS } from "@/lib/block-alignment";
 import { FOCAL_POINT_OPTIONS, FOCAL_POINT_CLASS, type ImageFocalPoint } from "@/lib/image-focal-point";
 import { preserveScrollAcrossSave } from "@/lib/preserve-scroll";
+import { HIGHLIGHT_PRESETS, highlightPreset } from "@/lib/highlight-card-presets";
 
 // The three chrome variants (design/CARDS-VARIANTS-SPEC.md): "tint" is
 // today's Highlight Card (solid pastel fill, no border, label inline
@@ -83,23 +84,6 @@ const WIDTH_OPTIONS: { value: ImageWidth; label: string }[] = [
   { value: "full", label: "100%" },
 ];
 
-// "Dark navy" fill (founder request, modelled on a "Key takeaways" box):
-// a solid navy card with a larger, normal-case light teal label (no
-// star chip) and white body text. Stored
-// as color "dark" — a Highlight Card-only value offered as an extra
-// option in the picker, not a CardColor, so no other palette consumer
-// has to handle it. bg-navy-fill already has a dark-mode step lighter
-// than the page, so the card still reads as raised there.
-const DARK_COLOR = "dark";
-const DARK = {
-  card: "bg-navy-fill",
-  strip: "bg-white/5",
-  label: "text-[#7fd4dc]",
-  // While a field is being edited it gets the editor's own light
-  // background, so the text goes back to normal ink there.
-  body: "text-white/90 [&[contenteditable]]:text-primary",
-};
-
 const imageWidthClass: Record<ImageWidth, string> = {
   "1/4": "w-1/4",
   "1/3": "w-1/3",
@@ -139,8 +123,11 @@ export function HighlightCardShell({
   const [focalPointOpen, setFocalPointOpen] = useState(false);
   const [imageFit, setImageFit] = useState<ImageFit>(block.imageFit ?? "cover");
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const isDark = (block.color as string | undefined) === DARK_COLOR;
-  const color = isDark ? "navy" : (block.color ?? "accent");
+  // A "label card" preset (highlight-card-presets.ts) replaces the
+  // palette treatment entirely; `color` then only feeds fallbacks.
+  const preset = highlightPreset(block.color as string | undefined);
+  const isLabelCard = !!preset;
+  const color = preset ? "navy" : (block.color ?? "accent");
   const textAlign = block.layout?.textAlign ?? "left";
   const textVerticalAlign = block.layout?.textVerticalAlign ?? "top";
   const isSideBySide = imagePosition !== "top";
@@ -176,8 +163,8 @@ export function HighlightCardShell({
       as="span"
       multiline={false}
       className={
-        isDark
-          ? `font-ui text-[17px] font-bold ${DARK.label}`
+        isLabelCard
+          ? `font-ui text-[17px] font-bold ${preset?.labelText}`
           : `font-ui text-[11px] font-black tracking-[1.6px] uppercase ${CARD_COLOR_TEXT[color]}`
       }
       value={block.label}
@@ -191,7 +178,7 @@ export function HighlightCardShell({
   // beside the label.
   const labelRow = (
     <div className="flex items-center gap-2">
-      {!isDark && (
+      {!isLabelCard && (
         <span
           className={`flex size-6 shrink-0 items-center justify-center rounded-full ${CARD_COLOR_CHIP[color]}`}
         >
@@ -205,7 +192,7 @@ export function HighlightCardShell({
   const bodyText = (
     <RichEditableText
       as="p"
-      className={`font-reading text-base ${isDark ? DARK.body : "text-primary"} ${TEXT_ALIGN_CLASS[textAlign]}`}
+      className={`font-reading text-base ${preset ? preset.body : "text-primary"} ${TEXT_ALIGN_CLASS[textAlign]}`}
       value={block.text}
       onSave={(value) => updateBlockRichTextAction(block.id, "text", value)}
       placeholder="Highlight text…"
@@ -413,7 +400,8 @@ export function HighlightCardShell({
             setColorPickerOpen(false);
             preserveScrollAcrossSave(() => setBlockCardColorAction(block.id, next));
           }}
-          extraOptions={[{ value: DARK_COLOR, label: "Dark navy", swatchClass: "bg-navy-fill ring-2 ring-[#7fd4dc]/60" }]}
+          extraOptionsTitle="Label cards"
+          extraOptions={HIGHLIGHT_PRESETS.map((p) => ({ value: p.value, label: p.label, swatchClass: p.swatch }))}
           onPickExtra={(next) => {
             setColorPickerOpen(false);
             preserveScrollAcrossSave(() => setBlockCardColorAction(block.id, next));
@@ -446,10 +434,10 @@ export function HighlightCardShell({
 
   if (chrome === "header") {
     return (
-      <div className={`relative overflow-hidden rounded-[13px] ${isDark ? DARK.card : CARD_COLOR_TINT[color]}`}>
+      <div className={`relative overflow-hidden rounded-[13px] ${preset ? preset.card : CARD_COLOR_TINT[color]}`}>
         {colorButton}
-        <div className={`flex items-center gap-2 px-4 py-2.5 ${isDark ? DARK.strip : CARD_COLOR_MID[color]}`}>
-          {!isDark && (
+        <div className={`flex items-center gap-2 px-4 py-2.5 ${preset ? preset.strip : CARD_COLOR_MID[color]}`}>
+          {!isLabelCard && (
             <span
               className={`flex size-6 shrink-0 items-center justify-center rounded-full ${CARD_COLOR_CHIP[color]}`}
             >
@@ -465,8 +453,8 @@ export function HighlightCardShell({
 
   if (chrome === "framed") {
     return (
-      <div className={`rounded-[18px] p-[5px] ${isDark ? "bg-navy-fill/50" : CARD_COLOR_MID[color]}`}>
-        <div className={`relative flex rounded-[14px] ${isDark ? DARK.card : "bg-surface-card"} p-4 ${rowClass}`}>
+      <div className={`rounded-[18px] p-[5px] ${preset ? preset.mount : CARD_COLOR_MID[color]}`}>
+        <div className={`relative flex rounded-[14px] ${preset ? preset.card : "bg-surface-card"} p-4 ${rowClass}`}>
           {colorButton}
           {isSideBySide ? (
             <>
@@ -491,7 +479,7 @@ export function HighlightCardShell({
 
   // "tint" — today's Highlight Card, unchanged.
   return (
-    <div className={`relative flex rounded-[13px] p-4 ${rowClass} ${isDark ? DARK.card : CARD_COLOR_TINT[color]}`}>
+    <div className={`relative flex rounded-[13px] p-4 ${rowClass} ${preset ? preset.card : CARD_COLOR_TINT[color]}`}>
       {colorButton}
       {isSideBySide ? (
         <>
